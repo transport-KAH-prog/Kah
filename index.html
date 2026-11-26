@@ -2,7 +2,7 @@
 <html id="htmlRoot" lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ودّيها">
@@ -296,6 +296,8 @@
         #newReqForm[data-cat="vehicle"] .assign-only { display: none !important; }
         #newReqForm[data-cat="assign"] .vehicle-only { display: none !important; }
 /* ===== تحسين العرض على الجوال ===== */
+.mob-lbl { display: none; }
+@media (max-width: 639px) { #roleNavBar .mob-lbl { display: inline; } }
 @media (max-width: 639px) {
   #adminStatsSection { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
   #adminStatsSection > .premium-card { padding: 12px 12px !important; border-radius: 1.25rem !important; align-items: flex-start; }
@@ -303,9 +305,45 @@
   #adminStatsSection > .premium-card > div:last-child { width: 2.2rem; height: 2.2rem; font-size: 0.95rem; border-radius: 0.8rem; flex-shrink: 0; }
   #adminStatsSection span { font-size: 10px !important; line-height: 1.35; }
   .overflow-x-auto > table { min-width: 620px; }
+  .assign-scroll > table { min-width: 0 !important; font-size: 10.5px !important; }
+  .assign-scroll td { min-width: 66px !important; padding: 6px 2px !important; }
+  .assign-scroll th { padding: 5px 3px !important; font-size: 11px; }
+  .assign-scroll th.sticky { min-width: 58px !important; }
+  .assign-scroll th.sticky div { font-size: 10.5px !important; }
+  .assign-scroll td > span { font-size: 9.5px !important; padding: 1px 6px !important; }
+  .assign-scroll td > div { font-size: 11px !important; line-height: 1.3 !important; }
+  .assign-scroll td a { padding: 2px 6px !important; }
+  .assign-scroll td a.w-6 { width: 1.4rem; height: 1.4rem; }
   .assign-scroll { scroll-snap-type: x proximity; }
   .assign-scroll::-webkit-scrollbar { height: 6px; }
   .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+  /* شريط تنقّل سفلي مثل التطبيقات */
+  #roleNavBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; margin: 0; border-radius: 18px 18px 0 0 !important; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important; gap: 4px !important; overflow: visible !important; background: rgba(2, 6, 23, 0.96) !important; border: 0 !important; border-top: 1px solid rgba(34, 211, 238, 0.35) !important; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35); backdrop-filter: blur(10px); }
+  #roleNavBar .role-tab { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 2px !important; padding: 7px 2px !important; border-radius: 12px !important; position: relative; font-size: 11px !important; }
+  #roleNavBar .role-tab i { font-size: 17px; }
+  #roleNavBar .role-tab .desk-lbl { display: none; }
+  #roleNavBar .role-tab #badgeDriverCount { position: absolute; top: 2px; left: 18%; }
+  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  #appMainHeader > div { padding-top: 8px !important; padding-bottom: 8px !important; gap: 6px !important; }
+  #uiAppSubtitle, #uiHospitalBadge { display: none !important; }
+  #liveDayAndDate, #appMainHeader .fa-calendar-check, #uiBtnLogout { display: none !important; }
+  #liveClock24 { font-size: 11.5px !important; white-space: nowrap; }
+  #appMainHeader > div > div:first-child { flex-wrap: nowrap !important; }
+  #appMainHeader > div > div:first-child > div:last-child { flex-wrap: nowrap !important; gap: 5px !important; }
+  #appMainHeader > div > div:first-child > div:last-child > button { padding: 7px 10px !important; }
+  #headerAppIconImg { border-radius: 10px; }
+  #appMainHeader [onclick="openAppIconPreviewModal()"] { width: 40px !important; height: 40px !important; }
+  #activeRoleText { padding: 4px 10px !important; font-size: 10.5px !important; }
+  #appMainHeader > div > div:last-child { padding-top: 6px !important; }
+  /* قائمة الإعدادات: شبكة عمودين مرتبة */
+  #moreMenuPanel > div > div:first-child { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px !important; }
+  #moreMenuPanel > div > div:first-child > button { justify-content: flex-start; padding: 8px !important; min-height: 48px; }
+  #moreMenuPanel > div > div:first-child > button[style*="display:none"], #moreMenuPanel > div > div:first-child > button.hidden { display: none !important; }
+  #moreMenuPanel { max-height: 70vh; overflow-y: auto; }
+  /* النوافذ: تملأ عرض الجوال وتتمرر بسلاسة */
+  button, a { -webkit-tap-highlight-color: transparent; }
+  .fixed.bottom-4.left-4.right-4 { bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
+
   input, select, textarea { font-size: 16px !important; }
   .premium-card { border-radius: 1.25rem; }
 }
@@ -617,23 +655,23 @@
 
             <!-- Row 2: Navigation Tabs + Current User Profile & Photo Upload -->
             <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-                <div class="flex items-center bg-slate-950/80 p-1 rounded-xl border border-slate-800 overflow-x-auto gap-1">
+                <div id="roleNavBar" class="flex items-center bg-slate-950/80 p-1 rounded-xl border border-slate-800 overflow-x-auto gap-1">
                     <button type="button" onclick="switchRole('driver')" id="tab-driver" class="role-tab px-3 py-1.5 rounded-lg text-xs font-extrabold bg-cyan-600 text-white shadow cursor-pointer whitespace-nowrap flex items-center gap-1.5">
                         <i class="fa-solid fa-tower-broadcast"></i>
-                        <span id="uiTabDriver">مركز التحكم والسائقين</span>
+                        <span class="mob-lbl" data-ar="التحكم" data-en="Control">التحكم</span><span id="uiTabDriver" class="desk-lbl">مركز التحكم والسائقين</span>
                         <span id="badgeDriverCount" class="bg-amber-400 text-slate-950 text-[10px] font-black px-1.5 rounded-full">0</span>
                     </button>
                     <button type="button" onclick="switchRole('requester')" id="tab-requester" class="role-tab px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer whitespace-nowrap flex items-center gap-1.5">
                         <i class="fa-solid fa-hospital-user"></i>
-                        <span id="uiTabRequester">بوابة الطلبات</span>
+                        <span class="mob-lbl" data-ar="الطلبات" data-en="Requests">الطلبات</span><span id="uiTabRequester" class="desk-lbl">بوابة الطلبات</span>
                     </button>
                     <button type="button" onclick="switchRole('schedules')" id="tab-schedules" class="role-tab px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer whitespace-nowrap flex items-center gap-1.5">
                         <i class="fa-solid fa-calendar-days"></i>
-                        <span id="uiTabSchedules">جداول المناوبات المعتمدة</span>
+                        <span class="mob-lbl" data-ar="الجداول" data-en="Schedules">الجداول</span><span id="uiTabSchedules" class="desk-lbl">جداول المناوبات المعتمدة</span>
                     </button>
                     <button type="button" onclick="switchRole('admin')" id="tab-admin" class="role-tab px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer whitespace-nowrap flex items-center gap-1.5">
                         <i class="fa-solid fa-car-side"></i>
-                        <span id="uiTabAdmin">الأسطول (16) والسائقين والإحصائيات</span>
+                        <span class="mob-lbl" data-ar="الأسطول" data-en="Fleet">الأسطول</span><span id="uiTabAdmin" class="desk-lbl">الأسطول (16) والسائقين والإحصائيات</span>
                     </button>
                 </div>
 
@@ -2601,7 +2639,7 @@
             if (l1) l1.textContent = nextToggleLabel;
             if (l2) l2.textContent = nextToggleLabel;
             try { applyInfoHints(); } catch (e) {}
-            document.querySelectorAll('.kah-desc').forEach(e => { e.textContent = e.getAttribute(currentLang === 'ar' ? 'data-ar' : 'data-en'); });
+            document.querySelectorAll('.kah-desc').forEach(e => { e.textContent = e.getAttribute(currentLang === 'ar' ? 'data-ar' : 'data-en'); }); document.querySelectorAll('.mob-lbl').forEach(e => { e.textContent = e.getAttribute(currentLang === 'ar' ? 'data-ar' : 'data-en'); });
 
             renderAll();
             try { applyGateMode(); if (isAuthenticated) applyPortalMode(); } catch (e) {}
@@ -4928,7 +4966,7 @@
             const phones = allScheduleStaff(); const vis = isVisitorReadOnly(); const nowKey = currentShiftKey();
             const daysAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], daysEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
             const shared = ar ? 'يتوزع على البقية' : 'Shared by the rest';
-            const contact = (ph, big) => !ph ? '' : vis ? `<div class="text-[10.5px] text-slate-400 font-mono" dir="ltr">05••••••••</div>` : `<div class="flex items-center justify-center gap-1.5 ${big ? 'mt-2' : 'mt-1'}"><a href="tel:${ph}" class="${big ? 'px-3 py-1.5 text-[12px]' : 'px-1.5 py-0.5 text-[10px]'} rounded-lg bg-white/90 border border-slate-200 text-slate-800 font-mono font-black hover:bg-cyan-50" dir="ltr">📞 ${ph}</a><a href="https://wa.me/966${ph.substring(1)}" target="_blank" rel="noopener noreferrer" class="${big ? 'w-8 h-8 text-base' : 'w-6 h-6 text-[12px]'} rounded-lg bg-emerald-500 text-white flex items-center justify-center"><i class="fa-brands fa-whatsapp"></i></a></div>`;
+            const contact = (ph, big) => !ph ? '' : vis ? `<div class="text-[10.5px] text-slate-400 font-mono" dir="ltr">05••••••••</div>` : `<div class="flex items-center justify-center gap-1.5 ${big ? 'mt-2' : 'mt-1'}"><a href="tel:${ph}" class="${big ? 'px-3 py-1.5 text-[12px]' : 'px-1.5 py-0.5 text-[10px]'} rounded-lg bg-white/90 border border-slate-200 text-slate-800 font-mono font-black hover:bg-cyan-50" dir="ltr">📞${big ? ' ' + ph : '<span class="hidden sm:inline"> ' + ph + '</span>'}</a><a href="https://wa.me/966${ph.substring(1)}" target="_blank" rel="noopener noreferrer" class="${big ? 'w-8 h-8 text-base' : 'w-6 h-6 text-[12px]'} rounded-lg bg-emerald-500 text-white flex items-center justify-center"><i class="fa-brands fa-whatsapp"></i></a></div>`;
             // بطاقات «مناوبو اليوم»
             const hero = keys.map(k => {
                 const meta = SHIFT_META[k]; const c = assignCell(k, t0); const live = k === nowKey;
