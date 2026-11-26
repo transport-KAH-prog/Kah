@@ -5028,7 +5028,6 @@
             const h = 70 + rows * (ch + 12) + 8;
             sRound(x, M, y, W - 2 * M, h, 20, '#fffaf2', '#f6c98a');
             sText(x, '🏖️  الموظفون في إجازة', W - M - 24, y + 36, 23, '#9a3412', true);
-            sChip(x, 'اليوم: ' + list.filter(l => dayNum(l.from) <= t0).length, M + 22, y + 36, 16, '#ffe4e6', '#9f1239', 'left');
             if (!list.length) sText(x, '✅  لا يوجد موظفون في إجازة حالياً أو قريباً', W / 2, y + 70 + ch / 2, 19, '#64748b', true, 'center');
             list.forEach((l, i) => {
                 const now = dayNum(l.from) <= t0; const r = Math.floor(i / cols), cidx = i % cols;
@@ -5065,13 +5064,13 @@
             shifts.forEach(k => {
                 const list = R.shifts[k] || []; const meta = SHIFT_META[k]; const tH = hdH + thH + Math.max(1, list.length) * rowH;
                 const onNow = list.filter(p => !(p.off || []).includes(wd) && !leaveFor(p.n, t0)).length;
-                sSection(x, M, W, y, tH, meta.ar + '  •  ' + meta.time, 'على رأس العمل اليوم: ' + onNow + ' / ' + list.length);
+                sSection(x, M, W, y, tH, meta.ar + '  •  ' + meta.time, null);
                 const xr = W - M; let yy = y + hdH;
                 x.fillStyle = '#f1f5f9'; x.fillRect(M + 1, yy, W - 2 * M - 2, thH);
                 sText(x, 'م', xr - colNum / 2, yy + thH / 2, 18, '#334155', true, 'center');
                 sText(x, 'الاسم', xr - colNum - 16, yy + thH / 2, 18, '#334155', true);
                 for (let i = 0; i < 7; i++) {
-                    const cx = xr - colNum - colName - dayW * i - dayW / 2; const isT = rosterWeek === 0 && i === wd;
+                    const cx = xr - colNum - colName - dayW * i - dayW / 2; const isT = false;
                     if (isT) { x.fillStyle = 'rgba(251,191,36,.20)'; x.fillRect(cx - dayW / 2, yy, dayW, thH + Math.max(1, list.length) * rowH - 1); x.fillStyle = '#fbbf24'; x.fillRect(cx - dayW / 2, yy, dayW, 4); }
                     sText(x, daysAr[i], cx, yy + 22, 17, isT ? '#78350f' : '#1e293b', true, 'center');
                     sText(x, isT ? numToDm(ws + i) + ' • اليوم' : numToDm(ws + i), cx, yy + 43, 13.5, isT ? '#92400e' : '#64748b', true, 'center');
@@ -5130,13 +5129,12 @@
                 yy += thH;
                 for (let w = 0; w < 4; w++) {
                     x.fillStyle = '#e2e8f0'; x.fillRect(M + 1, yy, W - 2 * M - 2, 1);
-                    x.fillStyle = w === 0 ? '#d1fae5' : '#f0fdf4'; x.fillRect(xr - colW, yy + 1, colW - 1, cellH - 1);
-                    sText(x, 'الأسبوع ' + (w + 1), xr - colW / 2, yy + cellH / 2 - 16, 17, '#0f172a', true, 'center');
-                    sText(x, numToDm(start + w * 7) + ' ← ' + numToDm(start + w * 7 + 6), xr - colW / 2, yy + cellH / 2 + 10, 13, '#64748b', true, 'center');
-                    if (w === 0) sChip(x, 'الحالي', xr - colW / 2, yy + cellH / 2 + 34, 12, '#047857', '#ffffff');
+                    x.fillStyle = '#f0fdf4'; x.fillRect(xr - colW, yy + 1, colW - 1, cellH - 1);
+                    sText(x, 'الأسبوع ' + (w + 1), xr - colW / 2, yy + cellH / 2 - 12, 17, '#0f172a', true, 'center');
+                    sText(x, numToDm(start + w * 7) + ' ← ' + numToDm(start + w * 7 + 6), xr - colW / 2, yy + cellH / 2 + 15, 13, '#64748b', true, 'center');
                     for (let i = 0; i < 7; i++) {
                         const n = start + w * 7 + i; const cx = xr - colW - cellW * i - cellW / 2; const base = assigneeFor(key, n); const lv = base ? leaveFor(base, n) : null;
-                        const shown = lv ? (lv.sub || '') : base; const isT = n === t0;
+                        const shown = lv ? (lv.sub || '') : base; const isT = false;
                         if (isT) { x.fillStyle = 'rgba(251,191,36,.18)'; x.fillRect(cx - cellW / 2 + 1, yy + 1, cellW - 2, cellH - 1); x.strokeStyle = '#f59e0b'; x.lineWidth = 3; x.strokeRect(cx - cellW / 2 + 3, yy + 3, cellW - 6, cellH - 6); }
                         else if (lv) { x.fillStyle = 'rgba(244,63,94,.05)'; x.fillRect(cx - cellW / 2 + 1, yy + 1, cellW - 2, cellH - 1); }
                         const dt = isT ? numToDm(n) + ' • اليوم' : numToDm(n);
