@@ -5058,46 +5058,51 @@
             sFooter(x, W, H); return c;
         }
         function buildAssignImage() {
-            const key = activeScheduleShift in SHIFT_META ? activeScheduleShift : 'morning'; const meta = SHIFT_META[key];
             const t0 = todayNum(); const wd = new Date(t0 * 864e5).getUTCDay(); const start = t0 - wd;
             const phones = allScheduleStaff(); const vis = isVisitorReadOnly();
             const daysAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-            const W = 1600, M = 32, colW = 156; const cellW = (W - 2 * M - colW) / 7, cellH = 132, hdH = 62, thH = 54;
+            const keys = ['morning', 'evening', 'night'];
+            const W = 1600, M = 32, colW = 156; const cellW = (W - 2 * M - colW) / 7, cellH = 120, hdH = 62, thH = 50;
             const tH = hdH + thH + 4 * cellH;
-            const H = 202 + 30 + tH + 28 + leaveBlockHeight(W, M) + 30 + 62;
+            const H = 202 + 30 + 3 * (tH + 28) + leaveBlockHeight(W, M) + 30 + 62;
             const { c, x } = schedImgCanvas(W, H); const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#eef3f8'); bg.addColorStop(1, '#e4ebf3'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
-            let y = sHeader(x, W, 'جدول إسناد المهمات — ' + meta.ar, 'المناوب المكلف بإيصال العينات الطبية ومستلزمات المستشفى  •  ' + meta.time, numToDm(start) + '  ←  ' + numToDm(start + 27)) + 30;
-            sSection(x, M, W, y, tH, meta.ar + '  •  ' + meta.time, 'يتجدد تلقائياً بنفس دورة التوزيع');
-            const xr = W - M; let yy = y + hdH; x.fillStyle = '#f1f5f9'; x.fillRect(M + 1, yy, W - 2 * M - 2, thH);
-            sText(x, 'الأسبوع', xr - colW / 2, yy + thH / 2, 18, '#334155', true, 'center');
-            for (let i = 0; i < 7; i++) sText(x, daysAr[i], xr - colW - cellW * i - cellW / 2, yy + thH / 2, 18, '#1e293b', true, 'center');
-            yy += thH;
-            for (let w = 0; w < 4; w++) {
-                x.fillStyle = '#e2e8f0'; x.fillRect(M + 1, yy, W - 2 * M - 2, 1);
-                x.fillStyle = w === 0 ? '#ecfeff' : '#f8fafc'; x.fillRect(xr - colW, yy + 1, colW - 1, cellH - 1);
-                sText(x, 'الأسبوع ' + (w + 1), xr - colW / 2, yy + cellH / 2 - 16, 18, '#0f172a', true, 'center');
-                sText(x, numToDm(start + w * 7) + ' ← ' + numToDm(start + w * 7 + 6), xr - colW / 2, yy + cellH / 2 + 12, 13.5, '#64748b', true, 'center');
-                if (w === 0) sChip(x, 'الحالي', xr - colW / 2, yy + cellH / 2 + 38, 12, '#0e7490', '#ffffff');
-                for (let i = 0; i < 7; i++) {
-                    const n = start + w * 7 + i; const cx = xr - colW - cellW * i - cellW / 2; const base = assigneeFor(key, n); const lv = base ? leaveFor(base, n) : null;
-                    const shown = lv ? (lv.sub || '') : base; const isT = n === t0;
-                    if (isT) { x.fillStyle = 'rgba(251,191,36,.18)'; x.fillRect(cx - cellW / 2 + 1, yy + 1, cellW - 2, cellH - 1); x.strokeStyle = '#f59e0b'; x.lineWidth = 3; x.strokeRect(cx - cellW / 2 + 3, yy + 3, cellW - 6, cellH - 6); }
-                    else if (lv) { x.fillStyle = 'rgba(244,63,94,.05)'; x.fillRect(cx - cellW / 2 + 1, yy + 1, cellW - 2, cellH - 1); }
-                    const dt = isT ? numToDm(n) + ' • اليوم' : numToDm(n);
-                    sFont(x, 14, true); const dw2 = x.measureText(dt).width + 22; sRound(x, cx - dw2 / 2, yy + 11, dw2, 26, 13, isT ? '#fbbf24' : '#e0f2fe'); sText(x, dt, cx, yy + 25, 14, isT ? '#78350f' : '#075985', true, 'center');
-                    if (lv) {
-                        const fs = sFit(x, base, cellW - 18, 15, true); sText(x, base, cx, yy + 54, fs, '#be123c', true, 'center'); sFont(x, fs, true); const tw = Math.min(x.measureText(base).width, cellW - 18); x.fillStyle = '#be123c'; x.fillRect(cx - tw / 2, yy + 54, tw, 2);
-                        sText(x, '🏖️ إجازة', cx, yy + 77, 14, '#be123c', true, 'center');
-                        sText(x, shown ? '🔁 ' + shown : 'يتوزع على البقية', cx, yy + 105, sFit(x, shown ? '🔁 ' + shown : 'يتوزع على البقية', cellW - 18, 17, true), shown ? '#4338ca' : '#b45309', true, 'center');
-                    } else {
-                        sText(x, shown || '—', cx, yy + 66, sFit(x, shown || '—', cellW - 18, 20, true), '#0f172a', true, 'center');
-                        const ph = phones[shown] || ''; if (ph) sText(x, '📞 ' + (vis ? '05••••••••' : ph), cx, yy + 100, 15, '#475569', true, 'center');
+            let y = sHeader(x, W, 'جدول إسناد المهمات — جميع الورديات', 'المناوب المكلف بإيصال العينات الطبية ومستلزمات المستشفى  •  يتجدد تلقائياً بنفس دورة التوزيع', numToDm(start) + '  ←  ' + numToDm(start + 27)) + 30;
+            const icons = { morning: '☀️', evening: '🌇', night: '🌙' };
+            keys.forEach(key => {
+                const meta = SHIFT_META[key];
+                sSection(x, M, W, y, tH, icons[key] + '  ' + meta.ar + '  •  ' + meta.time, null);
+                const xr = W - M; let yy = y + hdH; x.fillStyle = '#f1f5f9'; x.fillRect(M + 1, yy, W - 2 * M - 2, thH);
+                sText(x, 'الأسبوع', xr - colW / 2, yy + thH / 2, 17, '#334155', true, 'center');
+                for (let i = 0; i < 7; i++) sText(x, daysAr[i], xr - colW - cellW * i - cellW / 2, yy + thH / 2, 17, '#1e293b', true, 'center');
+                yy += thH;
+                for (let w = 0; w < 4; w++) {
+                    x.fillStyle = '#e2e8f0'; x.fillRect(M + 1, yy, W - 2 * M - 2, 1);
+                    x.fillStyle = w === 0 ? '#ecfeff' : '#f8fafc'; x.fillRect(xr - colW, yy + 1, colW - 1, cellH - 1);
+                    sText(x, 'الأسبوع ' + (w + 1), xr - colW / 2, yy + cellH / 2 - 16, 17, '#0f172a', true, 'center');
+                    sText(x, numToDm(start + w * 7) + ' ← ' + numToDm(start + w * 7 + 6), xr - colW / 2, yy + cellH / 2 + 10, 13, '#64748b', true, 'center');
+                    if (w === 0) sChip(x, 'الحالي', xr - colW / 2, yy + cellH / 2 + 34, 12, '#0e7490', '#ffffff');
+                    for (let i = 0; i < 7; i++) {
+                        const n = start + w * 7 + i; const cx = xr - colW - cellW * i - cellW / 2; const base = assigneeFor(key, n); const lv = base ? leaveFor(base, n) : null;
+                        const shown = lv ? (lv.sub || '') : base; const isT = n === t0;
+                        if (isT) { x.fillStyle = 'rgba(251,191,36,.18)'; x.fillRect(cx - cellW / 2 + 1, yy + 1, cellW - 2, cellH - 1); x.strokeStyle = '#f59e0b'; x.lineWidth = 3; x.strokeRect(cx - cellW / 2 + 3, yy + 3, cellW - 6, cellH - 6); }
+                        else if (lv) { x.fillStyle = 'rgba(244,63,94,.05)'; x.fillRect(cx - cellW / 2 + 1, yy + 1, cellW - 2, cellH - 1); }
+                        const dt = isT ? numToDm(n) + ' • اليوم' : numToDm(n);
+                        sFont(x, 13.5, true); const dw2 = x.measureText(dt).width + 22; sRound(x, cx - dw2 / 2, yy + 10, dw2, 24, 12, isT ? '#fbbf24' : '#e0f2fe'); sText(x, dt, cx, yy + 23, 13.5, isT ? '#78350f' : '#075985', true, 'center');
+                        if (lv) {
+                            const fs = sFit(x, base, cellW - 18, 14, true); sText(x, base, cx, yy + 49, fs, '#be123c', true, 'center'); sFont(x, fs, true); const tw = Math.min(x.measureText(base).width, cellW - 18); x.fillStyle = '#be123c'; x.fillRect(cx - tw / 2, yy + 49, tw, 2);
+                            sText(x, '🏖️ إجازة', cx, yy + 71, 13, '#be123c', true, 'center');
+                            sText(x, shown ? '🔁 ' + shown : 'يتوزع على البقية', cx, yy + 97, sFit(x, shown ? '🔁 ' + shown : 'يتوزع على البقية', cellW - 18, 16, true), shown ? '#4338ca' : '#b45309', true, 'center');
+                        } else {
+                            sText(x, shown || '—', cx, yy + 60, sFit(x, shown || '—', cellW - 18, 19, true), '#0f172a', true, 'center');
+                            const ph = phones[shown] || ''; if (ph) sText(x, '📞 ' + (vis ? '05••••••••' : ph), cx, yy + 92, 14, '#475569', true, 'center');
+                        }
                     }
+                    yy += cellH;
                 }
-                yy += cellH;
-            }
-            x.strokeStyle = '#e2e8f0'; x.lineWidth = 1; for (let i = 0; i <= 7; i++) { const lx = xr - colW - cellW * i; if (i === 7) break; x.beginPath(); x.moveTo(lx, y + hdH); x.lineTo(lx, y + tH - 1); x.stroke(); }
-            y += tH + 28; y = sLeaveBlock(x, W, M, y) + 30;
+                x.strokeStyle = '#e2e8f0'; x.lineWidth = 1; for (let i = 0; i < 7; i++) { const lx = xr - colW - cellW * i; x.beginPath(); x.moveTo(lx, y + hdH); x.lineTo(lx, y + tH - 1); x.stroke(); }
+                y += tH + 28;
+            });
+            y = sLeaveBlock(x, W, M, y) + 30;
             sFooter(x, W, H); return c;
         }
         function shareScheduleImage() {
@@ -5105,7 +5110,7 @@
                 const roster = activeSchedView === 'roster';
                 const c = roster ? buildRosterImage() : buildAssignImage();
                 const url = c.toDataURL('image/jpeg', 0.92);
-                const d = new Date(); const fname = (roster ? 'جدول_الموظفين_' : 'جدول_إسناد_المهمات_') + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + '.jpg';
+                const d = new Date(); const fname = (roster ? 'جدول_الموظفين_' : 'جدول_إسناد_المهمات_جميع_الورديات_') + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + '.jpg';
                 const bin = atob(url.split(',')[1]); const arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
                 const file = new File([arr], fname, { type: 'image/jpeg' });
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
