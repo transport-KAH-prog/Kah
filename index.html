@@ -4896,8 +4896,41 @@
             const sb = document.getElementById('schedShiftBtns'); if (sb) sb.style.display = v === 'assign' ? '' : 'none';
             renderSchedulesView();
         }
+        let rosterWeek = 0;
+        // ===== قالب «الموظفون في إجازة» =====
+        function shiftOfName(n) { try { const R = getRoster(); for (const k of ['morning', 'evening', 'night']) { if ((R.shifts[k] || []).some(p => samePerson(p.n, n))) return k; } for (const k of ['morning', 'evening', 'night']) { if (((scheduleConfig.shifts[k] || {}).staff || []).some(p => samePerson(p.n, n))) return k; } } catch (e) {} return ''; }
+        function leavePanelHtml() {
+            const ar = currentLang === 'ar'; const t0 = todayNum(); const dir = isDirectorSession();
+            const cur = scheduleLeaves.filter(l => dayNum(l.from) <= t0 && t0 <= dayNum(l.to)).sort((a, b) => dayNum(a.to) - dayNum(b.to));
+            const up = scheduleLeaves.filter(l => dayNum(l.from) > t0 && dayNum(l.from) <= t0 + 45).sort((a, b) => dayNum(a.from) - dayNum(b.from));
+            const dw = n => ar ? (n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? n + ' أيام' : n + ' يوماً') : n + (n === 1 ? ' day' : ' days');
+            const shName = k => k ? (ar ? { morning: 'الصباحية', evening: 'المسائية', night: 'الليلية' }[k] : { morning: 'Morning', evening: 'Evening', night: 'Night' }[k]) : '';
+            const row = (l, now) => {
+                const total = dayNum(l.to) - dayNum(l.from) + 1; const sk = shiftOfName(l.name);
+                const badge = now ? `<span class="shrink-0 text-[10.5px] font-black px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">${ar ? 'متبقي ' : ''}${dw(dayNum(l.to) - t0 + 1)}${ar ? '' : ' left'}</span>` : `<span class="shrink-0 text-[10.5px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">${ar ? 'تبدأ بعد ' : 'Starts in '}${dw(dayNum(l.from) - t0)}</span>`;
+                const prog = now ? Math.round(((t0 - dayNum(l.from) + 1) / total) * 100) : 0;
+                return `<div class="rounded-2xl border ${now ? 'border-rose-200 bg-white' : 'border-amber-200 bg-white'} p-3 shadow-sm">
+                    <div class="flex items-start gap-2.5">
+                        <div class="shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-lg ${now ? 'bg-rose-50' : 'bg-amber-50'}">🏖️</div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2"><span class="font-black text-[13px] text-slate-900 truncate">${escHtml(l.name)}</span>${badge}</div>
+                            <div class="text-[11px] font-bold text-slate-500 mt-0.5">${sk ? (ar ? 'الوردية ' : '') + shName(sk) + (ar ? '' : ' shift') : ''}${sk && dir ? ' • ' : ''}${dir ? escHtml(leaveLabel(l.type)) : ''}</div>
+                            <div class="flex items-center gap-1.5 mt-1.5 text-[11.5px] font-black text-slate-700" dir="ltr"><span>${dmy(dayNum(l.from))}</span><span class="text-slate-400">→</span><span>${dmy(dayNum(l.to))}</span><span class="text-slate-400 font-bold" dir="rtl">(${dw(total)})</span></div>
+                            ${now ? `<div class="h-1.5 rounded-full bg-rose-100 mt-2 overflow-hidden"><div class="h-full bg-rose-500 rounded-full" style="width:${prog}%"></div></div>` : ''}
+                            <div class="text-[11px] font-black mt-1.5 ${l.sub ? 'text-indigo-700' : 'text-slate-500'}">${l.sub ? (ar ? '🔁 البديل: ' : '🔁 Substitute: ') + escHtml(l.sub) : (ar ? '👥 يتوزع العمل على البقية' : '👥 Shared by the rest')}</div>
+                        </div>
+                    </div></div>`;
+            };
+            const sec = (title, arr, now) => arr.length ? `<div class="space-y-2"><div class="flex items-center gap-2 text-[11.5px] font-black ${now ? 'text-rose-700' : 'text-amber-800'}"><span class="w-2 h-2 rounded-full ${now ? 'bg-rose-500' : 'bg-amber-500'}"></span>${title} (${arr.length})</div>${arr.map(l => row(l, now)).join('')}</div>` : '';
+            const body = sec(ar ? 'في إجازة حالياً' : 'On leave now', cur, true) + sec(ar ? 'إجازات قادمة (خلال 45 يوماً)' : 'Upcoming (next 45 days)', up, false);
+            return `<div class="premium-card rounded-3xl overflow-hidden">
+                <div class="luxury-Command-card text-white px-4 py-3 flex items-center justify-between gap-2"><span class="font-black text-sm">🏖️ ${ar ? 'الموظفون في إجازة' : 'Staff on leave'}</span><span class="text-[11px] bg-rose-500/25 border border-rose-300/40 px-2 py-0.5 rounded-full font-black">${ar ? 'اليوم: ' : 'Today: '}${cur.length}</span></div>
+                <div class="p-3 space-y-3 bg-slate-50/70">${body || `<div class="text-center py-4"><div class="text-2xl">✅</div><div class="text-[12px] font-black text-slate-500 mt-1">${ar ? 'لا يوجد موظفون في إجازة حالياً أو قريباً' : 'No current or upcoming leaves'}</div></div>`}</div></div>`;
+        }
+        function rosterGoWeek(d) { rosterWeek = Math.max(0, Math.min(8, rosterWeek + d)); renderSchedulesView(); }
         function renderRosterView(container) {
             const ar = currentLang === 'ar'; const R = getRoster(); const t0 = todayNum(); const wdToday = new Date(t0 * 864e5).getUTCDay();
+            const ws = t0 - wdToday + rosterWeek * 7; const hl = rosterWeek === 0 ? wdToday : -1;
             const daysAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], daysEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
             const dir = isDirectorSession();
             const tbl = key => {
@@ -4905,13 +4938,14 @@
                 const onNow = list.filter(p => !(p.off || []).includes(wdToday) && !leaveFor(p.n, t0)).length;
                 return `<div class="premium-card rounded-3xl overflow-hidden">
                     <div class="luxury-Command-card text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2"><span class="font-black text-sm">${ar ? meta.ar : meta.en} • ${meta.time}</span><span class="text-[11px] bg-emerald-500/25 border border-emerald-300/40 px-2 py-0.5 rounded-full font-black">${ar ? 'على رأس العمل اليوم: ' : 'On duty today: '}${onNow} / ${list.length}</span></div>
-                    <div class="overflow-x-auto"><table class="w-full text-[11.5px] text-center border-collapse"><thead class="bg-slate-100 font-black text-slate-700"><tr><th class="py-2 px-2 border border-slate-200">${ar ? 'م' : '#'}</th><th class="py-2 px-2 border border-slate-200 text-right">${ar ? 'الاسم' : 'Name'}</th>${(ar ? daysAr : daysEn).map((d, i) => `<th class="py-2 px-1 border border-slate-200 ${i === wdToday ? 'bg-amber-200 text-amber-950' : ''}">${d}</th>`).join('')}</tr></thead><tbody>
-                    ${list.map((p, idx) => { const lv = leaveFor(p.n, t0); const nx = lv ? null : nextLeaveFor(p.n, t0, 30); return `<tr class="${lv ? 'bg-rose-50/60' : ''}"><td class="py-2 px-2 border border-slate-200 font-black">${idx + 1}</td><td class="py-2 px-2 border border-slate-200 text-right font-black whitespace-nowrap">${escHtml(p.n)}${lv ? `<div class="text-[10px] text-rose-700">🏖️ ${ar ? 'في إجازة' : 'On leave'}${dir ? ' (' + escHtml(leaveLabel(lv.type)) + ')' : ''} ${ar ? 'حتى' : 'until'} ${numToDm(dayNum(lv.to))}</div>` : nx ? `<div class="text-[10px] text-amber-700">🏖️ ${ar ? 'إجازة قادمة' : 'Upcoming leave'} ${numToDm(dayNum(nx.from))} → ${numToDm(dayNum(nx.to))}</div>` : ''}</td>${[0, 1, 2, 3, 4, 5, 6].map(i => { const off = (p.off || []).includes(i); const dl = leaveFor(p.n, t0 - wdToday + i); const ic = dl ? ['🏖️', 'bg-rose-50', ar ? 'إجازة' : 'Leave'] : off ? ['🌴', 'bg-amber-50', ar ? 'راحة' : 'Off'] : ['💼', '', ar ? 'عمل' : 'Work']; return `<td title="${ic[2]}" class="py-1.5 px-1 border border-slate-200 text-[16px] leading-5 ${i === wdToday ? 'ring-2 ring-inset ring-amber-400' : ''} ${ic[1]}">${ic[0]}</td>`; }).join('')}</tr>`; }).join('') || `<tr><td colspan="9" class="py-3 text-slate-400 font-bold">${ar ? 'لا يوجد موظفون' : 'No staff'}</td></tr>`}
+                    <div class="overflow-x-auto"><table class="w-full text-[11.5px] text-center border-collapse"><thead class="bg-slate-100 font-black text-slate-700"><tr><th class="py-2 px-2 border border-slate-200">${ar ? 'م' : '#'}</th><th class="py-2 px-2 border border-slate-200 text-right">${ar ? 'الاسم' : 'Name'}</th>${(ar ? daysAr : daysEn).map((d, i) => `<th class="py-1.5 px-1 border border-slate-200 ${i === hl ? 'bg-amber-200 text-amber-950' : ''}">${d}<div class="text-[9.5px] font-bold text-slate-500">${numToDm(ws + i)}</div></th>`).join('')}</tr></thead><tbody>
+                    ${list.map((p, idx) => { const lv = leaveFor(p.n, t0) || [0, 1, 2, 3, 4, 5, 6].map(i => leaveFor(p.n, ws + i)).find(Boolean); const nx = lv ? null : nextLeaveFor(p.n, Math.max(t0, ws), 45); return `<tr class="${lv ? 'bg-rose-50/60' : ''}"><td class="py-2 px-2 border border-slate-200 font-black">${idx + 1}</td><td class="py-2 px-2 border border-slate-200 text-right font-black whitespace-nowrap">${escHtml(p.n)}${lv ? `<div class="text-[10px] text-rose-700">🏖️ ${ar ? 'إجازة' : 'Leave'}${dir ? ' (' + escHtml(leaveLabel(lv.type)) + ')' : ''} <span dir="ltr">${numToDm(dayNum(lv.from))} → ${numToDm(dayNum(lv.to))}</span></div>` : nx ? `<div class="text-[10px] text-amber-700">🏖️ ${ar ? 'إجازة قادمة' : 'Upcoming leave'} <span dir="ltr">${numToDm(dayNum(nx.from))} → ${numToDm(dayNum(nx.to))}</span></div>` : ''}</td>${[0, 1, 2, 3, 4, 5, 6].map(i => { const off = (p.off || []).includes(i); const dl = leaveFor(p.n, ws + i); const ic = dl ? ['🏖️', 'bg-rose-50', ar ? 'إجازة' : 'Leave'] : off ? ['🌴', 'bg-amber-50', ar ? 'راحة' : 'Off'] : ['💼', '', ar ? 'عمل' : 'Work']; return `<td title="${ic[2]}" class="py-1.5 px-1 border border-slate-200 text-[16px] leading-5 ${i === hl ? 'ring-2 ring-inset ring-amber-400' : ''} ${ic[1]}">${ic[0]}</td>`; }).join('')}</tr>`; }).join('') || `<tr><td colspan="9" class="py-3 text-slate-400 font-bold">${ar ? 'لا يوجد موظفون' : 'No staff'}</td></tr>`}
                     </tbody></table></div></div>`;
             };
             container.innerHTML = `<div class="premium-card rounded-3xl p-4 text-center space-y-1"><div class="font-black text-sm sm:text-base">${escHtml(toGregText(R.title || ''))}</div><div class="text-xs text-slate-500 font-bold">${escHtml(ar ? toGregText(R.period || '') : toGregText(R.period || '').replace(/^\s*من\s*/, 'From ').replace(/\s*إلى\s*/, ' to ').replace(/(\d{4})م/g, '$1'))}</div></div>
+                <div class="flex items-center justify-between gap-2 bg-white/80 border border-slate-200 rounded-2xl px-2 py-2"><button type="button" onclick="rosterGoWeek(-1)" ${rosterWeek === 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-black text-xs cursor-pointer disabled:opacity-30">${ar ? '→ السابق' : '← Prev'}</button><div class="text-center"><div class="font-black text-[12.5px] text-slate-800">${rosterWeek === 0 ? (ar ? 'الأسبوع الحالي' : 'This week') : rosterWeek === 1 ? (ar ? 'الأسبوع القادم' : 'Next week') : (ar ? 'بعد ' + rosterWeek + ' أسابيع' : 'In ' + rosterWeek + ' weeks')}</div><div class="text-[11px] font-bold text-slate-500" dir="ltr">${numToDm(ws)} — ${numToDm(ws + 6)}</div></div><button type="button" onclick="rosterGoWeek(1)" ${rosterWeek >= 8 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-slate-900 text-white font-black text-xs cursor-pointer disabled:opacity-30">${ar ? 'التالي ←' : 'Next →'}</button></div>
                 <div class="flex flex-wrap justify-center gap-4 text-[12px] font-black text-slate-700 bg-white/70 border border-slate-200 rounded-2xl px-4 py-2"><span>💼 ${ar ? 'يوم عمل' : 'Work day'}</span><span>🌴 ${ar ? 'يوم راحة' : 'Day off'}</span><span>🏖️ ${ar ? 'إجازة' : 'On leave'}</span></div>
-                ${tbl('morning')}${tbl('evening')}${tbl('night')}
+                <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-4 items-start"><div class="space-y-4 min-w-0">${tbl('morning')}${tbl('evening')}${tbl('night')}</div><div class="order-first lg:order-last lg:sticky lg:top-32">${leavePanelHtml()}</div></div>
                 <div class="p-4 rounded-2xl bg-amber-50/90 border border-amber-300 text-xs font-bold text-amber-950 leading-7"><div class="font-black mb-1">${ar ? 'ملاحظات:' : 'Notes:'}</div>${(R.notes || []).map(x => '• ' + escHtml(x)).join('<br>')}<div class="mt-2 text-left">${escHtml(R.signedBy || '')}</div></div>`;
         }
 
@@ -5045,7 +5079,7 @@
                 const lv = leaveFor(s.n, t0);
                 return { n: s.n + (lv ? (ar ? ' — في إجازة' : ' — on leave') + (dir ? ' (' + leaveLabel(lv.type) + ')' : '') : ''), p: s.p || '' };
             });
-            container.innerHTML = buildFullPdfScheduleHtml(
+            container.innerHTML = `<div class="mb-4">${leavePanelHtml()}</div>` + buildFullPdfScheduleHtml(
                 (ar ? meta.ar : meta.en) + ' • ' + meta.time,
                 ar ? 'جدول المناوبين المكلفين بإيصال العينات الطبية ومستلزمات المستشفى — يتجدد تلقائياً بنفس دورة التوزيع' : 'On-duty staff for medical samples & hospital supplies — renews automatically on the same rotation',
                 weeks, staffSummary,
