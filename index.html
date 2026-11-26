@@ -762,6 +762,7 @@
                     <button type="button" id="schedViewBtn-roster" onclick="switchSchedView('roster')" class="flex-1 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-black cursor-pointer transition bg-slate-900 text-white shadow"><i class="fa-solid fa-users"></i> جدول الموظفين بالقسم</button>
                     <button type="button" id="schedViewBtn-assign" onclick="switchSchedView('assign')" class="flex-1 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-black cursor-pointer transition bg-slate-100 text-slate-700"><i class="fa-solid fa-clipboard-list"></i> جدول إسناد المهمات</button>
                 </div>
+                <button type="button" id="schedShareBtn" onclick="shareScheduleImage()" class="w-full flex justify-center items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow cursor-pointer"><i class="fa-brands fa-whatsapp text-base"></i><span id="uiSchedShareTxt">تحميل الجدول كصورة / مشاركة في واتساب</span></button>
                 <div id="schedShiftBtns" class="flex flex-wrap items-center gap-2" style="display:none">
                     <button type="button" onclick="switchScheduleShift('morning')" id="shiftTab-morning" class="px-4 py-2 rounded-xl text-xs font-black transition bg-cyan-600 text-white shadow cursor-pointer">☀️ الوردية الأولى (الصباح)</button>
                     <button type="button" onclick="switchScheduleShift('evening')" id="shiftTab-evening" class="px-4 py-2 rounded-xl text-xs font-black transition bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">🌇 الوردية الثانية (المساء)</button>
@@ -1844,16 +1845,16 @@
 
         // أرقام السائقين لا تُخزَّن في الصفحة: تُجلب من Firestore (driver_private) بعد الدخول فقط، ولا تُجلب للزائر (8090)
         let driversRoster = [
-            { id: 'd1', name: 'خالد الزهراني', enName: 'Khaled Al-Zahrani', shift: 'الصباح (08:00 - 16:00)', available: true, vehicleLine: 'سطر 1: هونداي فان (ح ق س 4949)', photo: '' },
-            { id: 'd2', name: 'محمد المشعلي', enName: 'Mohammed Al-Mashali', shift: 'الصباح (08:00 - 16:00)', available: true, vehicleLine: 'سطر 3: فورد اكسبدشين (ب ي ق 5319)', photo: '' },
-            { id: 'd3', name: 'عبد العزيز المالكي', enName: 'Abdulaziz Al-Malki', shift: 'الصباح (08:00 - 16:00)', available: true, vehicleLine: 'سطر 6: جيب هونداي (د ط ط 1282)', photo: '' },
-            { id: 'd4', name: 'علي القرشي', enName: 'Ali Al-Qurashi', shift: 'الصباح (08:00 - 16:00)', available: true, vehicleLine: 'سطر 4: شفرلايت كروز (ح ب ل 4759)', photo: '' },
-            { id: 'd5', name: 'سعد الغامدي', enName: 'Saad Al-Ghamdi', shift: 'المساء (16:00 - 00:00)', available: true, vehicleLine: 'سطر 15: بكب ثلاجه ايسوزو (ا ي ق 7690)', photo: '' },
-            { id: 'd6', name: 'عبد العزيز العامري', enName: 'Abdulaziz Al-Amri', shift: 'المساء (16:00 - 00:00)', available: true, vehicleLine: 'سطر 16: بكب ثلاجه ايسوزو (ا ي ق 7689)', photo: '' },
-            { id: 'd7', name: 'عايض القرني', enName: 'Ayedh Al-Qarni', shift: 'المساء (16:00 - 00:00)', available: true, vehicleLine: 'سطر 9: اكس بلور فورد (ا هـ ن 8187)', photo: '' },
-            { id: 'd8', name: 'فهد القرشي', enName: 'Fahad Al-Qurashi', shift: 'الليلية (00:00 - 08:00)', available: true, vehicleLine: 'سطر 2: مازدا اكس (أ ع س 3356)', photo: '' },
-            { id: 'd9', name: 'ياسين البارقي', enName: 'Yassin Al-Bariqi', shift: 'الليلية (00:00 - 08:00)', available: true, vehicleLine: 'سطر 5: ونيت غماره ميستوبيشي (أ ن ل 3097)', photo: '' },
-            { id: 'd10', name: 'حسن حداد', enName: 'Hassan Haddad', shift: 'الليلية (00:00 - 08:00)', available: true, vehicleLine: 'سطر 8: جيب دايهاتسو (أ و و 1696)', photo: '' }
+            { id: 'd1', name: 'خالد الزهراني', enName: 'Khaled Al-Zahrani', shift: 'الصباح (07:30 - 15:30)', available: true, vehicleLine: 'سطر 1: هونداي فان (ح ق س 4949)', photo: '' },
+            { id: 'd2', name: 'محمد المشعلي', enName: 'Mohammed Al-Mashali', shift: 'الصباح (07:30 - 15:30)', available: true, vehicleLine: 'سطر 3: فورد اكسبدشين (ب ي ق 5319)', photo: '' },
+            { id: 'd3', name: 'عبد العزيز المالكي', enName: 'Abdulaziz Al-Malki', shift: 'الصباح (07:30 - 15:30)', available: true, vehicleLine: 'سطر 6: جيب هونداي (د ط ط 1282)', photo: '' },
+            { id: 'd4', name: 'علي القرشي', enName: 'Ali Al-Qurashi', shift: 'الصباح (07:30 - 15:30)', available: true, vehicleLine: 'سطر 4: شفرلايت كروز (ح ب ل 4759)', photo: '' },
+            { id: 'd5', name: 'سعد الغامدي', enName: 'Saad Al-Ghamdi', shift: 'المساء (15:30 - 23:30)', available: true, vehicleLine: 'سطر 15: بكب ثلاجه ايسوزو (ا ي ق 7690)', photo: '' },
+            { id: 'd6', name: 'عبد العزيز العامري', enName: 'Abdulaziz Al-Amri', shift: 'المساء (15:30 - 23:30)', available: true, vehicleLine: 'سطر 16: بكب ثلاجه ايسوزو (ا ي ق 7689)', photo: '' },
+            { id: 'd7', name: 'عايض القرني', enName: 'Ayedh Al-Qarni', shift: 'المساء (15:30 - 23:30)', available: true, vehicleLine: 'سطر 9: اكس بلور فورد (ا هـ ن 8187)', photo: '' },
+            { id: 'd8', name: 'فهد القرشي', enName: 'Fahad Al-Qurashi', shift: 'الليلية (23:30 - 07:30)', available: true, vehicleLine: 'سطر 2: مازدا اكس (أ ع س 3356)', photo: '' },
+            { id: 'd9', name: 'ياسين البارقي', enName: 'Yassin Al-Bariqi', shift: 'الليلية (23:30 - 07:30)', available: true, vehicleLine: 'سطر 5: ونيت غماره ميستوبيشي (أ ن ل 3097)', photo: '' },
+            { id: 'd10', name: 'حسن حداد', enName: 'Hassan Haddad', shift: 'الليلية (23:30 - 07:30)', available: true, vehicleLine: 'سطر 8: جيب دايهاتسو (أ و و 1696)', photo: '' }
         ];
 
         let driverPhones = {};
@@ -3872,7 +3873,7 @@
             "بكب / ثلاجة": "Pickup / refrigerated",
             "مع سائق من الإدارة": "With a department driver",
             "بدون سائق (يستلمها موظف الجهة)": "Without driver (unit employee drives)",
-            'حظر': 'Block', 'الأرشيف': 'Archive', 'طلبات السنوات السابقة تُنقل إليه تلقائياً': "Previous years' orders move here automatically", 'تُنقل طلبات كل سنة ميلادية إليه تلقائياً بعد نهايتها، وتبدأ التقارير السنة الجديدة من الصفر': 'Each calendar year’s orders move here automatically after it ends; reports start the new year from zero', 'بوابة إسناد المهمات': 'Task Assignment Portal', 'لتقديم طلبات إسناد مهمة وللسائق المسندة إليه': 'To submit task assignment requests, and for the assigned driver', 'طالب خدمة / مدير مناوب (بوابة الطلبات)': 'Requester / duty manager (Requests portal)', 'أدخل رقم المستخدم والرمز السري للبدء': 'Enter your user number and PIN to start', 'السياسة العامة المعتمدة لقسم الحركة والمواصلات، والهيكل التنظيمي، وكيف تطبّقها المنصة.': 'The approved general policy of the Transport & Mobility Section, its org structure, and how the platform applies it.', 'عرض السياسات': 'View policy', 'جدول الموظفين بالقسم': 'Section staff roster', 'جدول إسناد المهمات': 'Task assignment schedule', 'جدول الموظفين بالقسم (أيام العمل والراحة) وجدول إسناد المهمات (المناوب المكلف بإيصال العينات والمستلزمات)': 'Section staff roster (work/off days) and task assignment schedule (on-duty staff for samples & supplies)', 'السياسات والهيكل التنظيمي': 'Policy & org structure', 'السياسات العامة والهيكل التنظيمي': 'General policy & org structure', 'قسم الحركة والمواصلات — AD/Transportation/001': 'Transport & Mobility Section — AD/Transportation/001', 'سياسة القسم المعتمدة وهيكله': 'Approved section policy & structure', 'الجهة والتقرير الفني': 'Unit & technical report', 'بيانات المركبة': 'Vehicle data', 'مراسلات خارجية رسمية': 'Official external correspondence', 'نقل فنيي عينات الدم': 'Blood-sample technicians transport', 'مواصلات للمطار (ساكنو سكن المستشفى)': 'Airport transport (hospital housing residents)', 'رحلة / برنامج لمنسوبي المستشفى': 'Staff trip / program', 'رقم أمر المهمة (إن وُجد)': 'Mission order number (if any)', 'الحركة والمواصلات': 'Transport & Mobility', 'مركز الفضيلة': 'Al-Fadeela Center', 'الأمن': 'Security', 'نبذة المنصة • السياسات • الأيقونة • المشاركة': 'About • Policy • Icon • Share', 'إدارة الجداول والإجازات': 'Manage schedules & leaves', 'للمدير ومساعده — تظهر التعديلات لجميع المستخدمين': 'Director & Assistant only — changes apply to everyone', 'جداول المناوبات المعتمدة — تتجدد تلقائياً': 'Approved duty schedules — auto-renewing', 'إصدار أرقام ورموز جديدة لجميع الحسابات': 'Issue new numbers & PINs for all accounts', 'نسخ الكل': 'Copy all', 'تنزيل البطاقات للطباعة': 'Download printable cards', 'رقم ورمز جديد': 'New number & PIN', 'نسخ البيانات': 'Copy details', 'رفع الحظر': 'Unblock', 'إيقاف مؤقت': 'Suspend', 'إلغاء الإيقاف': 'End suspension', 'حذف نهائي': 'Delete permanently',
+            'حظر': 'Block', 'الأرشيف': 'Archive', 'طلبات السنوات السابقة تُنقل إليه تلقائياً': "Previous years' orders move here automatically", 'تُنقل طلبات كل سنة ميلادية إليه تلقائياً بعد نهايتها، وتبدأ التقارير السنة الجديدة من الصفر': 'Each calendar year’s orders move here automatically after it ends; reports start the new year from zero', 'بوابة إسناد المهمات': 'Task Assignment Portal', 'لتقديم طلبات إسناد مهمة وللسائق المسندة إليه': 'To submit task assignment requests, and for the assigned driver', 'طالب خدمة / مدير مناوب (بوابة الطلبات)': 'Requester / duty manager (Requests portal)', 'أدخل رقم المستخدم والرمز السري للبدء': 'Enter your user number and PIN to start', 'السياسة العامة المعتمدة لقسم الحركة والمواصلات، والهيكل التنظيمي، وكيف تطبّقها المنصة.': 'The approved general policy of the Transport & Mobility Section, its org structure, and how the platform applies it.', 'عرض السياسات': 'View policy', 'جدول الموظفين بالقسم': 'Section staff roster', 'جدول إسناد المهمات': 'Task assignment schedule', 'تحميل الجدول كصورة / مشاركة في واتساب': 'Download schedule image / share on WhatsApp', 'جدول الموظفين بالقسم (أيام العمل والراحة) وجدول إسناد المهمات (المناوب المكلف بإيصال العينات والمستلزمات)': 'Section staff roster (work/off days) and task assignment schedule (on-duty staff for samples & supplies)', 'السياسات والهيكل التنظيمي': 'Policy & org structure', 'السياسات العامة والهيكل التنظيمي': 'General policy & org structure', 'قسم الحركة والمواصلات — AD/Transportation/001': 'Transport & Mobility Section — AD/Transportation/001', 'سياسة القسم المعتمدة وهيكله': 'Approved section policy & structure', 'الجهة والتقرير الفني': 'Unit & technical report', 'بيانات المركبة': 'Vehicle data', 'مراسلات خارجية رسمية': 'Official external correspondence', 'نقل فنيي عينات الدم': 'Blood-sample technicians transport', 'مواصلات للمطار (ساكنو سكن المستشفى)': 'Airport transport (hospital housing residents)', 'رحلة / برنامج لمنسوبي المستشفى': 'Staff trip / program', 'رقم أمر المهمة (إن وُجد)': 'Mission order number (if any)', 'الحركة والمواصلات': 'Transport & Mobility', 'مركز الفضيلة': 'Al-Fadeela Center', 'الأمن': 'Security', 'نبذة المنصة • السياسات • الأيقونة • المشاركة': 'About • Policy • Icon • Share', 'إدارة الجداول والإجازات': 'Manage schedules & leaves', 'للمدير ومساعده — تظهر التعديلات لجميع المستخدمين': 'Director & Assistant only — changes apply to everyone', 'جداول المناوبات المعتمدة — تتجدد تلقائياً': 'Approved duty schedules — auto-renewing', 'إصدار أرقام ورموز جديدة لجميع الحسابات': 'Issue new numbers & PINs for all accounts', 'نسخ الكل': 'Copy all', 'تنزيل البطاقات للطباعة': 'Download printable cards', 'رقم ورمز جديد': 'New number & PIN', 'نسخ البيانات': 'Copy details', 'رفع الحظر': 'Unblock', 'إيقاف مؤقت': 'Suspend', 'إلغاء الإيقاف': 'End suspension', 'حذف نهائي': 'Delete permanently',
             'حساب إدارة — محمي': 'Management account — protected', 'نشط': 'Active', 'محظور': 'Blocked', 'مدة الإيقاف:': 'Suspension period:',
             'يوم': 'Day', '3 أيام': '3 days', 'أسبوع': 'Week', 'إلغاء': 'Cancel',
             'لا يوجد مستخدمون.': 'No users.', 'جارٍ التحميل…': 'Loading…',
@@ -3954,9 +3955,9 @@
             'الأحد Sun': 'Sun', 'الاثنين Mon': 'Mon', 'الثلاثاء Tue': 'Tue', 'الأربعاء Wed': 'Wed', 'الخميس Thu': 'Thu', 'الجمعة Fri': 'Fri', 'السبت Sat': 'Sat',
             'الأسبوع الأول (08/11 - 14/11)': 'Week 1 (08/11 - 14/11)', 'الأسبوع الثاني (15/11 - 21/11)': 'Week 2 (15/11 - 21/11)',
             'الأسبوع الثالث (22/11 - 28/11)': 'Week 3 (22/11 - 28/11)', 'الأسبوع الرابع — إعادة الدورة (29/11 - 05/12)': 'Week 4 — cycle restarts (29/11 - 05/12)',
-            'إفادة وتوجيه للسادة المسؤولين، المديرين المناوبين، والكادر الطبي والتمريضي: الموظف الموضح اسمه ورقم جواله في كل تاريخ أعلاه هو المناوب الرسمي المستلم في الوردية الأولى (الصباح: 08:00 - 16:00) والمكلف بتأمين حركة المركبات وإيصال العينات الطبية الطارئة (مركز السموم والمختبرات المرجعية) ومستلزمات المستشفى.': 'Notice to officials, duty managers and medical & nursing staff: the employee named (with phone number) on each date above is the official on-duty receiver for the 1st shift (morning: 08:00 - 16:00), assigned to secure vehicle movement and deliver urgent medical samples (Toxicology Center and reference labs) and hospital supplies.',
+            'إفادة وتوجيه للسادة المسؤولين، المديرين المناوبين، والكادر الطبي والتمريضي: الموظف الموضح اسمه ورقم جواله في كل تاريخ أعلاه هو المناوب الرسمي المستلم في الوردية الأولى (الصباح: 07:30 - 15:30) والمكلف بتأمين حركة المركبات وإيصال العينات الطبية الطارئة (مركز السموم والمختبرات المرجعية) ومستلزمات المستشفى.': 'Notice to officials, duty managers and medical & nursing staff: the employee named (with phone number) on each date above is the official on-duty receiver for the 1st shift (morning: 07:30 - 15:30), assigned to secure vehicle movement and deliver urgent medical samples (Toxicology Center and reference labs) and hospital supplies.',
             'لا توجد طلبات مسجلة في السجل الدائم حالياً (0 طلبات).': 'No orders in the permanent log yet (0 orders).',
-            'الصباح (08:00 - 16:00)': 'Morning (08:00 - 16:00)', 'المساء (16:00 - 00:00)': 'Evening (16:00 - 00:00)', 'الليلية (00:00 - 08:00)': 'Night (00:00 - 08:00)',
+            'الصباح (07:30 - 15:30)': 'Morning (07:30 - 15:30)', 'المساء (15:30 - 23:30)': 'Evening (15:30 - 23:30)', 'الليلية (23:30 - 07:30)': 'Night (23:30 - 07:30)',
             'جيدة': 'Good', 'غير جيدة': 'Fair', 'عطلانة': 'Out of order',
             'المدير المناوب — قسم الطوارئ (إنشاء ومتابعة وتقييم الطلبات)': 'Duty Manager — ER (create, track and rate orders)',
             'زائر / مستعرض (اطلاع على الجداول والمنظومة دون أرقام شخصية)': 'Visitor / viewer (schedules and system, no personal numbers)',
@@ -3971,7 +3972,7 @@
             'الطوارئ - المدير المناوب': 'ER - Duty Manager',
             'مركز السموم والكيمياء الطبية': 'Toxicology & Medical Chemistry Center',
             'إدارة الحركة والمواصلات | Transportation & Mobility': 'Transportation & Mobility Management',
-            'الوردية الأولى (الصباح) | 1st Shift (Morning) • 08:00 - 16:00 (08:00 AM - 04:00 PM)': '1st Shift (Morning) • 08:00 - 16:00 (08:00 AM - 04:00 PM)'
+            'الوردية الأولى (الصباح) | 1st Shift (Morning) • 07:30 - 15:30 (07:30 AM - 03:30 PM)': '1st Shift (Morning) • 07:30 - 15:30 (07:30 AM - 03:30 PM)'
         };
         const PLATE_EN = { 'ا': 'A', 'أ': 'A', 'ب': 'B', 'ح': 'J', 'د': 'D', 'ر': 'R', 'س': 'S', 'ص': 'X', 'ط': 'T', 'ع': 'E', 'ق': 'G', 'ك': 'K', 'ل': 'L', 'م': 'Z', 'ن': 'N', 'هـ': 'H', 'ه': 'H', 'و': 'U', 'ى': 'V', 'ي': 'V' };
         function plateToEn(txt) { return txt.replace(/((?:[؀-ۿ]ـ?\s?){2,3})(\d{3,4})/g, (m, l, d) => l.trim().split(/\s+/).map(c => PLATE_EN[c] || c).join(' ') + ' ' + d); }
@@ -4928,6 +4929,194 @@
                 <div class="p-3 space-y-3 bg-slate-50/70">${body || `<div class="text-center py-4"><div class="text-2xl">✅</div><div class="text-[12px] font-black text-slate-500 mt-1">${ar ? 'لا يوجد موظفون في إجازة حالياً أو قريباً' : 'No current or upcoming leaves'}</div></div>`}</div></div>`;
         }
         function rosterGoWeek(d) { rosterWeek = Math.max(0, Math.min(8, rosterWeek + d)); renderSchedulesView(); }
+        // ===== تحميل الجدول كصورة احترافية (للمشاركة في واتساب) =====
+        const SIMG_SCALE = 2.5;
+        function schedImgCanvas(w, h) {
+            const c = document.createElement('canvas'); c.width = Math.round(w * SIMG_SCALE); c.height = Math.round(h * SIMG_SCALE);
+            const x = c.getContext('2d'); x.scale(SIMG_SCALE, SIMG_SCALE); try { x.direction = 'rtl'; } catch (e) {}
+            x.textBaseline = 'middle'; x.imageSmoothingQuality = 'high'; return { c, x };
+        }
+        const SIMG_FONT = "'Cairo', 'Tahoma', 'DejaVu Sans', sans-serif";
+        function sFont(x, size, bold) { x.font = (bold ? '800 ' : '600 ') + size + 'px ' + SIMG_FONT; }
+        function sText(x, t, px, py, size, color, bold, align) { sFont(x, size, bold); x.fillStyle = color; x.textAlign = align || 'right'; x.fillText(String(t), px, py); }
+        function sFit(x, t, maxW, size, bold) { let s = size; sFont(x, s, bold); while (s > 10 && x.measureText(String(t)).width > maxW) { s--; sFont(x, s, bold); } return s; }
+        function sRound(x, px, py, w, h, r, fill, stroke, lw) { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw || 1; x.stroke(); } }
+        function sChip(x, t, cx, cy, size, bg, fg, align) { sFont(x, size, true); const w = x.measureText(t).width + 28, h = size + 16; const px = align === 'left' ? cx : align === 'right' ? cx - w : cx - w / 2; sRound(x, px, cy - h / 2, w, h, h / 2, bg); sText(x, t, px + w / 2, cy + 1, size, fg, true, 'center'); return w; }
+        function sGold(x, x0, y0, x1, y1) { const g = x.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#a77b22'); g.addColorStop(0.35, '#f6dc86'); g.addColorStop(0.6, '#c9973a'); g.addColorStop(1, '#f5c84c'); return g; }
+        function sHeader(x, W, title, sub, chip) {
+            const H = 196; const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#071528'); g.addColorStop(0.6, '#0d2c4a'); g.addColorStop(1, '#13506d'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+            x.save(); x.globalAlpha = 0.06; x.strokeStyle = '#ffffff'; x.lineWidth = 1; for (let i = -H; i < W; i += 26) { x.beginPath(); x.moveTo(i, H); x.lineTo(i + H, 0); x.stroke(); } x.restore();
+            x.fillStyle = sGold(x, 0, 0, W, 0); x.fillRect(0, H, W, 6);
+            const im = document.getElementById('headerAppIconImg'); const S = 124, ix = 40, iy = (H - S) / 2;
+            if (im && im.complete && im.naturalWidth) { x.save(); sRound(x, ix, iy, S, S, 28, null); x.clip(); try { x.drawImage(im, ix, iy, S, S); } catch (e) {} x.restore(); sRound(x, ix, iy, S, S, 28, null, sGold(x, ix, iy, ix + S, iy + S), 4); }
+            const R = W - 44;
+            sText(x, 'تجمع جدة الصحي الأول  •  مستشفى الملك عبدالعزيز بجدة  •  إدارة الحركة والمواصلات', R, 40, 17, '#f5c84c', true);
+            sText(x, title, R, 88, sFit(x, title, W - 260, 36, true), '#ffffff', true);
+            sText(x, sub, R, 134, sFit(x, sub, W - 520, 20, true), '#c9d8e6', true);
+            if (chip) sChip(x, chip, 190, 160, 19, sGold(x, 190, 140, 520, 180), '#0a1a2f', 'left');
+            return H + 6;
+        }
+        function sLegend(x, W, y) {
+            const items = [['💼  يوم عمل', '#ecfdf5', '#065f46'], ['🌴  يوم راحة', '#fffbeb', '#92400e'], ['🏖️  إجازة', '#fff1f2', '#9f1239']];
+            sFont(x, 19, true); const ws = items.map(t => x.measureText(t[0]).width + 34); const tot = ws.reduce((a, b) => a + b, 0) + 16 * (items.length - 1);
+            let px = W / 2 + tot / 2; items.forEach((t, i) => { sRound(x, px - ws[i], y, ws[i], 40, 20, t[1], t[2] + '33'); sText(x, t[0], px - ws[i] / 2, y + 21, 19, t[2], true, 'center'); px -= ws[i] + 16; });
+            return y + 40;
+        }
+        function sSection(x, M, W, y, tH, title, right) {
+            x.save(); x.shadowColor = 'rgba(15,23,42,.10)'; x.shadowBlur = 18; x.shadowOffsetY = 6; sRound(x, M, y, W - 2 * M, tH, 20, '#ffffff'); x.restore();
+            sRound(x, M, y, W - 2 * M, tH, 20, null, '#d7dee8');
+            x.save(); sRound(x, M, y, W - 2 * M, 62, 20, null); x.clip(); const g = x.createLinearGradient(M, y, W - M, y); g.addColorStop(0, '#0a1a2f'); g.addColorStop(1, '#0e5470'); x.fillStyle = g; x.fillRect(M, y, W - 2 * M, 62); x.fillStyle = sGold(x, M, 0, W - M, 0); x.fillRect(M, y + 59, W - 2 * M, 3); x.restore();
+            sText(x, title, W - M - 24, y + 31, 22, '#ffffff', true);
+            if (right) sChip(x, right, M + 22, y + 31, 16, 'rgba(16,185,129,.22)', '#a7f3d0', 'left');
+        }
+        function sLeaveBlock(x, W, M, y) {
+            const t0 = todayNum();
+            const list = scheduleLeaves.filter(l => dayNum(l.to) >= t0 && dayNum(l.from) <= t0 + 45).sort((a, b) => dayNum(a.from) - dayNum(b.from));
+            const cols = 2, cw = (W - 2 * M - 24 - 16) / cols, ch = 92; const rows = Math.max(1, Math.ceil(list.length / cols));
+            const h = 70 + rows * (ch + 12) + 8;
+            sRound(x, M, y, W - 2 * M, h, 20, '#fffaf2', '#f6c98a');
+            sText(x, '🏖️  الموظفون في إجازة', W - M - 24, y + 36, 23, '#9a3412', true);
+            sChip(x, 'اليوم: ' + list.filter(l => dayNum(l.from) <= t0).length, M + 22, y + 36, 16, '#ffe4e6', '#9f1239', 'left');
+            if (!list.length) sText(x, '✅  لا يوجد موظفون في إجازة حالياً أو قريباً', W / 2, y + 70 + ch / 2, 19, '#64748b', true, 'center');
+            list.forEach((l, i) => {
+                const now = dayNum(l.from) <= t0; const r = Math.floor(i / cols), cidx = i % cols;
+                const px = W - M - 12 - (cidx + 1) * cw - cidx * 16, py = y + 66 + r * (ch + 12);
+                sRound(x, px, py, cw, ch, 16, '#ffffff', now ? '#fda4af' : '#fcd34d', 1.5);
+                x.fillStyle = now ? '#e11d48' : '#f59e0b'; x.fillRect(px + cw - 6, py + 12, 4, ch - 24);
+                const total = dayNum(l.to) - dayNum(l.from) + 1; const dw = n => n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? n + ' أيام' : n + ' يوماً';
+                sText(x, l.name, px + cw - 22, py + 26, sFit(x, l.name, cw - 230, 20, true), '#0f172a', true);
+                sChip(x, now ? 'متبقي ' + dw(dayNum(l.to) - t0 + 1) : 'تبدأ بعد ' + dw(dayNum(l.from) - t0), px + 14, py + 26, 14, now ? '#ffe4e6' : '#fef3c7', now ? '#9f1239' : '#92400e', 'left');
+                sText(x, dmy(dayNum(l.from)) + '  ←  ' + dmy(dayNum(l.to)) + '   (' + dw(total) + ')', px + cw - 22, py + 56, 16, now ? '#be123c' : '#b45309', true);
+                sText(x, l.sub ? '🔁 البديل: ' + l.sub : '👥 يتوزع العمل على البقية', px + cw - 22, py + 79, 15, l.sub ? '#4338ca' : '#475569', true);
+            });
+            return y + h;
+        }
+        function sFooter(x, W, H) {
+            const d = new Date(); const g = x.createLinearGradient(0, H - 62, W, H); g.addColorStop(0, '#071528'); g.addColorStop(1, '#0d2c4a');
+            x.fillStyle = g; x.fillRect(0, H - 62, W, 62); x.fillStyle = sGold(x, 0, 0, W, 0); x.fillRect(0, H - 62, W, 3);
+            sText(x, 'نقل آمن .. خدمة متميزة .. صحة أفضل', W - 40, H - 30, 18, '#f5c84c', true);
+            sText(x, 'transport-kah-prog.github.io/Kah', W / 2, H - 30, 15, '#8fb3cf', true, 'center');
+            sText(x, 'صدر من المنصة: ' + pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() + '  ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()), 40, H - 30, 15, '#c9d8e6', true, 'left');
+        }
+        function leaveBlockHeight(W, M) { const t0 = todayNum(); const n = scheduleLeaves.filter(l => dayNum(l.to) >= t0 && dayNum(l.from) <= t0 + 45).length; return 70 + Math.max(1, Math.ceil(n / 2)) * (92 + 12) + 8; }
+        function buildRosterImage() {
+            const R = getRoster(); const t0 = todayNum(); const wd = new Date(t0 * 864e5).getUTCDay(); const ws = t0 - wd + rosterWeek * 7;
+            const daysAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            const W = 1400, M = 32, colNum = 58, colName = 340; const dayW = (W - 2 * M - colNum - colName) / 7;
+            const shifts = ['morning', 'evening', 'night']; const rowH = 60, hdH = 62, thH = 60;
+            const notes = (R.notes || []).filter(Boolean);
+            let H = 202 + 26 + 40 + 26; shifts.forEach(k => { H += hdH + thH + Math.max(1, (R.shifts[k] || []).length) * rowH + 28; });
+            H += leaveBlockHeight(W, M) + 26 + (notes.length || R.signedBy ? 40 + notes.length * 34 + (R.signedBy ? 44 : 0) + 20 : 0) + 30 + 62;
+            const { c, x } = schedImgCanvas(W, H); const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#eef3f8'); bg.addColorStop(1, '#e4ebf3'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+            let y = sHeader(x, W, toGregText(R.title || 'جدول موظفي قسم الحركة والمواصلات'), toGregText(R.period || ''), 'الأسبوع  ' + numToDm(ws) + '  ←  ' + numToDm(ws + 6)) + 26;
+            y = sLegend(x, W, y) + 26;
+            shifts.forEach(k => {
+                const list = R.shifts[k] || []; const meta = SHIFT_META[k]; const tH = hdH + thH + Math.max(1, list.length) * rowH;
+                const onNow = list.filter(p => !(p.off || []).includes(wd) && !leaveFor(p.n, t0)).length;
+                sSection(x, M, W, y, tH, meta.ar + '  •  ' + meta.time, 'على رأس العمل اليوم: ' + onNow + ' / ' + list.length);
+                const xr = W - M; let yy = y + hdH;
+                x.fillStyle = '#f1f5f9'; x.fillRect(M + 1, yy, W - 2 * M - 2, thH);
+                sText(x, 'م', xr - colNum / 2, yy + thH / 2, 18, '#334155', true, 'center');
+                sText(x, 'الاسم', xr - colNum - 16, yy + thH / 2, 18, '#334155', true);
+                for (let i = 0; i < 7; i++) {
+                    const cx = xr - colNum - colName - dayW * i - dayW / 2; const isT = rosterWeek === 0 && i === wd;
+                    if (isT) { x.fillStyle = 'rgba(251,191,36,.20)'; x.fillRect(cx - dayW / 2, yy, dayW, thH + Math.max(1, list.length) * rowH - 1); x.fillStyle = '#fbbf24'; x.fillRect(cx - dayW / 2, yy, dayW, 4); }
+                    sText(x, daysAr[i], cx, yy + 22, 17, isT ? '#78350f' : '#1e293b', true, 'center');
+                    sText(x, isT ? numToDm(ws + i) + ' • اليوم' : numToDm(ws + i), cx, yy + 43, 13.5, isT ? '#92400e' : '#64748b', true, 'center');
+                }
+                yy += thH;
+                if (!list.length) sText(x, 'لا يوجد موظفون', W / 2, yy + rowH / 2, 17, '#94a3b8', true, 'center');
+                list.forEach((p, idx) => {
+                    const lvw = [0, 1, 2, 3, 4, 5, 6].map(i => leaveFor(p.n, ws + i)); const anyLv = lvw.find(Boolean);
+                    if (anyLv) { x.fillStyle = 'rgba(244,63,94,.07)'; x.fillRect(M + 1, yy, W - 2 * M - 2, rowH); }
+                    else if (idx % 2) { x.fillStyle = 'rgba(148,163,184,.08)'; x.fillRect(M + 1, yy, colNum + colName, rowH); }
+                    x.fillStyle = '#e2e8f0'; x.fillRect(M + 1, yy, W - 2 * M - 2, 1);
+                    sRound(x, xr - colNum / 2 - 15, yy + rowH / 2 - 15, 30, 30, 15, '#e2e8f0'); sText(x, idx + 1, xr - colNum / 2, yy + rowH / 2 + 1, 16, '#0f172a', true, 'center');
+                    if (anyLv) { sText(x, p.n, xr - colNum - 16, yy + 22, sFit(x, p.n, colName - 28, 19, true), '#0f172a', true); sText(x, '🏖️ إجازة ' + numToDm(dayNum(anyLv.from)) + ' ← ' + numToDm(dayNum(anyLv.to)), xr - colNum - 16, yy + 44, 14, '#be123c', true); }
+                    else sText(x, p.n, xr - colNum - 16, yy + rowH / 2 + 1, sFit(x, p.n, colName - 28, 19, true), '#0f172a', true);
+                    for (let i = 0; i < 7; i++) {
+                        const cx = xr - colNum - colName - dayW * i - dayW / 2; const off = (p.off || []).includes(i);
+                        const st = lvw[i] ? ['🏖️', '#fff1f2'] : off ? ['🌴', '#fffbeb'] : ['💼', null];
+                        if (st[1]) sRound(x, cx - 26, yy + rowH / 2 - 22, 52, 44, 12, st[1]);
+                        sText(x, st[0], cx, yy + rowH / 2 + 1, 25, '#000', false, 'center');
+                    }
+                    yy += rowH;
+                });
+                x.strokeStyle = '#e2e8f0'; x.lineWidth = 1; for (let i = 0; i < 7; i++) { const lx = xr - colNum - colName - dayW * i; x.beginPath(); x.moveTo(lx, y + hdH); x.lineTo(lx, y + tH - 1); x.stroke(); }
+                x.beginPath(); x.moveTo(xr - colNum, y + hdH); x.lineTo(xr - colNum, y + tH - 1); x.stroke();
+                y += tH + 28;
+            });
+            y = sLeaveBlock(x, W, M, y) + 26;
+            if (notes.length || R.signedBy) {
+                const nh = 40 + notes.length * 34 + (R.signedBy ? 44 : 0) + 20;
+                sRound(x, M, y, W - 2 * M, nh, 20, '#ffffff', '#d7dee8');
+                sText(x, '📌  ملاحظات', W - M - 24, y + 30, 20, '#0f172a', true);
+                notes.forEach((n, i) => sText(x, '•  ' + n, W - M - 30, y + 66 + i * 34, sFit(x, '•  ' + n, W - 2 * M - 60, 17, false), '#334155', false));
+                if (R.signedBy) sText(x, R.signedBy, M + 30, y + nh - 34, 19, '#0f172a', true, 'left');
+                y += nh;
+            }
+            sFooter(x, W, H); return c;
+        }
+        function buildAssignImage() {
+            const key = activeScheduleShift in SHIFT_META ? activeScheduleShift : 'morning'; const meta = SHIFT_META[key];
+            const t0 = todayNum(); const wd = new Date(t0 * 864e5).getUTCDay(); const start = t0 - wd;
+            const phones = allScheduleStaff(); const vis = isVisitorReadOnly();
+            const daysAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+            const W = 1600, M = 32, colW = 156; const cellW = (W - 2 * M - colW) / 7, cellH = 132, hdH = 62, thH = 54;
+            const tH = hdH + thH + 4 * cellH;
+            const H = 202 + 30 + tH + 28 + leaveBlockHeight(W, M) + 30 + 62;
+            const { c, x } = schedImgCanvas(W, H); const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#eef3f8'); bg.addColorStop(1, '#e4ebf3'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+            let y = sHeader(x, W, 'جدول إسناد المهمات — ' + meta.ar, 'المناوب المكلف بإيصال العينات الطبية ومستلزمات المستشفى  •  ' + meta.time, numToDm(start) + '  ←  ' + numToDm(start + 27)) + 30;
+            sSection(x, M, W, y, tH, meta.ar + '  •  ' + meta.time, 'يتجدد تلقائياً بنفس دورة التوزيع');
+            const xr = W - M; let yy = y + hdH; x.fillStyle = '#f1f5f9'; x.fillRect(M + 1, yy, W - 2 * M - 2, thH);
+            sText(x, 'الأسبوع', xr - colW / 2, yy + thH / 2, 18, '#334155', true, 'center');
+            for (let i = 0; i < 7; i++) sText(x, daysAr[i], xr - colW - cellW * i - cellW / 2, yy + thH / 2, 18, '#1e293b', true, 'center');
+            yy += thH;
+            for (let w = 0; w < 4; w++) {
+                x.fillStyle = '#e2e8f0'; x.fillRect(M + 1, yy, W - 2 * M - 2, 1);
+                x.fillStyle = w === 0 ? '#ecfeff' : '#f8fafc'; x.fillRect(xr - colW, yy + 1, colW - 1, cellH - 1);
+                sText(x, 'الأسبوع ' + (w + 1), xr - colW / 2, yy + cellH / 2 - 16, 18, '#0f172a', true, 'center');
+                sText(x, numToDm(start + w * 7) + ' ← ' + numToDm(start + w * 7 + 6), xr - colW / 2, yy + cellH / 2 + 12, 13.5, '#64748b', true, 'center');
+                if (w === 0) sChip(x, 'الحالي', xr - colW / 2, yy + cellH / 2 + 38, 12, '#0e7490', '#ffffff');
+                for (let i = 0; i < 7; i++) {
+                    const n = start + w * 7 + i; const cx = xr - colW - cellW * i - cellW / 2; const base = assigneeFor(key, n); const lv = base ? leaveFor(base, n) : null;
+                    const shown = lv ? (lv.sub || '') : base; const isT = n === t0;
+                    if (isT) { x.fillStyle = 'rgba(251,191,36,.18)'; x.fillRect(cx - cellW / 2 + 1, yy + 1, cellW - 2, cellH - 1); x.strokeStyle = '#f59e0b'; x.lineWidth = 3; x.strokeRect(cx - cellW / 2 + 3, yy + 3, cellW - 6, cellH - 6); }
+                    else if (lv) { x.fillStyle = 'rgba(244,63,94,.05)'; x.fillRect(cx - cellW / 2 + 1, yy + 1, cellW - 2, cellH - 1); }
+                    const dt = isT ? numToDm(n) + ' • اليوم' : numToDm(n);
+                    sFont(x, 14, true); const dw2 = x.measureText(dt).width + 22; sRound(x, cx - dw2 / 2, yy + 11, dw2, 26, 13, isT ? '#fbbf24' : '#e0f2fe'); sText(x, dt, cx, yy + 25, 14, isT ? '#78350f' : '#075985', true, 'center');
+                    if (lv) {
+                        const fs = sFit(x, base, cellW - 18, 15, true); sText(x, base, cx, yy + 54, fs, '#be123c', true, 'center'); sFont(x, fs, true); const tw = Math.min(x.measureText(base).width, cellW - 18); x.fillStyle = '#be123c'; x.fillRect(cx - tw / 2, yy + 54, tw, 2);
+                        sText(x, '🏖️ إجازة', cx, yy + 77, 14, '#be123c', true, 'center');
+                        sText(x, shown ? '🔁 ' + shown : 'يتوزع على البقية', cx, yy + 105, sFit(x, shown ? '🔁 ' + shown : 'يتوزع على البقية', cellW - 18, 17, true), shown ? '#4338ca' : '#b45309', true, 'center');
+                    } else {
+                        sText(x, shown || '—', cx, yy + 66, sFit(x, shown || '—', cellW - 18, 20, true), '#0f172a', true, 'center');
+                        const ph = phones[shown] || ''; if (ph) sText(x, '📞 ' + (vis ? '05••••••••' : ph), cx, yy + 100, 15, '#475569', true, 'center');
+                    }
+                }
+                yy += cellH;
+            }
+            x.strokeStyle = '#e2e8f0'; x.lineWidth = 1; for (let i = 0; i <= 7; i++) { const lx = xr - colW - cellW * i; if (i === 7) break; x.beginPath(); x.moveTo(lx, y + hdH); x.lineTo(lx, y + tH - 1); x.stroke(); }
+            y += tH + 28; y = sLeaveBlock(x, W, M, y) + 30;
+            sFooter(x, W, H); return c;
+        }
+        function shareScheduleImage() {
+            try {
+                const roster = activeSchedView === 'roster';
+                const c = roster ? buildRosterImage() : buildAssignImage();
+                const url = c.toDataURL('image/jpeg', 0.92);
+                const d = new Date(); const fname = (roster ? 'جدول_الموظفين_' : 'جدول_إسناد_المهمات_') + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + '.jpg';
+                const bin = atob(url.split(',')[1]); const arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+                const file = new File([arr], fname, { type: 'image/jpeg' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    navigator.share({ files: [file], title: roster ? 'جدول الموظفين' : 'جدول إسناد المهمات' }).catch(() => {});
+                } else {
+                    const a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+                    showToast(currentLang === 'ar' ? 'تم تحميل صورة الجدول ✓' : 'Schedule image downloaded ✓', fname, 'fa-image', 'teal');
+                }
+                logCyberEvent('تحميل صورة ' + (roster ? 'جدول الموظفين' : 'جدول إسناد المهمات'));
+            } catch (e) { showToast(currentLang === 'ar' ? 'تعذّر إنشاء الصورة' : 'Could not create the image', String(e && e.message || ''), 'fa-triangle-exclamation', 'rose'); }
+        }
         function renderRosterView(container) {
             const ar = currentLang === 'ar'; const R = getRoster(); const t0 = todayNum(); const wdToday = new Date(t0 * 864e5).getUTCDay();
             const ws = t0 - wdToday + rosterWeek * 7; const hl = rosterWeek === 0 ? wdToday : -1;
@@ -5016,9 +5205,9 @@
             ['study', 'دراسية', 'Study'], ['mission', 'انتداب / مهمة رسمية', 'Official assignment'], ['other', 'أخرى', 'Other']
         ];
         const SHIFT_META = {
-            morning: { ar: 'الوردية الأولى (الصباح)', en: '1st Shift (Morning)', time: '08:00 - 16:00' },
-            evening: { ar: 'الوردية الثانية (المساء)', en: '2nd Shift (Evening)', time: '16:00 - 00:00' },
-            night: { ar: 'الوردية الثالثة (الليلية)', en: '3rd Shift (Night)', time: '00:00 - 08:00' }
+            morning: { ar: 'الوردية الأولى (الصباح)', en: '1st Shift (Morning)', time: '07:30 - 15:30' },
+            evening: { ar: 'الوردية الثانية (المساء)', en: '2nd Shift (Evening)', time: '15:30 - 23:30' },
+            night: { ar: 'الوردية الثالثة (الليلية)', en: '3rd Shift (Night)', time: '23:30 - 07:30' }
         };
         const DEFAULT_SCHEDULE = (() => {
             const K = 'خالد الزهراني', M = 'محمد المشعلي', Z = 'عبد العزيز المالكي', A = 'علي القرشي';
