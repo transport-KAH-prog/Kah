@@ -303,6 +303,8 @@
   #adminStatsSection > .premium-card > div:last-child { width: 2.2rem; height: 2.2rem; font-size: 0.95rem; border-radius: 0.8rem; flex-shrink: 0; }
   #adminStatsSection span { font-size: 10px !important; line-height: 1.35; }
   .overflow-x-auto > table { min-width: 620px; }
+  .assign-scroll { scroll-snap-type: x proximity; }
+  .assign-scroll::-webkit-scrollbar { height: 6px; }
   .overflow-x-auto { -webkit-overflow-scrolling: touch; }
   input, select, textarea { font-size: 16px !important; }
   .premium-card { border-radius: 1.25rem; }
@@ -4911,17 +4913,20 @@
             activeSchedView = v;
             ['roster', 'assign'].forEach(k => { const b = document.getElementById('schedViewBtn-' + k); if (b) b.className = 'flex-1 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-black cursor-pointer transition ' + (k === v ? (k === 'assign' ? 'bg-emerald-700 text-white shadow' : 'bg-slate-900 text-white shadow') : (k === 'assign' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-700')); });
             const sb = document.getElementById('schedShiftBtns'); if (sb) sb.style.display = v === 'assign' ? '' : 'none';
+            if (v === 'assign') { switchScheduleShift(currentShiftKey()); return; } // يفتح تلقائياً على الوردية القائمة الآن
             renderSchedulesView();
         }
         // ===== قالب جدول إسناد المهمات (جميع الورديات في صفحة واحدة) =====
         const SHIFT_ICON = { morning: '☀️', evening: '🌇', night: '🌙' };
         function currentShiftKey() { const d = new Date(); const m = d.getHours() * 60 + d.getMinutes(); return m >= 450 && m < 930 ? 'morning' : m >= 930 && m < 1410 ? 'evening' : 'night'; }
+        // يوم الدوام: يبدأ مع الوردية الأولى 07:30 — فقبل 07:30 (أثناء الليلية) يُحسب اليوم السابق لكل الورديات
+        function shiftDutyDay(key) { const d = new Date(); const m = d.getHours() * 60 + d.getMinutes(); return m < 450 ? todayNum() - 1 : todayNum(); } // يوم الدوام يبدأ 07:30 لكل الورديات
         function assignCell(key, n) { const base = assigneeFor(key, n); const lv = base ? leaveFor(base, n) : null; return { base, lv, shown: lv ? (lv.sub || '') : base }; }
         function renderAssignView(container) {
-            const ar = currentLang === 'ar'; const t0 = todayNum(); const wd = new Date(t0 * 864e5).getUTCDay(); const start = t0 - wd;
+            const keys = [activeScheduleShift in SHIFT_META ? activeScheduleShift : 'morning'];
+            const ar = currentLang === 'ar'; const t0 = shiftDutyDay(keys[0]); const wd = new Date(t0 * 864e5).getUTCDay(); const start = t0 - wd;
             const phones = allScheduleStaff(); const vis = isVisitorReadOnly(); const nowKey = currentShiftKey();
             const daysAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], daysEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-            const keys = [activeScheduleShift in SHIFT_META ? activeScheduleShift : 'morning'];
             const shared = ar ? 'يتوزع على البقية' : 'Shared by the rest';
             const contact = (ph, big) => !ph ? '' : vis ? `<div class="text-[10.5px] text-slate-400 font-mono" dir="ltr">05••••••••</div>` : `<div class="flex items-center justify-center gap-1.5 ${big ? 'mt-2' : 'mt-1'}"><a href="tel:${ph}" class="${big ? 'px-3 py-1.5 text-[12px]' : 'px-1.5 py-0.5 text-[10px]'} rounded-lg bg-white/90 border border-slate-200 text-slate-800 font-mono font-black hover:bg-cyan-50" dir="ltr">📞 ${ph}</a><a href="https://wa.me/966${ph.substring(1)}" target="_blank" rel="noopener noreferrer" class="${big ? 'w-8 h-8 text-base' : 'w-6 h-6 text-[12px]'} rounded-lg bg-emerald-500 text-white flex items-center justify-center"><i class="fa-brands fa-whatsapp"></i></a></div>`;
             // بطاقات «مناوبو اليوم»
@@ -4940,10 +4945,10 @@
                 const meta = SHIFT_META[k];
                 let rows = '';
                 for (let w = 0; w < 4; w++) {
-                    rows += `<tr><th class="sticky right-0 z-10 ${w === 0 ? 'bg-emerald-100' : 'bg-emerald-50/60'} border border-slate-200 px-2 py-2 text-center min-w-[92px]"><div class="font-black text-[12px] text-slate-900">${ar ? 'الأسبوع ' : 'Week '}${w + 1}</div><div class="text-[10px] font-bold text-slate-500" dir="ltr">${numToDm(start + w * 7)} → ${numToDm(start + w * 7 + 6)}</div>${w === 0 ? `<span class="inline-block mt-1 text-[9.5px] font-black bg-emerald-700 text-white px-2 rounded-full">${ar ? 'الحالي' : 'Current'}</span>` : ''}</th>`;
+                    rows += `<tr><th class="sticky right-0 z-10 shadow-[-4px_0_8px_-4px_rgba(0,0,0,0.15)] ${w === 0 ? 'bg-emerald-100' : 'bg-emerald-50'} border border-slate-200 px-1.5 py-2 text-center min-w-[74px] sm:min-w-[92px]"><div class="font-black text-[12px] text-slate-900">${ar ? 'الأسبوع ' : 'Week '}${w + 1}</div><div class="text-[10px] font-bold text-slate-500" dir="ltr">${numToDm(start + w * 7)} → ${numToDm(start + w * 7 + 6)}</div>${w === 0 ? `<span class="inline-block mt-1 text-[9.5px] font-black bg-emerald-700 text-white px-2 rounded-full">${ar ? 'الحالي' : 'Current'}</span>` : ''}</th>`;
                     for (let i = 0; i < 7; i++) {
                         const n = start + w * 7 + i; const c = assignCell(k, n); const isT = n === t0; const past = n < t0;
-                        rows += `<td class="border border-slate-200 px-1.5 py-2 text-center align-top min-w-[108px] ${isT ? 'bg-amber-50 ring-2 ring-inset ring-amber-400' : c.lv ? 'bg-rose-50/60' : ''} ${past ? 'opacity-60' : ''}">
+                        rows += `<td ${isT ? 'data-today="1"' : ''} class="border border-slate-200 px-1 sm:px-1.5 py-2 text-center align-top min-w-[96px] sm:min-w-[108px] ${isT ? 'bg-amber-50 ring-2 ring-inset ring-amber-400' : c.lv ? 'bg-rose-50/60' : ''} ${past ? 'opacity-60' : ''}">
                             <span class="inline-block text-[10.5px] font-black px-2 py-0.5 rounded-full ${isT ? 'bg-amber-400 text-amber-950' : 'bg-emerald-100 text-emerald-800'}" dir="ltr">${numToDm(n)}${isT ? (ar ? ' • اليوم' : ' • today') : ''}</span>
                             ${c.lv ? `<div class="text-[11px] font-black text-rose-700 mt-1"><s>${escHtml(c.base)}</s></div><div class="text-[10px] font-black text-rose-600">🏖️ ${ar ? 'إجازة' : 'leave'}</div><div class="text-[11.5px] font-black mt-0.5 ${c.shown ? 'text-indigo-700' : 'text-amber-700'}">${c.shown ? '🔁 ' + escHtml(c.shown) : shared}</div>` : `<div class="text-[12.5px] font-black text-slate-900 mt-1.5 leading-5">${escHtml(c.shown || '—')}</div>`}
                             ${contact(phones[c.shown] || '', false)}
@@ -4951,32 +4956,19 @@
                     }
                     rows += '</tr>';
                 }
-                // عرض الجوال: بطاقات أيام بدلاً من الجدول العريض
-                let mob = '';
-                for (let w = 0; w < 4; w++) {
-                    let items = '';
-                    for (let i = 0; i < 7; i++) {
-                        const n = start + w * 7 + i; const c = assignCell(k, n); const isT = n === t0; const past = n < t0;
-                        items += `<div class="flex items-center gap-2.5 px-3 py-2.5 ${isT ? 'bg-amber-50 border-r-4 border-amber-400' : c.lv ? 'bg-rose-50/60' : 'bg-white'} ${past ? 'opacity-55' : ''}">
-                            <div class="shrink-0 w-14 text-center"><div class="text-[12px] font-black ${isT ? 'text-amber-900' : 'text-emerald-900'}">${(ar ? daysAr : daysEn)[i]}</div><div class="text-[10.5px] font-bold text-slate-500" dir="ltr">${numToDm(n)}</div>${isT ? `<span class="inline-block text-[9.5px] font-black bg-amber-400 text-amber-950 px-1.5 rounded-full">${ar ? 'اليوم' : 'Today'}</span>` : ''}</div>
-                            <div class="flex-1 min-w-0">${c.lv ? `<div class="text-[11px] font-black text-rose-700"><s>${escHtml(c.base)}</s> 🏖️ ${ar ? 'إجازة' : 'leave'}</div><div class="text-[13px] font-black ${c.shown ? 'text-indigo-700' : 'text-amber-700'}">${c.shown ? '🔁 ' + escHtml(c.shown) : shared}</div>` : `<div class="text-[13.5px] font-black text-slate-900 leading-5">${escHtml(c.shown || '—')}</div>`}</div>
-                            <div class="shrink-0">${contact(phones[c.shown] || '', false)}</div>
-                        </div>`;
-                    }
-                    mob += `<div class="rounded-2xl border border-emerald-200 overflow-hidden"><div class="flex items-center justify-between px-3 py-2 ${w === 0 ? 'bg-emerald-100' : 'bg-emerald-50'}"><span class="font-black text-[12.5px] text-emerald-900">${ar ? 'الأسبوع ' : 'Week '}${w + 1}${w === 0 ? (ar ? ' • الحالي' : ' • current') : ''}</span><span class="text-[10.5px] font-bold text-slate-500" dir="ltr">${numToDm(start + w * 7)} → ${numToDm(start + w * 7 + 6)}</span></div><div class="divide-y divide-slate-100">${items}</div></div>`;
-                }
                 return `<div class="premium-card rounded-3xl overflow-hidden border-2 border-emerald-200">
                     <div class="text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-amber-400 bg-gradient-to-l from-[#053b2f] via-[#065f46] to-[#0f766e]"><span class="font-black text-sm sm:text-base">${SHIFT_ICON[k]} ${ar ? meta.ar : meta.en} <span class="inline-block mx-1 text-[11.5px] bg-white/15 border border-white/25 px-2 py-0.5 rounded-full font-black" dir="ltr">${meta.time}</span></span>${k === nowKey ? `<span class="text-[11px] bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full font-black">${ar ? 'الوردية الحالية' : 'Current shift'}</span>` : ''}</div>
-                    <div class="sm:hidden p-2.5 space-y-2.5 bg-slate-50/60">${mob}</div>
-                    <div class="hidden sm:block overflow-x-auto"><table class="w-full border-collapse text-[12px]"><thead><tr class="bg-emerald-50"><th class="sticky right-0 z-10 bg-emerald-100 border border-slate-200 px-2 py-2 font-black text-slate-700">${ar ? 'الأسبوع' : 'Week'}</th>${(ar ? daysAr : daysEn).map((d, i) => `<th class="border border-slate-200 px-2 py-2 font-black ${i === wd ? 'bg-amber-200 text-amber-950' : 'text-emerald-900'}">${d}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+                    <div class="overflow-x-auto assign-scroll"><table class="w-full border-collapse text-[12px]"><thead><tr class="bg-emerald-50"><th class="sticky right-0 z-10 bg-emerald-100 border border-slate-200 px-2 py-2 font-black text-slate-700">${ar ? 'الأسبوع' : 'Week'}</th>${(ar ? daysAr : daysEn).map((d, i) => `<th class="border border-slate-200 px-2 py-2 font-black ${i === wd ? 'bg-amber-200 text-amber-950' : 'text-emerald-900'}">${d}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
                 </div>`;
             }).join('');
             container.innerHTML = `
                 <div class="rounded-3xl p-4 sm:p-5 space-y-1 text-center text-white bg-gradient-to-l from-[#03241c] via-[#064e3b] to-[#0f766e] border-b-4 border-amber-400 shadow-lg"><div class="font-black text-sm sm:text-lg">${ar ? 'جدول إسناد المهمات — ' + SHIFT_META[keys[0]].ar : 'Task assignment — ' + SHIFT_META[keys[0]].en}</div><div class="text-[11.5px] sm:text-xs text-emerald-100 font-bold">${ar ? 'المناوب المكلف بإيصال العينات الطبية ومستلزمات المستشفى — يتجدد تلقائياً بنفس دورة التوزيع' : 'On-duty staff for medical samples & hospital supplies — renews automatically'}</div><div class="text-[11px] font-black text-amber-300" dir="ltr">${numToDm(start)} → ${numToDm(start + 27)}</div></div>
+                ${keys[0] !== nowKey ? (() => { const nc = assignCell(nowKey, shiftDutyDay(nowKey)); return `<button type="button" onclick="switchScheduleShift('${nowKey}')" class="w-full flex items-center justify-between gap-2 rounded-2xl px-4 py-3 bg-gradient-to-l from-[#053b2f] to-[#0f766e] text-white ring-2 ring-amber-400 shadow cursor-pointer text-right"><span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span><span class="text-[11.5px] font-black text-amber-300">${ar ? 'على رأس العمل الآن' : 'On duty now'}</span><span class="text-[12px] font-bold text-emerald-100">${SHIFT_ICON[nowKey]} ${ar ? SHIFT_META[nowKey].ar : SHIFT_META[nowKey].en}</span></span><span class="font-black text-[14px]">${escHtml(nc.shown || (nc.lv ? shared : '—'))} ←</span></button>`; })() : ''}
                 <div class="grid grid-cols-1 gap-3">${hero}</div>
                 ${leavePanelHtml('green')}
                 ${tables}
                 <div class="p-4 rounded-2xl bg-amber-50/90 border border-amber-300 text-xs font-bold text-amber-950 leading-7">${ar ? 'الموظف المدوّن في كل تاريخ هو المناوب الرسمي في ورديته. عند وجود إجازة يظهر البديل إن حُدِّد، وإلا يتوزع العمل على البقية. يُحدِّث المدير ومساعده الجداول والإجازات من زر «إدارة الجداول والإجازات».' : 'The employee on each date is the official on-duty staff for that shift. During a leave the substitute is shown, otherwise the work is shared. The Director and Assistant manage schedules and leaves.'}</div>`;
+            try { container.querySelectorAll('.assign-scroll').forEach(sc => { const td = sc.querySelector('[data-today]'); if (!td) return; const th = sc.querySelector('th.sticky'); const off = (th ? th.offsetWidth : 0) + 8; const sr = sc.getBoundingClientRect(), tr = td.getBoundingClientRect(); if (tr.left < sr.left + 4 || tr.right > sr.right - off) sc.scrollLeft += (tr.right - (sr.right - off)) + (sr.width - off - tr.width) / 2 * -1; }); } catch (e) {}
         }
         let rosterWeek = 0;
         // ===== قالب «الموظفون في إجازة» =====
@@ -5212,7 +5204,7 @@
             const dir = isDirectorSession();
             const tbl = key => {
                 const list = R.shifts[key] || []; const meta = SHIFT_META[key];
-                const onNow = list.filter(p => !(p.off || []).includes(wdToday) && !leaveFor(p.n, t0)).length;
+                const dd = shiftDutyDay(key), dwd = new Date(dd * 864e5).getUTCDay(); const onNow = list.filter(p => !(p.off || []).includes(dwd) && !leaveFor(p.n, dd)).length;
                 return `<div class="premium-card rounded-3xl overflow-hidden">
                     <div class="luxury-Command-card text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2"><span class="font-black text-sm">${ar ? meta.ar : meta.en} • ${meta.time}</span><span class="text-[11px] bg-emerald-500/25 border border-emerald-300/40 px-2 py-0.5 rounded-full font-black">${ar ? 'على رأس العمل اليوم: ' : 'On duty today: '}${onNow} / ${list.length}</span></div>
                     <div class="sm:hidden p-2.5 space-y-2 bg-slate-50/60">${list.map(p => { const lv = leaveFor(p.n, t0) || [0, 1, 2, 3, 4, 5, 6].map(i => leaveFor(p.n, ws + i)).find(Boolean); const nx = lv ? null : nextLeaveFor(p.n, Math.max(t0, ws), 45); return `<div class="rounded-2xl border ${lv ? 'border-rose-200 bg-rose-50/50' : 'border-slate-200 bg-white'} p-2.5"><div class="font-black text-[13px] text-slate-900">${escHtml(p.n)}</div>${lv ? `<div class="text-[10.5px] font-black text-rose-700">🏖️ ${ar ? 'إجازة' : 'Leave'}${dir ? ' (' + escHtml(leaveLabel(lv.type)) + ')' : ''} <span dir="ltr">${numToDm(dayNum(lv.from))} → ${numToDm(dayNum(lv.to))}</span></div>` : nx ? `<div class="text-[10.5px] font-black text-amber-700">🏖️ ${ar ? 'إجازة قادمة' : 'Upcoming leave'} <span dir="ltr">${numToDm(dayNum(nx.from))} → ${numToDm(dayNum(nx.to))}</span></div>` : ''}<div class="grid grid-cols-7 gap-1 mt-2">${[0, 1, 2, 3, 4, 5, 6].map(i => { const off = (p.off || []).includes(i); const dl = leaveFor(p.n, ws + i); const ic = dl ? ['🏖️', 'bg-rose-50 border-rose-200'] : off ? ['🌴', 'bg-amber-50 border-amber-200'] : ['💼', 'bg-emerald-50/60 border-emerald-100']; return `<div class="rounded-lg border text-center py-1 ${ic[1]} ${i === hl ? 'ring-2 ring-amber-400' : ''}"><div class="text-[9.5px] font-black text-slate-600 leading-3">${(ar ? ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'] : daysEn)[i]}</div><div class="text-[8.5px] font-bold text-slate-400 leading-3" dir="ltr">${numToDm(ws + i)}</div><div class="text-[15px] leading-5">${ic[0]}</div></div>`; }).join('')}</div></div>`; }).join('') || `<div class="py-3 text-center text-slate-400 font-bold">${ar ? 'لا يوجد موظفون' : 'No staff'}</div>`}</div>
