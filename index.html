@@ -4898,10 +4898,11 @@
                 return `<div class="premium-card rounded-3xl overflow-hidden">
                     <div class="luxury-Command-card text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2"><span class="font-black text-sm">${ar ? meta.ar : meta.en} • ${meta.time}</span><span class="text-[11px] bg-emerald-500/25 border border-emerald-300/40 px-2 py-0.5 rounded-full font-black">${ar ? 'على رأس العمل اليوم: ' : 'On duty today: '}${onNow} / ${list.length}</span></div>
                     <div class="overflow-x-auto"><table class="w-full text-[11.5px] text-center border-collapse"><thead class="bg-slate-100 font-black text-slate-700"><tr><th class="py-2 px-2 border border-slate-200">${ar ? 'م' : '#'}</th><th class="py-2 px-2 border border-slate-200 text-right">${ar ? 'الاسم' : 'Name'}</th>${(ar ? daysAr : daysEn).map((d, i) => `<th class="py-2 px-1 border border-slate-200 ${i === wdToday ? 'bg-amber-200 text-amber-950' : ''}">${d}</th>`).join('')}</tr></thead><tbody>
-                    ${list.map((p, idx) => { const lv = leaveFor(p.n, t0); return `<tr class="${lv ? 'bg-rose-50/60' : ''}"><td class="py-2 px-2 border border-slate-200 font-black">${idx + 1}</td><td class="py-2 px-2 border border-slate-200 text-right font-black whitespace-nowrap">${escHtml(p.n)}${lv ? `<div class="text-[10px] text-rose-700">${ar ? 'في إجازة' : 'On leave'}${dir ? ' (' + escHtml(leaveLabel(lv.type)) + ')' : ''} ${ar ? 'حتى' : 'until'} ${escHtml(lv.to)}</div>` : ''}</td>${[0, 1, 2, 3, 4, 5, 6].map(i => { const off = (p.off || []).includes(i); return `<td class="py-2 px-1 border border-slate-200 ${i === wdToday ? 'ring-2 ring-inset ring-amber-400' : ''} ${off ? 'bg-slate-200 text-slate-500 font-black' : 'text-emerald-700 font-black'}">${off ? 'OFF' : '✓'}</td>`; }).join('')}</tr>`; }).join('') || `<tr><td colspan="9" class="py-3 text-slate-400 font-bold">${ar ? 'لا يوجد موظفون' : 'No staff'}</td></tr>`}
+                    ${list.map((p, idx) => { const lv = leaveFor(p.n, t0); return `<tr class="${lv ? 'bg-rose-50/60' : ''}"><td class="py-2 px-2 border border-slate-200 font-black">${idx + 1}</td><td class="py-2 px-2 border border-slate-200 text-right font-black whitespace-nowrap">${escHtml(p.n)}${lv ? `<div class="text-[10px] text-rose-700">${ar ? 'في إجازة' : 'On leave'}${dir ? ' (' + escHtml(leaveLabel(lv.type)) + ')' : ''} ${ar ? 'حتى' : 'until'} ${escHtml(lv.to)}</div>` : ''}</td>${[0, 1, 2, 3, 4, 5, 6].map(i => { const off = (p.off || []).includes(i); const dl = leaveFor(p.n, t0 - wdToday + i); const ic = dl ? ['🏖️', 'bg-rose-50', ar ? 'إجازة' : 'Leave'] : off ? ['🌴', 'bg-amber-50', ar ? 'راحة' : 'Off'] : ['💼', '', ar ? 'عمل' : 'Work']; return `<td title="${ic[2]}" class="py-1.5 px-1 border border-slate-200 text-[16px] leading-5 ${i === wdToday ? 'ring-2 ring-inset ring-amber-400' : ''} ${ic[1]}">${ic[0]}</td>`; }).join('')}</tr>`; }).join('') || `<tr><td colspan="9" class="py-3 text-slate-400 font-bold">${ar ? 'لا يوجد موظفون' : 'No staff'}</td></tr>`}
                     </tbody></table></div></div>`;
             };
             container.innerHTML = `<div class="premium-card rounded-3xl p-4 text-center space-y-1"><div class="font-black text-sm sm:text-base">${escHtml(R.title || '')}</div><div class="text-xs text-slate-500 font-bold">${escHtml(R.period || '')}</div></div>
+                <div class="flex flex-wrap justify-center gap-4 text-[12px] font-black text-slate-700 bg-white/70 border border-slate-200 rounded-2xl px-4 py-2"><span>💼 ${ar ? 'يوم عمل' : 'Work day'}</span><span>🌴 ${ar ? 'يوم راحة' : 'Day off'}</span><span>🏖️ ${ar ? 'إجازة' : 'On leave'}</span></div>
                 ${tbl('morning')}${tbl('evening')}${tbl('night')}
                 <div class="p-4 rounded-2xl bg-amber-50/90 border border-amber-300 text-xs font-bold text-amber-950 leading-7"><div class="font-black mb-1">${ar ? 'ملاحظات:' : 'Notes:'}</div>${(R.notes || []).map(x => '• ' + escHtml(x)).join('<br>')}<div class="mt-2 text-left">${escHtml(R.signedBy || '')}</div></div>`;
         }
@@ -5026,8 +5027,8 @@
                 const days = [];
                 for (let i = 0; i < 7; i++) {
                     const n = start + w * 7 + i; const base = assigneeFor(key, n); const lv = base ? leaveFor(base, n) : null;
-                    const shown = lv && lv.sub ? lv.sub : base;
-                    days.push({ d: numToDm(n), n: shown || '—', p: phones[shown] || '', today: n === t0, leave: lv ? { orig: base, type: lv.type, sub: lv.sub || '' } : null });
+                    const shown = lv ? (lv.sub || '') : base;
+                    days.push({ d: numToDm(n), n: shown || (lv ? (ar ? 'يتوزع على البقية' : 'Shared by the rest') : '—'), p: phones[shown] || '', today: n === t0, leave: lv ? { orig: base, type: lv.type, sub: lv.sub || '' } : null });
                 }
                 weeks.push({ label: (ar ? 'الأسبوع ' : 'Week ') + (w + 1) + ' (' + numToDm(start + w * 7) + ' - ' + numToDm(start + w * 7 + 6) + ')' + (w === 0 ? (ar ? ' — الحالي' : ' — current') : ''), days });
             }
@@ -5079,10 +5080,10 @@
                 const daysAr = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], daysEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
                 const shiftBtn = k => `<button type="button" onclick="schedShift('${k}')" class="px-3 py-1.5 rounded-lg text-[11px] font-black cursor-pointer ${schedAdminShift === k ? 'bg-cyan-600 text-white' : 'bg-slate-100 text-slate-700'}">${ar ? SHIFT_META[k].ar : SHIFT_META[k].en}</button>`;
                 html += `<label class="block text-[11px] font-black text-slate-600 mb-1">${ar ? 'عنوان الجدول' : 'Roster title'}<input id="rosterTitleIn" value="${escHtml(R.title || '')}" maxlength="120" class="w-full rounded-lg border border-slate-300 px-2 py-2 font-bold"></label>
-                    <label class="block text-[11px] font-black text-slate-600 mb-2">${ar ? 'الفترة' : 'Period'}<input id="rosterPeriodIn" value="${escHtml(R.period || '')}" maxlength="80" class="w-full rounded-lg border border-slate-300 px-2 py-2 font-bold"></label>
+                    <div class="block text-[11px] font-black text-slate-600 mb-2">${ar ? 'الفترة (هجري)' : 'Period (Hijri)'}${hijriPeriodPickerHtml(R.period || '')}</div>
                     <div class="flex flex-wrap gap-1.5 mb-2">${['morning', 'evening', 'night'].map(shiftBtn).join('')}</div>
-                    <div class="text-[11px] text-slate-500 font-bold mb-1.5">${ar ? 'اضغط على اليوم لجعله راحة (OFF) أو عمل.' : 'Tap a day to toggle OFF / working.'}</div>`;
-                html += list.map((p, idx) => `<div class="rounded-xl border border-slate-200 bg-slate-50 p-2 mb-1.5"><div class="flex items-center justify-between gap-2 mb-1.5"><span class="font-black text-[12.5px]">${idx + 1}. ${escHtml(p.n)}</span><button type="button" onclick="rosterRemove(${idx})" class="px-2 py-1 rounded-lg bg-rose-600 text-white font-black text-[10.5px] cursor-pointer"><i class="fa-solid fa-user-minus"></i> ${ar ? 'إخراج' : 'Remove'}</button></div><div class="grid grid-cols-7 gap-1">${[0, 1, 2, 3, 4, 5, 6].map(i => { const off = (p.off || []).includes(i); return `<button type="button" onclick="rosterToggle(${idx},${i})" class="py-1 rounded-md text-[10px] font-black cursor-pointer ${off ? 'bg-slate-700 text-white' : 'bg-emerald-100 text-emerald-800'}">${ar ? daysAr[i] : daysEn[i]}<br>${off ? 'OFF' : '✓'}</button>`; }).join('')}</div></div>`).join('');
+                    <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-600 font-black mb-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"><span>${ar ? 'اضغط على اليوم للتبديل:' : 'Tap a day to switch:'}</span><span>💼 ${ar ? 'عمل' : 'Work'}</span><span>🌴 ${ar ? 'راحة' : 'Off'}</span><span>🏖️ ${ar ? 'إجازة' : 'Leave'}</span></div>`;
+                html += list.map((p, idx) => `<div class="rounded-xl border border-slate-200 bg-slate-50 p-2 mb-1.5"><div class="flex items-center justify-between gap-2 mb-1.5"><span class="font-black text-[12.5px]">${idx + 1}. ${escHtml(p.n)}</span><button type="button" onclick="rosterRemove(${idx})" class="px-2 py-1 rounded-lg bg-rose-600 text-white font-black text-[10.5px] cursor-pointer"><i class="fa-solid fa-user-minus"></i> ${ar ? 'إخراج' : 'Remove'}</button></div><div class="grid grid-cols-7 gap-1">${[0, 1, 2, 3, 4, 5, 6].map(i => rosterDayBtnHtml(idx, i, (p.off || []).includes(i), ar ? daysAr[i] : daysEn[i], leaveFor(p.n, weekDayNum(i)))).join('')}</div></div>`).join('');
                 html += `<div class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-2.5 my-2 flex gap-2"><input id="rosterNewName" maxlength="40" placeholder="${ar ? 'اسم الموظف الجديد' : 'New employee name'}" class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 font-bold"><button type="button" onclick="rosterAdd()" class="px-3 py-2 rounded-lg bg-indigo-700 text-white font-black cursor-pointer">${ar ? 'إدخال' : 'Add'}</button></div>
                     <button type="button" id="schedSaveBtn" onclick="saveScheduleConfig()" class="w-full mt-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black cursor-pointer"><i class="fa-solid fa-floppy-disk"></i> ${ar ? 'حفظ الجداول للجميع' : 'Save schedules for everyone'}</button>`;
             } else if (schedAdminTab === 'staff') {
@@ -5114,17 +5115,93 @@
                 html += `<div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-2.5 space-y-2"><div class="font-black text-emerald-900 text-[12px]">${ar ? '➕ تسجيل إجازة' : '➕ Record a leave'}</div>
                     <select id="lvName" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 font-bold">${opts}</select>
                     <select id="lvType" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 font-bold">${LEAVE_TYPES.map(l => `<option value="${l[0]}">${ar ? l[1] : l[2]}</option>`).join('')}</select>
-                    <div class="grid grid-cols-2 gap-2"><label class="text-[11px] font-black text-slate-600">${ar ? 'من' : 'From'}<input id="lvFrom" type="date" value="${t}" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 font-bold"></label><label class="text-[11px] font-black text-slate-600">${ar ? 'إلى' : 'To'}<input id="lvTo" type="date" value="${t}" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 font-bold"></label></div>
-                    <label class="block text-[11px] font-black text-slate-600">${ar ? 'البديل خلال الإجازة (اختياري)' : 'Substitute during the leave (optional)'}<select id="lvSub" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 font-bold"><option value="">—</option>${opts}</select></label>
+                    <div class="text-[11px] font-black text-slate-600">${ar ? 'من (يوم / شهر / سنة)' : 'From (day / month / year)'}</div>${gregSelectsHtml('lvF', t)}
+                    <div class="text-[11px] font-black text-slate-600">${ar ? 'إلى (يوم / شهر / سنة)' : 'To (day / month / year)'}</div>${gregSelectsHtml('lvT', t)}
+                    <div id="lvPreview" class="text-[11.5px] font-black text-emerald-800"></div>
+                    <label class="block text-[11px] font-black text-slate-600">${ar ? 'البديل خلال الإجازة (اختياري)' : 'Substitute during the leave (optional)'}<select id="lvSub" class="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 font-bold"><option value="">${ar ? 'بدون بديل — يتوزع العمل على البقية' : 'No substitute — shared by the rest'}</option>${opts}</select></label>
                     <button type="button" onclick="saveLeave()" class="w-full py-2 rounded-lg bg-emerald-600 text-white font-black cursor-pointer">${ar ? 'حفظ الإجازة' : 'Save leave'}</button></div>`;
                 const cur = scheduleLeaves.filter(l => dayNum(l.to) >= todayNum()).sort((a, b) => dayNum(a.from) - dayNum(b.from));
                 html += `<div class="font-black text-slate-800 mt-3 mb-1.5">${ar ? 'الإجازات الحالية والقادمة' : 'Current & upcoming leaves'} (${cur.length})</div>`;
-                html += cur.map(l => `<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 mb-1.5"><div><div class="font-black text-[12.5px]">${escHtml(l.name)} <span class="text-[10.5px] bg-amber-100 text-amber-900 px-1.5 rounded">${escHtml(leaveLabel(l.type))}</span></div><div class="text-[11px] text-slate-600 font-bold" dir="ltr">${escHtml(l.from)} → ${escHtml(l.to)}</div>${l.sub ? `<div class="text-[11px] text-indigo-700 font-black">${ar ? 'البديل: ' : 'Substitute: '}${escHtml(l.sub)}</div>` : ''}</div><button type="button" onclick="deleteLeave('${escHtml(l.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white font-black text-[11px] cursor-pointer"><i class="fa-solid fa-trash"></i></button></div>`).join('') || `<div class="text-[11.5px] text-slate-400 font-bold">${ar ? 'لا توجد إجازات مسجلة.' : 'No leaves recorded.'}</div>`;
+                html += cur.map(l => `<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 mb-1.5"><div><div class="font-black text-[12.5px]">${escHtml(l.name)} <span class="text-[10.5px] bg-amber-100 text-amber-900 px-1.5 rounded">${escHtml(leaveLabel(l.type))}</span></div><div class="text-[11px] text-slate-600 font-bold" dir="ltr">${escHtml(l.from)} → ${escHtml(l.to)}</div>${l.sub ? `<div class="text-[11px] text-indigo-700 font-black">${ar ? 'البديل: ' : 'Substitute: '}${escHtml(l.sub)}</div>` : `<div class="text-[11px] text-amber-700 font-black">${ar ? 'بدون بديل — يتوزع العمل على البقية' : 'No substitute — shared by the rest'}</div>`}</div><button type="button" onclick="deleteLeave('${escHtml(l.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white font-black text-[11px] cursor-pointer"><i class="fa-solid fa-trash"></i></button></div>`).join('') || `<div class="text-[11.5px] text-slate-400 font-bold">${ar ? 'لا توجد إجازات مسجلة.' : 'No leaves recorded.'}</div>`;
             }
             box.innerHTML = html;
+            if (schedAdminTab === 'leaves') leaveDatesChanged();
         }
-        function rosterSyncInputs() { try { const t = document.getElementById('rosterTitleIn'); const pr = document.getElementById('rosterPeriodIn'); if (t) schedDraft.roster.title = t.value.slice(0, 120); if (pr) schedDraft.roster.period = pr.value.slice(0, 80); } catch (e) {} }
-        function rosterToggle(idx, d) { rosterSyncInputs(); const p = schedDraft.roster.shifts[schedAdminShift][idx]; if (!p) return; p.off = p.off || []; const k = p.off.indexOf(d); if (k >= 0) p.off.splice(k, 1); else p.off.push(d); p.off.sort(); renderSchedAdmin(); }
+        function rosterSyncInputs() { try { const t = document.getElementById('rosterTitleIn'); if (t) schedDraft.roster.title = t.value.slice(0, 120); const r = readHijriPeriod(); if (r && r.ok) schedDraft.roster.period = r.text.slice(0, 80); } catch (e) {} }
+        function rosterToggle(idx, d) {
+            const p = schedDraft.roster.shifts[schedAdminShift][idx]; if (!p) return; p.off = p.off || [];
+            const k = p.off.indexOf(d); if (k >= 0) p.off.splice(k, 1); else p.off.push(d); p.off.sort();
+            const b = document.getElementById('rdb-' + idx + '-' + d);
+            if (b) { const ar = currentLang === 'ar'; const names = ar ? ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']; b.outerHTML = rosterDayBtnHtml(idx, d, k < 0, names[d], leaveFor(p.n, weekDayNum(d))); }
+            else { rosterSyncInputs(); renderSchedAdmin(); }
+        }
+        // تاريخ اليوم المقابل لكل يوم من أيام الأسبوع الحالي
+        function weekDayNum(i) { const t0 = todayNum(); return t0 - new Date(t0 * 864e5).getUTCDay() + i; }
+        function rosterDayBtnHtml(idx, i, off, label, lv) {
+            const ar = currentLang === 'ar';
+            const st = lv ? ['🏖️', ar ? 'إجازة' : 'Leave', 'bg-rose-50 text-rose-800 border-rose-300'] : off ? ['🌴', ar ? 'راحة' : 'Off', 'bg-amber-50 text-amber-900 border-amber-300'] : ['💼', ar ? 'عمل' : 'Work', 'bg-emerald-50 text-emerald-800 border-emerald-300'];
+            return `<button type="button" id="rdb-${idx}-${i}" onclick="rosterToggle(${idx},${i})" title="${lv ? escHtml(leaveLabel(lv.type)) : ''}" class="py-1.5 rounded-lg border text-[10px] font-black cursor-pointer leading-tight transition active:scale-95 ${st[2]}">${label}<div class="text-[17px] leading-6">${st[0]}</div><div class="text-[9.5px]">${st[1]}</div></button>`;
+        }
+        // ----- منتقي التاريخ الهجري (يوم / شهر / سنة) بدل الكتابة اليدوية -----
+        const HIJRI_MONTHS = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
+        function todayHijri() {
+            try { const f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(new Date()); const g = t => Number((f.find(x => x.type === t) || {}).value); return [g('year'), g('month'), g('day')]; } catch (e) { return [1448, 6, 1]; }
+        }
+        function parseHijriPeriod(str) {
+            const m = [...normDigits(String(str || '')).matchAll(/(\d{4})\/(\d{1,2})\/(\d{1,2})/g)].map(x => [Number(x[1]), Number(x[2]), Number(x[3])]);
+            const t = todayHijri();
+            return [m[0] || [t[0], t[1], 1], m[1] || m[0] || [t[0], t[1], 29]];
+        }
+        function hijriSelectsHtml(pfx, v) {
+            const ys = []; const ty = todayHijri()[0]; for (let y = ty - 1; y <= ty + 3; y++) ys.push(y); if (!ys.includes(v[0])) ys.unshift(v[0]);
+            const sel = 'rounded-lg border border-slate-300 bg-white px-1.5 py-2 font-bold text-[12px]';
+            return `<div class="grid grid-cols-[1fr_2fr_1.3fr] gap-1.5">
+                <select id="${pfx}D" onchange="hijriPeriodChanged()" class="${sel}">${Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}" ${v[2] === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select>
+                <select id="${pfx}M" onchange="hijriPeriodChanged()" class="${sel}">${HIJRI_MONTHS.map((n, i) => `<option value="${i + 1}" ${v[1] === i + 1 ? 'selected' : ''}>${i + 1} — ${n}</option>`).join('')}</select>
+                <select id="${pfx}Y" onchange="hijriPeriodChanged()" class="${sel}">${ys.map(y => `<option value="${y}" ${v[0] === y ? 'selected' : ''}>${y}هـ</option>`).join('')}</select></div>`;
+        }
+        function hijriPeriodPickerHtml(str) {
+            const ar = currentLang === 'ar'; const [a, b] = parseHijriPeriod(str);
+            return `<div class="rounded-xl border border-slate-200 bg-slate-50 p-2 mt-1 space-y-1.5"><div class="text-[10.5px] text-slate-500">${ar ? 'من (يوم / شهر / سنة)' : 'From (day / month / year)'}</div>${hijriSelectsHtml('hpF', a)}<div class="text-[10.5px] text-slate-500">${ar ? 'إلى (يوم / شهر / سنة)' : 'To (day / month / year)'}</div>${hijriSelectsHtml('hpT', b)}<div id="hpPreview" class="text-[11.5px] font-black text-indigo-800">${escHtml(String(str || ''))}</div></div>`;
+        }
+        function readHijriPeriod() {
+            const g = id => Number((document.getElementById(id) || {}).value || 0);
+            if (!document.getElementById('hpFD')) return null;
+            const a = [g('hpFY'), g('hpFM'), g('hpFD')], b = [g('hpTY'), g('hpTM'), g('hpTD')];
+            return { a, b, text: 'من ' + a.join('/') + 'هـ إلى ' + b.join('/') + 'هـ', ok: (b[0] * 400 + b[1] * 31 + b[2]) >= (a[0] * 400 + a[1] * 31 + a[2]) };
+        }
+        function hijriPeriodChanged() {
+            const r = readHijriPeriod(); const pv = document.getElementById('hpPreview'); if (!r || !pv) return;
+            pv.textContent = r.ok ? r.text : (currentLang === 'ar' ? '⚠️ تاريخ النهاية قبل البداية' : '⚠️ End date is before start');
+            pv.className = 'text-[11.5px] font-black ' + (r.ok ? 'text-indigo-800' : 'text-rose-700');
+        }
+        // ----- منتقي التاريخ الميلادي للإجازات (يوم / شهر / سنة) -----
+        const GREG_MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+        const GREG_MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        function gregSelectsHtml(pfx, iso) {
+            const ar = currentLang === 'ar'; const [y, m, d] = String(iso).split('-').map(Number);
+            const sel = 'rounded-lg border border-slate-300 bg-white px-1.5 py-2 font-bold text-[12px]';
+            const ys = []; for (let k = y - 1; k <= y + 2; k++) ys.push(k);
+            return `<div class="grid grid-cols-[1fr_1.7fr_1.3fr] gap-1.5">
+                <select id="${pfx}D" onchange="leaveDatesChanged()" class="${sel}">${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}" ${d === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('')}</select>
+                <select id="${pfx}M" onchange="leaveDatesChanged()" class="${sel}">${(ar ? GREG_MONTHS_AR : GREG_MONTHS_EN).map((n, i) => `<option value="${i + 1}" ${m === i + 1 ? 'selected' : ''}>${i + 1} — ${n}</option>`).join('')}</select>
+                <select id="${pfx}Y" onchange="leaveDatesChanged()" class="${sel}">${ys.map(k => `<option value="${k}" ${y === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div>`;
+        }
+        function readGreg(pfx) {
+            const g = id => Number((document.getElementById(id) || {}).value || 0);
+            let y = g(pfx + 'Y'), m = g(pfx + 'M'), d = g(pfx + 'D'); if (!y || !m || !d) return '';
+            const last = new Date(Date.UTC(y, m, 0)).getUTCDate(); if (d > last) { d = last; const e = document.getElementById(pfx + 'D'); if (e) e.value = String(d); }
+            return y + '-' + pad2(m) + '-' + pad2(d);
+        }
+        function hijriOf(iso) { try { return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(dayNum(iso) * 864e5)); } catch (e) { return ''; } }
+        function leaveDatesChanged() {
+            const a = readGreg('lvF'), b = readGreg('lvT'); const pv = document.getElementById('lvPreview'); if (!pv || !a || !b) return;
+            const ar = currentLang === 'ar'; const days = dayNum(b) - dayNum(a) + 1;
+            if (days < 1) { pv.className = 'text-[11.5px] font-black text-rose-700'; pv.textContent = ar ? '⚠️ تاريخ النهاية قبل البداية' : '⚠️ End date is before start'; return; }
+            pv.className = 'text-[11.5px] font-black text-emerald-800';
+            const dl = days === 1 ? 'يوم واحد' : days === 2 ? 'يومان' : days <= 10 ? days + ' أيام' : days + ' يوماً';
+            pv.textContent = (ar ? 'المدة: ' + dl + ' — من ' + hijriOf(a) + ' إلى ' + hijriOf(b) : 'Duration: ' + days + ' day(s)');
+        }
         function rosterRemove(idx) { rosterSyncInputs(); const list = schedDraft.roster.shifts[schedAdminShift]; const p = list[idx]; if (!p) return; if (!confirm((currentLang === 'ar' ? 'إخراج «' : 'Remove “') + p.n + (currentLang === 'ar' ? '» من جدول الموظفين؟' : '” from the roster?'))) return; list.splice(idx, 1); renderSchedAdmin(); }
         function rosterAdd() { rosterSyncInputs(); const n = (document.getElementById('rosterNewName').value || '').trim().replace(/\s+/g, ' ').slice(0, 40); if (n.length < 3) return; const list = schedDraft.roster.shifts[schedAdminShift]; if (list.some(p => normName(p.n) === normName(n))) return; list.push({ n, off: [5, 6] }); renderSchedAdmin(); }
         function schedAddStaff() {
@@ -5168,7 +5245,7 @@
         async function saveLeave() {
             if (!isDirectorSession() || !firestoreDb) return;
             const g = id => (document.getElementById(id) || {}).value || '';
-            const name = g('lvName'), type = g('lvType'), from = g('lvFrom'), to = g('lvTo'), sub = g('lvSub');
+            const name = g('lvName'), type = g('lvType'), from = readGreg('lvF'), to = readGreg('lvT'), sub = g('lvSub');
             if (!name || !from || !to || dayNum(to) < dayNum(from)) { showToast(currentLang === 'ar' ? 'تحقق من الاسم والتواريخ' : 'Check the name and dates', '', 'fa-triangle-exclamation', 'amber'); return; }
             if (sub && sub === name) { showToast(currentLang === 'ar' ? 'البديل لا يكون نفس الموظف' : 'Substitute must differ', '', 'fa-triangle-exclamation', 'amber'); return; }
             const id = 'lv' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -5234,7 +5311,7 @@
                                     ${w.days.map(day => `
                                         <td class="py-2.5 px-1.5 border border-slate-200 ${day.today ? 'bg-amber-50 ring-2 ring-amber-400 ring-inset' : ''}">
                                             <div class="font-mono text-[11px] font-black ${day.today ? 'text-amber-900 bg-amber-200' : 'text-cyan-800 bg-cyan-50'} inline-block px-1.5 rounded">${day.d}${day.today ? (currentLang === 'ar' ? ' • اليوم' : ' • today') : ''}</div>
-                                            ${day.leave ? `<div class="text-[10px] text-rose-700 font-black mt-1"><s>${escHtml(day.leave.orig)}</s> — ${currentLang === 'ar' ? 'إجازة' : 'leave'}${isDirectorSession() ? ' ' + escHtml(leaveLabel(day.leave.type)) : ''}</div>${day.leave.sub ? `<div class="text-[10px] text-indigo-700 font-black">${currentLang === 'ar' ? 'البديل:' : 'Substitute:'}</div>` : `<div class="text-[10px] text-amber-700 font-black">${currentLang === 'ar' ? 'بدون بديل محدد' : 'No substitute set'}</div>`}` : ''}
+                                            ${day.leave ? `<div class="text-[10px] text-rose-700 font-black mt-1"><s>${escHtml(day.leave.orig)}</s> — ${currentLang === 'ar' ? 'إجازة' : 'leave'}${isDirectorSession() ? ' ' + escHtml(leaveLabel(day.leave.type)) : ''}</div>${day.leave.sub ? `<div class="text-[10px] text-indigo-700 font-black">${currentLang === 'ar' ? 'البديل:' : 'Substitute:'}</div>` : `<div class="text-[10px] text-amber-700 font-black">${currentLang === 'ar' ? 'بدون بديل' : 'No substitute'}</div>`}` : ''}
                                             <div class="font-black text-slate-900 my-1">${escHtml(day.n)}</div>
                                             ${(!isVisitor && day.p) ? `
                                             <div class="flex items-center justify-center gap-1 mt-1">
