@@ -299,6 +299,10 @@ body.theme-sugar::before { background: #2a1d08; }
 #appMainHeader { top: env(safe-area-inset-top) !important; }
 /* النوافذ المنبثقة تبدأ تحت شريط الحالة وفوق شريط الجوال السفلي */
 .fixed.inset-0 { padding-top: calc(12px + env(safe-area-inset-top)) !important; padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
+/* شاشة الدخول: تبدأ تحت شريط «نسخة تجريبية / متصل الآن» وشريط حالة الجوال بدون تداخل */
+#securityLockGate { padding-top: calc(env(safe-area-inset-top) + 50px) !important; justify-content: flex-start !important; }
+#securityLockGate > * { flex-shrink: 0; }
+#securityLockGate > div:last-of-type { margin-bottom: auto; }
 /* ===== هوية ودّيها: الشعار المعتمد ===== */
 .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
 .brand-hero-wrap { position: relative; display: flex; justify-content: center; padding: 6px 4px 2px; }
