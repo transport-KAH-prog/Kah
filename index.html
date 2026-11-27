@@ -96,9 +96,6 @@
         body.theme-sugar #appMainHeader .bg-slate-800\/90 { background: #fffaf0 !important; border-color: rgba(196,150,55,.55) !important; }
         body.theme-sugar #appMainHeader #liveDayAndDate { color: #4a3513 !important; }
         body.theme-sugar #appMainHeader #liveClock24 { color: #9a6200 !important; }
-        body.theme-sugar #moreMenuPanel > div { background: #fffaf0 !important; border-color: rgba(196,150,55,.55) !important; }
-        body.theme-sugar #moreMenuPanel .bg-slate-900 { background: #f7ecd2 !important; border-color: rgba(196,150,55,.5) !important; }
-        body.theme-sugar #moreMenuPanel .text-slate-300 { color: #6b4e18 !important; }
 
         /* ===== السمة السكرية الفاخرة (فاتحة بلون السكر والذهب) ===== */
         body.theme-sugar {
@@ -152,7 +149,6 @@
             color: #2b1d07 !important;
             box-shadow: 0 6px 14px -6px rgba(150, 100, 10, 0.6);
         }
-        body.theme-sugar .luxury-header #moreMenuPanel > div { background: rgba(255, 251, 240, 0.97) !important; border-color: rgba(184, 134, 43, 0.5) !important; }
         body.theme-sugar #liveClock24 { color: #8a5a00 !important; }
         body.theme-sugar .app-icon-exact { box-shadow: 0 10px 26px -8px rgba(150, 100, 10, 0.55); }
         body.theme-sugar ::-webkit-scrollbar-track { background: #f3e4c4; }
@@ -360,6 +356,40 @@ body.theme-sugar .brand-head-logo, body.theme-sugar .brand-hero-logo { backgroun
 .accept-switch.is-on .as-led { background: #34d399; box-shadow: 0 0 0 0 rgba(52,211,153,.7); animation: asPulse 1.6s infinite; }
 @keyframes asPulse { 0% { box-shadow: 0 0 0 0 rgba(52,211,153,.7); } 70% { box-shadow: 0 0 0 9px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
 #liveNetStatusBadge:disabled { opacity: 1; }
+/* ===== قائمة ☰ كنافذة احترافية بأقسام ===== */
+#moreMenuPanel { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: flex-start; justify-content: center; padding: calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom)); }
+#moreMenuPanel.hidden { display: none !important; }
+#moreMenuPanel .mm-backdrop { position: absolute; inset: 0; background: rgba(2,6,23,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: mmFade .18s ease; }
+#moreMenuPanel .mm-sheet { position: relative; width: 100%; max-width: 560px; max-height: 100%; display: flex; flex-direction: column; border-radius: 26px; overflow: hidden; background: linear-gradient(160deg, #0b1b3f 0%, #071431 60%, #050d24 100%); border: 1px solid rgba(103,232,249,.28); box-shadow: 0 30px 70px -20px rgba(0,0,0,.85), 0 0 0 1px rgba(255,255,255,.03) inset; animation: mmPop .22s cubic-bezier(.2,1.2,.4,1); color: #f1f5f9; text-align: right; }
+@keyframes mmFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mmPop { from { opacity: 0; transform: translateY(-10px) scale(.98); } to { opacity: 1; transform: none; } }
+#moreMenuPanel .mm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 12px 10px; border-bottom: 1px solid rgba(103,232,249,.15); background: linear-gradient(180deg, rgba(255,255,255,.04), transparent); }
+#moreMenuPanel .mm-title { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 15px; }
+#moreMenuPanel .mm-logo { height: 34px; width: auto; }
+#moreMenuPanel .mm-iconbtn { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #e2e8f0; cursor: pointer; }
+#moreMenuPanel .mm-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+#moreMenuPanel .mm-tiles { display: grid; grid-template-columns: 1fr; gap: 8px; }
+#moreMenuPanel .mm-tile { display: flex; align-items: center; gap: 12px; padding: 13px 12px; border-radius: 18px; background: rgba(30,41,59,.6); border: 1px solid rgba(71,85,105,.6); cursor: pointer; text-align: right; transition: background .15s, border-color .15s, transform .1s; }
+#moreMenuPanel .mm-tile:hover { background: rgba(51,65,85,.75); border-color: rgba(103,232,249,.45); }
+#moreMenuPanel .mm-tile:active { transform: scale(.985); }
+#moreMenuPanel .mm-tile .mi-ico { width: 44px; height: 44px; border-radius: 14px; font-size: 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+#moreMenuPanel .mm-tile-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#moreMenuPanel .mm-tile-t { font-size: 14.5px; font-weight: 900; color: #f8fafc; }
+#moreMenuPanel .mm-tile-d { font-size: 11px; font-weight: 700; color: #94a3b8; }
+#moreMenuPanel .mm-chev { color: #67e8f9; font-size: 13px; }
+#moreMenuPanel .menu-sec { display: none; }
+#moreMenuPanel .menu-sec.open { display: block; animation: mmFade .18s ease; }
+#moreMenuPanel.mm-in-sec #mmHome { display: none; }
+#moreMenuPanel .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+#moreMenuPanel .mm-extra { margin-top: 10px; }
+#moreMenuPanel .mm-extra > div { justify-content: center !important; }
+#moreMenuPanel .mm-wide { width: 100%; }
+#moreMenuPanel .mm-mail { color: #67e8f9; text-align: right; margin-top: 2px; }
+#moreMenuPanel .mm-go { margin-inline-start: auto; width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #10b981; color: #022c22; }
+#moreMenuPanel .mm-foot { font-size: 10.5px; color: #94a3b8; text-align: center; padding-top: 4px; border-top: 1px dashed rgba(148,163,184,.2); }
+body.mm-open { overflow: hidden; }
+@media (max-width: 639px) { #moreMenuPanel { bottom: calc(72px + env(safe-area-inset-bottom)); } }
+
 /* ===== قائمة الإعدادات المنظمة ===== */
 .menu-sec-title { font-size: 11px; font-weight: 900; color: #67e8f9; letter-spacing: .2px; margin: 0 4px 6px; display: flex; align-items: center; gap: 6px; }
 .menu-sec-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to left, rgba(103,232,249,.35), transparent); }
@@ -403,12 +433,18 @@ body.theme-sugar .brand-head-logo, body.theme-sugar .brand-hero-logo { backgroun
   .assign-scroll::-webkit-scrollbar { height: 6px; }
   .overflow-x-auto { -webkit-overflow-scrolling: touch; }
   /* شريط تنقّل سفلي مثل التطبيقات */
-  #roleNavBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; margin: 0; border-radius: 18px 18px 0 0 !important; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important; gap: 4px !important; overflow: visible !important; background: rgba(2, 6, 23, 0.96) !important; border: 0 !important; border-top: 1px solid rgba(34, 211, 238, 0.35) !important; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35); backdrop-filter: blur(10px); }
+  #roleNavBar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9500; margin: 0; border-radius: 18px 18px 0 0 !important; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) !important; gap: 4px !important; overflow: visible !important; background: rgba(2, 6, 23, 0.96) !important; border: 0 !important; border-top: 1px solid rgba(34, 211, 238, 0.35) !important; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35); backdrop-filter: blur(10px); }
   #roleNavBar .role-tab { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 2px !important; padding: 7px 2px !important; border-radius: 12px !important; position: relative; font-size: 11px !important; }
   #roleNavBar .role-tab i { font-size: 17px; }
   #roleNavBar .role-tab .desk-lbl { display: none; }
   #roleNavBar .role-tab #badgeDriverCount { position: absolute; top: 2px; left: 18%; }
   body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  /* شريط التنقل السفلي يبقى فوق النوافذ والقائمة ليعمل دائماً */
+  .fixed.inset-0[id$="Modal"]:not(#incomingOrderCenterModal) { padding-bottom: calc(86px + env(safe-area-inset-bottom)) !important; }
+  #moreMenuPanel { padding-bottom: calc(86px + env(safe-area-inset-bottom)) !important; }
+  #incomingOrderCenterModal { z-index: 9600 !important; }
+  body:has(#appMainHeader.hidden) #roleNavBar, body.portal-mode #roleNavBar { display: none !important; }
+
   #appMainHeader > div { padding-top: 8px !important; padding-bottom: 8px !important; gap: 6px !important; }
   #uiAppSubtitle, #uiHospitalBadge { display: none !important; }
   #liveDayAndDate, #appMainHeader .fa-calendar-check, #uiBtnLogout { display: none !important; }
@@ -421,7 +457,6 @@ body.theme-sugar .brand-head-logo, body.theme-sugar .brand-hero-logo { backgroun
   #activeRoleText { padding: 4px 10px !important; font-size: 10.5px !important; }
   #appMainHeader > div > div:last-child { padding-top: 6px !important; }
   /* قائمة الإعدادات: شبكة عمودين مرتبة */
-  #moreMenuPanel { max-height: 70vh; overflow-y: auto; }
   /* النوافذ: تملأ عرض الجوال وتتمرر بسلاسة */
   button, a { -webkit-tap-highlight-color: transparent; }
   .fixed.bottom-4.left-4.right-4 { bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
@@ -627,68 +662,47 @@ body.theme-sugar .brand-head-logo, body.theme-sugar .brand-hero-logo { backgroun
             </div>
 
                         <!-- Collapsible Menu Panel -->
-            <div id="moreMenuPanel" class="hidden">
-              <div class="bg-slate-950/95 border border-slate-700 rounded-2xl p-3 flex flex-col gap-3">
-                <div id="menuSections" class="space-y-3">
-                  <div class="menu-sec" id="menuSec-admin"><div class="menu-sec-title kah-desc" data-ar="الإدارة" data-en="Administration">الإدارة</div><div class="menu-grid">
-                    <button type="button" id="menuUsersBtn" style="display:none" onclick="openUsersModal(); toggleMoreMenu(false)" class="menu-item menu-indigo">
+            <div id="moreMenuPanel" class="hidden" role="dialog" aria-modal="true">
+              <div class="mm-backdrop" onclick="toggleMoreMenu(false)"></div>
+              <div class="mm-sheet">
+                <div class="mm-head"><button type="button" id="mmBackBtn" onclick="menuBack()" class="mm-iconbtn" style="visibility:hidden" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button><div class="mm-title"><img data-brand-logo="full" src="" alt="ودّيها" class="mm-logo"><span id="mmTitle" class="i18n" data-ar="القائمة" data-en="Menu">القائمة</span></div><button type="button" onclick="toggleMoreMenu(false)" class="mm-iconbtn" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>
+                <div class="mm-body">
+                  <div id="mmHome" class="mm-tiles">
+                    <button type="button" class="mm-tile menu-indigo" data-sec="admin" onclick="openMenuSec('admin')"><span class="mi-ico"><i class="fa-solid fa-shield-halved"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="الإدارة" data-en="Administration">الإدارة</span><span class="mm-tile-d kah-desc" data-ar="المستخدمون • البريد • الأرشيف • المحذوفات" data-en="Users • inbox • archive • trash">المستخدمون • البريد • الأرشيف • المحذوفات</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
+                    <button type="button" class="mm-tile menu-cyan" data-sec="settings" onclick="openMenuSec('settings')"><span class="mi-ico"><i class="fa-solid fa-gear"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="الإعدادات" data-en="Settings">الإعدادات</span><span class="mm-tile-d kah-desc" data-ar="الإشعارات • النغمة والصوت • الخريطة" data-en="Alerts • tone & volume • map">الإشعارات • النغمة والصوت • الخريطة</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
+                    <button type="button" class="mm-tile menu-amber" data-sec="prefs" onclick="openMenuSec('prefs')"><span class="mi-ico"><i class="fa-solid fa-star"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="التفضيلات" data-en="Preferences">التفضيلات</span><span class="mm-tile-d kah-desc" data-ar="سمة الألوان • اللغة • صورتك" data-en="Theme • language • photo">سمة الألوان • اللغة • صورتك</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
+                    <button type="button" class="mm-tile menu-emerald" data-sec="help" onclick="openMenuSec('help')"><span class="mi-ico"><i class="fa-solid fa-headset"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="المساعدة والدعم" data-en="Help & support">المساعدة والدعم</span><span class="mm-tile-d kah-desc" data-ar="الدعم الفني • الدليل • البريد الرسمي" data-en="Support • guide • official email">الدعم الفني • الدليل • البريد الرسمي</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
+                    <button type="button" class="mm-tile menu-violet" data-sec="about" onclick="openMenuSec('about')"><span class="mi-ico"><i class="fa-solid fa-circle-info"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="عن ودّيها" data-en="About Waddiha">عن ودّيها</span><span class="mm-tile-d kah-desc" data-ar="النبذة • السياسات • الأيقونة • المشاركة" data-en="About • policies • icon • share">النبذة • السياسات • الأيقونة • المشاركة</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
+                  </div>
+                  <div id="menuSections">
+                    <div class="menu-sec" id="menuSec-admin" data-title-ar="الإدارة" data-title-en="Administration"><div class="menu-grid">
+                      <button type="button" id="menuUsersBtn" style="display:none" onclick="openUsersModal(); toggleMoreMenu(false)" class="menu-item menu-indigo">
                         <span class="mi-ico"><i class="fa-solid fa-users-gear"></i></span><span class="flex flex-col leading-tight text-right"><span>إدارة المستخدمين</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="إنشاء وحظر وحذف الحسابات" data-en="Create, block or delete accounts">إنشاء وحظر وحذف الحسابات</span></span>
                     </button>
-                    <button type="button" id="menuPresenceBtn" style="display:none" onclick="openPresenceModal(); toggleMoreMenu(false)" class="menu-item menu-emerald">
+                      <button type="button" id="menuPresenceBtn" style="display:none" onclick="openPresenceModal(); toggleMoreMenu(false)" class="menu-item menu-emerald">
                         <span class="mi-ico"><i class="fa-solid fa-user-clock"></i></span><span class="flex flex-col leading-tight text-right"><span>المتصلون والإحصائيات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="من يستخدم النظام الآن وإحصائيات الدخول" data-en="Who is online + login stats">من يستخدم النظام الآن وإحصائيات الدخول</span></span>
                         <span id="menuPresenceCount" class="bg-white text-emerald-700 text-[10px] font-black px-1.5 rounded-full">0</span>
                     </button>
-                    <button type="button" onclick="openInboxModal()" id="headerInboxBtn" class="menu-item menu-amber hidden">
+                      <button type="button" onclick="openInboxModal()" id="headerInboxBtn" class="menu-item menu-amber hidden">
                         <span class="mi-ico"><i class="fa-solid fa-envelope-open-text text-amber-400"></i></span>
                         <span class="flex flex-col leading-tight text-right"><span id="uiBtnInbox">بريد الشكاوى</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="رسائل الدعم الواردة" data-en="Incoming support messages">رسائل الدعم الواردة</span></span>
                         <span id="headerInboxCount" class="bg-rose-600 text-white text-[10px] font-black px-1.5 rounded-full">0</span>
                     </button>
-                    <button type="button" id="menuArchiveBtn" style="display:none" onclick="openArchiveModal(); toggleMoreMenu(false)" class="menu-item menu-stone">
+                      <button type="button" id="menuArchiveBtn" style="display:none" onclick="openArchiveModal(); toggleMoreMenu(false)" class="menu-item menu-stone">
                         <span class="mi-ico"><i class="fa-solid fa-box-archive"></i></span><span class="flex flex-col leading-tight text-right"><span>الأرشيف</span><span class="kah-desc text-[9.5px] font-bold opacity-80" data-ar="طلبات السنوات السابقة تُنقل إليه تلقائياً" data-en="Previous years' orders move here automatically">طلبات السنوات السابقة تُنقل إليه تلقائياً</span></span>
                     </button>
-                    <button type="button" id="menuTripDeleteBtn" style="display:none" onclick="openTripDeleteModal(); toggleMoreMenu(false)" class="menu-item menu-rose"><span class="mi-ico"><i class="fa-solid fa-trash-can"></i></span><span class="flex flex-col leading-tight text-right"><span>حذف سجل الرحلات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="حذف رحلات محددة أو منتهية" data-en="Delete selected or finished trips">حذف رحلات محددة أو منتهية</span></span></button>
-                    <button type="button" id="menuTrashBtn" style="display:none" onclick="openTrashModal(); toggleMoreMenu(false)" class="menu-item menu-orange"><span class="mi-ico"><i class="fa-solid fa-trash-arrow-up"></i></span><span class="flex flex-col leading-tight text-right"><span>سجل المحذوفات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="استرداد خلال 30 يوماً" data-en="Restore within 30 days">استرداد خلال 30 يوماً</span></span></button>
-                    <button type="button" id="menuPolicyBtn" onclick="openPolicyModal(); toggleMoreMenu(false)" class="menu-item menu-blue">
-                        <span class="mi-ico"><i class="fa-solid fa-scale-balanced"></i></span><span class="flex flex-col leading-tight text-right"><span>السياسات والهيكل التنظيمي</span><span class="kah-desc text-[9.5px] font-bold opacity-80" data-ar="سياسة القسم المعتمدة وهيكله" data-en="Approved section policy & structure">سياسة القسم المعتمدة وهيكله</span></span>
-                    </button>
-                  </div></div>
-                  <div class="menu-sec" id="menuSec-prefs"><div class="menu-sec-title kah-desc" data-ar="الإعدادات والتفضيلات" data-en="Settings & preferences">الإعدادات والتفضيلات</div><div class="menu-grid">
-                    <button type="button" onclick="enablePushNotificationsAndWakeLock(); toggleMoreMenu(false)" id="btnEnablePush" class="menu-item menu-cyan">
+                      <button type="button" id="menuTripDeleteBtn" style="display:none" onclick="openTripDeleteModal(); toggleMoreMenu(false)" class="menu-item menu-rose"><span class="mi-ico"><i class="fa-solid fa-trash-can"></i></span><span class="flex flex-col leading-tight text-right"><span>حذف سجل الرحلات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="حذف رحلات محددة أو منتهية" data-en="Delete selected or finished trips">حذف رحلات محددة أو منتهية</span></span></button>
+                      <button type="button" id="menuTrashBtn" style="display:none" onclick="openTrashModal(); toggleMoreMenu(false)" class="menu-item menu-orange"><span class="mi-ico"><i class="fa-solid fa-trash-arrow-up"></i></span><span class="flex flex-col leading-tight text-right"><span>سجل المحذوفات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="استرداد خلال 30 يوماً" data-en="Restore within 30 days">استرداد خلال 30 يوماً</span></span></button>
+                    </div></div>
+                    <div class="menu-sec" id="menuSec-settings" data-title-ar="الإعدادات" data-title-en="Settings"><div class="menu-grid">
+                      <button type="button" onclick="enablePushNotificationsAndWakeLock(); toggleMoreMenu(false)" id="btnEnablePush" class="menu-item menu-cyan">
                         <span class="mi-ico"><i class="fa-solid fa-bell"></i></span>
                         <span class="flex flex-col leading-tight text-right"><span id="uiBtnEnablePushText">تفعيل إشعارات الخلفية</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="تنبيه الطلبات حتى والشاشة مقفلة" data-en="Order alerts even with the screen locked">تنبيه الطلبات حتى والشاشة مقفلة</span></span>
                     </button>
-                    <button type="button" id="menuPhotoBtn" onclick="openRolePhotoPicker(activePermissionKey); toggleMoreMenu(false)" class="menu-item menu-amber"><span class="mi-ico">📷</span><span class="flex flex-col leading-tight text-right"><span>صورة المستخدم</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="صورتك الشخصية في النظام" data-en="Your profile photo">صورتك الشخصية في النظام</span></span></button>
-                    <button type="button" onclick="cycleAppColorTheme()" class="menu-item menu-fuchsia">
-                        <span class="mi-ico"><i class="fa-solid fa-palette text-amber-400"></i></span>
-                        <span class="flex flex-col leading-tight text-right"><span id="uiThemeBtnText">سمة الألوان</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="تغيير مظهر ألوان النظام" data-en="Change the app colors">تغيير مظهر ألوان النظام</span></span>
-                    </button>
-                    <button type="button" onclick="toggleLanguage()" class="menu-item menu-sky">
-                        <span class="mi-ico"><i class="fa-solid fa-globe text-amber-400"></i></span>
-                        <span class="flex flex-col leading-tight text-right"><span id="headerLangToggleText">English</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="تبديل لغة الواجهة" data-en="Switch interface language">تبديل لغة الواجهة</span></span>
-                    </button>
-                    <button type="button" id="menuMapBtn" style="display:none" onclick="toggleMapsVisibility()" class="menu-item menu-sky">
+                      <button type="button" id="menuMapBtn" style="display:none" onclick="toggleMapsVisibility()" class="menu-item menu-sky">
                         <span class="mi-ico"><i class="fa-solid fa-map-location-dot"></i></span><span class="flex flex-col leading-tight text-right"><span id="menuMapBtnText">إخفاء الخريطة</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="إظهار أو إخفاء الخريطة" data-en="Show/hide the map">إظهار أو إخفاء الخريطة</span></span>
                     </button>
-                  </div></div>
-                  <div class="menu-sec" id="menuSec-help"><div class="menu-sec-title kah-desc" data-ar="المساعدة والدعم" data-en="Help & support">المساعدة والدعم</div><div class="menu-grid">
-                    <button type="button" id="headerSupportBtn" onclick="openSupportModal()" class="menu-item menu-indigo">
-                        <span class="mi-ico"><i class="fa-solid fa-headset"></i></span>
-                        <span class="flex flex-col leading-tight text-right"><span id="uiBtnSupport">الدعم الفني</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="أرسل مشكلة أو اقتراحاً للمدير" data-en="Report an issue to the Director">أرسل مشكلة أو اقتراحاً للمدير</span></span>
-                    </button>
-                    <button type="button" id="menuGuideBtn" onclick="openGuideModal(); toggleMoreMenu(false)" class="menu-item menu-violet">
-                        <span class="mi-ico"><i class="fa-solid fa-circle-info"></i></span><span class="flex flex-col leading-tight text-right"><span>شرح النظام وطريقة التثبيت</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="دليل الاستخدام وطريقة التثبيت" data-en="User guide & install steps">دليل الاستخدام وطريقة التثبيت</span></span>
-                    </button>
-                    <button type="button" onclick="openCyberSecurityModal()" class="menu-item menu-emerald" title="درع الحماية والأمن السيبراني">
-                        <span class="mi-ico"><i class="fa-solid fa-shield-halved text-emerald-400"></i></span>
-                        <span class="flex flex-col leading-tight text-right"><span id="uiBtnCyber">الحماية</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="حالة الحماية والتشفير" data-en="Security & encryption status">حالة الحماية والتشفير</span></span>
-                    </button>
-                    <button type="button" id="menuGuestbookBtn" style="display:none" onclick="openGuestbookModal(); toggleMoreMenu(false)" class="menu-item menu-yellow">
-                        <span class="mi-ico"><i class="fa-solid fa-feather-pointed"></i></span><span class="flex flex-col leading-tight text-right"><span>سجل الزوار والآراء</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="آراء الزوار المعتمدة" data-en="Approved visitor feedback">آراء الزوار المعتمدة</span></span>
-                        <span id="menuGuestbookPending" style="display:none" class="bg-rose-600 text-white text-[10px] font-black px-1.5 rounded-full">0</span>
-                    </button>
-                  </div></div>
-                </div>
-                <!-- Universal Ringtone (Tone 1 / Tone 2) & Volume Selector (High / Medium / Low) for All Users -->
+                    </div><div class="mm-extra"><!-- Universal Ringtone (Tone 1 / Tone 2) & Volume Selector (High / Medium / Low) for All Users -->
                 <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 bg-slate-950/90 p-1.5 rounded-xl border border-cyan-500/30">
                     <!-- Tone Selector: Tone 1 vs Tone 2 (Fix #16: Neutral Internal Names) -->
                     <div class="flex items-center bg-slate-900 rounded-lg p-0.5 border border-slate-700">
@@ -723,35 +737,68 @@ body.theme-sugar .brand-head-logo, body.theme-sugar .brand-hero-logo { backgroun
                         <i class="fa-solid fa-play text-[9px]"></i>
                         <span id="uiBtnQuickTestTone">معاينة</span>
                     </button>
-                </div>
-
-                
-                <div class="flex items-center flex-wrap gap-2">
-                
-                </div>
-                <div class="text-[10.5px] text-slate-300"><span id="uiPrivacyNoPatientBadge" class="text-cyan-300 font-bold">
+                </div></div></div>
+                    <div class="menu-sec" id="menuSec-prefs" data-title-ar="التفضيلات" data-title-en="Preferences"><div class="menu-grid">
+                      <button type="button" onclick="cycleAppColorTheme()" class="menu-item menu-fuchsia">
+                        <span class="mi-ico"><i class="fa-solid fa-palette text-amber-400"></i></span>
+                        <span class="flex flex-col leading-tight text-right"><span id="uiThemeBtnText">سمة الألوان</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="تغيير مظهر ألوان النظام" data-en="Change the app colors">تغيير مظهر ألوان النظام</span></span>
+                    </button>
+                      <button type="button" onclick="toggleLanguage()" class="menu-item menu-sky">
+                        <span class="mi-ico"><i class="fa-solid fa-globe text-amber-400"></i></span>
+                        <span class="flex flex-col leading-tight text-right"><span id="headerLangToggleText">English</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="تبديل لغة الواجهة" data-en="Switch interface language">تبديل لغة الواجهة</span></span>
+                    </button>
+                      <button type="button" id="menuPhotoBtn" onclick="openRolePhotoPicker(activePermissionKey); toggleMoreMenu(false)" class="menu-item menu-amber"><span class="mi-ico">📷</span><span class="flex flex-col leading-tight text-right"><span>صورة المستخدم</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="صورتك الشخصية في النظام" data-en="Your profile photo">صورتك الشخصية في النظام</span></span></button>
+                    </div></div>
+                    <div class="menu-sec" id="menuSec-help" data-title-ar="المساعدة والدعم" data-title-en="Help & support"><div class="menu-grid">
+                      <button type="button" id="headerSupportBtn" onclick="openSupportModal()" class="menu-item menu-indigo">
+                        <span class="mi-ico"><i class="fa-solid fa-headset"></i></span>
+                        <span class="flex flex-col leading-tight text-right"><span id="uiBtnSupport">الدعم الفني</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="أرسل مشكلة أو اقتراحاً للمدير" data-en="Report an issue to the Director">أرسل مشكلة أو اقتراحاً للمدير</span></span>
+                    </button>
+                      <button type="button" id="menuGuideBtn" onclick="openGuideModal(); toggleMoreMenu(false)" class="menu-item menu-violet">
+                        <span class="mi-ico"><i class="fa-solid fa-circle-info"></i></span><span class="flex flex-col leading-tight text-right"><span>شرح النظام وطريقة التثبيت</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="دليل الاستخدام وطريقة التثبيت" data-en="User guide & install steps">دليل الاستخدام وطريقة التثبيت</span></span>
+                    </button>
+                      <button type="button" onclick="openCyberSecurityModal()" class="menu-item menu-emerald" title="درع الحماية والأمن السيبراني">
+                        <span class="mi-ico"><i class="fa-solid fa-shield-halved text-emerald-400"></i></span>
+                        <span class="flex flex-col leading-tight text-right"><span id="uiBtnCyber">الحماية</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="حالة الحماية والتشفير" data-en="Security & encryption status">حالة الحماية والتشفير</span></span>
+                    </button>
+                      <button type="button" id="menuGuestbookBtn" style="display:none" onclick="openGuestbookModal(); toggleMoreMenu(false)" class="menu-item menu-yellow">
+                        <span class="mi-ico"><i class="fa-solid fa-feather-pointed"></i></span><span class="flex flex-col leading-tight text-right"><span>سجل الزوار والآراء</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="آراء الزوار المعتمدة" data-en="Approved visitor feedback">آراء الزوار المعتمدة</span></span>
+                        <span id="menuGuestbookPending" style="display:none" class="bg-rose-600 text-white text-[10px] font-black px-1.5 rounded-full">0</span>
+                    </button>
+                    </div><div class="mm-extra"><a href="mailto:JED-KAH-Tr@moh.gov.sa" class="menu-item menu-emerald mm-wide"><span class="mi-ico"><i class="fa-solid fa-envelope"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="البريد الرسمي للإدارة" data-en="Official department email">البريد الرسمي للإدارة</span><span class="text-[11.5px] font-black mm-mail" dir="ltr">JED-KAH-Tr@moh.gov.sa</span></span><span class="mm-go"><i class="fa-solid fa-paper-plane"></i></span></a></div></div>
+                    <div class="menu-sec" id="menuSec-about" data-title-ar="عن ودّيها" data-title-en="About Waddiha"><div class="menu-grid">
+                      <button type="button" id="menuIntroBtn" onclick="openIntroModal(); toggleMoreMenu(false)" class="menu-item menu-amber"><span class="mi-ico"><i class="fa-solid fa-landmark"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="نبذة المنصة وكلمات القيادة" data-en="About & leadership words">نبذة المنصة وكلمات القيادة</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="مقدمة ودّيها وكلمة المدير والمؤسس" data-en="Waddiha intro, director & founder words">مقدمة ودّيها وكلمة المدير والمؤسس</span></span></button>
+                      <button type="button" id="menuPolicyBtn" onclick="openPolicyModal(); toggleMoreMenu(false)" class="menu-item menu-blue">
+                        <span class="mi-ico"><i class="fa-solid fa-scale-balanced"></i></span><span class="flex flex-col leading-tight text-right"><span>السياسات والهيكل التنظيمي</span><span class="kah-desc text-[9.5px] font-bold opacity-80" data-ar="سياسة القسم المعتمدة وهيكله" data-en="Approved section policy & structure">سياسة القسم المعتمدة وهيكله</span></span>
+                    </button>
+                      <button type="button" id="menuIconBtn" onclick="openAppIconPreviewModal(); toggleMoreMenu(false)" class="menu-item menu-cyan"><span class="mi-ico"><i class="fa-solid fa-mobile-screen-button"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="أيقونة التطبيق" data-en="App icon">أيقونة التطبيق</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="معاينة الأيقونة والشعار وتحميلها" data-en="Preview & download the icon">معاينة الأيقونة والشعار وتحميلها</span></span></button>
+                      <button type="button" id="menuShareBtn" onclick="shareSystemLink(); toggleMoreMenu(false)" class="menu-item menu-sky"><span class="mi-ico"><i class="fa-solid fa-share-nodes"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="مشاركة المنصة" data-en="Share Waddiha">مشاركة المنصة</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="نسخ ومشاركة رابط المنصة" data-en="Copy & share the link">نسخ ومشاركة رابط المنصة</span></span></button>
+                    </div></div>
+                  </div>
+                  <div class="mm-foot"><span id="uiPrivacyNoPatientBadge" class="text-cyan-300 font-bold">
                     <i class="fa-solid fa-user-shield text-emerald-400 ml-1"></i>الطلبات تحتوي المهمة والمكان فقط (دون أي بيانات مرضى)
                 </span></div>
+                </div>
               </div>
             </div>
 
             <!-- Row 2: Navigation Tabs + Current User Profile & Photo Upload -->
             <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
                 <div id="roleNavBar" class="flex items-center bg-slate-950/80 p-1 rounded-xl border border-slate-800 overflow-x-auto gap-1">
-                    <button type="button" onclick="switchRole('driver')" id="tab-driver" class="role-tab px-3 py-1.5 rounded-lg text-xs font-extrabold bg-cyan-600 text-white shadow cursor-pointer whitespace-nowrap flex items-center gap-1.5">
+                    <button type="button" onclick="navGo('driver')" id="tab-driver" class="role-tab px-3 py-1.5 rounded-lg text-xs font-extrabold bg-cyan-600 text-white shadow cursor-pointer whitespace-nowrap flex items-center gap-1.5">
                         <i class="fa-solid fa-tower-broadcast"></i>
                         <span class="mob-lbl" data-ar="التحكم" data-en="Control">التحكم</span><span id="uiTabDriver" class="desk-lbl">مركز التحكم والسائقين</span>
                         <span id="badgeDriverCount" class="bg-amber-400 text-slate-950 text-[10px] font-black px-1.5 rounded-full">0</span>
                     </button>
-                    <button type="button" onclick="switchRole('requester')" id="tab-requester" class="role-tab px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer whitespace-nowrap flex items-center gap-1.5">
+                    <button type="button" onclick="navGo('requester')" id="tab-requester" class="role-tab px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer whitespace-nowrap flex items-center gap-1.5">
                         <i class="fa-solid fa-hospital-user"></i>
                         <span class="mob-lbl" data-ar="الطلبات" data-en="Requests">الطلبات</span><span id="uiTabRequester" class="desk-lbl">بوابة الطلبات</span>
                     </button>
-                    <button type="button" onclick="switchRole('schedules')" id="tab-schedules" class="role-tab px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer whitespace-nowrap flex items-center gap-1.5">
+                    <button type="button" onclick="navGo('schedules')" id="tab-schedules" class="role-tab px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer whitespace-nowrap flex items-center gap-1.5">
                         <i class="fa-solid fa-calendar-days"></i>
                         <span class="mob-lbl" data-ar="الجداول" data-en="Schedules">الجداول</span><span id="uiTabSchedules" class="desk-lbl">جداول المناوبات المعتمدة</span>
                     </button>
-                    <button type="button" onclick="switchRole('admin')" id="tab-admin" class="role-tab px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer whitespace-nowrap flex items-center gap-1.5">
+                    <button type="button" onclick="navGo('admin')" id="tab-admin" class="role-tab px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer whitespace-nowrap flex items-center gap-1.5">
                         <i class="fa-solid fa-car-side"></i>
                         <span class="mob-lbl" data-ar="الأسطول" data-en="Fleet">الأسطول</span><span id="uiTabAdmin" class="desk-lbl">الأسطول (16) والسائقين والإحصائيات</span>
                     </button>
@@ -1053,67 +1100,6 @@ body.theme-sugar .brand-head-logo, body.theme-sugar .brand-hero-logo { backgroun
                         </thead>
                         <tbody id="fleetTableBody" class="divide-y divide-slate-100"></tbody>
                     </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============================================================= -->
-        <!-- COLLAPSIBLE MORE INFO, SHARE & DEVICE PHOTO UPLOAD BAR        -->
-        <!-- ============================================================= -->
-        <section class="pt-4 border-t border-slate-200/80 no-print">
-            <div class="premium-card rounded-3xl overflow-hidden">
-                <button type="button" onclick="toggleMoreInfoFooter()" class="w-full p-4 sm:p-5 flex items-center justify-between luxury-Command-card text-white cursor-pointer">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-2xl bg-amber-400/20 border border-amber-400/40 text-amber-300 flex items-center justify-center text-lg">
-                            <i class="fa-solid fa-circle-info"></i>
-                        </div>
-                        <div class="text-right">
-                            <div id="uiMoreInfoTitle" class="font-black text-xs sm:text-sm text-white">لمزيد من المعلومات (نبذة المنصة • الأيقونة • المشاركة)</div>
-                            <div id="uiMoreInfoSub" class="text-[11px] text-slate-300">اضغط لقراءة نبذة المنصة وكلمات القيادة ومعاينة الأيقونة ومشاركة الرابط</div>
-                        </div>
-                    </div>
-                    <i id="moreInfoChevron" class="fa-solid fa-chevron-down text-amber-300 transition-transform duration-200"></i>
-                </button>
-
-                <div id="moreInfoContentBox" class="hidden p-5 space-y-4 text-xs">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div class="md:col-span-2 p-4 rounded-2xl border space-y-2" style="background:linear-gradient(145deg,#fffaf0,#fff);border-color:#e0b24a">
-                            <div class="font-black text-sm flex items-center gap-1.5" style="color:#9a6a00"><i class="fa-solid fa-landmark"></i><span>نبذة عن المنصة وكلمات القيادة</span></div>
-                            <p class="leading-relaxed" style="color:#6b5320">مقدمة منصة ودّيها، وكلمة مدير إدارة الحركة والمواصلات، وكلمة مؤسس المنصة.</p>
-                            <button type="button" onclick="openIntroModal()" class="w-full py-2.5 rounded-xl text-slate-950 font-black flex items-center justify-center gap-2 shadow cursor-pointer" style="background:linear-gradient(90deg,#f59e0b,#fde68a,#f59e0b)"><i class="fa-solid fa-book-open-reader"></i><span>قراءة النبذة</span></button>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-2">
-                            <div class="font-black text-sky-950 text-sm flex items-center gap-1.5"><i class="fa-solid fa-scale-balanced text-sky-600"></i><span>السياسات والهيكل التنظيمي</span></div>
-                            <p class="text-sky-900 leading-relaxed">السياسة العامة المعتمدة لقسم الحركة والمواصلات، والهيكل التنظيمي، وكيف تطبّقها المنصة.</p>
-                            <button type="button" onclick="openPolicyModal()" class="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white font-black flex items-center justify-center gap-2 shadow cursor-pointer"><i class="fa-solid fa-book"></i><span>عرض السياسات</span></button>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-cyan-50/70 border border-cyan-200 space-y-2">
-                            <div class="font-black text-cyan-950 text-sm flex items-center gap-1.5">
-                                <i class="fa-solid fa-mobile-screen-button text-cyan-600"></i>
-                                <span id="uiCardIconTitle">أيقونة التطبيق الرسمية للجوال</span>
-                            </div>
-                            <p id="uiCardIconDesc" class="text-cyan-900 leading-relaxed">تم تصميم أيقونة التطبيق الرسمية بهوية تجمع جدة الصحي الأول ومستشفى الملك عبدالعزيز وإدارة الحركة والمواصلات.</p>
-                            <button type="button" onclick="openAppIconPreviewModal()" class="w-full py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-600 text-white font-black flex items-center justify-center gap-2 shadow cursor-pointer">
-                                <i class="fa-solid fa-wand-magic-sparkles"></i>
-                                <span>معاينة أيقونة التطبيق</span>
-                            </button>
-                        </div>
-
-                        
-                        <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2">
-                            <div class="font-black text-amber-950 text-sm flex items-center gap-1.5">
-                                <i class="fa-solid fa-share-nodes text-amber-600"></i>
-                                <span id="uiCardShareTitle">مشاركة النظام</span>
-                            </div>
-                            <p id="uiCardShareDesc" class="text-amber-900 leading-relaxed">مشاركة رابط النظام مع بقية المستخدمين.</p>
-                            <div class="grid grid-cols-1 gap-2">
-                                <button type="button" onclick="shareSystemLink()" class="w-full py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black flex items-center justify-center gap-1.5 shadow text-[11px] cursor-pointer">
-                                    <i class="fa-solid fa-share-from-square"></i>
-                                    <span id="uiBtnShareLink">نسخ ومشاركة النظام</span>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </section>
@@ -2762,7 +2748,7 @@ body.theme-sugar .brand-head-logo, body.theme-sugar .brand-hero-logo { backgroun
             if (l1) l1.textContent = nextToggleLabel;
             if (l2) l2.textContent = nextToggleLabel;
             try { applyInfoHints(); } catch (e) {}
-            document.querySelectorAll('.kah-desc').forEach(e => { e.textContent = e.getAttribute(currentLang === 'ar' ? 'data-ar' : 'data-en'); }); document.querySelectorAll('.mob-lbl').forEach(e => { e.textContent = e.getAttribute(currentLang === 'ar' ? 'data-ar' : 'data-en'); });
+            document.querySelectorAll('.kah-desc').forEach(e => { e.textContent = e.getAttribute(currentLang === 'ar' ? 'data-ar' : 'data-en'); }); document.querySelectorAll('.i18n').forEach(e => { e.textContent = e.getAttribute(currentLang === 'ar' ? 'data-ar' : 'data-en'); }); document.querySelectorAll('.mob-lbl').forEach(e => { e.textContent = e.getAttribute(currentLang === 'ar' ? 'data-ar' : 'data-en'); });
 
             renderAll();
             try { applyGateMode(); if (isAuthenticated) applyPortalMode(); } catch (e) {}
@@ -3920,6 +3906,7 @@ body.theme-sugar .brand-head-logo, body.theme-sugar .brand-hero-logo { backgroun
             });
             document.querySelectorAll('#appMainHeader button, #moreMenuPanel button').forEach(b => {
                 if (b.hasAttribute('data-info') && !b.hasAttribute('data-info-auto')) return;
+                if (b.classList.contains('mm-tile') || b.querySelector('.i18n') || b.classList.contains('mm-iconbtn')) return;
                 const d = b.querySelector('.kah-desc'); const lab = b.querySelector('span > span:not(.kah-desc)') || b.querySelector('span'); const t = (lab || b).textContent.trim();
                 if (d && d.textContent.trim()) { b.setAttribute('data-info-auto', '1'); b.setAttribute('data-info', t + '||' + d.textContent.trim()); b.setAttribute('title', t + ' — ' + d.textContent.trim()); }
             });
@@ -4620,7 +4607,7 @@ body.theme-sugar .brand-head-logo, body.theme-sugar .brand-hero-logo { backgroun
             if (offlineP && offlineP.then) { offlineP.then(doSignOut, doSignOut); setTimeout(doSignOut, 3000); } else { doSignOut(); }
             presenceDocs = {}; feedbackDocs = []; fleetHealth = {}; vehicleRequests = []; window.__vreqLoaded = false;
             ['presenceModal', 'guestbookModal', 'guideModal', 'usersModal', 'scheduleAdminModal', 'vehicleInfoModal', 'policyModal', 'archiveModal'].forEach(id => setDisplay(id, false));
-            const mp = document.getElementById('moreMenuPanel'); if (mp) mp.classList.add('hidden');
+            const mp = document.getElementById('moreMenuPanel'); if (mp) mp.classList.add('hidden'); document.body.classList.remove('mm-open');
             // لا تبقى أي بيانات طلبات أو أرقام في الذاكرة بعد الخروج
             requests = [];
             supportTickets = [];
@@ -5945,7 +5932,30 @@ body.theme-sugar .brand-head-logo, body.theme-sugar .brand-hero-logo { backgroun
         // =================================================================
         // 12. RENDER ALL VIEWS (HEADER, CONTROL, ER, ADMIN)
         // =================================================================
+        // ===== التنقل السفلي: يغلق أي نافذة أو قائمة مفتوحة وينتقل مباشرة =====
+        function closeAllOverlays() {
+            try { toggleMoreMenu(false); } catch (e) {}
+            document.querySelectorAll('.fixed.inset-0[id$="Modal"]').forEach(m => {
+                if (m.id === 'incomingOrderCenterModal') return;
+                if (m.style.display && m.style.display !== 'none') m.style.display = 'none';
+                if (!m.classList.contains('hidden') && !m.style.display) { m.classList.add('hidden'); m.classList.remove('flex'); }
+            });
+            try { document.body.classList.remove('overflow-hidden'); } catch (e) {}
+        }
+        function navGo(role) { closeAllOverlays(); switchRole(role); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } }
+        // على الجوال: نقل الشريط السفلي خارج الترويسة ليبقى فوق كل النوافذ
+        function placeRoleNav() {
+            try {
+                const nav = document.getElementById('roleNavBar'); if (!nav) return;
+                if (!placeRoleNav.home) placeRoleNav.home = { parent: nav.parentElement, next: nav.nextElementSibling };
+                const mobile = window.matchMedia('(max-width: 639px)').matches;
+                if (mobile && nav.parentElement !== document.body) document.body.appendChild(nav);
+                else if (!mobile && nav.parentElement === document.body) placeRoleNav.home.parent.insertBefore(nav, placeRoleNav.home.next);
+            } catch (e) {}
+        }
+        placeRoleNav(); window.addEventListener('resize', placeRoleNav);
         function switchRole(role) {
+            try { const mp = document.getElementById('moreMenuPanel'); if (mp && !mp.classList.contains('hidden')) toggleMoreMenu(false); } catch (e) {}
             currentRole = role;
             ['driver', 'requester', 'schedules', 'admin'].forEach(r => {
                 const v = document.getElementById(`view-${r}`);
@@ -5966,16 +5976,40 @@ body.theme-sugar .brand-head-logo, body.theme-sugar .brand-hero-logo { backgroun
             }, 150);
         }
 
-                function toggleMoreMenu(force) {
+        function toggleMoreMenu(force) {
             const el = document.getElementById('moreMenuPanel');
             if (!el) return;
             const show = (typeof force === 'boolean') ? force : el.classList.contains('hidden');
             el.classList.toggle('hidden', !show);
-            if (show) updateMenuSections();
+            document.body.classList.toggle('mm-open', show);
+            if (show) { updateMenuSections(); menuBack(); }
+        }
+        function openMenuSec(id) {
+            const el = document.getElementById('moreMenuPanel'); if (!el) return;
+            document.querySelectorAll('#menuSections .menu-sec').forEach(sec => sec.classList.toggle('open', sec.id === 'menuSec-' + id));
+            el.classList.add('mm-in-sec');
+            const sec = document.getElementById('menuSec-' + id); const t = document.getElementById('mmTitle');
+            if (t && sec) t.textContent = sec.getAttribute(currentLang === 'ar' ? 'data-title-ar' : 'data-title-en');
+            const b = document.getElementById('mmBackBtn'); if (b) b.style.visibility = 'visible';
+            const body = el.querySelector('.mm-body'); if (body) body.scrollTop = 0;
+        }
+        function menuBack() {
+            const el = document.getElementById('moreMenuPanel'); if (!el) return;
+            el.classList.remove('mm-in-sec');
+            document.querySelectorAll('#menuSections .menu-sec').forEach(sec => sec.classList.remove('open'));
+            const t = document.getElementById('mmTitle'); if (t) t.textContent = currentLang === 'ar' ? 'القائمة' : 'Menu';
+            const b = document.getElementById('mmBackBtn'); if (b) b.style.visibility = 'hidden';
         }
         function updateMenuSections() {
-            document.querySelectorAll('#menuSections .menu-sec').forEach(sec => { const any = [...sec.querySelectorAll('.menu-item')].some(b => b.style.display !== 'none' && !b.classList.contains('hidden')); sec.style.display = any ? '' : 'none'; });
+            document.querySelectorAll('#menuSections .menu-sec').forEach(sec => {
+                const vis = [...sec.querySelectorAll('.menu-item')].filter(b => b.style.display !== 'none' && !b.classList.contains('hidden')).length;
+                const tile = document.querySelector('#mmHome .mm-tile[data-sec="' + sec.id.replace('menuSec-', '') + '"]');
+                if (tile) tile.style.display = vis ? '' : 'none';
+            });
         }
+        // نقل القائمة خارج الترويسة لتظهر كنافذة مستقلة فوق كل المحتوى
+        (function () { try { const mp = document.getElementById('moreMenuPanel'); if (mp && mp.parentElement !== document.body) document.body.appendChild(mp); } catch (e) {} })();
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { const el = document.getElementById('moreMenuPanel'); if (el && !el.classList.contains('hidden')) toggleMoreMenu(false); } });
 
         function renderHeaderState() {
             const perm = permissionMatrix[activePermissionKey];
