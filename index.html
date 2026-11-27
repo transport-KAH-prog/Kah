@@ -295,6 +295,26 @@
 
         #newReqForm[data-cat="vehicle"] .assign-only { display: none !important; }
         #newReqForm[data-cat="assign"] .vehicle-only { display: none !important; }
+/* ===== قائمة الإعدادات المنظمة ===== */
+.menu-sec-title { font-size: 11px; font-weight: 900; color: #67e8f9; letter-spacing: .2px; margin: 0 4px 6px; display: flex; align-items: center; gap: 6px; }
+.menu-sec-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to left, rgba(103,232,249,.35), transparent); }
+.menu-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+@media (min-width: 640px) { .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.menu-item { display: flex; align-items: center; gap: 8px; text-align: right; min-height: 50px; padding: 8px 9px; border-radius: 14px; background: rgba(30, 41, 59, .75); border: 1px solid rgba(71, 85, 105, .7); color: #f1f5f9; font-size: 11.5px; font-weight: 900; cursor: pointer; transition: background .15s, border-color .15s, transform .1s; position: relative; }
+.menu-item:hover { background: rgba(51, 65, 85, .9); border-color: rgba(103, 232, 249, .5); }
+.menu-item:active { transform: scale(.97); }
+.menu-item.hidden { display: none !important; }
+.menu-item .kah-desc { color: #94a3b8; opacity: 1 !important; font-size: 9.5px !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.menu-item .mi-ico { flex-shrink: 0; width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.menu-item > span:not(.mi-ico):not(.flex) { margin-inline-start: auto; }
+.menu-emerald .mi-ico { background: rgba(16,185,129,.18); color: #34d399; } .menu-indigo .mi-ico { background: rgba(99,102,241,.2); color: #a5b4fc; }
+.menu-amber .mi-ico { background: rgba(245,158,11,.18); color: #fbbf24; } .menu-fuchsia .mi-ico { background: rgba(217,70,239,.18); color: #f0abfc; }
+.menu-sky .mi-ico { background: rgba(14,165,233,.18); color: #7dd3fc; } .menu-cyan .mi-ico { background: rgba(6,182,212,.18); color: #67e8f9; }
+.menu-yellow .mi-ico { background: rgba(234,179,8,.18); color: #fde047; } .menu-violet .mi-ico { background: rgba(139,92,246,.2); color: #c4b5fd; }
+.menu-stone .mi-ico { background: rgba(168,162,158,.2); color: #e7e5e4; } .menu-blue .mi-ico { background: rgba(59,130,246,.2); color: #93c5fd; }
+.menu-rose .mi-ico { background: rgba(244,63,94,.18); color: #fda4af; } .menu-orange .mi-ico { background: rgba(249,115,22,.18); color: #fdba74; }
+.menu-rose { border-color: rgba(244,63,94,.35); }
 /* ===== تحسين العرض على الجوال ===== */
 .mob-lbl { display: none; }
 @media (max-width: 639px) { #roleNavBar .mob-lbl { display: inline; } }
@@ -336,9 +356,6 @@
   #activeRoleText { padding: 4px 10px !important; font-size: 10.5px !important; }
   #appMainHeader > div > div:last-child { padding-top: 6px !important; }
   /* قائمة الإعدادات: شبكة عمودين مرتبة */
-  #moreMenuPanel > div > div:first-child { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px !important; }
-  #moreMenuPanel > div > div:first-child > button { justify-content: flex-start; padding: 8px !important; min-height: 48px; }
-  #moreMenuPanel > div > div:first-child > button[style*="display:none"], #moreMenuPanel > div > div:first-child > button.hidden { display: none !important; }
   #moreMenuPanel { max-height: 70vh; overflow-y: auto; }
   /* النوافذ: تملأ عرض الجوال وتتمرر بسلاسة */
   button, a { -webkit-tap-highlight-color: transparent; }
@@ -543,68 +560,64 @@
                         <!-- Collapsible Menu Panel -->
             <div id="moreMenuPanel" class="hidden">
               <div class="bg-slate-950/95 border border-slate-700 rounded-2xl p-3 flex flex-col gap-3">
-                <div class="flex items-center flex-wrap gap-1.5">
-                    <!-- Cyber Security Shield Button -->
-                    <button type="button" onclick="openCyberSecurityModal()" class="bg-slate-800/90 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold flex items-center gap-1.5 cursor-pointer transition shadow-sm" title="درع الحماية والأمن السيبراني">
-                        <i class="fa-solid fa-shield-halved text-emerald-400"></i>
-                        <span class="flex flex-col leading-tight text-right"><span id="uiBtnCyber">الحماية</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="حالة الحماية والتشفير" data-en="Security & encryption status">حالة الحماية والتشفير</span></span>
+                <div id="menuSections" class="space-y-3">
+                  <div class="menu-sec" id="menuSec-admin"><div class="menu-sec-title kah-desc" data-ar="الإدارة" data-en="Administration">الإدارة</div><div class="menu-grid">
+                    <button type="button" id="menuUsersBtn" style="display:none" onclick="openUsersModal(); toggleMoreMenu(false)" class="menu-item menu-indigo">
+                        <span class="mi-ico"><i class="fa-solid fa-users-gear"></i></span><span class="flex flex-col leading-tight text-right"><span>إدارة المستخدمين</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="إنشاء وحظر وحذف الحسابات" data-en="Create, block or delete accounts">إنشاء وحظر وحذف الحسابات</span></span>
                     </button>
-
-                    <!-- Technical Support Button -->
-                    <button type="button" id="headerSupportBtn" onclick="openSupportModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold flex items-center gap-1.5 cursor-pointer transition shadow-sm">
-                        <i class="fa-solid fa-headset"></i>
-                        <span class="flex flex-col leading-tight text-right"><span id="uiBtnSupport">الدعم الفني</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="أرسل مشكلة أو اقتراحاً للمدير" data-en="Report an issue to the Director">أرسل مشكلة أو اقتراحاً للمدير</span></span>
+                    <button type="button" id="menuPresenceBtn" style="display:none" onclick="openPresenceModal(); toggleMoreMenu(false)" class="menu-item menu-emerald">
+                        <span class="mi-ico"><i class="fa-solid fa-user-clock"></i></span><span class="flex flex-col leading-tight text-right"><span>المتصلون والإحصائيات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="من يستخدم النظام الآن وإحصائيات الدخول" data-en="Who is online + login stats">من يستخدم النظام الآن وإحصائيات الدخول</span></span>
+                        <span id="menuPresenceCount" class="bg-white text-emerald-700 text-[10px] font-black px-1.5 rounded-full">0</span>
                     </button>
-
-                    <!-- Complaints & Support Inbox (Director & Assistant Only) -->
-                    <button type="button" onclick="openInboxModal()" id="headerInboxBtn" class="hidden relative bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold items-center gap-1.5 cursor-pointer transition">
-                        <i class="fa-solid fa-envelope-open-text text-amber-400"></i>
+                    <button type="button" onclick="openInboxModal()" id="headerInboxBtn" class="menu-item menu-amber hidden">
+                        <span class="mi-ico"><i class="fa-solid fa-envelope-open-text text-amber-400"></i></span>
                         <span class="flex flex-col leading-tight text-right"><span id="uiBtnInbox">بريد الشكاوى</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="رسائل الدعم الواردة" data-en="Incoming support messages">رسائل الدعم الواردة</span></span>
                         <span id="headerInboxCount" class="bg-rose-600 text-white text-[10px] font-black px-1.5 rounded-full">0</span>
                     </button>
-
-                    <!-- Color Theme Switcher Button -->
-                    <button type="button" onclick="cycleAppColorTheme()" class="bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-amber-400/40 px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold flex items-center gap-1.5 cursor-pointer transition shadow-sm">
-                        <i class="fa-solid fa-palette text-amber-400"></i>
-                        <span class="flex flex-col leading-tight text-right"><span id="uiThemeBtnText">سمة الألوان</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="تغيير مظهر ألوان النظام" data-en="Change the app colors">تغيير مظهر ألوان النظام</span></span>
+                    <button type="button" id="menuArchiveBtn" style="display:none" onclick="openArchiveModal(); toggleMoreMenu(false)" class="menu-item menu-stone">
+                        <span class="mi-ico"><i class="fa-solid fa-box-archive"></i></span><span class="flex flex-col leading-tight text-right"><span>الأرشيف</span><span class="kah-desc text-[9.5px] font-bold opacity-80" data-ar="طلبات السنوات السابقة تُنقل إليه تلقائياً" data-en="Previous years' orders move here automatically">طلبات السنوات السابقة تُنقل إليه تلقائياً</span></span>
                     </button>
-
-                    <!-- Language Switcher Button -->
-                    <button type="button" onclick="toggleLanguage()" class="bg-slate-800/90 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1.5 cursor-pointer transition shadow-sm">
-                        <i class="fa-solid fa-globe text-amber-400"></i>
-                        <span class="flex flex-col leading-tight text-right"><span id="headerLangToggleText">English</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="تبديل لغة الواجهة" data-en="Switch interface language">تبديل لغة الواجهة</span></span>
+                    <button type="button" id="menuTripDeleteBtn" style="display:none" onclick="openTripDeleteModal(); toggleMoreMenu(false)" class="menu-item menu-rose"><span class="mi-ico"><i class="fa-solid fa-trash-can"></i></span><span class="flex flex-col leading-tight text-right"><span>حذف سجل الرحلات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="حذف رحلات محددة أو منتهية" data-en="Delete selected or finished trips">حذف رحلات محددة أو منتهية</span></span></button>
+                    <button type="button" id="menuTrashBtn" style="display:none" onclick="openTrashModal(); toggleMoreMenu(false)" class="menu-item menu-orange"><span class="mi-ico"><i class="fa-solid fa-trash-arrow-up"></i></span><span class="flex flex-col leading-tight text-right"><span>سجل المحذوفات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="استرداد خلال 30 يوماً" data-en="Restore within 30 days">استرداد خلال 30 يوماً</span></span></button>
+                    <button type="button" id="menuPolicyBtn" onclick="openPolicyModal(); toggleMoreMenu(false)" class="menu-item menu-blue">
+                        <span class="mi-ico"><i class="fa-solid fa-scale-balanced"></i></span><span class="flex flex-col leading-tight text-right"><span>السياسات والهيكل التنظيمي</span><span class="kah-desc text-[9.5px] font-bold opacity-80" data-ar="سياسة القسم المعتمدة وهيكله" data-en="Approved section policy & structure">سياسة القسم المعتمدة وهيكله</span></span>
                     </button>
-
-                    
-                    <!-- Push Notification Permission Button (moved into settings menu) -->
-                    <button type="button" onclick="enablePushNotificationsAndWakeLock(); toggleMoreMenu(false)" id="btnEnablePush" class="bg-cyan-600 hover:bg-cyan-500 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1.5 cursor-pointer transition shadow-sm">
-                        <i class="fa-solid fa-bell"></i>
+                  </div></div>
+                  <div class="menu-sec" id="menuSec-prefs"><div class="menu-sec-title kah-desc" data-ar="الإعدادات والتفضيلات" data-en="Settings & preferences">الإعدادات والتفضيلات</div><div class="menu-grid">
+                    <button type="button" onclick="enablePushNotificationsAndWakeLock(); toggleMoreMenu(false)" id="btnEnablePush" class="menu-item menu-cyan">
+                        <span class="mi-ico"><i class="fa-solid fa-bell"></i></span>
                         <span class="flex flex-col leading-tight text-right"><span id="uiBtnEnablePushText">تفعيل إشعارات الخلفية</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="تنبيه الطلبات حتى والشاشة مقفلة" data-en="Order alerts even with the screen locked">تنبيه الطلبات حتى والشاشة مقفلة</span></span>
                     </button>
-                    <button type="button" id="menuPhotoBtn" onclick="openRolePhotoPicker(activePermissionKey); toggleMoreMenu(false)" class="bg-amber-400 hover:bg-amber-300 text-slate-950 px-2.5 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1.5 cursor-pointer transition shadow-sm">📷 <span class="flex flex-col leading-tight text-right"><span>صورة المستخدم</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="صورتك الشخصية في النظام" data-en="Your profile photo">صورتك الشخصية في النظام</span></span></button>
-                    <button type="button" id="menuPresenceBtn" style="display:none" onclick="openPresenceModal(); toggleMoreMenu(false)" class="items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-black cursor-pointer transition shadow-sm">
-                        <i class="fa-solid fa-user-clock"></i><span class="flex flex-col leading-tight text-right"><span>المتصلون والإحصائيات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="من يستخدم النظام الآن وإحصائيات الدخول" data-en="Who is online + login stats">من يستخدم النظام الآن وإحصائيات الدخول</span></span>
-                        <span id="menuPresenceCount" class="bg-white text-emerald-700 text-[10px] font-black px-1.5 rounded-full">0</span>
+                    <button type="button" id="menuPhotoBtn" onclick="openRolePhotoPicker(activePermissionKey); toggleMoreMenu(false)" class="menu-item menu-amber"><span class="mi-ico">📷</span><span class="flex flex-col leading-tight text-right"><span>صورة المستخدم</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="صورتك الشخصية في النظام" data-en="Your profile photo">صورتك الشخصية في النظام</span></span></button>
+                    <button type="button" onclick="cycleAppColorTheme()" class="menu-item menu-fuchsia">
+                        <span class="mi-ico"><i class="fa-solid fa-palette text-amber-400"></i></span>
+                        <span class="flex flex-col leading-tight text-right"><span id="uiThemeBtnText">سمة الألوان</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="تغيير مظهر ألوان النظام" data-en="Change the app colors">تغيير مظهر ألوان النظام</span></span>
                     </button>
-                    <button type="button" id="menuGuestbookBtn" style="display:none" onclick="openGuestbookModal(); toggleMoreMenu(false)" class="items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 px-2.5 py-1.5 rounded-xl text-[11px] font-black cursor-pointer transition shadow-sm">
-                        <i class="fa-solid fa-feather-pointed"></i><span class="flex flex-col leading-tight text-right"><span>سجل الزوار والآراء</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="آراء الزوار المعتمدة" data-en="Approved visitor feedback">آراء الزوار المعتمدة</span></span>
+                    <button type="button" onclick="toggleLanguage()" class="menu-item menu-sky">
+                        <span class="mi-ico"><i class="fa-solid fa-globe text-amber-400"></i></span>
+                        <span class="flex flex-col leading-tight text-right"><span id="headerLangToggleText">English</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="تبديل لغة الواجهة" data-en="Switch interface language">تبديل لغة الواجهة</span></span>
+                    </button>
+                    <button type="button" id="menuMapBtn" style="display:none" onclick="toggleMapsVisibility()" class="menu-item menu-sky">
+                        <span class="mi-ico"><i class="fa-solid fa-map-location-dot"></i></span><span class="flex flex-col leading-tight text-right"><span id="menuMapBtnText">إخفاء الخريطة</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="إظهار أو إخفاء الخريطة" data-en="Show/hide the map">إظهار أو إخفاء الخريطة</span></span>
+                    </button>
+                  </div></div>
+                  <div class="menu-sec" id="menuSec-help"><div class="menu-sec-title kah-desc" data-ar="المساعدة والدعم" data-en="Help & support">المساعدة والدعم</div><div class="menu-grid">
+                    <button type="button" id="headerSupportBtn" onclick="openSupportModal()" class="menu-item menu-indigo">
+                        <span class="mi-ico"><i class="fa-solid fa-headset"></i></span>
+                        <span class="flex flex-col leading-tight text-right"><span id="uiBtnSupport">الدعم الفني</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="أرسل مشكلة أو اقتراحاً للمدير" data-en="Report an issue to the Director">أرسل مشكلة أو اقتراحاً للمدير</span></span>
+                    </button>
+                    <button type="button" id="menuGuideBtn" onclick="openGuideModal(); toggleMoreMenu(false)" class="menu-item menu-violet">
+                        <span class="mi-ico"><i class="fa-solid fa-circle-info"></i></span><span class="flex flex-col leading-tight text-right"><span>شرح النظام وطريقة التثبيت</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="دليل الاستخدام وطريقة التثبيت" data-en="User guide & install steps">دليل الاستخدام وطريقة التثبيت</span></span>
+                    </button>
+                    <button type="button" onclick="openCyberSecurityModal()" class="menu-item menu-emerald" title="درع الحماية والأمن السيبراني">
+                        <span class="mi-ico"><i class="fa-solid fa-shield-halved text-emerald-400"></i></span>
+                        <span class="flex flex-col leading-tight text-right"><span id="uiBtnCyber">الحماية</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="حالة الحماية والتشفير" data-en="Security & encryption status">حالة الحماية والتشفير</span></span>
+                    </button>
+                    <button type="button" id="menuGuestbookBtn" style="display:none" onclick="openGuestbookModal(); toggleMoreMenu(false)" class="menu-item menu-yellow">
+                        <span class="mi-ico"><i class="fa-solid fa-feather-pointed"></i></span><span class="flex flex-col leading-tight text-right"><span>سجل الزوار والآراء</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="آراء الزوار المعتمدة" data-en="Approved visitor feedback">آراء الزوار المعتمدة</span></span>
                         <span id="menuGuestbookPending" style="display:none" class="bg-rose-600 text-white text-[10px] font-black px-1.5 rounded-full">0</span>
                     </button>
-                    <button type="button" id="menuMapBtn" style="display:none" onclick="toggleMapsVisibility()" class="items-center gap-1.5 bg-sky-700 hover:bg-sky-600 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-black cursor-pointer transition shadow-sm">
-                        <i class="fa-solid fa-map-location-dot"></i><span class="flex flex-col leading-tight text-right"><span id="menuMapBtnText">إخفاء الخريطة</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="إظهار أو إخفاء الخريطة" data-en="Show/hide the map">إظهار أو إخفاء الخريطة</span></span>
-                    </button>
-                    <button type="button" id="menuGuideBtn" onclick="openGuideModal(); toggleMoreMenu(false)" class="flex items-center gap-1.5 bg-violet-700 hover:bg-violet-600 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-black cursor-pointer transition shadow-sm">
-                        <i class="fa-solid fa-circle-info"></i><span class="flex flex-col leading-tight text-right"><span>شرح النظام وطريقة التثبيت</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="دليل الاستخدام وطريقة التثبيت" data-en="User guide & install steps">دليل الاستخدام وطريقة التثبيت</span></span>
-                    </button>
-                    <button type="button" id="menuArchiveBtn" style="display:none" onclick="openArchiveModal(); toggleMoreMenu(false)" class="items-center gap-1.5 bg-stone-700 hover:bg-stone-600 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-black cursor-pointer transition shadow-sm">
-                        <i class="fa-solid fa-box-archive"></i><span class="flex flex-col leading-tight text-right"><span>الأرشيف</span><span class="kah-desc text-[9.5px] font-bold opacity-80" data-ar="طلبات السنوات السابقة تُنقل إليه تلقائياً" data-en="Previous years' orders move here automatically">طلبات السنوات السابقة تُنقل إليه تلقائياً</span></span>
-                    </button>
-                    <button type="button" id="menuPolicyBtn" onclick="openPolicyModal(); toggleMoreMenu(false)" class="flex items-center gap-1.5 bg-sky-700 hover:bg-sky-600 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-black cursor-pointer transition shadow-sm">
-                        <i class="fa-solid fa-scale-balanced"></i><span class="flex flex-col leading-tight text-right"><span>السياسات والهيكل التنظيمي</span><span class="kah-desc text-[9.5px] font-bold opacity-80" data-ar="سياسة القسم المعتمدة وهيكله" data-en="Approved section policy & structure">سياسة القسم المعتمدة وهيكله</span></span>
-                    </button>
-                    <button type="button" id="menuUsersBtn" style="display:none" onclick="openUsersModal(); toggleMoreMenu(false)" class="items-center gap-1.5 bg-indigo-700 hover:bg-indigo-600 text-white px-2.5 py-1.5 rounded-xl text-[11px] font-black cursor-pointer transition shadow-sm">
-                        <i class="fa-solid fa-users-gear"></i><span class="flex flex-col leading-tight text-right"><span>إدارة المستخدمين</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="إنشاء وحظر وحذف الحسابات" data-en="Create, block or delete accounts">إنشاء وحظر وحذف الحسابات</span></span>
-                    </button>
+                  </div></div>
                 </div>
                 <!-- Universal Ringtone (Tone 1 / Tone 2) & Volume Selector (High / Medium / Low) for All Users -->
                 <div class="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 bg-slate-950/90 p-1.5 rounded-xl border border-cyan-500/30">
@@ -1356,6 +1369,38 @@
                 <button type="button" onclick="setDisplay('archiveModal', false)" class="text-slate-300 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div id="archiveBody" class="p-4 text-xs max-h-[78vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <div id="tripDeleteModal" style="display:none" class="fixed inset-0 z-[179] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
+        <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto text-slate-900">
+            <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 shrink-0 rounded-xl bg-rose-500/25 border border-rose-300/40 flex items-center justify-center text-rose-200"><i class="fa-solid fa-trash-can"></i></div>
+                    <div>
+                        <h3 class="font-black text-sm sm:text-base kah-desc" data-ar="حذف سجل الرحلات" data-en="Delete trip records">حذف سجل الرحلات</h3>
+                        <p class="text-[11px] text-slate-300 kah-desc" data-ar="الرحلات المحذوفة تنتقل إلى «سجل المحذوفات» ويمكن استردادها خلال 30 يوماً" data-en="Deleted trips move to the Trash and can be restored within 30 days">الرحلات المحذوفة تنتقل إلى «سجل المحذوفات» ويمكن استردادها خلال 30 يوماً</p>
+                    </div>
+                </div>
+                <button type="button" onclick="setDisplay('tripDeleteModal', false)" class="text-slate-300 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="tripDeleteBody" class="p-4 text-xs max-h-[78vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <div id="trashModal" style="display:none" class="fixed inset-0 z-[179] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
+        <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto text-slate-900">
+            <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 shrink-0 rounded-xl bg-orange-500/25 border border-orange-300/40 flex items-center justify-center text-orange-200"><i class="fa-solid fa-trash-arrow-up"></i></div>
+                    <div>
+                        <h3 class="font-black text-sm sm:text-base kah-desc" data-ar="سجل المحذوفات" data-en="Trash">سجل المحذوفات</h3>
+                        <p class="text-[11px] text-slate-300 kah-desc" data-ar="تُحفظ الرحلات المحذوفة 30 يوماً ثم تُحذف نهائياً تلقائياً" data-en="Deleted trips are kept 30 days, then removed permanently">تُحفظ الرحلات المحذوفة 30 يوماً ثم تُحذف نهائياً تلقائياً</p>
+                    </div>
+                </div>
+                <button type="button" onclick="setDisplay('trashModal', false)" class="text-slate-300 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="trashBody" class="p-4 text-xs max-h-[78vh] overflow-y-auto"></div>
         </div>
     </div>
 
@@ -3105,6 +3150,9 @@
             setDisplay('menuMapBtn', dir, 'flex');
             setDisplay('menuUsersBtn', dir, 'flex');
             setDisplay('menuArchiveBtn', isAuthenticated && ARCHIVE_ROLES.includes(String(activePermissionKey)), 'flex');
+            setDisplay('menuTripDeleteBtn', dir, 'flex');
+            setDisplay('menuTrashBtn', dir, 'flex');
+            updateMenuSections();
             setDisplay('schedAdminBtn', dir, 'inline-flex');
             setDisplay('menuGuestbookBtn', isAuthenticated, 'flex');
             setDisplay('guestbookQuickBtn', visitor, 'flex');
@@ -3770,6 +3818,8 @@
         const INFO_HINTS = {
             'uiTrialModeBadge': ['مرحلة التشغيل', 'النظام في تشغيل تجريبي. بياناتك محفوظة ولن تُمسح عند الاعتماد الرسمي.', 'Operating stage', 'Trial run. Your data is kept at official launch.'],
             'liveNetStatusBadge': ['حالة الاتصال', 'أخضر = متصل بالخادم والطلبات تصلك لحظياً. إن انقطع الإنترنت يظهر التنبيه هنا.', 'Connection', 'Green = connected and receiving requests live.'],
+            'menuTripDeleteBtn': ['حذف سجل الرحلات', 'حذف رحلات محددة أو منتهية، وتنتقل إلى سجل المحذوفات.', 'Delete trip records', 'Delete selected or finished trips; they move to the Trash.'],
+            'menuTrashBtn': ['سجل المحذوفات', 'استرداد الرحلات المحذوفة خلال 30 يوماً قبل حذفها نهائياً.', 'Trash', 'Restore deleted trips within 30 days before permanent removal.'],
             'btnEnablePush': ['إشعارات الخلفية', 'فعّلها ليصلك تنبيه الطلب الجديد حتى والشاشة مقفلة.', 'Background alerts', 'Enable to get new-request alerts even with the screen locked.'],
             'moreMenuBtn': ['القائمة', 'الإعدادات: السمة واللغة والنغمة والصورة وشرح النظام.', 'Menu', 'Settings: theme, language, tones, photo and user guide.'],
             'tab-driver': ['مركز التحكم والسائقين', 'متابعة الطلبات الحية وتوجيهها للسائقين، وحالة كل سائق.', 'Control center', 'Live requests, dispatching and driver status.'],
@@ -3929,7 +3979,7 @@
             "بكب / ثلاجة": "Pickup / refrigerated",
             "مع سائق من الإدارة": "With a department driver",
             "بدون سائق (يستلمها موظف الجهة)": "Without driver (unit employee drives)",
-            'حظر': 'Block', 'الأرشيف': 'Archive', 'طلبات السنوات السابقة تُنقل إليه تلقائياً': "Previous years' orders move here automatically", 'تُنقل طلبات كل سنة ميلادية إليه تلقائياً بعد نهايتها، وتبدأ التقارير السنة الجديدة من الصفر': 'Each calendar year’s orders move here automatically after it ends; reports start the new year from zero', 'بوابة إسناد المهمات': 'Task Assignment Portal', 'لتقديم طلبات إسناد مهمة وللسائق المسندة إليه': 'To submit task assignment requests, and for the assigned driver', 'طالب خدمة / مدير مناوب (بوابة الطلبات)': 'Requester / duty manager (Requests portal)', 'أدخل رقم المستخدم والرمز السري للبدء': 'Enter your user number and PIN to start', 'السياسة العامة المعتمدة لقسم الحركة والمواصلات، والهيكل التنظيمي، وكيف تطبّقها المنصة.': 'The approved general policy of the Transport & Mobility Section, its org structure, and how the platform applies it.', 'عرض السياسات': 'View policy', 'جدول الموظفين بالقسم': 'Section staff roster', 'جدول إسناد المهمات': 'Task assignment schedule', 'تحميل الجدول كصورة / مشاركة في واتساب': 'Download schedule image / share on WhatsApp', 'جدول الموظفين بالقسم (أيام العمل والراحة) وجدول إسناد المهمات (المناوب المكلف بإيصال العينات والمستلزمات)': 'Section staff roster (work/off days) and task assignment schedule (on-duty staff for samples & supplies)', 'السياسات والهيكل التنظيمي': 'Policy & org structure', 'السياسات العامة والهيكل التنظيمي': 'General policy & org structure', 'قسم الحركة والمواصلات — AD/Transportation/001': 'Transport & Mobility Section — AD/Transportation/001', 'سياسة القسم المعتمدة وهيكله': 'Approved section policy & structure', 'الجهة والتقرير الفني': 'Unit & technical report', 'بيانات المركبة': 'Vehicle data', 'مراسلات خارجية رسمية': 'Official external correspondence', 'نقل فنيي عينات الدم': 'Blood-sample technicians transport', 'مواصلات للمطار (ساكنو سكن المستشفى)': 'Airport transport (hospital housing residents)', 'رحلة / برنامج لمنسوبي المستشفى': 'Staff trip / program', 'رقم أمر المهمة (إن وُجد)': 'Mission order number (if any)', 'الحركة والمواصلات': 'Transport & Mobility', 'مركز الفضيلة': 'Al-Fadeela Center', 'الأمن': 'Security', 'نبذة المنصة • السياسات • الأيقونة • المشاركة': 'About • Policy • Icon • Share', 'إدارة الجداول والإجازات': 'Manage schedules & leaves', 'للمدير ومساعده — تظهر التعديلات لجميع المستخدمين': 'Director & Assistant only — changes apply to everyone', 'جداول المناوبات المعتمدة — تتجدد تلقائياً': 'Approved duty schedules — auto-renewing', 'إصدار أرقام ورموز جديدة لجميع الحسابات': 'Issue new numbers & PINs for all accounts', 'نسخ الكل': 'Copy all', 'تنزيل البطاقات للطباعة': 'Download printable cards', 'رقم ورمز جديد': 'New number & PIN', 'نسخ البيانات': 'Copy details', 'رفع الحظر': 'Unblock', 'إيقاف مؤقت': 'Suspend', 'إلغاء الإيقاف': 'End suspension', 'حذف نهائي': 'Delete permanently',
+            'حظر': 'Block', 'الأرشيف': 'Archive', 'حذف سجل الرحلات': 'Delete trip records', 'سجل المحذوفات': 'Trash', 'طلبات السنوات السابقة تُنقل إليه تلقائياً': "Previous years' orders move here automatically", 'تُنقل طلبات كل سنة ميلادية إليه تلقائياً بعد نهايتها، وتبدأ التقارير السنة الجديدة من الصفر': 'Each calendar year’s orders move here automatically after it ends; reports start the new year from zero', 'بوابة إسناد المهمات': 'Task Assignment Portal', 'لتقديم طلبات إسناد مهمة وللسائق المسندة إليه': 'To submit task assignment requests, and for the assigned driver', 'طالب خدمة / مدير مناوب (بوابة الطلبات)': 'Requester / duty manager (Requests portal)', 'أدخل رقم المستخدم والرمز السري للبدء': 'Enter your user number and PIN to start', 'السياسة العامة المعتمدة لقسم الحركة والمواصلات، والهيكل التنظيمي، وكيف تطبّقها المنصة.': 'The approved general policy of the Transport & Mobility Section, its org structure, and how the platform applies it.', 'عرض السياسات': 'View policy', 'جدول الموظفين بالقسم': 'Section staff roster', 'جدول إسناد المهمات': 'Task assignment schedule', 'تحميل الجدول كصورة / مشاركة في واتساب': 'Download schedule image / share on WhatsApp', 'جدول الموظفين بالقسم (أيام العمل والراحة) وجدول إسناد المهمات (المناوب المكلف بإيصال العينات والمستلزمات)': 'Section staff roster (work/off days) and task assignment schedule (on-duty staff for samples & supplies)', 'السياسات والهيكل التنظيمي': 'Policy & org structure', 'السياسات العامة والهيكل التنظيمي': 'General policy & org structure', 'قسم الحركة والمواصلات — AD/Transportation/001': 'Transport & Mobility Section — AD/Transportation/001', 'سياسة القسم المعتمدة وهيكله': 'Approved section policy & structure', 'الجهة والتقرير الفني': 'Unit & technical report', 'بيانات المركبة': 'Vehicle data', 'مراسلات خارجية رسمية': 'Official external correspondence', 'نقل فنيي عينات الدم': 'Blood-sample technicians transport', 'مواصلات للمطار (ساكنو سكن المستشفى)': 'Airport transport (hospital housing residents)', 'رحلة / برنامج لمنسوبي المستشفى': 'Staff trip / program', 'رقم أمر المهمة (إن وُجد)': 'Mission order number (if any)', 'الحركة والمواصلات': 'Transport & Mobility', 'مركز الفضيلة': 'Al-Fadeela Center', 'الأمن': 'Security', 'نبذة المنصة • السياسات • الأيقونة • المشاركة': 'About • Policy • Icon • Share', 'إدارة الجداول والإجازات': 'Manage schedules & leaves', 'للمدير ومساعده — تظهر التعديلات لجميع المستخدمين': 'Director & Assistant only — changes apply to everyone', 'جداول المناوبات المعتمدة — تتجدد تلقائياً': 'Approved duty schedules — auto-renewing', 'إصدار أرقام ورموز جديدة لجميع الحسابات': 'Issue new numbers & PINs for all accounts', 'نسخ الكل': 'Copy all', 'تنزيل البطاقات للطباعة': 'Download printable cards', 'رقم ورمز جديد': 'New number & PIN', 'نسخ البيانات': 'Copy details', 'رفع الحظر': 'Unblock', 'إيقاف مؤقت': 'Suspend', 'إلغاء الإيقاف': 'End suspension', 'حذف نهائي': 'Delete permanently',
             'حساب إدارة — محمي': 'Management account — protected', 'نشط': 'Active', 'محظور': 'Blocked', 'مدة الإيقاف:': 'Suspension period:',
             'يوم': 'Day', '3 أيام': '3 days', 'أسبوع': 'Week', 'إلغاء': 'Cancel',
             'لا يوجد مستخدمون.': 'No users.', 'جارٍ التحميل…': 'Loading…',
@@ -4354,6 +4404,109 @@
             const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
             const rows = archiveRows.map(r => [r.id, r.requestedAt24 || fmtDateTime(r.createdAtMs), r.title, r.pickup, r.destination, r.driver, r.vehicleLine, statusLabel(r.status).replace(/^[^\p{L}]+/u, ''), r.ratingStars || '', r.missionOrderNo || ''].map(q).join(','));
             try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [head.map(q).join(',')].concat(rows).join('\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'أرشيف_الطلبات_' + archiveYearSel + '.csv'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {}
+        }
+
+        // ===== حذف سجل الرحلات + سجل المحذوفات (استرداد خلال 30 يوماً) — للمدير ومساعده =====
+        const TRASH_DAYS = 30;
+        let tripDelRows = [], tripDelSel = new Set(), tripDelFilter = 'done', tripDelConfirm = false, tripDelBusy = false;
+        let trashRows = [], trashBusy = false, trashArm = '';
+        const TRIP_DONE = ['delivered', 'cancelled', 'rejected', 'done'];
+        function tripLine(r) {
+            const ar = currentLang === 'ar';
+            return `<div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-1.5"><span class="font-black text-[12.5px] text-slate-900">${escHtml(r.title || (ar ? 'طلب نقل' : 'Transport order'))}</span><span class="text-[10px] font-black px-1.5 py-0.5 rounded-full ${TRIP_DONE.includes(r.status) ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">${escHtml(r.status === 'cancelled' ? (ar ? 'ملغى' : 'Cancelled') : statusLabel(r.status))}</span></div>
+                <div class="text-[11px] font-bold text-slate-600 mt-0.5 truncate">${escHtml(r.pickup || '—')} ← ${escHtml(r.destination || '—')}</div>
+                <div class="text-[10.5px] font-bold text-slate-400 mt-0.5"><span dir="ltr">#${escHtml(r.id)}</span> • <span dir="ltr">${escHtml(r.requestedAt24 || fmtDateTime(r.createdAtMs))}</span>${r.driver ? ' • ' + escHtml(r.driver) : ''}</div></div>`;
+        }
+        async function openTripDeleteModal() {
+            if (!isDirectorSession()) return;
+            tripDelSel = new Set(); tripDelConfirm = false; tripDelFilter = 'done';
+            setDisplay('tripDeleteModal', true, 'flex'); renderTripDelete(true);
+        }
+        async function renderTripDelete(load) {
+            const box = document.getElementById('tripDeleteBody'); if (!box) return; const ar = currentLang === 'ar';
+            if (load) {
+                box.innerHTML = `<div class="text-center py-8 font-bold text-slate-400">${ar ? 'جارٍ التحميل…' : 'Loading…'}</div>`;
+                try { const snap = await firestoreDb.collection('kah_requests').orderBy('createdAtMs', 'desc').limit(300).get(); tripDelRows = []; snap.forEach(d => tripDelRows.push(Object.assign({ id: d.id }, d.data()))); }
+                catch (e) { tripDelRows = requests.slice(); }
+            }
+            const list = tripDelRows.filter(r => tripDelFilter === 'all' ? true : tripDelFilter === 'done' ? TRIP_DONE.includes(r.status) : !TRIP_DONE.includes(r.status));
+            [...tripDelSel].forEach(id => { if (!tripDelRows.some(r => r.id === id)) tripDelSel.delete(id); });
+            const allOn = list.length && list.every(r => tripDelSel.has(r.id));
+            const cnt = k => tripDelRows.filter(r => k === 'all' ? true : k === 'done' ? TRIP_DONE.includes(r.status) : !TRIP_DONE.includes(r.status)).length;
+            const tab = (k, t) => `<button type="button" onclick="tripDelFilter='${k}'; tripDelConfirm=false; renderTripDelete(false)" class="flex-1 px-2 py-2 rounded-xl text-[11.5px] font-black cursor-pointer ${tripDelFilter === k ? 'bg-slate-900 text-white shadow' : 'bg-slate-100 text-slate-700'}">${t} (${cnt(k)})</button>`;
+            const n = tripDelSel.size;
+            box.innerHTML = `<div class="flex gap-1.5 mb-3">${tab('done', ar ? 'منتهية' : 'Finished')}${tab('active', ar ? 'نشطة' : 'Active')}${tab('all', ar ? 'الكل' : 'All')}</div>
+                ${tripDelFilter !== 'done' ? `<div class="mb-3 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-bold text-[11px]">⚠️ ${ar ? 'حذف رحلة نشطة يوقفها عند السائق والمرسل.' : 'Deleting an active trip removes it for the driver and sender.'}</div>` : ''}
+                ${list.length ? `<label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 mb-2 font-black cursor-pointer"><input type="checkbox" class="w-4 h-4 accent-rose-600" ${allOn ? 'checked' : ''} onchange="tripDelToggleAll(this.checked)"> ${ar ? 'تحديد الكل' : 'Select all'} <span class="text-slate-400 font-bold">(${list.length})</span></label>
+                <div class="space-y-1.5">${list.map(r => `<label class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer ${tripDelSel.has(r.id) ? 'border-rose-300 bg-rose-50/60' : 'border-slate-200 bg-white'}"><input type="checkbox" class="mt-1 w-4 h-4 accent-rose-600 shrink-0" ${tripDelSel.has(r.id) ? 'checked' : ''} onchange="tripDelToggle('${escHtml(r.id)}', this.checked)">${tripLine(r)}</label>`).join('')}</div>`
+                : `<div class="text-center py-8"><div class="text-3xl">🗂️</div><div class="font-black text-slate-500 mt-1">${ar ? 'لا توجد رحلات في هذا التصنيف' : 'No trips in this category'}</div></div>`}
+                <div class="sticky bottom-0 -mx-4 -mb-4 mt-3 px-4 py-3 bg-white/95 backdrop-blur border-t border-slate-200 flex flex-wrap items-center gap-2">
+                    ${tripDelConfirm ? `<div class="w-full text-[11.5px] font-black text-rose-700">${ar ? `تأكيد حذف ${n} رحلة؟ ستنتقل إلى سجل المحذوفات (استرداد خلال 30 يوماً).` : `Delete ${n} trip(s)? They will move to the Trash (restorable for 30 days).`}</div>
+                    <button type="button" onclick="doDeleteTrips()" ${tripDelBusy ? 'disabled' : ''} class="flex-1 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black cursor-pointer"><i class="fa-solid fa-trash-can"></i> ${tripDelBusy ? (ar ? 'جارٍ الحذف…' : 'Deleting…') : (ar ? 'نعم، احذف' : 'Yes, delete')}</button><button type="button" onclick="tripDelConfirm=false; renderTripDelete(false)" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-black cursor-pointer">${ar ? 'تراجع' : 'Back'}</button>`
+                    : `<button type="button" onclick="if(tripDelSel.size){tripDelConfirm=true; renderTripDelete(false);}" ${n ? '' : 'disabled'} class="flex-1 px-4 py-2.5 rounded-xl font-black ${n ? 'bg-rose-600 hover:bg-rose-500 text-white cursor-pointer' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}"><i class="fa-solid fa-trash-can"></i> ${ar ? `حذف المحدد (${n})` : `Delete selected (${n})`}</button><button type="button" onclick="setDisplay('tripDeleteModal', false); openTrashModal()" class="px-4 py-2.5 rounded-xl bg-orange-50 text-orange-800 border border-orange-200 font-black cursor-pointer"><i class="fa-solid fa-trash-arrow-up"></i> ${ar ? 'سجل المحذوفات' : 'Trash'}</button>`}
+                </div>`;
+        }
+        function tripDelToggle(id, on) { if (on) tripDelSel.add(id); else tripDelSel.delete(id); tripDelConfirm = false; renderTripDelete(false); }
+        function tripDelToggleAll(on) { const list = tripDelRows.filter(r => tripDelFilter === 'all' ? true : tripDelFilter === 'done' ? TRIP_DONE.includes(r.status) : !TRIP_DONE.includes(r.status)); list.forEach(r => on ? tripDelSel.add(r.id) : tripDelSel.delete(r.id)); tripDelConfirm = false; renderTripDelete(false); }
+        async function doDeleteTrips() {
+            if (tripDelBusy || !isDirectorSession() || !firestoreDb) return; const ar = currentLang === 'ar';
+            tripDelBusy = true; renderTripDelete(false);
+            const now = Date.now(); const by = activeStaffMember ? activeStaffMember.arName : ''; let done = 0, fail = 0;
+            for (const id of [...tripDelSel]) {
+                const r = tripDelRows.find(x => x.id === id); if (!r) continue;
+                try {
+                    await firestoreDb.collection('kah_trash').doc(id).set(Object.assign({}, r, { id, deletedAtMs: now, deletedBy: by, purgeAtMs: now + TRASH_DAYS * 864e5 }));
+                    await firestoreDb.collection('kah_requests').doc(id).delete();
+                    tripDelRows = tripDelRows.filter(x => x.id !== id); requests = requests.filter(x => x.id !== id); delete cloudSyncedJson[id]; tripDelSel.delete(id); done++;
+                } catch (e) { fail++; }
+            }
+            tripDelBusy = false; tripDelConfirm = false;
+            if (done) { try { logCyberEvent('حذف ' + done + ' رحلة من السجل ونقلها إلى سجل المحذوفات.'); } catch (e) {} try { renderAll(); } catch (e) {} }
+            showToast(ar ? (done ? '🗑️ تم الحذف' : '⚠️ تعذّر الحذف') : (done ? '🗑️ Deleted' : '⚠️ Delete failed'), ar ? `نُقلت ${done} رحلة إلى سجل المحذوفات — يمكن استردادها خلال 30 يوماً${fail ? ` (تعذّر ${fail})` : ''}` : `${done} trip(s) moved to Trash — restorable for 30 days${fail ? ` (${fail} failed)` : ''}`, done ? 'fa-trash-can' : 'fa-triangle-exclamation', done ? 'rose' : 'rose');
+            renderTripDelete(false);
+        }
+        function openTrashModal() {
+            if (!isDirectorSession()) return; trashArm = '';
+            setDisplay('trashModal', true, 'flex'); renderTrash(true);
+        }
+        async function renderTrash(load) {
+            const box = document.getElementById('trashBody'); if (!box) return; const ar = currentLang === 'ar'; const now = Date.now();
+            if (load) {
+                box.innerHTML = `<div class="text-center py-8 font-bold text-slate-400">${ar ? 'جارٍ التحميل…' : 'Loading…'}</div>`;
+                try {
+                    const snap = await firestoreDb.collection('kah_trash').orderBy('deletedAtMs', 'desc').limit(300).get(); trashRows = []; snap.forEach(d => trashRows.push(Object.assign({ id: d.id }, d.data())));
+                    const expired = trashRows.filter(r => (Number(r.purgeAtMs) || (Number(r.deletedAtMs) || 0) + TRASH_DAYS * 864e5) <= now);
+                    for (const r of expired) { try { await firestoreDb.collection('kah_trash').doc(r.id).delete(); } catch (e) {} }
+                    trashRows = trashRows.filter(r => !expired.includes(r));
+                } catch (e) { trashRows = []; box.innerHTML = `<div class="text-center py-8 font-bold text-rose-600">${ar ? 'تعذّر تحميل سجل المحذوفات — تأكد من نشر قواعد Firestore الجديدة.' : 'Could not load the Trash — publish the new Firestore rules.'}</div>`; return; }
+            }
+            const left = r => Math.max(0, Math.ceil(((Number(r.purgeAtMs) || (Number(r.deletedAtMs) || 0) + TRASH_DAYS * 864e5) - now) / 864e5));
+            const dw = n => ar ? (n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? n + ' أيام' : n + ' يوماً') : n + (n === 1 ? ' day' : ' days');
+            box.innerHTML = trashRows.length ? `<div class="flex items-center justify-between gap-2 mb-3"><span class="font-black text-slate-700">${ar ? 'المحذوفات' : 'Deleted'} (${trashRows.length})</span><button type="button" onclick="restoreTrips(trashRows.map(r=>r.id))" ${trashBusy ? 'disabled' : ''} class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black cursor-pointer"><i class="fa-solid fa-rotate-left"></i> ${ar ? 'استرداد الكل' : 'Restore all'}</button></div>
+                <div class="space-y-2">${trashRows.map(r => { const d = left(r); return `<div class="p-2.5 rounded-xl border border-slate-200 bg-white">
+                    <div class="flex items-start gap-2.5"><div class="shrink-0 w-9 h-9 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center"><i class="fa-solid fa-trash-arrow-up"></i></div>${tripLine(r)}</div>
+                    <div class="mt-2 flex flex-wrap items-center justify-between gap-2"><div class="text-[10.5px] font-bold text-slate-500">${ar ? 'حُذفت' : 'Deleted'} <span dir="ltr">${escHtml(fmtDateTime(r.deletedAtMs))}</span>${r.deletedBy ? (ar ? ' بواسطة ' : ' by ') + escHtml(r.deletedBy) : ''} • <span class="font-black ${d <= 5 ? 'text-rose-600' : 'text-orange-700'}">${ar ? 'تُحذف نهائياً بعد ' : 'Permanent in '}${dw(d)}</span></div>
+                    <div class="flex gap-1.5"><button type="button" onclick="restoreTrips(['${escHtml(r.id)}'])" ${trashBusy ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black cursor-pointer"><i class="fa-solid fa-rotate-left"></i> ${ar ? 'استرداد' : 'Restore'}</button><button type="button" onclick="purgeTrip('${escHtml(r.id)}')" class="px-3 py-1.5 rounded-lg font-black cursor-pointer ${trashArm === r.id ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${trashArm === r.id ? (ar ? 'تأكيد الحذف النهائي' : 'Confirm delete') : (ar ? 'حذف نهائي' : 'Delete forever')}</button></div></div></div>`; }).join('')}</div>`
+                : `<div class="text-center py-10"><div class="text-4xl">🧺</div><div class="font-black text-slate-600 mt-2">${ar ? 'سجل المحذوفات فارغ' : 'The Trash is empty'}</div><div class="font-bold text-slate-400 mt-1">${ar ? 'الرحلات المحذوفة تظهر هنا لمدة 30 يوماً' : 'Deleted trips appear here for 30 days'}</div></div>`;
+        }
+        async function restoreTrips(ids) {
+            if (trashBusy || !isDirectorSession() || !firestoreDb || !ids.length) return; const ar = currentLang === 'ar';
+            trashBusy = true; renderTrash(false); let done = 0;
+            for (const id of ids) {
+                const r = trashRows.find(x => x.id === id); if (!r) continue;
+                const rec = Object.assign({}, r); delete rec.deletedAtMs; delete rec.deletedBy; delete rec.purgeAtMs;
+                try { await firestoreDb.collection('kah_requests').doc(id).set(rec); await firestoreDb.collection('kah_trash').doc(id).delete(); trashRows = trashRows.filter(x => x.id !== id); done++; } catch (e) {}
+            }
+            trashBusy = false;
+            if (done) { try { logCyberEvent('استرداد ' + done + ' رحلة من سجل المحذوفات.'); } catch (e) {} }
+            showToast(ar ? (done ? '♻️ تم الاسترداد' : '⚠️ تعذّر الاسترداد') : (done ? '♻️ Restored' : '⚠️ Restore failed'), ar ? `أُعيدت ${done} رحلة إلى سجل الرحلات` : `${done} trip(s) restored to the log`, done ? 'fa-rotate-left' : 'fa-triangle-exclamation', done ? 'teal' : 'rose');
+            renderTrash(false);
+        }
+        async function purgeTrip(id) {
+            if (trashArm !== id) { trashArm = id; renderTrash(false); setTimeout(() => { if (trashArm === id) { trashArm = ''; renderTrash(false); } }, 4000); return; }
+            trashArm = '';
+            try { await firestoreDb.collection('kah_trash').doc(id).delete(); trashRows = trashRows.filter(x => x.id !== id); try { logCyberEvent('حذف نهائي للرحلة #' + id + ' من سجل المحذوفات.'); } catch (e) {} } catch (e) {}
+            renderTrash(false);
         }
 
         let selfWatchUnsub = null;
@@ -5715,6 +5868,10 @@
             if (!el) return;
             const show = (typeof force === 'boolean') ? force : el.classList.contains('hidden');
             el.classList.toggle('hidden', !show);
+            if (show) updateMenuSections();
+        }
+        function updateMenuSections() {
+            document.querySelectorAll('#menuSections .menu-sec').forEach(sec => { const any = [...sec.querySelectorAll('.menu-item')].some(b => b.style.display !== 'none' && !b.classList.contains('hidden')); sec.style.display = any ? '' : 'none'; });
         }
 
         function renderHeaderState() {
