@@ -5005,7 +5005,7 @@ body.mm-open { overflow: hidden; }
         // ===== إفادة عدم وصول السائق / عدم قبول الطلب — تصل لمشرف وحدة السائقين والمساعد والمدير =====
         const ESC_ROLES = ['1020', '2030', '5060'];
         const ESC_CONTACT_IDS = ['sup_drivers_ayedh', 'assistant_fahad', 'director_yousef'];
-        // التوجيه المتدرّج: المستوى الأول = مناوب الوردية الحالية (حسب جدول إسناد المهمات) + مشرف وحدة السائقين خلال دوامه الرسمي
+        // التوجيه المتدرّج: المستوى الأول = مناوب الوردية الحالية (حسب جدول المهمات) + مشرف وحدة السائقين خلال دوامه الرسمي
         // المستوى الثاني = مساعد المدير والمدير: تنبيه فوري إذا لم يوجد مستلم، أو بعد 10 دقائق دون معالجة
         const ESC_SUP_ID = 'sup_drivers_ayedh', ESC_TIER2_ROLES = ['1020', '2030'], ESC_UP_MIN = 10;
         function escSupOnDuty(ms) { const d = new Date(ms || Date.now()); const wd = d.getDay(), m = d.getHours() * 60 + d.getMinutes(); return wd <= 4 && m >= 450 && m < 930; } // الأحد–الخميس 07:30–15:30
@@ -5566,7 +5566,7 @@ body.mm-open { overflow: hidden; }
             if (v === 'assign') { switchScheduleShift(currentShiftKey()); return; } // يفتح تلقائياً على الوردية القائمة الآن
             renderSchedulesView();
         }
-        // ===== قالب جدول إسناد المهمات (جميع الورديات في صفحة واحدة) =====
+        // ===== قالب جدول المهمات (جميع الورديات في صفحة واحدة) =====
         const SHIFT_ICON = { morning: '☀️', evening: '🌇', night: '🌙' };
         function currentShiftKey() { const d = new Date(); const m = d.getHours() * 60 + d.getMinutes(); return m >= 450 && m < 930 ? 'morning' : m >= 930 && m < 1410 ? 'evening' : 'night'; }
         // يوم الدوام: يبدأ مع الوردية الأولى 07:30 — فقبل 07:30 (أثناء الليلية) يُحسب اليوم السابق لكل الورديات
