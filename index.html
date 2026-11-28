@@ -11,7 +11,7 @@
     <link id="dynamicAppleIcon" rel="apple-touch-icon" sizes="512x512" href="">
     <link id="dynamicPwaManifest" rel="manifest" href="">
     <title>ودّيها | منصة إدارة الحركة والمواصلات — مستشفى الملك عبدالعزيز بجدة</title>
-    <meta name="description" content="تجمع جدة الصحي الأول — مستشفى الملك عبدالعزيز بجدة · إدارة الحركة والمواصلات · نقل آمن .. خدمة متميزة .. صحة أفضل">
+    <meta name="description" content="ودّيها — منصة ودّيها مخصصة لإدارة الحركة والمواصلات بالمستشفيات والمراكز الصحية · نقل آمن .. خدمة متميزة .. صحة أفضل">
     <meta property="og:type" content="website">
     <meta property="og:title" content="ودّيها — منصة إدارة الحركة والمواصلات">
     <meta property="og:description" content="تجمع جدة الصحي الأول · إدارة الحركة والمواصلات · نقل آمن .. خدمة متميزة .. صحة أفضل">
@@ -289,6 +289,51 @@
         body.theme-sugar .kah-tribute .kt-text{color:#6b5320}
 
 
+
+
+        /* ===== إفادة عدم الوصول / عدم القبول ===== */
+        .esc-box { border: 2px solid #fda4af; background: linear-gradient(180deg,#fff1f2,#fff); border-radius: 18px; padding: 14px; }
+        .esc-box h4 { font-size: 13.5px; font-weight: 900; color: #9f1239; display: flex; align-items: center; gap: 6px; }
+        .esc-box p { font-size: 11.5px; font-weight: 700; color: #475569; margin-top: 4px; line-height: 1.8; }
+        .esc-box textarea { width: 100%; margin-top: 10px; min-height: 64px; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; background: #fff; color: #0f172a; resize: vertical; }
+        .esc-box textarea:focus { outline: none; border-color: #e11d48; box-shadow: 0 0 0 3px rgba(225,29,72,.15); }
+        .esc-send { margin-top: 10px; width: 100%; min-height: 46px; border-radius: 14px; background: #e11d48; color: #fff; font-weight: 900; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 6px 16px rgba(225,29,72,.25); cursor: pointer; }
+        .esc-send:active { transform: scale(.98); }
+        .esc-done { margin-top: 10px; border-radius: 14px; background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46; font-size: 12px; font-weight: 900; padding: 10px 12px; line-height: 1.8; }
+        .esc-contacts { margin-top: 12px; display: grid; gap: 8px; }
+        .esc-contacts .ttl { font-size: 11.5px; font-weight: 900; color: #0f172a; }
+        .esc-c { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1.5px solid #e2e8f0; background: #fff; border-radius: 14px; padding: 8px 10px; }
+        .esc-c .nm { font-size: 12px; font-weight: 900; color: #0f172a; } .esc-c .rl { font-size: 10.5px; font-weight: 800; color: #64748b; }
+        .esc-c a { min-width: 40px; height: 40px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 15px; }
+        .esc-hint { font-size: 11px; font-weight: 800; color: #64748b; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 8px 10px; line-height: 1.7; }
+        #escalationAlertsPanel .esc-panel { border-radius: 22px; background: #fff; border: 2px solid #e11d48; box-shadow: 0 10px 28px rgba(225,29,72,.18); overflow: hidden; }
+        #escalationAlertsPanel .esc-head { background: linear-gradient(90deg,#9f1239,#e11d48); color: #fff; padding: 12px 14px; font-weight: 900; font-size: 13.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        #escalationAlertsPanel .esc-item { padding: 12px 14px; border-top: 1px solid #fecdd3; display: grid; gap: 6px; font-size: 12px; }
+        #escalationAlertsPanel .esc-tag { display: inline-block; font-size: 10.5px; font-weight: 900; padding: 2px 8px; border-radius: 999px; }
+        #escalationAlertsPanel .esc-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+        #escalationAlertsPanel .esc-act a, #escalationAlertsPanel .esc-act button { min-height: 38px; padding: 0 12px; border-radius: 12px; font-size: 11.5px; font-weight: 900; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        .waddiha-tagline { max-width: 330px; margin: 6px auto 10px; padding: 7px 14px; border-radius: 14px; background: rgba(8,51,68,.55); border: 1px solid rgba(34,211,238,.35); color: #e0f2fe; font-size: 12px; font-weight: 900; line-height: 1.75; text-align: center; }
+        .about-tagline { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(90deg, rgba(8,145,178,.14), rgba(245,158,11,.10)); border: 1px solid rgba(34,211,238,.35); font-size: 12px; font-weight: 900; line-height: 1.7; color: inherit; }
+        .about-tagline i { color: #f59e0b; font-size: 15px; }
+        /* ===== نموذج إنشاء طلب نقل: تصميم موحّد ===== */
+        #newReqForm .nr-lbl { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 900; color: #0f172a; margin-bottom: 6px; }
+        #newReqForm .nr-lbl i { color: #0891b2; font-size: 12px; width: 14px; text-align: center; }
+        #newReqForm select, #newReqForm input:not([type=radio]):not([type=checkbox]), #newReqForm textarea { background-color: #fff; color: #0f172a; }
+        #newReqForm .nr-in { display: block; width: 100%; min-height: 46px; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 10px 14px; font-size: 13px; font-weight: 800; line-height: 1.5; transition: border-color .15s, box-shadow .15s; }
+        #newReqForm select.nr-in { -webkit-appearance: none; appearance: none; padding-left: 38px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%230891b2'%3E%3Cpath d='M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left 13px center; background-size: 16px; }
+        #newReqForm .nr-in.hidden { display: none !important; }
+        #newReqForm .nr-in:focus { outline: none; border-color: #06b6d4; box-shadow: 0 0 0 3px rgba(6, 182, 212, .18); }
+        #newReqForm .nr-in::placeholder { color: #94a3b8; font-weight: 700; }
+        #newReqForm .nr-seg { display: grid; gap: 8px; }
+        #newReqForm .nr-opt { position: relative; display: block; min-width: 0; }
+        #newReqForm .nr-opt input { position: absolute; opacity: 0; pointer-events: none; }
+        #newReqForm .nr-opt span { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 6px 4px; border: 1.5px solid #cbd5e1; border-radius: 14px; background: #fff; color: #334155; font-size: 12.5px; font-weight: 900; text-align: center; line-height: 1.25; cursor: pointer; transition: all .15s; }
+        #newReqForm .nr-seg.grid-cols-5 .nr-opt span { font-size: 11.5px; padding: 6px 2px; }
+        #newReqForm .nr-opt input:checked + span { background: #0f172a; border-color: #0f172a; color: #fff; box-shadow: 0 4px 12px rgba(15, 23, 42, .18); }
+        #newReqForm .nr-opt.nr-urgent span i { color: #dc2626; }
+        #newReqForm .nr-opt.nr-urgent input:checked + span { background: #dc2626; border-color: #dc2626; }
+        #newReqForm .nr-opt.nr-urgent input:checked + span i { color: #fff; }
+        #newReqForm .nr-opt input:focus-visible + span { box-shadow: 0 0 0 3px rgba(6, 182, 212, .35); }
         #newReqForm[data-cat="vehicle"] .assign-only { display: none !important; }
         #newReqForm[data-cat="assign"] .vehicle-only { display: none !important; }
 /* ===== منطقة شريط حالة الجوال (آيفون): المحتوى يبدأ تحته بدون غبش ===== */
@@ -302,6 +347,27 @@ body.theme-sugar::before { background: #2a1d08; }
 /* شاشة الدخول: تبدأ تحت شريط «نسخة تجريبية / متصل الآن» وشريط حالة الجوال بدون تداخل */
 #securityLockGate { padding-top: calc(env(safe-area-inset-top) + 50px) !important; justify-content: flex-start !important; }
 #securityLockGate > * { flex-shrink: 0; }
+/* النوافذ المنبثقة فوق الشريط العلوي وشريط التنقل السفلي (لا تداخل) */
+#incomingOrderCenterModal{z-index:9710 !important}
+#presenceModal{z-index:9685 !important}
+#guestbookModal{z-index:9685 !important}
+#usersModal{z-index:9687 !important}
+#scheduleAdminModal{z-index:9688 !important}
+#vehicleInfoModal{z-index:9689 !important}
+#policyModal{z-index:9689 !important}
+#archiveModal{z-index:9689 !important}
+#tripDeleteModal{z-index:9689 !important}
+#trashModal{z-index:9689 !important}
+#introVideoModal{z-index:9695 !important}
+#guideModal{z-index:9685 !important}
+#newRequestModal{z-index:9600 !important}
+#introModal{z-index:9605 !important}
+#appIconPreviewModal{z-index:9670 !important}
+#cyberSecurityModal{z-index:9670 !important}
+#supportModal{z-index:9605 !important}
+#inboxModal{z-index:9605 !important}
+#toastContainer{z-index:9950 !important}
+
 #securityLockGate > div:last-of-type { margin-bottom: auto; }
 /* ===== هوية ودّيها: الشعار المعتمد ===== */
 .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
@@ -453,7 +519,7 @@ body.mm-open { overflow: hidden; }
   /* شريط التنقل السفلي يبقى فوق النوافذ والقائمة ليعمل دائماً */
   .fixed.inset-0[id$="Modal"]:not(#incomingOrderCenterModal) { padding-bottom: calc(86px + env(safe-area-inset-bottom)) !important; }
   #moreMenuPanel { padding-bottom: calc(86px + env(safe-area-inset-bottom)) !important; }
-  #incomingOrderCenterModal { z-index: 9600 !important; }
+  #incomingOrderCenterModal { z-index: 9710 !important; }
   body:has(#appMainHeader.hidden) #roleNavBar, body.portal-mode #roleNavBar { display: none !important; }
 
   #appMainHeader > div { padding-top: 8px !important; padding-bottom: 8px !important; gap: 6px !important; }
@@ -550,6 +616,7 @@ body.mm-open { overflow: hidden; }
             <h1 id="uiLockMainTitle" class="sr-only text-[38px] leading-[1.1] font-black text-white tracking-tight">ودّيها</h1>
             <div dir="ltr" class="sr-only">Waddiha</div>
             <div id="uiLockBrandSub" class="sr-only text-[12.5px] font-extrabold text-slate-200 mt-1.5">منصة إدارة الحركة والمواصلات</div>
+            <p class="waddiha-tagline i18n" data-ar="منصة ودّيها مخصصة لإدارة الحركة والمواصلات بالمستشفيات والمراكز الصحية" data-en="Waddiha is dedicated to transport &amp; mobility management in hospitals and health centers">منصة ودّيها مخصصة لإدارة الحركة والمواصلات بالمستشفيات والمراكز الصحية</p>
             <button type="button" onclick="openIntroVideo()" class="lock-video-btn"><span class="lv-play"><i class="fa-solid fa-play"></i></span><span class="i18n" data-ar="شاهد الفيديو التعريفي" data-en="Watch the intro video">شاهد الفيديو التعريفي</span></button>
             <p id="uiLockSubTitle" class="text-[11px] text-slate-400 font-semibold mt-0.5 mb-3.5">أدخل رقم المستخدم والرمز السري للبدء</p>
 
@@ -778,7 +845,7 @@ body.mm-open { overflow: hidden; }
                         <span id="menuGuestbookPending" style="display:none" class="bg-rose-600 text-white text-[10px] font-black px-1.5 rounded-full">0</span>
                     </button>
                     </div><div class="mm-extra"><a href="mailto:JED-KAH-Tr@moh.gov.sa" class="menu-item menu-emerald mm-wide"><span class="mi-ico"><i class="fa-solid fa-envelope"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="البريد الرسمي للإدارة" data-en="Official department email">البريد الرسمي للإدارة</span><span class="text-[11.5px] font-black mm-mail" dir="ltr">JED-KAH-Tr@moh.gov.sa</span></span><span class="mm-go"><i class="fa-solid fa-paper-plane"></i></span></a></div></div>
-                    <div class="menu-sec" id="menuSec-about" data-title-ar="عن ودّيها" data-title-en="About Waddiha"><div class="menu-grid">
+                    <div class="menu-sec" id="menuSec-about" data-title-ar="عن ودّيها" data-title-en="About Waddiha"><div class="about-tagline"><i class="fa-solid fa-hospital"></i><span class="i18n" data-ar="منصة ودّيها مخصصة لإدارة الحركة والمواصلات بالمستشفيات والمراكز الصحية" data-en="Waddiha is dedicated to transport &amp; mobility management in hospitals and health centers">منصة ودّيها مخصصة لإدارة الحركة والمواصلات بالمستشفيات والمراكز الصحية</span></div><div class="menu-grid">
                       <button type="button" id="menuVideoBtn" onclick="openIntroVideo(); toggleMoreMenu(false)" class="menu-item menu-rose mm-video"><span class="mi-ico"><i class="fa-solid fa-circle-play"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="الفيديو التعريفي" data-en="Intro video">الفيديو التعريفي</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="جولة في المنصة خلال 3 دقائق" data-en="A 3-minute platform tour">جولة في المنصة خلال 3 دقائق</span></span></button>
                       <button type="button" id="menuIntroBtn" onclick="openIntroModal(); toggleMoreMenu(false)" class="menu-item menu-amber"><span class="mi-ico"><i class="fa-solid fa-landmark"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="نبذة المنصة وكلمات القيادة" data-en="About & leadership words">نبذة المنصة وكلمات القيادة</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="مقدمة ودّيها وكلمة المدير والمؤسس" data-en="Waddiha intro, director & founder words">مقدمة ودّيها وكلمة المدير والمؤسس</span></span></button>
                       <button type="button" id="menuPolicyBtn" onclick="openPolicyModal(); toggleMoreMenu(false)" class="menu-item menu-blue">
@@ -829,6 +896,7 @@ body.mm-open { overflow: hidden; }
     <!-- 3. MAIN WORKSPACE                                                 -->
     <!-- ================================================================= -->
     <main id="appMainWorkspace" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
+        <div id="escalationAlertsPanel" style="display:none"></div>
 
         <!-- ============================================================= -->
         <!-- VIEW 1: CONTROL CENTER & DRIVER DISPATCH                      -->
@@ -1546,10 +1614,10 @@ body.mm-open { overflow: hidden; }
                     <button type="button" id="reqCatBtn-vehicle" onclick="setReqCategory('vehicle')" class="flex-1 px-3 py-2.5 rounded-xl text-xs font-black cursor-pointer transition bg-slate-100 text-slate-700"><i class="fa-solid fa-car-side"></i> طلبات تأمين المركبات</button>
                 </div>
                 <div class="assign-only">
-                    <label class="block text-xs font-black text-slate-700 mb-1">نوع الإسناد:</label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <label class="flex items-center justify-center gap-2 rounded-xl border-2 border-cyan-500 bg-cyan-50/50 px-3 py-2 font-black cursor-pointer"><input type="radio" name="assignKind" value="إسناد استلام" checked> إسناد استلام</label>
-                        <label class="flex items-center justify-center gap-2 rounded-xl border-2 border-emerald-500 bg-emerald-50/50 px-3 py-2 font-black cursor-pointer"><input type="radio" name="assignKind" value="إسناد تسليم"> إسناد تسليم</label>
+                    <div class="nr-lbl"><i class="fa-solid fa-right-left"></i><span>نوع المهمة:</span></div>
+                    <div class="nr-seg grid-cols-2">
+                        <label class="nr-opt"><input type="radio" name="assignKind" value="تسليم مهمة" checked><span><i class="fa-solid fa-hand-holding-medical"></i> تسليم مهمة</span></label>
+                        <label class="nr-opt"><input type="radio" name="assignKind" value="استلام مهمة"><span><i class="fa-solid fa-inbox"></i> استلام مهمة</span></label>
                     </div>
                 </div>
                 <div class="vehicle-only space-y-2.5 rounded-2xl border-2 border-violet-300 bg-violet-50/40 p-3">
@@ -1565,44 +1633,32 @@ body.mm-open { overflow: hidden; }
                         <label class="block text-xs font-black text-slate-700">المسؤول ورقم التواصل:<input id="vqContact" maxlength="60" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"></label>
                     </div>
                 </div>
-                <div class="assign-only grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                        <label id="uiLblSender" class="block text-xs font-black text-cyan-900 mb-1">من (جهة الطلب / المرسل):</label>
-                        <select id="formSenderType" onchange="onSenderTypeChange(this.value)" class="w-full rounded-xl border-2 border-cyan-500 bg-cyan-50/30 px-3 py-2.5 text-xs font-black text-slate-900 focus:outline-none">
-                            <option value="الطوارئ - المدير المناوب">🏥 الطوارئ - المدير المناوب</option>
-                            <option value="طلبات أفراد">👤 طلبات أفراد</option>
-                            <option value="إدارة الحركة والمواصلات">🏢 إدارة الحركة والمواصلات</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label id="uiLblDuration" class="block text-xs font-black text-slate-700 mb-1">المدة الزمنية المتوقعة (دقائق):</label>
-                        <select id="formDurationMinutes" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-black text-cyan-800 focus:outline-none">
-                            <option value="5">⏱️ 5 دقائق (حرج STAT)</option>
-                            <option value="8" selected>⏱️ 8 دقائق (قياسي)</option>
-                            <option value="12">⏱️ 12 دقيقة</option>
-                            <option value="15">⏱️ 15 دقيقة</option>
-                        </select>
-                    </div>
+                <div class="assign-only">
+                    <label id="uiLblSender" class="nr-lbl" for="formSenderType"><i class="fa-solid fa-building-user"></i><span>من (جهة الطلب / المرسل):</span></label>
+                    <select id="formSenderType" onchange="onSenderTypeChange(this.value)" class="nr-in">
+                        <option value="الطوارئ - المدير المناوب">🏥 الطوارئ - المدير المناوب</option>
+                        <option value="طلبات أفراد">👤 طلبات أفراد</option>
+                        <option value="إدارة الحركة والمواصلات">🏢 إدارة الحركة والمواصلات</option>
+                    </select>
                 </div>
 
-                <!-- Duty Manager Name Field when ER is chosen -->
-                <div id="dutyManagerNameBox" class="assign-only bg-cyan-50/70 p-3 rounded-xl border border-cyan-300">
-                    <label id="uiLblDutyManagerName" class="block text-xs font-black text-cyan-950 mb-1">👤 اسم المدير المناوب (قسم الطوارئ):</label>
-                    <input id="formDutyManagerName" type="text" placeholder="اكتب اسم المدير المناوب في قسم الطوارئ..." class="w-full rounded-xl border border-cyan-300 bg-white px-3 py-2 text-xs font-extrabold text-slate-900 focus:outline-none">
+                <div id="dutyManagerNameBox" class="assign-only">
+                    <label id="uiLblDutyManagerName" class="nr-lbl" for="formDutyManagerName"><i class="fa-solid fa-user-doctor"></i><span>اسم المدير المناوب (قسم الطوارئ):</span></label>
+                    <input id="formDutyManagerName" type="text" placeholder="اكتب اسم المدير المناوب في قسم الطوارئ..." class="nr-in">
                 </div>
 
-                <div id="individualRequesterBox" class="assign-only hidden bg-amber-50/80 p-3 rounded-xl border border-amber-300">
-                    <label id="individualRequesterLabel" class="block text-xs font-black text-amber-950 mb-1">تفاصيل جهة الاستلام / اسم صاحب الطلب:</label>
-                    <input id="formIndividualName" type="text" placeholder="اكتب اسم الموظف أو القسم..." class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-bold">
+                <div id="individualRequesterBox" class="assign-only hidden">
+                    <label id="individualRequesterLabel" class="nr-lbl" for="formIndividualName"><i class="fa-solid fa-id-badge"></i><span>تفاصيل جهة الاستلام / اسم صاحب الطلب:</span></label>
+                    <input id="formIndividualName" type="text" placeholder="اكتب اسم الموظف أو القسم..." class="nr-in">
                 </div>
 
-                <div class="assign-only grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                    <div>
-                        <label id="uiLblSampleType" class="block text-xs font-black text-slate-700 mb-1">نوع العينة أو المستلزم / الطلب:</label>
-                        <select id="formType" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-bold focus:outline-none">
+                <div class="assign-only">
+                    <label id="uiLblSampleType" class="nr-lbl" for="formType"><i class="fa-solid fa-box-open"></i><span>نوع العينة أو المستلزم / الطلب:</span></label>
+                    <select id="formType" onchange="onTypeSelectChange(this.value)" class="nr-in">
                             <option value="عينات دم وغازات دم حرجة (STAT)">عينات دم وغازات دم حرجة (STAT)</option>
                             <option value="عينات سموم وكيمياء شرعية عاجلة">عينات سموم وكيمياء شرعية عاجلة</option>
                             <option value="طلب استلام طرد / مستلزمات طبية">طلب استلام طرد / مستلزمات طبية</option>
+                            <option value="أدوية">💊 أدوية</option>
                             <option value="وحدات دم وبلازما (بنك الدم)">وحدات دم وبلازما (بنك الدم)</option>
                             <option value="مستلزمات طبية وجراحية عاجلة">مستلزمات طبية وجراحية عاجلة</option>
                             <option value="طلب نقل أفراد / مهمة رسمية">طلب نقل أفراد / مهمة رسمية</option>
@@ -1610,11 +1666,14 @@ body.mm-open { overflow: hidden; }
                             <option value="نقل فنيي عينات الدم">نقل فنيي عينات الدم</option>
                             <option value="مواصلات للمطار (ساكنو سكن المستشفى)">مواصلات للمطار (ساكنو سكن المستشفى)</option>
                             <option value="رحلة / برنامج لمنسوبي المستشفى">رحلة / برنامج لمنسوبي المستشفى</option>
+                            <option value="__other__">✏️ أخرى…</option>
                         </select>
-                    </div>
-                    <div>
-                        <label id="uiLblDestination" class="block text-xs font-black text-slate-700 mb-1">إلى (الجهة المستلمة):</label>
-                        <select id="formDestSelect" onchange="onDestSelectChange(this.value)" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-extrabold text-slate-900 focus:outline-none">
+                    <input id="formTypeOther" type="text" maxlength="80" placeholder="حدّد العينة أو المستلزم أو الطلب..." class="nr-in hidden mt-2">
+                </div>
+
+                <div class="assign-only">
+                    <label id="uiLblDestination" class="nr-lbl" for="formDestSelect"><i class="fa-solid fa-location-dot"></i><span>إلى (الجهة المستلمة):</span></label>
+                    <select id="formDestSelect" onchange="onDestSelectChange(this.value)" class="nr-in">
                             <option value="مختبر السموم والكيمياء الطبية">مختبر السموم والكيمياء الطبية</option>
                             <option value="مستشفى شرق جدة">مستشفى شرق جدة</option>
                             <option value="مستشفى الثغر بجدة">مستشفى الثغر بجدة</option>
@@ -1631,7 +1690,17 @@ body.mm-open { overflow: hidden; }
                             <option value="مطار الملك عبدالعزيز بجدة">مطار الملك عبدالعزيز بجدة</option>
                             <option value="__other__">جهات أخرى…</option>
                         </select>
-                        <input id="formDest" type="text" placeholder="اكتب اسم الجهة المستلمة..." class="hidden mt-2 w-full rounded-xl border border-amber-300 bg-amber-50/60 px-3 py-2.5 text-xs font-extrabold text-slate-900">
+                    <input id="formDest" type="text" placeholder="اكتب اسم الجهة المستلمة..." class="nr-in hidden mt-2">
+                </div>
+
+                <div class="assign-only">
+                    <div id="uiLblDuration" class="nr-lbl"><i class="fa-solid fa-stopwatch"></i><span>المدة الزمنية المتوقعة:</span></div>
+                    <div class="nr-seg grid-cols-5">
+                        <label class="nr-opt nr-urgent"><input type="radio" name="etaPick" value="urgent" checked><span><i class="fa-solid fa-bolt"></i> عاجل</span></label>
+                        <label class="nr-opt"><input type="radio" name="etaPick" value="15"><span>ربع ساعة</span></label>
+                        <label class="nr-opt"><input type="radio" name="etaPick" value="30"><span>نصف ساعة</span></label>
+                        <label class="nr-opt"><input type="radio" name="etaPick" value="45"><span>45 دقيقة</span></label>
+                        <label class="nr-opt"><input type="radio" name="etaPick" value="60"><span>ساعة</span></label>
                     </div>
                 </div>
 
@@ -3266,6 +3335,21 @@ body.mm-open { overflow: hidden; }
         // =================================================================
         // 12b. جهة الاستلام + حالة السيارة + حسابات المدراء المناوبين
         // =================================================================
+        function onTypeSelectChange(v) {
+            const inp = document.getElementById('formTypeOther');
+            if (!inp) return;
+            inp.classList.toggle('hidden', v !== '__other__');
+            if (v === '__other__') inp.focus(); else inp.value = '';
+        }
+        function fmtEta(req) {
+            const ar = currentLang === 'ar';
+            if (req && req.etaUrgent) return ar ? 'عاجل' : 'Urgent';
+            const m = (req && req.etaMinutes) || 8;
+            if (m === 60) return ar ? 'ساعة' : '1 hour';
+            if (m === 30) return ar ? 'نصف ساعة' : 'Half an hour';
+            if (m === 15) return ar ? 'ربع ساعة' : 'Quarter hour';
+            return ar ? `${m} دقيقة` : `${m} min`;
+        }
         function onDestSelectChange(v) {
             const inp = document.getElementById('formDest');
             if (!inp) return;
@@ -4090,6 +4174,10 @@ body.mm-open { overflow: hidden; }
             'دليل سريع لكل مستخدم': 'A quick guide for every user', 'نسخ ومشاركة رابط النظام': 'Copy & share the system link', 'إغلاق': 'Close',
             'إنشاء طلب نقل جديد': 'Create a new transport order',
             'يُرسل بنغمة تأكيد خفيفة للمرسل ويفتح شاشة استلام متواصلة للمستقبل': 'Sent with a light confirmation tone and rings full-screen on the receiver',
+            'تسليم مهمة': 'Hand over task', 'استلام مهمة': 'Pick up task', 'نوع المهمة:': 'Task type:',
+            'المدة الزمنية المتوقعة:': 'Expected duration:', 'عاجل': 'Urgent', 'ربع ساعة': 'Quarter hour', 'نصف ساعة': 'Half an hour', '45 دقيقة': '45 min', 'ساعة': '1 hour',
+            '💊 أدوية': '💊 Medications', 'أدوية': 'Medications', '✏️ أخرى…': '✏️ Other…', 'حدّد العينة أو المستلزم أو الطلب...': 'Specify the sample, supply or request...',
+            'اسم المدير المناوب (قسم الطوارئ):': 'Duty Manager name (ER):',
             'من (جهة الطلب / المرسل):': 'From (requesting party / sender):',
             '🏥 الطوارئ - المدير المناوب': '🏥 ER - Duty Manager', '👤 طلبات أفراد': '👤 Individual requests', '🏢 إدارة الحركة والمواصلات': '🏢 Transport & Mobility Dept.',
             'المدة الزمنية المتوقعة (دقائق):': 'Expected duration (minutes):',
@@ -4737,7 +4825,7 @@ body.mm-open { overflow: hidden; }
                 return;
             }
             if (reqCategory === 'vehicle') { submitVehicleRequest(); return; }
-            const assignKind = ((document.querySelector('input[name="assignKind"]:checked') || {}).value) || 'إسناد استلام';
+            const assignKind = ((document.querySelector('input[name="assignKind"]:checked') || {}).value) || 'تسليم مهمة';
             const senderType = sanitizeHtmlInput(document.getElementById('formSenderType').value);
             const dutyManagerName = sanitizeHtmlInput(document.getElementById('formDutyManagerName').value.trim());
             const indivName = sanitizeHtmlInput(document.getElementById('formIndividualName').value.trim());
@@ -4751,8 +4839,17 @@ body.mm-open { overflow: hidden; }
                 senderFinal = `${senderType} (${indivName})`;
             }
 
-            const etaMinutes = parseInt(document.getElementById('formDurationMinutes').value || '8', 10);
-            const title = sanitizeHtmlInput(assignKind + ' — ' + document.getElementById('formType').value);
+            const etaPickVal = ((document.querySelector('input[name="etaPick"]:checked') || {}).value) || 'urgent';
+            const etaUrgent = etaPickVal === 'urgent';
+            const etaMinutes = etaUrgent ? 10 : (parseInt(etaPickVal, 10) || 15);
+            const typeSelVal = document.getElementById('formType').value;
+            const typeFinal = typeSelVal === '__other__' ? sanitizeHtmlInput(((document.getElementById('formTypeOther') || {}).value || '').trim()).slice(0, 80) : typeSelVal;
+            if (!typeFinal) {
+                showToast(currentLang === 'ar' ? 'حدّد العينة أو المستلزم أو الطلب' : 'Specify the sample, supply or request', '', 'fa-pen', 'amber');
+                try { document.getElementById('formTypeOther').focus(); } catch (e2) {}
+                return;
+            }
+            const title = sanitizeHtmlInput(assignKind + ' — ' + typeFinal);
             const destSelEl = document.getElementById('formDestSelect');
             const destRaw = (destSelEl && destSelEl.value === '__other__') ? document.getElementById('formDest').value.trim() : (destSelEl ? destSelEl.value : '');
             if (destSelEl && destSelEl.value === '__other__' && !destRaw) {
@@ -4777,6 +4874,7 @@ body.mm-open { overflow: hidden; }
                 destination,
                 status: 'pending',
                 etaMinutes,
+                etaUrgent,
                 driver: availDriver ? availDriver.name : 'خالد الزهراني',
                 vehicleLine: availDriver ? availDriver.vehicleLine : 'سطر 1: هونداي فان (ح ق س 4949)',
                 requestedAt24: getFormatted24hTimestamp(),
@@ -4874,6 +4972,116 @@ body.mm-open { overflow: hidden; }
             });
         }
         setInterval(tickWaitTimers, 1000);
+
+        // ===== إفادة عدم وصول السائق / عدم قبول الطلب — تصل لمشرف وحدة السائقين والمساعد والمدير =====
+        const ESC_ROLES = ['1020', '2030', '5060'];
+        const ESC_CONTACT_IDS = ['sup_drivers_ayedh', 'assistant_fahad', 'director_yousef'];
+        function escNoShowAfterMin(req) { const eta = req.etaUrgent ? 15 : (Number(req.etaMinutes) || 60); return Math.min(60, Math.max(15, eta)); }
+        function escState(req) {
+            if (!req || !req.createdAtMs) return null;
+            const t0 = Number(req.createdAtMs) || 0, age = (Date.now() - t0) / 60000;
+            if (req.status === 'pending' || req.status === 'declined_needs_supervisor') return { type: 'no_accept', due: age >= 60, atMs: t0 + 60 * 60000 };
+            if (req.status === 'en_route_er') { const m = escNoShowAfterMin(req); return { type: 'no_show', due: age >= m, atMs: t0 + m * 60000 }; }
+            return null;
+        }
+        function escOpen(req, type) { return (req.escalations || []).find(e => e.type === type && !e.resolved); }
+        function escHHMM(ms) { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+        function phoneForName(name) {
+            if (!name || isVisitorReadOnly()) return '';
+            try { const d = driversRoster.find(x => samePerson(x.name, name)); if (d && driverPhones[d.id]) return driverPhones[d.id]; } catch (e) {}
+            try { const m = allScheduleStaff(); const k = Object.keys(m).find(n => m[n] && samePerson(n, name)); if (k) return m[k]; } catch (e) {}
+            return '';
+        }
+        function escPlainName(arName) { return String(arName || '').replace(/\s*\(.*\)\s*$/, '').trim(); }
+        function escContactsHtml(req, type) {
+            const ar = currentLang === 'ar';
+            const roles = { sup_drivers_ayedh: ar ? 'مشرف وحدة السائقين' : 'Drivers supervisor', assistant_fahad: ar ? 'مساعد المدير' : 'Assistant director', director_yousef: ar ? 'مدير الإدارة' : 'Director' };
+            const rows = [];
+            if (type === 'no_show' && req.driver) rows.push({ nm: req.driver, rl: ar ? 'السائق المكلّف' : 'Assigned driver', ph: phoneForName(req.driver) });
+            ESC_CONTACT_IDS.forEach(id => { const st = staffAccountsDirectory[id]; if (st) rows.push({ nm: escPlainName(ar ? st.arName : st.enName), rl: roles[id], ph: phoneForName(escPlainName(st.arName)) }); });
+            return `<div class="esc-contacts"><div class="ttl"><i class="fa-solid fa-headset text-rose-600"></i> ${ar ? 'التواصل المباشر' : 'Direct contact'}</div>${rows.map(r => `<div class="esc-c"><div><div class="nm">${escHtml(r.nm)}</div><div class="rl">${escHtml(r.rl)}</div></div><div class="flex gap-1.5">${r.ph ? `<a href="tel:${escHtml(r.ph)}" class="bg-cyan-600" title="${ar ? 'اتصال' : 'Call'}"><i class="fa-solid fa-phone"></i></a><a href="https://wa.me/966${escHtml(String(r.ph).replace(/^0/, ''))}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>` : `<span class="text-[10.5px] font-black text-slate-500 self-center">${ar ? 'تصله الإفادة على المنصة' : 'Notified in-app'}</span>`}</div></div>`).join('')}</div>`;
+        }
+        function renderEscalationBox(req) {
+            const ar = currentLang === 'ar';
+            if (isVisitorReadOnly() || String(activePermissionKey) === '4050') return '';
+            const st = escState(req); if (!st) return '';
+            if (!st.due) return `<div class="esc-hint"><i class="fa-regular fa-clock ml-1"></i>${st.type === 'no_show'
+                ? (ar ? `إذا لم يصل السائق حتى الساعة <b dir="ltr">${escHHMM(st.atMs)}</b> تظهر لك هنا خانة لإثبات عدم وصوله وإبلاغ المسؤولين.` : `If the driver hasn't arrived by <b>${escHHMM(st.atMs)}</b>, a box will appear here to report it.`)
+                : (ar ? `إذا لم يُقبل الطلب حتى الساعة <b dir="ltr">${escHHMM(st.atMs)}</b> تظهر لك هنا خانة التواصل المباشر مع المسؤولين.` : `If no driver accepts by <b>${escHHMM(st.atMs)}</b>, direct contact with supervisors will open here.`)}</div>`;
+            const open = escOpen(req, st.type);
+            const title = st.type === 'no_show' ? (ar ? 'لم يصل السائق حتى الآن؟' : "Driver hasn't arrived?") : (ar ? 'لم يُقبل طلبك خلال ساعة؟' : 'Not accepted within an hour?');
+            const desc = st.type === 'no_show'
+                ? (ar ? 'يمكنك إثبات عدم وصول السائق، وتصل الإفادة فوراً إلى مشرف وحدة السائقين ومساعد المدير والمدير.' : 'Confirm the driver has not arrived; the report reaches the drivers supervisor, assistant director and director at once.')
+                : (ar ? 'مضت ساعة دون قبول الطلب. أرسل الإفادة أو تواصل مباشرة مع مشرف وحدة السائقين أو مساعد المدير أو المدير.' : 'An hour has passed without acceptance. Send a report or contact the supervisors directly.');
+            const body = open
+                ? `<div class="esc-done"><i class="fa-solid fa-circle-check ml-1"></i>${ar ? `تم إرسال الإفادة الساعة <b dir="ltr">${escHHMM(open.atMs)}</b> — بانتظار إجراء المسؤولين.` : `Report sent at <b>${escHHMM(open.atMs)}</b> — awaiting action.`}</div>`
+                : `<textarea id="escNote-${escHtml(req.id)}" maxlength="200" placeholder="${ar ? 'ملاحظة اختيارية (مثال: حاولت الاتصال بالسائق ولم يرد)' : 'Optional note (e.g. tried calling the driver, no answer)'}"></textarea>
+                   <button type="button" class="esc-send" onclick="submitEscalation('${escHtml(req.id)}','${st.type}')"><i class="fa-solid fa-triangle-exclamation"></i>${st.type === 'no_show' ? (ar ? 'تأكيد عدم وصول السائق وإرسال الإفادة' : "Confirm driver didn't arrive & report") : (ar ? 'إرسال إفادة عدم قبول الطلب' : 'Report: order not accepted')}</button>`;
+            return `<div class="esc-box"><h4><i class="fa-solid fa-triangle-exclamation"></i>${title}</h4><p>${desc}</p>${body}${escContactsHtml(req, st.type)}</div>`;
+        }
+        function submitEscalation(reqId, type) {
+            const ar = currentLang === 'ar';
+            if (isVisitorReadOnly()) { showVisitorReadOnlyAlert(); return; }
+            const req = requests.find(r => r.id === reqId); if (!req) return;
+            const st = escState(req); if (!st || !st.due || st.type !== type || escOpen(req, type)) { renderAll(); return; }
+            const note = sanitizeHtmlInput(((document.getElementById('escNote-' + reqId) || {}).value || '').trim()).slice(0, 200);
+            const me = activeStaffMember ? activeStaffMember.arName : 'طالب الخدمة';
+            const e = { id: generateCollisionFreeId('ES'), type, byName: me, atMs: Date.now(), at24: getFormatted24hTimestamp(), note, resolved: false, resolvedBy: '', resolvedAtMs: 0 };
+            req.escalations = (req.escalations || []).concat([e]);
+            saveStateToLocal();
+            const cat = type === 'no_show' ? 'إفادة عدم وصول السائق' : 'إفادة عدم قبول الطلب خلال ساعة';
+            const tk = { id: generateCollisionFreeId('TK'), sender: me, category: cat, message: `الطلب #${req.id} — ${req.title} — ${req.pickup} ⬅️ ${req.destination}${req.driver ? ' — السائق: ' + req.driver : ''}${note ? ' — ملاحظة: ' + note : ''}`, createdAt: e.at24, createdAtMs: e.atMs, resolved: false };
+            supportTickets.unshift(tk);
+            if (isFirebaseCloudActive && firestoreDb) firestoreDb.collection('kah_tickets').doc(tk.id).set(tk).catch(() => {});
+            logCyberEvent(`${cat} للطلب #${req.id} بواسطة ${me}.`);
+            playQuickSendConfirmationBeep();
+            showToast(ar ? 'تم إرسال الإفادة ✓' : 'Report sent ✓', ar ? 'وصلت لمشرف وحدة السائقين ومساعد المدير والمدير.' : 'Sent to the drivers supervisor, assistant and director.', 'fa-triangle-exclamation', 'amber');
+            renderAll();
+        }
+        function resolveEscalation(reqId, escId) {
+            if (isVisitorReadOnly() || !ESC_ROLES.includes(String(activePermissionKey))) return;
+            const req = requests.find(r => r.id === reqId); if (!req) return;
+            const e = (req.escalations || []).find(x => x.id === escId); if (!e || e.resolved) return;
+            e.resolved = true; e.resolvedBy = activeStaffMember ? activeStaffMember.arName : ''; e.resolvedAtMs = Date.now();
+            req.escalations = req.escalations.slice();
+            saveStateToLocal();
+            logCyberEvent(`معالجة إفادة (${e.type === 'no_show' ? 'عدم وصول السائق' : 'عدم قبول الطلب'}) للطلب #${req.id} بواسطة ${e.resolvedBy}.`);
+            showToast(currentLang === 'ar' ? 'تم إغلاق الإفادة ✓' : 'Report closed ✓', '', 'fa-circle-check', 'teal');
+            renderAll();
+        }
+        let escAlertedIds = {};
+        function renderEscalationAlerts() {
+            const box = document.getElementById('escalationAlertsPanel'); if (!box) return;
+            const ar = currentLang === 'ar';
+            if (!isAuthenticated || !ESC_ROLES.includes(String(activePermissionKey))) { box.style.display = 'none'; box.innerHTML = ''; return; }
+            const items = [];
+            requests.forEach(r => (r.escalations || []).forEach(e => { if (!e.resolved) items.push({ r, e }); }));
+            items.sort((a, b) => (b.e.atMs || 0) - (a.e.atMs || 0));
+            if (!items.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+            const fresh = items.filter(x => !escAlertedIds[x.e.id]);
+            if (fresh.length) {
+                fresh.forEach(x => { escAlertedIds[x.e.id] = 1; });
+                try { playIncomingOrderAlertTone(); } catch (e) {}
+                showToast(ar ? '🚨 إفادة جديدة من طالب خدمة' : '🚨 New requester report', ar ? (fresh[0].e.type === 'no_show' ? `عدم وصول السائق — الطلب #${fresh[0].r.id}` : `عدم قبول الطلب — #${fresh[0].r.id}`) : `Order #${fresh[0].r.id}`, 'fa-triangle-exclamation', 'amber');
+            }
+            box.style.display = '';
+            box.innerHTML = `<div class="esc-panel"><div class="esc-head"><span><i class="fa-solid fa-triangle-exclamation ml-1"></i>${ar ? 'إفادات طالبي الخدمة بانتظار الإجراء' : 'Requester reports awaiting action'}</span><span class="bg-white text-rose-700 rounded-full px-2.5 py-0.5 text-xs">${items.length}</span></div>${items.map(({ r, e }) => {
+                const ph = e.type === 'no_show' ? phoneForName(r.driver) : '';
+                const mins = Math.max(0, Math.round((e.atMs - (Number(r.createdAtMs) || e.atMs)) / 60000));
+                return `<div class="esc-item"><div class="flex flex-wrap items-center gap-2"><span class="esc-tag ${e.type === 'no_show' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900'}">${e.type === 'no_show' ? (ar ? 'لم يصل السائق' : "Driver didn't arrive") : (ar ? 'لم يُقبل الطلب' : 'Not accepted')}</span><span class="font-mono font-black text-cyan-800" dir="ltr">#${escHtml(r.id)}</span><span class="text-slate-500 font-bold text-[11px]">${ar ? 'الساعة' : 'at'} <b dir="ltr">${escHHMM(e.atMs)}</b> • ${ar ? `بعد ${mins} دقيقة من الطلب` : `${mins} min after order`}</span></div>
+                    <div class="font-black text-slate-900">${escHtml(r.title)}</div>
+                    <div class="text-[11.5px] font-bold text-slate-600">${escHtml(r.pickup)} ⬅️ ${escHtml(r.destination)}</div>
+                    <div class="text-[11.5px] font-bold text-slate-600">${ar ? 'طالب الخدمة' : 'Requester'}: <b class="text-slate-900">${escHtml(e.byName)}</b>${r.driver && e.type === 'no_show' ? ` • ${ar ? 'السائق' : 'Driver'}: <b class="text-slate-900">${escHtml(r.driver)}</b>` : ''}</div>
+                    ${e.note ? `<div class="text-[11.5px] font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">${escHtml(e.note)}</div>` : ''}
+                    <div class="esc-act">${ph ? `<a href="tel:${escHtml(ph)}" class="bg-cyan-600 text-white"><i class="fa-solid fa-phone"></i>${ar ? 'اتصال بالسائق' : 'Call driver'}</a>` : ''}${isVisitorReadOnly() ? '' : `<button type="button" onclick="resolveEscalation('${escHtml(r.id)}','${escHtml(e.id)}')" class="bg-emerald-600 text-white"><i class="fa-solid fa-check"></i>${ar ? 'تمت المعالجة' : 'Mark handled'}</button>`}</div></div>`;
+            }).join('')}</div>`;
+        }
+        let escDueSig = '';
+        setInterval(() => {
+            if (!isAuthenticated) return;
+            const sig = requests.map(r => { const st = escState(r); return st && st.due ? r.id + st.type : ''; }).join('|');
+            if (sig !== escDueSig) { escDueSig = sig; try { renderErRequesterView(); } catch (e) {} }
+        }, 20000);
         function notifyRequesterIfNeeded(prevMap, list) {
             if (!activeStaffMember) return;
             list.forEach(r => {
@@ -4939,8 +5147,8 @@ body.mm-open { overflow: hidden; }
             setTxt('radarDutyManagerName', req.dutyManagerName ? `👤 ${req.dutyManagerName}` : '');
             setTxt('radarOrderTo', req.destination || '');
             setTxt('radarOrderTimestamp', req.requestedAt24 || '');
-            setTxt('radarOrderDuration', `${req.etaMinutes || 8} د`);
-            setTxt('radarDurationBigText', `${String(req.etaMinutes || 8).padStart(2, '0')}:00 ${currentLang === 'ar' ? 'دقائق' : 'min'}`);
+            setTxt('radarOrderDuration', fmtEta(req));
+            setTxt('radarDurationBigText', req.etaUrgent ? (currentLang === 'ar' ? '⚡ عاجل' : '⚡ Urgent') : fmtEta(req));
             const noteBox = document.getElementById('radarOptionalNoteBox');
             if (noteBox) {
                 const hasNote = !!(req.optionalNote && String(req.optionalNote).trim());
@@ -6242,12 +6450,13 @@ body.mm-open { overflow: hidden; }
                         <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-300 flex items-center justify-between">
                             <div>
                                 <div class="text-[11px] text-amber-900 font-extrabold">${currentLang === 'ar' ? 'المدة المتوقعة للوصول:' : 'Expected Arrival Time:'}</div>
-                                <div class="text-xl font-black text-amber-700 font-mono mt-0.5">${req.etaMinutes} ${currentLang === 'ar' ? 'دقيقة' : 'min'}</div>
+                                <div class="text-xl font-black ${req.etaUrgent ? 'text-rose-600' : 'text-amber-700'} mt-0.5">${fmtEta(req)}</div>
                             </div>
                         </div>
                     </div>
 
                     ${req.status === 'arrived_pickup' ? `<div class="p-3.5 rounded-2xl bg-violet-50 border-2 border-violet-400 flex items-center justify-between gap-3"><div class="text-sm font-black text-violet-900"><i class="fa-solid fa-location-dot ml-1"></i>${currentLang === 'ar' ? 'وصل السائق إليكم — يرجى تجهيز العينة/المريض' : 'The driver has arrived — please get ready'}</div><div class="text-xs font-black text-violet-800">${currentLang === 'ar' ? 'مدة الانتظار' : 'Waiting'} <b class="kah-wait font-mono text-base" data-since="${req.arrivedPickupAtMs || 0}">00:00</b></div></div>` : ''}
+                    ${renderEscalationBox(req)}
                     <!-- Service Rating Box (1 to 5 Stars) by Service Requester -->
                     ${(req.status === 'delivered' && String(activePermissionKey) !== '4050') ? `<div class="p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row items-center justify-between gap-3">
                         <div>
@@ -6871,6 +7080,7 @@ body.mm-open { overflow: hidden; }
             renderHeaderState();
             renderDriverControlView();
             renderErRequesterView();
+            try { renderEscalationAlerts(); } catch (e) {}
             renderSchedulesView();
             renderAdminView();
             setTimeout(initRealMaps, 120);
