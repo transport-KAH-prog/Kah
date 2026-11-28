@@ -316,6 +316,8 @@
         .about-tagline { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(90deg, rgba(8,145,178,.14), rgba(245,158,11,.10)); border: 1px solid rgba(34,211,238,.35); font-size: 12px; font-weight: 900; line-height: 1.7; color: inherit; }
         .about-tagline i { color: #f59e0b; font-size: 15px; }
         /* ===== نموذج إنشاء طلب نقل: تصميم موحّد ===== */
+        #newReqForm .nr-note { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 14px; background: #fffbeb; border: 1.5px solid #fcd34d; color: #78350f; font-size: 11.5px; font-weight: 800; line-height: 1.8; }
+        #newReqForm .nr-note i { color: #d97706; font-size: 14px; margin-top: 3px; flex-shrink: 0; }
         #newReqForm .nr-lbl { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 900; color: #0f172a; margin-bottom: 6px; }
         #newReqForm .nr-lbl i { color: #0891b2; font-size: 12px; width: 14px; text-align: center; }
         #newReqForm select, #newReqForm input:not([type=radio]):not([type=checkbox]), #newReqForm textarea { background-color: #fff; color: #0f172a; }
@@ -1703,6 +1705,8 @@ body.mm-open { overflow: hidden; }
                         <label class="nr-opt"><input type="radio" name="etaPick" value="60"><span>ساعة</span></label>
                     </div>
                 </div>
+
+                <div class="assign-only nr-note"><i class="fa-solid fa-circle-info"></i><span class="i18n" data-ar="إذا لم يُقبل طلبك أو لم يصل السائق خلال 30 دقيقة من إنشاء الطلب (أو بعد انتهاء المدة التي اخترتها إن كانت أطول)، تظهر لك خانة في بطاقة طلبك لإرسال إفادة والتواصل المباشر مع السائق ومشرف وحدة السائقين ومساعد المدير والمدير." data-en="If your request is not accepted, or the driver has not arrived, within 30 minutes of creating it (or after the duration you chose, if longer), a box will appear on your request card to send a report and contact the driver, drivers supervisor, assistant director and director directly.">إذا لم يُقبل طلبك أو لم يصل السائق خلال 30 دقيقة من إنشاء الطلب (أو بعد انتهاء المدة التي اخترتها إن كانت أطول)، تظهر لك خانة في بطاقة طلبك لإرسال إفادة والتواصل المباشر مع السائق ومشرف وحدة السائقين ومساعد المدير والمدير.</span></div>
 
                 <!-- Expandable Optional Note Box Before Sending -->
                 <div class="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50">
@@ -4976,11 +4980,11 @@ body.mm-open { overflow: hidden; }
         // ===== إفادة عدم وصول السائق / عدم قبول الطلب — تصل لمشرف وحدة السائقين والمساعد والمدير =====
         const ESC_ROLES = ['1020', '2030', '5060'];
         const ESC_CONTACT_IDS = ['sup_drivers_ayedh', 'assistant_fahad', 'director_yousef'];
-        function escNoShowAfterMin(req) { const eta = req.etaUrgent ? 15 : (Number(req.etaMinutes) || 60); return Math.min(60, Math.max(15, eta)); }
+        function escNoShowAfterMin(req) { const eta = req.etaUrgent ? 30 : (Number(req.etaMinutes) || 30); return Math.min(60, Math.max(30, eta)); }
         function escState(req) {
             if (!req || !req.createdAtMs) return null;
             const t0 = Number(req.createdAtMs) || 0, age = (Date.now() - t0) / 60000;
-            if (req.status === 'pending' || req.status === 'declined_needs_supervisor') return { type: 'no_accept', due: age >= 60, atMs: t0 + 60 * 60000 };
+            if (req.status === 'pending' || req.status === 'declined_needs_supervisor') return { type: 'no_accept', due: age >= 30, atMs: t0 + 30 * 60000 };
             if (req.status === 'en_route_er') { const m = escNoShowAfterMin(req); return { type: 'no_show', due: age >= m, atMs: t0 + m * 60000 }; }
             return null;
         }
@@ -5009,10 +5013,10 @@ body.mm-open { overflow: hidden; }
                 ? (ar ? `إذا لم يصل السائق حتى الساعة <b dir="ltr">${escHHMM(st.atMs)}</b> تظهر لك هنا خانة لإثبات عدم وصوله وإبلاغ المسؤولين.` : `If the driver hasn't arrived by <b>${escHHMM(st.atMs)}</b>, a box will appear here to report it.`)
                 : (ar ? `إذا لم يُقبل الطلب حتى الساعة <b dir="ltr">${escHHMM(st.atMs)}</b> تظهر لك هنا خانة التواصل المباشر مع المسؤولين.` : `If no driver accepts by <b>${escHHMM(st.atMs)}</b>, direct contact with supervisors will open here.`)}</div>`;
             const open = escOpen(req, st.type);
-            const title = st.type === 'no_show' ? (ar ? 'لم يصل السائق حتى الآن؟' : "Driver hasn't arrived?") : (ar ? 'لم يُقبل طلبك خلال ساعة؟' : 'Not accepted within an hour?');
+            const title = st.type === 'no_show' ? (ar ? 'لم يصل السائق حتى الآن؟' : "Driver hasn't arrived?") : (ar ? 'لم يُقبل طلبك خلال 30 دقيقة؟' : 'Not accepted within 30 minutes?');
             const desc = st.type === 'no_show'
                 ? (ar ? 'يمكنك إثبات عدم وصول السائق، وتصل الإفادة فوراً إلى مشرف وحدة السائقين ومساعد المدير والمدير.' : 'Confirm the driver has not arrived; the report reaches the drivers supervisor, assistant director and director at once.')
-                : (ar ? 'مضت ساعة دون قبول الطلب. أرسل الإفادة أو تواصل مباشرة مع مشرف وحدة السائقين أو مساعد المدير أو المدير.' : 'An hour has passed without acceptance. Send a report or contact the supervisors directly.');
+                : (ar ? 'مضت 30 دقيقة دون قبول الطلب. أرسل الإفادة أو تواصل مباشرة مع مشرف وحدة السائقين أو مساعد المدير أو المدير.' : '30 minutes have passed without acceptance. Send a report or contact the supervisors directly.');
             const body = open
                 ? `<div class="esc-done"><i class="fa-solid fa-circle-check ml-1"></i>${ar ? `تم إرسال الإفادة الساعة <b dir="ltr">${escHHMM(open.atMs)}</b> — بانتظار إجراء المسؤولين.` : `Report sent at <b>${escHHMM(open.atMs)}</b> — awaiting action.`}</div>`
                 : `<textarea id="escNote-${escHtml(req.id)}" maxlength="200" placeholder="${ar ? 'ملاحظة اختيارية (مثال: حاولت الاتصال بالسائق ولم يرد)' : 'Optional note (e.g. tried calling the driver, no answer)'}"></textarea>
@@ -5029,7 +5033,7 @@ body.mm-open { overflow: hidden; }
             const e = { id: generateCollisionFreeId('ES'), type, byName: me, atMs: Date.now(), at24: getFormatted24hTimestamp(), note, resolved: false, resolvedBy: '', resolvedAtMs: 0 };
             req.escalations = (req.escalations || []).concat([e]);
             saveStateToLocal();
-            const cat = type === 'no_show' ? 'إفادة عدم وصول السائق' : 'إفادة عدم قبول الطلب خلال ساعة';
+            const cat = type === 'no_show' ? 'إفادة عدم وصول السائق' : 'إفادة عدم قبول الطلب خلال 30 دقيقة';
             const tk = { id: generateCollisionFreeId('TK'), sender: me, category: cat, message: `الطلب #${req.id} — ${req.title} — ${req.pickup} ⬅️ ${req.destination}${req.driver ? ' — السائق: ' + req.driver : ''}${note ? ' — ملاحظة: ' + note : ''}`, createdAt: e.at24, createdAtMs: e.atMs, resolved: false };
             supportTickets.unshift(tk);
             if (isFirebaseCloudActive && firestoreDb) firestoreDb.collection('kah_tickets').doc(tk.id).set(tk).catch(() => {});
