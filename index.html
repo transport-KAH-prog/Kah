@@ -305,11 +305,18 @@
         .esc-c { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1.5px solid #e2e8f0; background: #fff; border-radius: 14px; padding: 8px 10px; }
         .esc-c .nm { font-size: 12px; font-weight: 900; color: #0f172a; } .esc-c .rl { font-size: 10.5px; font-weight: 800; color: #64748b; }
         .esc-c a { min-width: 40px; height: 40px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 15px; }
+        .esc-resolved { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 10px; border-radius: 14px; background: #ecfdf5; border: 1.5px solid #34d399; color: #065f46; font-size: 12px; font-weight: 800; padding: 10px 12px; line-height: 1.8; }
+        .esc-resolved i { color: #059669; font-size: 15px; margin-top: 3px; }
         .esc-hint { font-size: 11px; font-weight: 800; color: #64748b; background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 8px 10px; line-height: 1.7; }
         #escalationAlertsPanel .esc-panel { border-radius: 22px; background: #fff; border: 2px solid #e11d48; box-shadow: 0 10px 28px rgba(225,29,72,.18); overflow: hidden; }
         #escalationAlertsPanel .esc-head { background: linear-gradient(90deg,#9f1239,#e11d48); color: #fff; padding: 12px 14px; font-weight: 900; font-size: 13.5px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         #escalationAlertsPanel .esc-item { padding: 12px 14px; border-top: 1px solid #fecdd3; display: grid; gap: 6px; font-size: 12px; }
         #escalationAlertsPanel .esc-tag { display: inline-block; font-size: 10.5px; font-weight: 900; padding: 2px 8px; border-radius: 999px; }
+        #escalationAlertsPanel .esc-quiet { border-radius: 22px; background: #fff; border: 1.5px solid #cbd5e1; overflow: hidden; }
+        #escalationAlertsPanel .esc-quiet summary { list-style: none; cursor: pointer; padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 900; color: #334155; background: #f8fafc; }
+        #escalationAlertsPanel .esc-quiet summary::-webkit-details-marker { display: none; }
+        #escalationAlertsPanel .esc-quiet .cnt { background: #e2e8f0; color: #0f172a; border-radius: 999px; padding: 1px 9px; font-size: 11px; }
+        #escalationAlertsPanel .esc-quiet .esc-item { border-top-color: #e2e8f0; }
         #escalationAlertsPanel .esc-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
         #escalationAlertsPanel .esc-act a, #escalationAlertsPanel .esc-act button { min-height: 38px; padding: 0 12px; border-radius: 12px; font-size: 11.5px; font-weight: 900; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
         .waddiha-tagline { max-width: 330px; margin: 6px auto 10px; padding: 7px 14px; border-radius: 14px; background: rgba(8,51,68,.55); border: 1px solid rgba(34,211,238,.35); color: #e0f2fe; font-size: 12px; font-weight: 900; line-height: 1.75; text-align: center; }
@@ -360,6 +367,7 @@ body.theme-sugar::before { background: #2a1d08; }
 #archiveModal{z-index:9689 !important}
 #tripDeleteModal{z-index:9689 !important}
 #trashModal{z-index:9689 !important}
+#escLogModal{z-index:9689 !important}
 #introVideoModal{z-index:9695 !important}
 #guideModal{z-index:9685 !important}
 #newRequestModal{z-index:9600 !important}
@@ -773,6 +781,7 @@ body.mm-open { overflow: hidden; }
                         <span class="mi-ico"><i class="fa-solid fa-box-archive"></i></span><span class="flex flex-col leading-tight text-right"><span>الأرشيف</span><span class="kah-desc text-[9.5px] font-bold opacity-80" data-ar="طلبات السنوات السابقة تُنقل إليه تلقائياً" data-en="Previous years' orders move here automatically">طلبات السنوات السابقة تُنقل إليه تلقائياً</span></span>
                     </button>
                       <button type="button" id="menuTripDeleteBtn" style="display:none" onclick="openTripDeleteModal(); toggleMoreMenu(false)" class="menu-item menu-rose"><span class="mi-ico"><i class="fa-solid fa-trash-can"></i></span><span class="flex flex-col leading-tight text-right"><span>حذف سجل الرحلات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="حذف رحلات محددة أو منتهية" data-en="Delete selected or finished trips">حذف رحلات محددة أو منتهية</span></span></button>
+                      <button type="button" id="menuEscLogBtn" style="display:none" onclick="openEscLogModal(); toggleMoreMenu(false)" class="menu-item menu-rose"><span class="mi-ico"><i class="fa-solid fa-clipboard-list"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="سجل الإفادات" data-en="Reports log">سجل الإفادات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="من استلمها ومن عالجها ومتى" data-en="Who received & handled them">من استلمها ومن عالجها ومتى</span></span></button>
                       <button type="button" id="menuTrashBtn" style="display:none" onclick="openTrashModal(); toggleMoreMenu(false)" class="menu-item menu-orange"><span class="mi-ico"><i class="fa-solid fa-trash-arrow-up"></i></span><span class="flex flex-col leading-tight text-right"><span>سجل المحذوفات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="استرداد خلال 30 يوماً" data-en="Restore within 30 days">استرداد خلال 30 يوماً</span></span></button>
                     </div></div>
                     <div class="menu-sec" id="menuSec-settings" data-title-ar="الإعدادات" data-title-en="Settings"><div class="menu-grid">
@@ -1534,6 +1543,21 @@ body.mm-open { overflow: hidden; }
         </div>
     </div>
 
+    <div id="escLogModal" style="display:none" class="fixed inset-0 z-[179] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
+        <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto text-slate-900">
+            <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 shrink-0 rounded-xl bg-rose-500/25 border border-rose-300/40 flex items-center justify-center text-rose-200"><i class="fa-solid fa-clipboard-list"></i></div>
+                    <div>
+                        <h3 class="font-black text-sm sm:text-base i18n" data-ar="سجل الإفادات" data-en="Reports log">سجل الإفادات</h3>
+                        <p class="text-[11px] text-slate-300 i18n" data-ar="كل إفادة: من أرسلها، ومن استلمها، ومن عالجها، وكم استغرقت" data-en="Every report: sender, receiver, handler and handling time">كل إفادة: من أرسلها، ومن استلمها، ومن عالجها، وكم استغرقت</p>
+                    </div>
+                </div>
+                <button type="button" onclick="setDisplay('escLogModal', false)" class="text-slate-300 hover:text-white text-lg cursor-pointer" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="escLogBody" class="p-4 text-xs max-h-[78vh] overflow-y-auto"></div>
+        </div>
+    </div>
     <div id="trashModal" style="display:none" class="fixed inset-0 z-[179] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
         <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto text-slate-900">
             <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between gap-3">
@@ -1706,7 +1730,7 @@ body.mm-open { overflow: hidden; }
                     </div>
                 </div>
 
-                <div class="assign-only nr-note"><i class="fa-solid fa-circle-info"></i><span class="i18n" data-ar="إذا لم يُقبل طلبك أو لم يصل السائق خلال 30 دقيقة من إنشاء الطلب (أو بعد انتهاء المدة التي اخترتها إن كانت أطول)، تظهر لك خانة في بطاقة طلبك لإرسال إفادة والتواصل المباشر مع السائق ومشرف وحدة السائقين ومساعد المدير والمدير." data-en="If your request is not accepted, or the driver has not arrived, within 30 minutes of creating it (or after the duration you chose, if longer), a box will appear on your request card to send a report and contact the driver, drivers supervisor, assistant director and director directly.">إذا لم يُقبل طلبك أو لم يصل السائق خلال 30 دقيقة من إنشاء الطلب (أو بعد انتهاء المدة التي اخترتها إن كانت أطول)، تظهر لك خانة في بطاقة طلبك لإرسال إفادة والتواصل المباشر مع السائق ومشرف وحدة السائقين ومساعد المدير والمدير.</span></div>
+                <div class="assign-only nr-note"><i class="fa-solid fa-circle-info"></i><span class="i18n" data-ar="إذا لم يُقبل طلبك أو لم يصل السائق خلال 30 دقيقة من إنشاء الطلب (أو بعد انتهاء المدة التي اخترتها إن كانت أطول)، تظهر لك خانة في بطاقة طلبك لإرسال إفادة تصل فوراً إلى مناوب الوردية المسؤول، والتواصل المباشر مع المسؤولين." data-en="If your request is not accepted, or the driver has not arrived, within 30 minutes of creating it (or after the duration you chose, if longer), a box will appear on your request card to send a report and contact the driver, drivers supervisor, assistant director and director directly.">إذا لم يُقبل طلبك أو لم يصل السائق خلال 30 دقيقة من إنشاء الطلب (أو بعد انتهاء المدة التي اخترتها إن كانت أطول)، تظهر لك خانة في بطاقة طلبك لإرسال إفادة تصل فوراً إلى مناوب الوردية المسؤول، والتواصل المباشر مع المسؤولين.</span></div>
 
                 <!-- Expandable Optional Note Box Before Sending -->
                 <div class="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50">
@@ -3328,6 +3352,7 @@ body.mm-open { overflow: hidden; }
             try { updateNetworkStatusBanner(navigator.onLine !== false); } catch (e) {}
             setDisplay('menuTripDeleteBtn', dir, 'flex');
             setDisplay('menuTrashBtn', dir, 'flex');
+            setDisplay('menuEscLogBtn', escLogAllowed(), 'flex');
             updateMenuSections();
             setDisplay('schedAdminBtn', dir, 'inline-flex');
             setDisplay('menuGuestbookBtn', isAuthenticated, 'flex');
@@ -4980,6 +5005,26 @@ body.mm-open { overflow: hidden; }
         // ===== إفادة عدم وصول السائق / عدم قبول الطلب — تصل لمشرف وحدة السائقين والمساعد والمدير =====
         const ESC_ROLES = ['1020', '2030', '5060'];
         const ESC_CONTACT_IDS = ['sup_drivers_ayedh', 'assistant_fahad', 'director_yousef'];
+        // التوجيه المتدرّج: المستوى الأول = مناوب الوردية الحالية (حسب جدول إسناد المهمات) + مشرف وحدة السائقين خلال دوامه الرسمي
+        // المستوى الثاني = مساعد المدير والمدير: تنبيه فوري إذا لم يوجد مستلم، أو بعد 10 دقائق دون معالجة
+        const ESC_SUP_ID = 'sup_drivers_ayedh', ESC_TIER2_ROLES = ['1020', '2030'], ESC_UP_MIN = 10;
+        function escSupOnDuty(ms) { const d = new Date(ms || Date.now()); const wd = d.getDay(), m = d.getHours() * 60 + d.getMinutes(); return wd <= 4 && m >= 450 && m < 930; } // الأحد–الخميس 07:30–15:30
+        function escShiftDuty() { try { const k = currentShiftKey(); return assignCell(k, shiftDutyDay(k)).shown || ''; } catch (e) { return ''; } }
+        function escAccByName(nm) { if (!nm) return null; return Object.values(staffAccountsDirectory).find(a => a && a.roleKey === '4050' && samePerson(escPlainName(a.arName), nm)) || null; }
+        function escRoute(req, type) {
+            const tier1 = []; let dutyName = escShiftDuty();
+            if (dutyName && type === 'no_show' && req.driver && samePerson(req.driver, dutyName)) dutyName = ''; // لا تُوجَّه الإفادة للسائق المعني نفسه
+            const acc = escAccByName(dutyName); if (acc) tier1.push(acc.arName);
+            const supOn = escSupOnDuty(); if (supOn && staffAccountsDirectory[ESC_SUP_ID]) tier1.push(staffAccountsDirectory[ESC_SUP_ID].arName);
+            return { tier1, dutyName, supOn };
+        }
+        function escMe() { return activeStaffMember ? activeStaffMember.arName : ''; }
+        function escMine(e) { const me = escMe(); return !!me && (e.tier1 || []).includes(me); }
+        function escIsUp(e) { return !(e.tier1 && e.tier1.length) || (Date.now() - (Number(e.atMs) || 0)) >= ESC_UP_MIN * 60000; }
+        function escCanSee(e) { const rk = String(activePermissionKey); return escMine(e) || ESC_TIER2_ROLES.includes(rk) || rk === '5060'; }
+        function escAlertFor(e) { const rk = String(activePermissionKey); return escMine(e) || (ESC_TIER2_ROLES.includes(rk) && escIsUp(e)); }
+        function escCanResolve(e) { return escMine(e) || ['1020', '2030', '5060'].includes(String(activePermissionKey)); }
+        function escNames(list) { return (list || []).map(escPlainName).join('، '); }
         function escNoShowAfterMin(req) { const eta = req.etaUrgent ? 30 : (Number(req.etaMinutes) || 30); return Math.min(60, Math.max(30, eta)); }
         function escState(req) {
             if (!req || !req.createdAtMs) return null;
@@ -5002,35 +5047,49 @@ body.mm-open { overflow: hidden; }
             const roles = { sup_drivers_ayedh: ar ? 'مشرف وحدة السائقين' : 'Drivers supervisor', assistant_fahad: ar ? 'مساعد المدير' : 'Assistant director', director_yousef: ar ? 'مدير الإدارة' : 'Director' };
             const rows = [];
             if (type === 'no_show' && req.driver) rows.push({ nm: req.driver, rl: ar ? 'السائق المكلّف' : 'Assigned driver', ph: phoneForName(req.driver) });
-            ESC_CONTACT_IDS.forEach(id => { const st = staffAccountsDirectory[id]; if (st) rows.push({ nm: escPlainName(ar ? st.arName : st.enName), rl: roles[id], ph: phoneForName(escPlainName(st.arName)) }); });
+            const dn = escShiftDuty();
+            if (dn && !(type === 'no_show' && req.driver && samePerson(req.driver, dn))) rows.push({ nm: dn, rl: ar ? 'مناوب الوردية الحالية' : 'Current shift duty', ph: phoneForName(dn) });
+            const supOn = escSupOnDuty();
+            ESC_CONTACT_IDS.forEach(id => { const st = staffAccountsDirectory[id]; if (st) rows.push({ nm: escPlainName(ar ? st.arName : st.enName), rl: roles[id] + (id === ESC_SUP_ID && !supOn ? (ar ? ' — خارج الدوام الآن' : ' — off duty now') : ''), ph: phoneForName(escPlainName(st.arName)) }); });
             return `<div class="esc-contacts"><div class="ttl"><i class="fa-solid fa-headset text-rose-600"></i> ${ar ? 'التواصل المباشر' : 'Direct contact'}</div>${rows.map(r => `<div class="esc-c"><div><div class="nm">${escHtml(r.nm)}</div><div class="rl">${escHtml(r.rl)}</div></div><div class="flex gap-1.5">${r.ph ? `<a href="tel:${escHtml(r.ph)}" class="bg-cyan-600" title="${ar ? 'اتصال' : 'Call'}"><i class="fa-solid fa-phone"></i></a><a href="https://wa.me/966${escHtml(String(r.ph).replace(/^0/, ''))}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>` : `<span class="text-[10.5px] font-black text-slate-500 self-center">${ar ? 'تصله الإفادة على المنصة' : 'Notified in-app'}</span>`}</div></div>`).join('')}</div>`;
+        }
+        function escResolvedHtml(req) {
+            const ar = currentLang === 'ar';
+            const done = (req.escalations || []).filter(e => e.resolved);
+            if (!done.length) return '';
+            return done.map(e => `<div class="esc-resolved"><i class="fa-solid fa-circle-check"></i><span>${ar
+                ? `تمت معالجة إفادتك (${e.type === 'no_show' ? 'عدم وصول السائق' : 'عدم قبول الطلب'}) بواسطة <b>${escHtml(escPlainName(e.resolvedBy) || 'الإدارة')}</b> الساعة <b dir="ltr">${escHHMM(e.resolvedAtMs || Date.now())}</b>`
+                : `Your report (${e.type === 'no_show' ? "driver didn't arrive" : 'not accepted'}) was handled by <b>${escHtml(escPlainName(e.resolvedBy) || 'management')}</b> at <b>${escHHMM(e.resolvedAtMs || Date.now())}</b>`}</span></div>`).join('');
         }
         function renderEscalationBox(req) {
             const ar = currentLang === 'ar';
             if (isVisitorReadOnly() || String(activePermissionKey) === '4050') return '';
-            const st = escState(req); if (!st) return '';
-            if (!st.due) return `<div class="esc-hint"><i class="fa-regular fa-clock ml-1"></i>${st.type === 'no_show'
+            const resolvedHtml = escResolvedHtml(req);
+            const st = escState(req); if (!st) return resolvedHtml;
+            if (!st.due) return resolvedHtml + `<div class="esc-hint"><i class="fa-regular fa-clock ml-1"></i>${st.type === 'no_show'
                 ? (ar ? `إذا لم يصل السائق حتى الساعة <b dir="ltr">${escHHMM(st.atMs)}</b> تظهر لك هنا خانة لإثبات عدم وصوله وإبلاغ المسؤولين.` : `If the driver hasn't arrived by <b>${escHHMM(st.atMs)}</b>, a box will appear here to report it.`)
                 : (ar ? `إذا لم يُقبل الطلب حتى الساعة <b dir="ltr">${escHHMM(st.atMs)}</b> تظهر لك هنا خانة التواصل المباشر مع المسؤولين.` : `If no driver accepts by <b>${escHHMM(st.atMs)}</b>, direct contact with supervisors will open here.`)}</div>`;
             const open = escOpen(req, st.type);
             const title = st.type === 'no_show' ? (ar ? 'لم يصل السائق حتى الآن؟' : "Driver hasn't arrived?") : (ar ? 'لم يُقبل طلبك خلال 30 دقيقة؟' : 'Not accepted within 30 minutes?');
             const desc = st.type === 'no_show'
-                ? (ar ? 'يمكنك إثبات عدم وصول السائق، وتصل الإفادة فوراً إلى مشرف وحدة السائقين ومساعد المدير والمدير.' : 'Confirm the driver has not arrived; the report reaches the drivers supervisor, assistant director and director at once.')
-                : (ar ? 'مضت 30 دقيقة دون قبول الطلب. أرسل الإفادة أو تواصل مباشرة مع مشرف وحدة السائقين أو مساعد المدير أو المدير.' : '30 minutes have passed without acceptance. Send a report or contact the supervisors directly.');
+                ? (ar ? 'يمكنك إثبات عدم وصول السائق، وتصل الإفادة فوراً إلى مناوب الوردية المسؤول، وإن لم تُعالج خلال 10 دقائق تُرفع إلى مساعد المدير والمدير.' : 'Confirm the driver has not arrived; the report goes to the responsible shift duty at once, and is escalated to the assistant director and director if not handled within 10 minutes.')
+                : (ar ? 'مضت 30 دقيقة دون قبول الطلب. أرسل الإفادة لتصل فوراً إلى مناوب الوردية المسؤول، أو تواصل مباشرة مع المسؤولين.' : '30 minutes have passed without acceptance. Send a report or contact the supervisors directly.');
             const body = open
                 ? `<div class="esc-done"><i class="fa-solid fa-circle-check ml-1"></i>${ar ? `تم إرسال الإفادة الساعة <b dir="ltr">${escHHMM(open.atMs)}</b> — بانتظار إجراء المسؤولين.` : `Report sent at <b>${escHHMM(open.atMs)}</b> — awaiting action.`}</div>`
                 : `<textarea id="escNote-${escHtml(req.id)}" maxlength="200" placeholder="${ar ? 'ملاحظة اختيارية (مثال: حاولت الاتصال بالسائق ولم يرد)' : 'Optional note (e.g. tried calling the driver, no answer)'}"></textarea>
                    <button type="button" class="esc-send" onclick="submitEscalation('${escHtml(req.id)}','${st.type}')"><i class="fa-solid fa-triangle-exclamation"></i>${st.type === 'no_show' ? (ar ? 'تأكيد عدم وصول السائق وإرسال الإفادة' : "Confirm driver didn't arrive & report") : (ar ? 'إرسال إفادة عدم قبول الطلب' : 'Report: order not accepted')}</button>`;
-            return `<div class="esc-box"><h4><i class="fa-solid fa-triangle-exclamation"></i>${title}</h4><p>${desc}</p>${body}${escContactsHtml(req, st.type)}</div>`;
+            return resolvedHtml + `<div class="esc-box"><h4><i class="fa-solid fa-triangle-exclamation"></i>${title}</h4><p>${desc}</p>${body}${escContactsHtml(req, st.type)}</div>`;
         }
         function submitEscalation(reqId, type) {
             const ar = currentLang === 'ar';
             if (isVisitorReadOnly()) { showVisitorReadOnlyAlert(); return; }
             const req = requests.find(r => r.id === reqId); if (!req) return;
             const st = escState(req); if (!st || !st.due || st.type !== type || escOpen(req, type)) { renderAll(); return; }
+            try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
             const note = sanitizeHtmlInput(((document.getElementById('escNote-' + reqId) || {}).value || '').trim()).slice(0, 200);
             const me = activeStaffMember ? activeStaffMember.arName : 'طالب الخدمة';
-            const e = { id: generateCollisionFreeId('ES'), type, byName: me, atMs: Date.now(), at24: getFormatted24hTimestamp(), note, resolved: false, resolvedBy: '', resolvedAtMs: 0 };
+            const rt = escRoute(req, type);
+            const e = { id: generateCollisionFreeId('ES'), type, byName: me, atMs: Date.now(), at24: getFormatted24hTimestamp(), note, tier1: rt.tier1, dutyName: rt.dutyName || '', resolved: false, resolvedBy: '', resolvedAtMs: 0 };
             req.escalations = (req.escalations || []).concat([e]);
             saveStateToLocal();
             const cat = type === 'no_show' ? 'إفادة عدم وصول السائق' : 'إفادة عدم قبول الطلب خلال 30 دقيقة';
@@ -5039,13 +5098,13 @@ body.mm-open { overflow: hidden; }
             if (isFirebaseCloudActive && firestoreDb) firestoreDb.collection('kah_tickets').doc(tk.id).set(tk).catch(() => {});
             logCyberEvent(`${cat} للطلب #${req.id} بواسطة ${me}.`);
             playQuickSendConfirmationBeep();
-            showToast(ar ? 'تم إرسال الإفادة ✓' : 'Report sent ✓', ar ? 'وصلت لمشرف وحدة السائقين ومساعد المدير والمدير.' : 'Sent to the drivers supervisor, assistant and director.', 'fa-triangle-exclamation', 'amber');
+            showToast(ar ? 'تم إرسال الإفادة ✓' : 'Report sent ✓', rt.tier1.length ? (ar ? 'وصلت إلى: ' + escNames(rt.tier1) + '، وتُرفع للإدارة إن لم تُعالج خلال 10 دقائق.' : 'Sent to: ' + rt.tier1.map(escPlainName).join(', ') + '; escalated if not handled in 10 min.') : (ar ? 'وصلت مباشرة إلى مساعد المدير والمدير.' : 'Sent directly to the assistant director and director.'), 'fa-triangle-exclamation', 'amber');
             renderAll();
         }
         function resolveEscalation(reqId, escId) {
-            if (isVisitorReadOnly() || !ESC_ROLES.includes(String(activePermissionKey))) return;
+            if (isVisitorReadOnly()) return;
             const req = requests.find(r => r.id === reqId); if (!req) return;
-            const e = (req.escalations || []).find(x => x.id === escId); if (!e || e.resolved) return;
+            const e = (req.escalations || []).find(x => x.id === escId); if (!e || e.resolved || !escCanResolve(e)) return;
             e.resolved = true; e.resolvedBy = activeStaffMember ? activeStaffMember.arName : ''; e.resolvedAtMs = Date.now();
             req.escalations = req.escalations.slice();
             saveStateToLocal();
@@ -5053,38 +5112,104 @@ body.mm-open { overflow: hidden; }
             showToast(currentLang === 'ar' ? 'تم إغلاق الإفادة ✓' : 'Report closed ✓', '', 'fa-circle-check', 'teal');
             renderAll();
         }
+        function sysNotify(title, body, tag) {
+            try {
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification(title, { body, tag: tag || 'waddiha-esc', renotify: true, icon: (document.querySelector('link[rel="apple-touch-icon"]') || {}).href || undefined });
+                }
+            } catch (e) {}
+            try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+        }
+        function escNotifiedGet() { try { return JSON.parse(localStorage.getItem('kah_esc_resolved_seen') || '{}') || {}; } catch (e) { return {}; } }
+        function escNotifiedSet(o) { try { localStorage.setItem('kah_esc_resolved_seen', JSON.stringify(o)); } catch (e) {} }
+        function checkEscalationResolvedNotices() {
+            if (!isAuthenticated || isVisitorReadOnly() || !activeStaffMember) return;
+            const ar = currentLang === 'ar';
+            const me = activeStaffMember.arName;
+            const seen = escNotifiedGet(); let changed = false;
+            requests.forEach(r => (r.escalations || []).forEach(e => {
+                if (!e.resolved || seen[e.id] || e.byName !== me) return;
+                seen[e.id] = 1; changed = true;
+                if (Date.now() - (Number(e.resolvedAtMs) || 0) > 12 * 3600000) return;
+                const who = escPlainName(e.resolvedBy) || (ar ? 'الإدارة' : 'management');
+                const t = ar ? '✅ تمت معالجة إفادتك' : '✅ Your report was handled';
+                const b = ar ? `الطلب #${r.id} — عالجها ${who} الساعة ${escHHMM(e.resolvedAtMs || Date.now())}` : `Order #${r.id} — handled by ${who} at ${escHHMM(e.resolvedAtMs || Date.now())}`;
+                try { playQuickSendConfirmationBeep(); } catch (x) {}
+                showToast(t, b, 'fa-circle-check', 'teal');
+                sysNotify(t, b, 'waddiha-esc-' + e.id);
+            }));
+            if (changed) escNotifiedSet(seen);
+        }
         let escAlertedIds = {};
         function renderEscalationAlerts() {
             const box = document.getElementById('escalationAlertsPanel'); if (!box) return;
             const ar = currentLang === 'ar';
-            if (!isAuthenticated || !ESC_ROLES.includes(String(activePermissionKey))) { box.style.display = 'none'; box.innerHTML = ''; return; }
+            if (!isAuthenticated || isVisitorReadOnly()) { box.style.display = 'none'; box.innerHTML = ''; return; }
             const items = [];
-            requests.forEach(r => (r.escalations || []).forEach(e => { if (!e.resolved) items.push({ r, e }); }));
-            items.sort((a, b) => (b.e.atMs || 0) - (a.e.atMs || 0));
+            requests.forEach(r => (r.escalations || []).forEach(e => { if (!e.resolved && escCanSee(e)) items.push({ r, e, hot: escAlertFor(e) }); }));
+            items.sort((a, b) => (b.hot - a.hot) || ((b.e.atMs || 0) - (a.e.atMs || 0)));
             if (!items.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
-            const fresh = items.filter(x => !escAlertedIds[x.e.id]);
+            const fresh = items.filter(x => x.hot && !escAlertedIds[x.e.id]);
             if (fresh.length) {
                 fresh.forEach(x => { escAlertedIds[x.e.id] = 1; });
+                const f = fresh[0]; const up = !escMine(f.e) && f.e.tier1 && f.e.tier1.length;
+                const t = up ? (ar ? '⏫ إفادة لم تُعالج خلال 10 دقائق' : '⏫ Report not handled in 10 min') : (ar ? '🚨 إفادة جديدة من طالب خدمة' : '🚨 New requester report');
+                const bd = ar ? `${f.e.type === 'no_show' ? 'عدم وصول السائق' : 'عدم قبول الطلب'} — الطلب #${f.r.id}` : `Order #${f.r.id}`;
                 try { playIncomingOrderAlertTone(); } catch (e) {}
-                showToast(ar ? '🚨 إفادة جديدة من طالب خدمة' : '🚨 New requester report', ar ? (fresh[0].e.type === 'no_show' ? `عدم وصول السائق — الطلب #${fresh[0].r.id}` : `عدم قبول الطلب — #${fresh[0].r.id}`) : `Order #${fresh[0].r.id}`, 'fa-triangle-exclamation', 'amber');
+                sysNotify(t, bd, 'waddiha-esc-' + f.e.id);
+                showToast(t, bd, 'fa-triangle-exclamation', 'amber');
             }
-            box.style.display = '';
-            box.innerHTML = `<div class="esc-panel"><div class="esc-head"><span><i class="fa-solid fa-triangle-exclamation ml-1"></i>${ar ? 'إفادات طالبي الخدمة بانتظار الإجراء' : 'Requester reports awaiting action'}</span><span class="bg-white text-rose-700 rounded-full px-2.5 py-0.5 text-xs">${items.length}</span></div>${items.map(({ r, e }) => {
-                const ph = e.type === 'no_show' ? phoneForName(r.driver) : '';
-                const mins = Math.max(0, Math.round((e.atMs - (Number(r.createdAtMs) || e.atMs)) / 60000));
-                return `<div class="esc-item"><div class="flex flex-wrap items-center gap-2"><span class="esc-tag ${e.type === 'no_show' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900'}">${e.type === 'no_show' ? (ar ? 'لم يصل السائق' : "Driver didn't arrive") : (ar ? 'لم يُقبل الطلب' : 'Not accepted')}</span><span class="font-mono font-black text-cyan-800" dir="ltr">#${escHtml(r.id)}</span><span class="text-slate-500 font-bold text-[11px]">${ar ? 'الساعة' : 'at'} <b dir="ltr">${escHHMM(e.atMs)}</b> • ${ar ? `بعد ${mins} دقيقة من الطلب` : `${mins} min after order`}</span></div>
+            const hot = items.filter(x => x.hot), quiet = items.filter(x => !x.hot);
+            const row = (x) => {
+                const { r, e } = x; const ph = e.type === 'no_show' ? phoneForName(r.driver) : '';
+                const waited = Math.max(0, Math.round((Date.now() - (Number(e.atMs) || Date.now())) / 60000));
+                const left = Math.max(0, ESC_UP_MIN - waited);
+                const recv = (e.tier1 && e.tier1.length) ? escNames(e.tier1) : (ar ? 'لا يوجد مناوب متاح — رُفعت مباشرة للإدارة' : 'No duty available — sent to management');
+                const upTag = (e.tier1 && e.tier1.length && escIsUp(e)) ? `<span class="esc-tag bg-violet-100 text-violet-800">${ar ? 'مرفوعة للإدارة' : 'Escalated'}</span>` : '';
+                return `<div class="esc-item"><div class="flex flex-wrap items-center gap-2"><span class="esc-tag ${e.type === 'no_show' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900'}">${e.type === 'no_show' ? (ar ? 'لم يصل السائق' : "Driver didn't arrive") : (ar ? 'لم يُقبل الطلب' : 'Not accepted')}</span>${upTag}<span class="text-[11px] font-black text-slate-500" dir="ltr">#${escHtml(r.id)}</span><span class="text-[11px] font-bold text-slate-500">${ar ? `منذ ${waited} دقيقة` : `${waited} min ago`}</span></div>
                     <div class="font-black text-slate-900">${escHtml(r.title)}</div>
                     <div class="text-[11.5px] font-bold text-slate-600">${escHtml(r.pickup)} ⬅️ ${escHtml(r.destination)}</div>
                     <div class="text-[11.5px] font-bold text-slate-600">${ar ? 'طالب الخدمة' : 'Requester'}: <b class="text-slate-900">${escHtml(e.byName)}</b>${r.driver && e.type === 'no_show' ? ` • ${ar ? 'السائق' : 'Driver'}: <b class="text-slate-900">${escHtml(r.driver)}</b>` : ''}</div>
+                    <div class="text-[11.5px] font-bold text-slate-600">${ar ? 'المستلم' : 'Assigned to'}: <b class="text-slate-900">${escHtml(recv)}</b>${!x.hot && e.tier1 && e.tier1.length ? ` • <span class="text-violet-700 font-black">${ar ? `تُرفع إليك بعد ${left} دقيقة إن لم تُعالج` : `escalates to you in ${left} min`}</span>` : ''}</div>
                     ${e.note ? `<div class="text-[11.5px] font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">${escHtml(e.note)}</div>` : ''}
-                    <div class="esc-act">${ph ? `<a href="tel:${escHtml(ph)}" class="bg-cyan-600 text-white"><i class="fa-solid fa-phone"></i>${ar ? 'اتصال بالسائق' : 'Call driver'}</a>` : ''}${isVisitorReadOnly() ? '' : `<button type="button" onclick="resolveEscalation('${escHtml(r.id)}','${escHtml(e.id)}')" class="bg-emerald-600 text-white"><i class="fa-solid fa-check"></i>${ar ? 'تمت المعالجة' : 'Mark handled'}</button>`}</div></div>`;
-            }).join('')}</div>`;
+                    <div class="esc-act">${ph ? `<a href="tel:${escHtml(ph)}" class="bg-cyan-600 text-white"><i class="fa-solid fa-phone"></i>${ar ? 'اتصال بالسائق' : 'Call driver'}</a>` : ''}${escCanResolve(e) ? `<button type="button" onclick="resolveEscalation('${escHtml(r.id)}','${escHtml(e.id)}')" class="bg-emerald-600 text-white"><i class="fa-solid fa-check"></i>${ar ? 'تمت المعالجة' : 'Mark handled'}</button>` : ''}</div></div>`;
+            };
+            box.style.display = '';
+            box.innerHTML = (hot.length ? `<div class="esc-panel"><div class="esc-head"><span><i class="fa-solid fa-triangle-exclamation ml-1"></i>${ar ? 'إفادات طالبي الخدمة بانتظار إجرائك' : 'Requester reports awaiting your action'}</span><span class="bg-white text-rose-700 rounded-full px-2.5 py-0.5 text-[11px] font-black">${hot.length}</span></div>${hot.map(row).join('')}</div>` : '')
+                + (quiet.length ? `<details class="esc-quiet ${hot.length ? 'mt-3' : ''}"><summary><span><i class="fa-regular fa-eye ml-1"></i>${ar ? 'إفادات لدى المناوب (للاطلاع — دون تنبيه)' : 'Reports with the shift duty (for info)'}</span><span class="cnt">${quiet.length}</span></summary>${quiet.map(row).join('')}</details>` : '');
+        }
+        // ===== سجل الإفادات (للمدير والمساعد ومشرف وحدة السائقين) =====
+        function escLogAllowed() { return isAuthenticated && !isVisitorReadOnly() && ['1020', '2030', '5060'].includes(String(activePermissionKey)); }
+        function openEscLogModal() { if (!escLogAllowed()) return; setDisplay('escLogModal', true, 'flex'); renderEscLog(); }
+        function renderEscLog() {
+            const box = document.getElementById('escLogBody'); if (!box) return; const ar = currentLang === 'ar';
+            const all = []; requests.forEach(r => (r.escalations || []).forEach(e => all.push({ r, e })));
+            all.sort((a, b) => (b.e.atMs || 0) - (a.e.atMs || 0));
+            const done = all.filter(x => x.e.resolved), mins = done.map(x => Math.max(0, Math.round(((x.e.resolvedAtMs || 0) - (x.e.atMs || 0)) / 60000)));
+            const avg = mins.length ? Math.round(mins.reduce((a, b) => a + b, 0) / mins.length) : 0;
+            const upN = all.filter(x => !(x.e.tier1 && x.e.tier1.length) || (x.e.resolved ? ((x.e.resolvedAtMs || 0) - (x.e.atMs || 0)) >= ESC_UP_MIN * 60000 : escIsUp(x.e))).length;
+            const stat = (n, l, c) => `<div class="rounded-2xl border ${c} p-3 text-center"><div class="text-xl font-black">${n}</div><div class="text-[10.5px] font-black opacity-80">${l}</div></div>`;
+            const head = `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">${stat(all.length, ar ? 'إجمالي الإفادات' : 'Total', 'border-slate-200 bg-slate-50')}${stat(all.length - done.length, ar ? 'بانتظار المعالجة' : 'Open', 'border-rose-200 bg-rose-50 text-rose-800')}${stat(upN, ar ? 'رُفعت للإدارة' : 'Escalated', 'border-violet-200 bg-violet-50 text-violet-800')}${stat(mins.length ? avg + (ar ? ' د' : ' m') : '—', ar ? 'متوسط زمن المعالجة' : 'Avg handling', 'border-emerald-200 bg-emerald-50 text-emerald-800')}</div>`;
+            if (!all.length) { box.innerHTML = head + `<div class="text-center py-8 font-bold text-slate-400">${ar ? 'لا توجد إفادات حتى الآن.' : 'No reports yet.'}</div>`; return; }
+            box.innerHTML = head + all.slice(0, 200).map(({ r, e }) => {
+                const m = e.resolved ? Math.max(0, Math.round(((e.resolvedAtMs || 0) - (e.atMs || 0)) / 60000)) : 0;
+                const st = e.resolved
+                    ? `<span class="esc-tag bg-emerald-100 text-emerald-800">${ar ? `عولجت بواسطة ${escHtml(escPlainName(e.resolvedBy))} خلال ${m} دقيقة` : `Handled by ${escHtml(escPlainName(e.resolvedBy))} in ${m} min`}</span>`
+                    : (escIsUp(e) ? `<span class="esc-tag bg-violet-100 text-violet-800">${ar ? 'مرفوعة للإدارة — بانتظار المعالجة' : 'Escalated — open'}</span>` : `<span class="esc-tag bg-amber-100 text-amber-900">${ar ? 'لدى المناوب — بانتظار المعالجة' : 'With shift duty — open'}</span>`);
+                const recv = (e.tier1 && e.tier1.length) ? escNames(e.tier1) : (ar ? 'الإدارة مباشرة' : 'Management directly');
+                return `<div class="border border-slate-200 rounded-2xl p-3 mb-2 grid gap-1"><div class="flex flex-wrap items-center gap-1.5"><span class="esc-tag ${e.type === 'no_show' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900'}">${e.type === 'no_show' ? (ar ? 'لم يصل السائق' : "Driver didn't arrive") : (ar ? 'لم يُقبل الطلب' : 'Not accepted')}</span>${st}</div>
+                    <div class="font-black text-slate-900">${escHtml(r.title)} <span class="text-slate-400 font-bold" dir="ltr">#${escHtml(r.id)}</span></div>
+                    <div class="font-bold text-slate-600">${ar ? 'أرسلها' : 'By'}: <b class="text-slate-900">${escHtml(e.byName)}</b> • <span dir="ltr">${escHtml(e.at24 || '')}</span></div>
+                    <div class="font-bold text-slate-600">${ar ? 'استلمها' : 'Received by'}: <b class="text-slate-900">${escHtml(recv)}</b>${r.driver && e.type === 'no_show' ? ` • ${ar ? 'السائق' : 'Driver'}: <b class="text-slate-900">${escHtml(r.driver)}</b>` : ''}</div>
+                    ${e.note ? `<div class="font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">${escHtml(e.note)}</div>` : ''}</div>`;
+            }).join('');
         }
         let escDueSig = '';
         setInterval(() => {
             if (!isAuthenticated) return;
             const sig = requests.map(r => { const st = escState(r); return st && st.due ? r.id + st.type : ''; }).join('|');
             if (sig !== escDueSig) { escDueSig = sig; try { renderErRequesterView(); } catch (e) {} }
+            try { renderEscalationAlerts(); } catch (e) {}
         }, 20000);
         function notifyRequesterIfNeeded(prevMap, list) {
             if (!activeStaffMember) return;
@@ -7085,6 +7210,7 @@ body.mm-open { overflow: hidden; }
             renderDriverControlView();
             renderErRequesterView();
             try { renderEscalationAlerts(); } catch (e) {}
+            try { checkEscalationResolvedNotices(); } catch (e) {}
             renderSchedulesView();
             renderAdminView();
             setTimeout(initRealMaps, 120);
