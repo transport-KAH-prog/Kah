@@ -337,7 +337,7 @@
         #newReqForm .nr-opt { position: relative; display: block; min-width: 0; }
         #newReqForm .nr-opt input { position: absolute; opacity: 0; pointer-events: none; }
         #newReqForm .nr-opt span { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 6px 4px; border: 1.5px solid #cbd5e1; border-radius: 14px; background: #fff; color: #334155; font-size: 12.5px; font-weight: 900; text-align: center; line-height: 1.25; cursor: pointer; transition: all .15s; }
-        #newReqForm .nr-seg.grid-cols-5 .nr-opt span { font-size: 11.5px; padding: 6px 2px; }
+        #newReqForm .nr-seg.grid-cols-5 .nr-opt span { font-size: 11px; padding: 6px 2px; white-space: nowrap; letter-spacing: -.2px; }
         #newReqForm .nr-opt input:checked + span { background: #0f172a; border-color: #0f172a; color: #fff; box-shadow: 0 4px 12px rgba(15, 23, 42, .18); }
         #newReqForm .nr-opt.nr-urgent span i { color: #dc2626; }
         #newReqForm .nr-opt.nr-urgent input:checked + span { background: #dc2626; border-color: #dc2626; }
@@ -686,7 +686,7 @@ body.mm-open { overflow: hidden; }
 
             <!-- Lock Gate Footer (Exact match to user request: إدارة الحركة والمواصلات) -->
             <div class="pt-2.5 border-t border-slate-800/90 text-[10px] text-slate-400 font-bold flex items-center justify-between">
-                <span id="uiLockCopyright">جميع الحقوق محفوظة © 2026</span>
+                <span id="uiLockCopyright">© 2026 ودّيها™ — جميع الحقوق محفوظة</span>
                 <span id="uiLockDeptFooter" class="text-amber-400 font-extrabold">إدارة الحركة والمواصلات</span>
             </div>
         </div>
@@ -1210,8 +1210,8 @@ body.mm-open { overflow: hidden; }
     <p class="kt-text kah-desc" data-ar="نتقدّم بخالص الشكر والتقدير لمؤسس «منصة ودّيها لإدارة الحركة والمواصلات» على رؤيته الطموحة وتخطيطه الاستراتيجي واحترافيته العالية في خدمة النقل الطبي بمستشفى الملك عبدالعزيز بجدة." data-en="With sincere thanks and appreciation to the founder of the “Waddiha — Transportation & Mobility Management Platform” for his ambitious vision, strategic planning and high professionalism in serving medical transport at King Abdulaziz Hospital, Jeddah.">نتقدّم بخالص الشكر والتقدير لمؤسس «منصة ودّيها لإدارة الحركة والمواصلات» على رؤيته الطموحة وتخطيطه الاستراتيجي واحترافيته العالية في خدمة النقل الطبي بمستشفى الملك عبدالعزيز بجدة.</p>
     <div class="kt-name kah-desc" data-ar="أ. فهد بن عطاالله القرشي" data-en="Mr. Fahad bin Atallah Al-Qurashi">أ. فهد بن عطاالله القرشي</div>
 </div></div>
-            <div id="uiFooterRights" class="font-bold text-slate-400">حقوق النشر والملكية محفوظة © 2026 — تجمع جدة الصحي الأول (مستشفى الملك عبدالعزيز بجدة)</div>
-            <div id="uiFooterDept" class="font-extrabold text-amber-400 tracking-wide">إدارة الحركة والمواصلات</div>
+            <div id="uiFooterRights" class="font-bold text-slate-400">© 2026 ودّيها™ — جميع الحقوق محفوظة للمؤسس فهد بن عطاالله القرشي</div>
+            <div id="uiFooterDept" class="font-extrabold text-amber-400 tracking-wide">نسخة تجريبية مقدّمة لإدارة الحركة والمواصلات — مستشفى الملك عبدالعزيز بجدة</div>
         </div>
     </footer>
 
@@ -1684,7 +1684,7 @@ body.mm-open { overflow: hidden; }
                             <option value="عينات دم وغازات دم حرجة (STAT)">عينات دم وغازات دم حرجة (STAT)</option>
                             <option value="عينات سموم وكيمياء شرعية عاجلة">عينات سموم وكيمياء شرعية عاجلة</option>
                             <option value="طلب استلام طرد / مستلزمات طبية">طلب استلام طرد / مستلزمات طبية</option>
-                            <option value="أدوية">💊 أدوية</option>
+                            <option value="أدوية">أدوية</option>
                             <option value="وحدات دم وبلازما (بنك الدم)">وحدات دم وبلازما (بنك الدم)</option>
                             <option value="مستلزمات طبية وجراحية عاجلة">مستلزمات طبية وجراحية عاجلة</option>
                             <option value="طلب نقل أفراد / مهمة رسمية">طلب نقل أفراد / مهمة رسمية</option>
@@ -1692,7 +1692,7 @@ body.mm-open { overflow: hidden; }
                             <option value="نقل فنيي عينات الدم">نقل فنيي عينات الدم</option>
                             <option value="مواصلات للمطار (ساكنو سكن المستشفى)">مواصلات للمطار (ساكنو سكن المستشفى)</option>
                             <option value="رحلة / برنامج لمنسوبي المستشفى">رحلة / برنامج لمنسوبي المستشفى</option>
-                            <option value="__other__">✏️ أخرى…</option>
+                            <option value="__other__">أخرى…</option>
                         </select>
                     <input id="formTypeOther" type="text" maxlength="80" placeholder="حدّد العينة أو المستلزم أو الطلب..." class="nr-in hidden mt-2">
                 </div>
@@ -2702,7 +2702,7 @@ body.mm-open { overflow: hidden; }
                 uiLockSubTitle: 'أدخل رقم المستخدم والرمز السري للبدء',
                 uiLockBtnClear: 'مسح',
                 uiLockBtnEnter: '✓ دخول',
-                uiLockCopyright: 'جميع الحقوق محفوظة © 2026',
+                uiLockCopyright: '© 2026 ودّيها™ — جميع الحقوق محفوظة',
                 uiLockDeptFooter: 'إدارة الحركة والمواصلات',
                 uiAppTitle: 'ودّيها',
                 uiHospitalBadge: 'مستشفى الملك عبدالعزيز بجدة',
@@ -2765,8 +2765,8 @@ body.mm-open { overflow: hidden; }
                 thVehicleHealth: 'حالة السيارة',
                 uiMoreInfoTitle: 'لمزيد من المعلومات (نبذة المنصة • الأيقونة • المشاركة)',
                 uiMoreInfoSub: 'اضغط لقراءة نبذة المنصة وكلمات القيادة ومعاينة الأيقونة ومشاركة الرابط',
-                uiFooterRights: 'حقوق النشر والملكية محفوظة © 2026 — تجمع جدة الصحي الأول (مستشفى الملك عبدالعزيز بجدة)',
-                uiFooterDept: 'إدارة الحركة والمواصلات',
+                uiFooterRights: '© 2026 ودّيها™ — جميع الحقوق محفوظة للمؤسس فهد بن عطاالله القرشي',
+                uiFooterDept: 'نسخة تجريبية مقدّمة لإدارة الحركة والمواصلات — مستشفى الملك عبدالعزيز بجدة',
                 uiRadarBadgeText: 'طلب توصيل وارد الآن',
                 uiRadarToneBtn: 'نغمة الطلب',
                 uiRadarExpectedLabel: 'المدة المتوقعة:',
@@ -2788,7 +2788,7 @@ body.mm-open { overflow: hidden; }
                 uiLockSubTitle: 'Enter your user number and PIN to start',
                 uiLockBtnClear: 'Clear',
                 uiLockBtnEnter: '✓ Enter',
-                uiLockCopyright: 'All Rights Reserved © 2026',
+                uiLockCopyright: '© 2026 Waddiha™ — All Rights Reserved',
                 uiLockDeptFooter: 'Transportation & Mobility Management',
                 uiAppTitle: 'Waddiha',
                 uiHospitalBadge: 'King Abdulaziz Hospital, Jeddah',
@@ -2851,8 +2851,8 @@ body.mm-open { overflow: hidden; }
                 thVehicleHealth: 'Vehicle Condition',
                 uiMoreInfoTitle: 'More information (About • App icon • Share)',
                 uiMoreInfoSub: 'Tap to read about the platform and leadership messages, preview the icon and share the link',
-                uiFooterRights: 'Copyright © 2026 — Jeddah First Health Cluster (King Abdulaziz Hospital)',
-                uiFooterDept: 'Transportation & Mobility Management',
+                uiFooterRights: '© 2026 Waddiha™ — All rights reserved to the founder, Fahad bin Atallah Al-Qurashi',
+                uiFooterDept: 'Trial version presented to the Transportation & Mobility Department — King Abdulaziz Hospital, Jeddah',
                 uiRadarBadgeText: 'Incoming Delivery Order Now',
                 uiRadarToneBtn: 'Order Tone',
                 uiRadarExpectedLabel: 'Expected Duration:',
@@ -4205,7 +4205,7 @@ body.mm-open { overflow: hidden; }
             'يُرسل بنغمة تأكيد خفيفة للمرسل ويفتح شاشة استلام متواصلة للمستقبل': 'Sent with a light confirmation tone and rings full-screen on the receiver',
             'تسليم مهمة': 'Hand over task', 'استلام مهمة': 'Pick up task', 'نوع المهمة:': 'Task type:',
             'المدة الزمنية المتوقعة:': 'Expected duration:', 'عاجل': 'Urgent', 'ربع ساعة': 'Quarter hour', 'نصف ساعة': 'Half an hour', '45 دقيقة': '45 min', 'ساعة': '1 hour',
-            '💊 أدوية': '💊 Medications', 'أدوية': 'Medications', '✏️ أخرى…': '✏️ Other…', 'حدّد العينة أو المستلزم أو الطلب...': 'Specify the sample, supply or request...',
+            'أدوية': 'Medications', 'أخرى…': 'Other…', 'حدّد العينة أو المستلزم أو الطلب...': 'Specify the sample, supply or request...',
             'اسم المدير المناوب (قسم الطوارئ):': 'Duty Manager name (ER):',
             'من (جهة الطلب / المرسل):': 'From (requesting party / sender):',
             '🏥 الطوارئ - المدير المناوب': '🏥 ER - Duty Manager', '👤 طلبات أفراد': '👤 Individual requests', '🏢 إدارة الحركة والمواصلات': '🏢 Transport & Mobility Dept.',
