@@ -356,6 +356,83 @@ body.theme-sugar::before { background: #2a1d08; }
 /* شاشة الدخول: تبدأ تحت شريط «نسخة تجريبية / متصل الآن» وشريط حالة الجوال بدون تداخل */
 #securityLockGate { padding-top: calc(env(safe-area-inset-top) + 50px) !important; justify-content: flex-start !important; }
 #securityLockGate > * { flex-shrink: 0; }
+        /* ===== شؤون الموظفين: إفادات الدوام + ملفات الموظفين ===== */
+        .hr-tabs { display: flex; gap: 6px; background: #e2e8f0; border-radius: 16px; padding: 5px; margin-bottom: 14px; }
+        .hr-tab { flex: 1; min-height: 42px; border-radius: 12px; font-size: 12px; font-weight: 900; color: #475569; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+        .hr-tab.on { background: #0f172a; color: #fff; box-shadow: 0 4px 12px rgba(15,23,42,.18); }
+        .hr-cnt { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #e11d48; color: #fff; font-size: 10px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }
+        .hr-f { display: grid; gap: 12px; }
+        .hr-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 520px) { .hr-row2 { grid-template-columns: 1fr; } }
+        .hr-lbl { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 900; color: #0f172a; margin-bottom: 6px; }
+        .hr-lbl i { color: #0891b2; width: 14px; text-align: center; }
+        .hr-lbl .req { color: #e11d48; }
+        .hr-in { display: block; width: 100%; min-height: 46px; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 10px 14px; font-size: 13px; font-weight: 800; background: #fff; color: #0f172a; }
+        .hr-in:focus { outline: none; border-color: #06b6d4; box-shadow: 0 0 0 3px rgba(6,182,212,.18); }
+        textarea.hr-in { min-height: 96px; resize: vertical; line-height: 1.8; }
+        select.hr-in { -webkit-appearance: none; appearance: none; }
+        .hr-seg { display: grid; gap: 8px; }
+        .hr-opt { position: relative; display: block; min-width: 0; }
+        .hr-opt input { position: absolute; opacity: 0; pointer-events: none; }
+        .hr-opt span { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 6px; border: 1.5px solid #cbd5e1; border-radius: 14px; background: #fff; color: #334155; font-size: 12px; font-weight: 900; text-align: center; line-height: 1.3; cursor: pointer; }
+        .hr-opt input:checked + span { background: #0f172a; border-color: #0f172a; color: #fff; box-shadow: 0 4px 12px rgba(15,23,42,.18); }
+        .hr-box { border: 1.5px solid #e2e8f0; border-radius: 18px; padding: 12px; background: #fff; display: grid; gap: 10px; }
+        .hr-note { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: #fffbeb; border: 1.5px solid #fcd34d; color: #78350f; font-size: 11.5px; font-weight: 800; line-height: 1.8; }
+        .hr-note i { color: #d97706; margin-top: 4px; }
+        .hr-btn { min-height: 46px; border-radius: 14px; font-size: 13px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 18px; cursor: pointer; }
+        .hr-btn.pri { background: linear-gradient(90deg,#0891b2,#0e7490); color: #fff; box-shadow: 0 6px 16px rgba(8,145,178,.25); }
+        .hr-btn.sec { background: #fff; color: #0f172a; border: 1.5px solid #cbd5e1; }
+        .hr-btn.ok { background: #059669; color: #fff; }
+        .hr-btn.del { background: #fff1f2; color: #be123c; border: 1.5px solid #fecdd3; }
+        .hr-btn.sm { min-height: 38px; font-size: 11.5px; padding: 0 12px; border-radius: 12px; }
+        .hr-btn:disabled { opacity: .55; cursor: not-allowed; }
+        .hr-card { border: 1.5px solid #e2e8f0; border-radius: 18px; background: #fff; padding: 12px; display: grid; gap: 8px; }
+        .hr-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 900; padding: 3px 9px; border-radius: 999px; }
+        .hr-empty { text-align: center; padding: 34px 10px; color: #94a3b8; font-weight: 800; }
+        .hr-empty i { font-size: 34px; display: block; margin-bottom: 10px; color: #cbd5e1; }
+        .hr-emp { border: 1.5px solid #e2e8f0; border-radius: 18px; background: #fff; overflow: hidden; }
+        .hr-emp-h { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; }
+        .hr-av { width: 42px; height: 42px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 15px; color: #fff; background: linear-gradient(135deg,#0891b2,#1e3a8a); }
+        .hr-emp-b { border-top: 1px dashed #e2e8f0; padding: 12px; background: #f8fafc; display: grid; gap: 10px; }
+        .hr-file { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 14px; background: #fff; border: 1px solid #e2e8f0; }
+        .hr-file .fi { width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 15px; }
+        .hr-emp-b, .hr-up { grid-template-columns: minmax(0, 1fr); }
+        .hr-up { display: grid; gap: 8px; padding: 10px; border: 1.5px dashed #94a3b8; border-radius: 16px; background: #fff; }
+        .hr-pick { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 14px; border: 1.5px solid #cbd5e1; background: #f1f5f9; font-size: 12px; font-weight: 900; color: #334155; cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 10px; min-width: 0; }
+        .hr-pick span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+        /* ===== معاينة وطباعة نموذج «إفادة موظف» ===== */
+        #attPrintView { position: fixed; inset: 0; z-index: 9800; background: #475569; overflow-y: auto; display: none; }
+        #attPrintView .apv-bar { position: sticky; top: 0; z-index: 2; background: #0f172a; color: #fff; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
+        #attPrintView .apv-bar input { min-height: 40px; border-radius: 12px; border: 0; padding: 0 12px; font-weight: 900; font-size: 13px; width: 170px; color: #0f172a; direction: ltr; text-align: center; }
+        .att-sheet { width: 210mm; min-height: 297mm; margin: 14px auto; background: #fff; color: #000; padding: 12mm 12mm 10mm; font-family: Tahoma, "DejaVu Sans", sans-serif; font-size: 11.5px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+        @media (max-width: 820px) { #attPrintView .att-sheet { zoom: .46; } }
+        .att-sheet .ah { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 10px; }
+        .att-sheet .ah .org { font-weight: 900; font-size: 12px; line-height: 1.7; }
+        .att-sheet .ah table td { border: 1px solid #000; padding: 4px 8px; min-width: 110px; font-size: 10.5px; height: 22px; }
+        .att-sheet table.at { width: 100%; border-collapse: collapse; }
+        .att-sheet table.at td, .att-sheet table.at th { border: 1px solid #000; padding: 5px 7px; vertical-align: middle; }
+        .att-sheet table.at th { background: #e5e7eb; font-weight: 900; white-space: nowrap; }
+        .att-sheet .ttl { text-align: center; font-size: 17px; font-weight: 900; letter-spacing: 6px; padding: 6px; border: 1.5px solid #000; border-bottom: 0; }
+        .att-sheet .sec { border: 1.5px solid #000; border-top: 0; padding: 7px 9px; }
+        .att-sheet .sec h5 { font-size: 11.5px; font-weight: 900; margin-bottom: 4px; }
+        .att-sheet .txt { min-height: 54px; line-height: 2; border-bottom: 1px dotted #555; white-space: pre-wrap; }
+        .att-sheet .sig { display: flex; gap: 14px; margin-top: 6px; font-size: 10.5px; }
+        .att-sheet .sig span { flex: 1; border-bottom: 1px dotted #555; padding-bottom: 2px; }
+        .att-sheet .ck { display: inline-block; width: 13px; height: 13px; border: 1.3px solid #000; border-radius: 3px; vertical-align: -2px; margin-left: 4px; text-align: center; line-height: 11px; font-size: 11px; font-weight: 900; }
+        .att-sheet .lines div { border-bottom: 1px dotted #555; height: 22px; }
+        .att-sheet .foot { margin-top: 10px; display: flex; justify-content: space-between; gap: 10px; font-size: 10px; color: #333; }
+        .att-sheet .idb { display: inline-flex; direction: ltr; }
+        .att-sheet .idb b { width: 17px; height: 20px; border: 1px solid #000; border-left: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+        .att-sheet .idb b:first-child { border-left: 1px solid #000; }
+        @media print {
+            body.att-printing > *:not(#attPrintView) { display: none !important; }
+            body.att-printing #attPrintView { position: static !important; display: block !important; background: #fff !important; overflow: visible !important; }
+            body.att-printing #attPrintView .apv-bar { display: none !important; }
+            body.att-printing .att-sheet { margin: 0 !important; box-shadow: none !important; zoom: 1 !important; width: auto !important; min-height: 0 !important; padding: 9mm 10mm !important; }
+        }
+
+#attModal{z-index:9689 !important}
+#filesModal{z-index:9689 !important}
 /* النوافذ المنبثقة فوق الشريط العلوي وشريط التنقل السفلي (لا تداخل) */
 #incomingOrderCenterModal{z-index:9710 !important}
 #presenceModal{z-index:9685 !important}
@@ -759,6 +836,7 @@ body.mm-open { overflow: hidden; }
                   <div id="mmHome" class="mm-tiles">
                     <button type="button" class="mm-tile menu-violet" data-sec="about" onclick="openMenuSec('about')"><span class="mi-ico"><i class="fa-solid fa-circle-info"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="عن ودّيها" data-en="About Waddiha">عن ودّيها</span><span class="mm-tile-d kah-desc" data-ar="الفيديو • النبذة • السياسات • الأيقونة • المشاركة" data-en="About • policies • icon • share">الفيديو • النبذة • السياسات • الأيقونة • المشاركة</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" class="mm-tile menu-indigo" data-sec="admin" onclick="openMenuSec('admin')"><span class="mi-ico"><i class="fa-solid fa-shield-halved"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="الإدارة" data-en="Administration">الإدارة</span><span class="mm-tile-d kah-desc" data-ar="المستخدمون • البريد • الأرشيف • المحذوفات" data-en="Users • inbox • archive • trash">المستخدمون • البريد • الأرشيف • المحذوفات</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
+                    <button type="button" class="mm-tile menu-blue" data-sec="staff" onclick="openMenuSec('staff')"><span class="mi-ico"><i class="fa-solid fa-id-card-clip"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="شؤون الموظفين" data-en="Staff affairs">شؤون الموظفين</span><span class="mm-tile-d kah-desc" data-ar="إفادات الدوام • ملفات الموظفين" data-en="Attendance statements • staff files">إفادات الدوام • ملفات الموظفين</span></span><span id="mmStaffCount" class="hr-cnt" style="display:none">0</span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" class="mm-tile menu-cyan" data-sec="settings" onclick="openMenuSec('settings')"><span class="mi-ico"><i class="fa-solid fa-gear"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="الإعدادات" data-en="Settings">الإعدادات</span><span class="mm-tile-d kah-desc" data-ar="الإشعارات • النغمة والصوت • الخريطة" data-en="Alerts • tone & volume • map">الإشعارات • النغمة والصوت • الخريطة</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" class="mm-tile menu-amber" data-sec="prefs" onclick="openMenuSec('prefs')"><span class="mi-ico"><i class="fa-solid fa-star"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="التفضيلات" data-en="Preferences">التفضيلات</span><span class="mm-tile-d kah-desc" data-ar="سمة الألوان • اللغة • صورتك" data-en="Theme • language • photo">سمة الألوان • اللغة • صورتك</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" class="mm-tile menu-emerald" data-sec="help" onclick="openMenuSec('help')"><span class="mi-ico"><i class="fa-solid fa-headset"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="المساعدة والدعم" data-en="Help & support">المساعدة والدعم</span><span class="mm-tile-d kah-desc" data-ar="الدعم الفني • الدليل • البريد الرسمي" data-en="Support • guide • official email">الدعم الفني • الدليل • البريد الرسمي</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
@@ -781,8 +859,12 @@ body.mm-open { overflow: hidden; }
                         <span class="mi-ico"><i class="fa-solid fa-box-archive"></i></span><span class="flex flex-col leading-tight text-right"><span>الأرشيف</span><span class="kah-desc text-[9.5px] font-bold opacity-80" data-ar="طلبات السنوات السابقة تُنقل إليه تلقائياً" data-en="Previous years' orders move here automatically">طلبات السنوات السابقة تُنقل إليه تلقائياً</span></span>
                     </button>
                       <button type="button" id="menuTripDeleteBtn" style="display:none" onclick="openTripDeleteModal(); toggleMoreMenu(false)" class="menu-item menu-rose"><span class="mi-ico"><i class="fa-solid fa-trash-can"></i></span><span class="flex flex-col leading-tight text-right"><span>حذف سجل الرحلات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="حذف رحلات محددة أو منتهية" data-en="Delete selected or finished trips">حذف رحلات محددة أو منتهية</span></span></button>
-                      <button type="button" id="menuEscLogBtn" style="display:none" onclick="openEscLogModal(); toggleMoreMenu(false)" class="menu-item menu-rose"><span class="mi-ico"><i class="fa-solid fa-clipboard-list"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="سجل الإفادات" data-en="Reports log">سجل الإفادات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="من استلمها ومن عالجها ومتى" data-en="Who received & handled them">من استلمها ومن عالجها ومتى</span></span></button>
+                      <button type="button" id="menuEscLogBtn" style="display:none" onclick="openEscLogModal(); toggleMoreMenu(false)" class="menu-item menu-rose"><span class="mi-ico"><i class="fa-solid fa-clipboard-list"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="إفادات الطلبات" data-en="Order reports">إفادات الطلبات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="عدم قبول الطلب أو عدم وصول السائق" data-en="Not accepted or driver no-show">عدم قبول الطلب أو عدم وصول السائق</span></span></button>
                       <button type="button" id="menuTrashBtn" style="display:none" onclick="openTrashModal(); toggleMoreMenu(false)" class="menu-item menu-orange"><span class="mi-ico"><i class="fa-solid fa-trash-arrow-up"></i></span><span class="flex flex-col leading-tight text-right"><span>سجل المحذوفات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="استرداد خلال 30 يوماً" data-en="Restore within 30 days">استرداد خلال 30 يوماً</span></span></button>
+                    </div></div>
+                    <div class="menu-sec" id="menuSec-staff" data-title-ar="شؤون الموظفين" data-title-en="Staff affairs"><div class="menu-grid">
+                      <button type="button" id="menuAttBtn" style="display:none" onclick="openAttModal(); toggleMoreMenu(false)" class="menu-item menu-amber"><span class="mi-ico"><i class="fa-solid fa-user-clock"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="إفادات الدوام" data-en="Attendance statements">إفادات الدوام</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="غياب • تأخير • انسحاب • عدم إثبات البصمة" data-en="Absence • lateness • early leave • fingerprint">غياب • تأخير • انسحاب • عدم إثبات البصمة</span></span><span id="menuAttCount" class="hr-cnt" style="display:none">0</span></button>
+                      <button type="button" id="menuFilesBtn" style="display:none" onclick="openFilesModal(); toggleMoreMenu(false)" class="menu-item menu-sky"><span class="mi-ico"><i class="fa-solid fa-folder-open"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="ملفات الموظفين" data-en="Staff files">ملفات الموظفين</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="الشهادات • الدورات • السيرة الذاتية" data-en="Certificates • courses • CV">الشهادات • الدورات • السيرة الذاتية</span></span></button>
                     </div></div>
                     <div class="menu-sec" id="menuSec-settings" data-title-ar="الإعدادات" data-title-en="Settings"><div class="menu-grid">
                       <button type="button" onclick="enablePushNotificationsAndWakeLock(); toggleMoreMenu(false)" id="btnEnablePush" class="menu-item menu-cyan">
@@ -1549,7 +1631,7 @@ body.mm-open { overflow: hidden; }
                 <div class="flex items-center gap-2.5">
                     <div class="w-10 h-10 shrink-0 rounded-xl bg-rose-500/25 border border-rose-300/40 flex items-center justify-center text-rose-200"><i class="fa-solid fa-clipboard-list"></i></div>
                     <div>
-                        <h3 class="font-black text-sm sm:text-base i18n" data-ar="سجل الإفادات" data-en="Reports log">سجل الإفادات</h3>
+                        <h3 class="font-black text-sm sm:text-base i18n" data-ar="إفادات الطلبات — عدم القبول وعدم الوصول" data-en="Order reports">إفادات الطلبات — عدم القبول وعدم الوصول</h3>
                         <p class="text-[11px] text-slate-300 i18n" data-ar="كل إفادة: من أرسلها، ومن استلمها، ومن عالجها، وكم استغرقت" data-en="Every report: sender, receiver, handler and handling time">كل إفادة: من أرسلها، ومن استلمها، ومن عالجها، وكم استغرقت</p>
                     </div>
                 </div>
@@ -1572,6 +1654,50 @@ body.mm-open { overflow: hidden; }
             </div>
             <div id="trashBody" class="p-4 text-xs max-h-[78vh] overflow-y-auto"></div>
         </div>
+    </div>
+
+    <!-- ===== إفادات الدوام (غياب / تأخير / انسحاب / عدم إثبات البصمة) ===== -->
+    <div id="attModal" style="display:none" class="fixed inset-0 z-[179] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
+        <div class="bg-slate-50 rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto text-slate-900">
+            <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 shrink-0 rounded-xl bg-amber-500/25 border border-amber-300/40 flex items-center justify-center text-amber-200"><i class="fa-solid fa-user-clock"></i></div>
+                    <div class="min-w-0">
+                        <h3 class="font-black text-sm sm:text-base kah-desc" data-ar="إفادات الدوام" data-en="Attendance statements">إفادات الدوام</h3>
+                        <p class="text-[11px] text-slate-300 kah-desc" data-ar="الغياب والتأخير والانسحاب وعدم إثبات البصمة" data-en="Absence, lateness, early leave and missed fingerprint">الغياب والتأخير والانسحاب وعدم إثبات البصمة</p>
+                    </div>
+                </div>
+                <button type="button" onclick="setDisplay('attModal', false)" class="text-slate-300 hover:text-white text-lg cursor-pointer" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="attBody" class="p-4 text-xs max-h-[80vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- ===== ملفات الموظفين (الشهادات / الدورات / السيرة الذاتية) ===== -->
+    <div id="filesModal" style="display:none" class="fixed inset-0 z-[179] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
+        <div class="bg-slate-50 rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto text-slate-900">
+            <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 shrink-0 rounded-xl bg-sky-500/25 border border-sky-300/40 flex items-center justify-center text-sky-200"><i class="fa-solid fa-folder-open"></i></div>
+                    <div class="min-w-0">
+                        <h3 class="font-black text-sm sm:text-base kah-desc" data-ar="ملفات الموظفين" data-en="Staff files">ملفات الموظفين</h3>
+                        <p class="text-[11px] text-slate-300 kah-desc" data-ar="الشهادات والدورات والسيرة الذاتية — لكل ملف زر تحميل" data-en="Certificates, courses and CVs — each with a download button">الشهادات والدورات والسيرة الذاتية — لكل ملف زر تحميل</p>
+                    </div>
+                </div>
+                <button type="button" onclick="setDisplay('filesModal', false)" class="text-slate-300 hover:text-white text-lg cursor-pointer" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="filesBody" class="p-4 text-xs max-h-[80vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- ===== معاينة نموذج «إفادة موظف» للطباعة ===== -->
+    <div id="attPrintView" class="no-print-skip">
+        <div class="apv-bar">
+            <button type="button" onclick="closeAttPrint()" class="hr-btn sec sm"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+            <label class="flex items-center gap-2 text-[11.5px] font-black">رقم الهوية (للطباعة فقط — لا يُحفظ): <input id="apvId" inputmode="numeric" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'');fillAttId(this.value)" placeholder="10 أرقام"></label>
+            <button type="button" onclick="printAttSheet()" class="hr-btn pri sm"><i class="fa-solid fa-print"></i> طباعة / حفظ PDF</button>
+        </div>
+        <div id="attSheet" class="att-sheet"></div>
     </div>
 
     <div id="introVideoModal" style="display:none" class="fixed inset-0 z-[185] bg-slate-950/90 backdrop-blur-md items-center justify-center p-3 overflow-y-auto no-print" onclick="if(event.target===this) closeIntroVideo()">
@@ -3353,6 +3479,9 @@ body.mm-open { overflow: hidden; }
             setDisplay('menuTripDeleteBtn', dir, 'flex');
             setDisplay('menuTrashBtn', dir, 'flex');
             setDisplay('menuEscLogBtn', escLogAllowed(), 'flex');
+            setDisplay('menuAttBtn', hrStaffOk(), 'flex');
+            setDisplay('menuFilesBtn', hrStaffOk(), 'flex');
+            if (hrReviewer() && attPendingSeen < 0) { attPendingSeen = 0; pollAttPending().then(() => { attPendingSeen = attPendingN; }); } if (!isAuthenticated) { attPendingSeen = -1; attPendingN = 0; kahMyProf = {}; hrBadges(); }
             updateMenuSections();
             setDisplay('schedAdminBtn', dir, 'inline-flex');
             setDisplay('menuGuestbookBtn', isAuthenticated, 'flex');
@@ -3962,6 +4091,7 @@ body.mm-open { overflow: hidden; }
                 }
                 const resolvedRoleKey = prof.roleKey;
                 const dirProfile = staffAccountsDirectory[chosenAccId] || {};
+                kahMyProf = prof || {}; window.__kahLoginAt = Date.now();
                 activeStaffMember = {
                     id: chosenAccId,
                     arName: dirProfile.arName || (prof.name ? prof.name + (prof.jobTitle ? ' (' + prof.jobTitle + ')' : '') : perm.arName),
@@ -4774,7 +4904,7 @@ body.mm-open { overflow: hidden; }
             }
             const offlineP = markPresenceOfflineAndGetPromise();
             stopCloudListeners();
-            const doSignOut = () => { try { if (firebaseAuth) firebaseAuth.signOut().catch(() => {}); } catch (e) {} };
+            const outAt = Date.now(); const doSignOut = () => { if ((window.__kahLoginAt || 0) > outAt || authInFlight) return; /* لا تُخرج جلسة دخول جديدة تمت خلال الثواني التالية */ try { if (firebaseAuth) firebaseAuth.signOut().catch(() => {}); } catch (e) {} };
             if (offlineP && offlineP.then) { offlineP.then(doSignOut, doSignOut); setTimeout(doSignOut, 3000); } else { doSignOut(); }
             presenceDocs = {}; feedbackDocs = []; fleetHealth = {}; vehicleRequests = []; window.__vreqLoaded = false;
             ['presenceModal', 'guestbookModal', 'guideModal', 'usersModal', 'scheduleAdminModal', 'vehicleInfoModal', 'policyModal', 'archiveModal'].forEach(id => setDisplay(id, false));
@@ -5226,6 +5356,361 @@ body.mm-open { overflow: hidden; }
                     showToast(currentLang === 'ar' ? '❌ رفض طلب #' + r.id : '❌ Order #' + r.id + ' declined', (d.by || '') + ': ' + (d.reason || ''), 'fa-ban', 'amber');
                 }
             });
+        }
+
+
+        // =================================================================
+        // شؤون الموظفين: (1) إفادات الدوام — غياب/تأخير/انسحاب/عدم إثبات البصمة
+        //                 (2) ملفات الموظفين — شهادات/دورات/سيرة ذاتية
+        // =================================================================
+        let kahMyProf = {};
+        const HR_REVIEW_ROLES = ['1020', '2030', '5060'];
+        const ATT_TYPES = {
+            absence: { ar: 'غياب', en: 'Absence', ic: 'fa-user-xmark', tag: 'bg-rose-100 text-rose-800' },
+            late: { ar: 'تأخير', en: 'Lateness', ic: 'fa-clock', tag: 'bg-amber-100 text-amber-900' },
+            early: { ar: 'انسحاب', en: 'Early leave', ic: 'fa-person-walking-arrow-right', tag: 'bg-violet-100 text-violet-800' },
+            nofp: { ar: 'عدم إثبات البصمة', en: 'Missed fingerprint', ic: 'fa-fingerprint', tag: 'bg-sky-100 text-sky-800' }
+        };
+        const ATT_STATUS = {
+            submitted: { ar: 'بانتظار رأي الرئيس المباشر', en: 'Awaiting supervisor', tag: 'bg-amber-100 text-amber-900', ic: 'fa-hourglass-half' },
+            reviewed: { ar: 'تمت المراجعة — جاهزة للطباعة', en: 'Reviewed — ready to print', tag: 'bg-sky-100 text-sky-800', ic: 'fa-file-signature' },
+            sent: { ar: 'رُفعت لإدارة مراقبة الدوام', en: 'Sent to attendance office', tag: 'bg-emerald-100 text-emerald-800', ic: 'fa-paper-plane' }
+        };
+        let attRows = [], attTab = 'new', attKind = 'absence', attOpen = '', attBusy = false, attPendingN = 0, attPendingSeen = -1;
+        function hrUid() { try { return (firebaseAuth && firebaseAuth.currentUser && firebaseAuth.currentUser.uid) || ''; } catch (e) { return ''; } }
+        function hrStaffOk() { return isAuthenticated && !isVisitorReadOnly() && String(activePermissionKey) !== '8090'; }
+        function hrReviewer() { return isAuthenticated && !isVisitorReadOnly() && HR_REVIEW_ROLES.includes(String(activePermissionKey)); }
+        function hrPlainName(s) { return String(s || '').replace(/\s*\(.*\)\s*$/, '').replace(/^(أ\.|د\.|م\.)\s*/, '').trim(); }
+        function hrJobOf(s) { const m = String(s || '').match(/\(([^)]+)\)\s*$/); return m ? m[1].trim() : ''; }
+        function hrMyName() { return (kahMyProf && kahMyProf.name) || hrPlainName(activeStaffMember && activeStaffMember.arName); }
+        function hrMyJob() { return (kahMyProf && kahMyProf.jobTitle) || hrJobOf(activeStaffMember && activeStaffMember.arName) || ''; }
+        function hrDate(v) { if (!v) return '—'; const p = String(v).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : v; }
+        function hrNum(v, max) { const n = parseInt(v, 10); return isNaN(n) || n < 0 ? 0 : Math.min(n, max || 99999); }
+        function hrClean(v, n) { return sanitizeHtmlInput(String(v || '').trim()).slice(0, n || 120); }
+        function hrNoDb() { showToast(currentLang === 'ar' ? 'تعذّر الاتصال بقاعدة البيانات' : 'Database unavailable', currentLang === 'ar' ? 'تأكد من الاتصال بالإنترنت ونشر القواعد الجديدة.' : '', 'fa-triangle-exclamation', 'amber'); }
+
+        // ---------- (1) إفادات الدوام ----------
+        function openAttModal(tab) {
+            if (!hrStaffOk()) { if (isVisitorReadOnly()) showVisitorReadOnlyAlert(); return; }
+            attTab = tab || (hrReviewer() && attPendingN ? 'review' : 'new'); attOpen = '';
+            setDisplay('attModal', true, 'flex'); renderAtt(); loadAtt();
+        }
+        async function loadAtt() {
+            if (!firestoreDb || !hrUid()) { attRows = []; renderAtt(); return; }
+            try {
+                const rows = [];
+                if (hrReviewer()) { const s = await firestoreDb.collection('kah_att_reports').orderBy('createdAtMs', 'desc').limit(300).get(); s.forEach(d => rows.push(Object.assign({ id: d.id }, d.data()))); }
+                else { const s = await firestoreDb.collection('kah_att_reports').where('uid', '==', hrUid()).get(); s.forEach(d => rows.push(Object.assign({ id: d.id }, d.data()))); }
+                rows.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)); attRows = rows;
+                attPendingN = hrReviewer() ? rows.filter(r => r.status === 'submitted').length : 0; hrBadges();
+            } catch (e) { attRows = null; }
+            renderAtt();
+        }
+        function attTabsHtml() {
+            const ar = currentLang === 'ar'; const mine = attRows ? attRows.filter(r => r.uid === hrUid()).length : 0;
+            const t = (k, ic, lab, n, red) => `<button type="button" class="hr-tab ${attTab === k ? 'on' : ''}" onclick="attTab='${k}';attOpen='';renderAtt()"><i class="fa-solid ${ic}"></i>${lab}${n ? `<span class="hr-cnt" style="${red ? '' : 'background:#64748b'}">${n}</span>` : ''}</button>`;
+            return `<div class="hr-tabs">${t('new', 'fa-pen-to-square', ar ? 'إفادة جديدة' : 'New', 0)}${t('mine', 'fa-folder', ar ? 'إفاداتي' : 'Mine', mine)}${hrReviewer() ? t('review', 'fa-inbox', ar ? 'الواردة' : 'Inbox', attPendingN, true) : ''}</div>`;
+        }
+        function renderAtt() {
+            const box = document.getElementById('attBody'); if (!box) return;
+            if (attTab === 'new') { box.innerHTML = attTabsHtml() + attFormHtml(); attSyncKind(); return; }
+            const ar = currentLang === 'ar';
+            if (attRows === null) { box.innerHTML = attTabsHtml() + `<div class="hr-empty"><i class="fa-solid fa-plug-circle-xmark"></i>${ar ? 'تعذّر تحميل الإفادات — تأكد من الاتصال ونشر القواعد الجديدة.' : 'Could not load statements.'}</div>`; return; }
+            let list = attTab === 'mine' ? attRows.filter(r => r.uid === hrUid()) : attRows;
+            const filt = attTab === 'review' ? `<div class="flex flex-wrap gap-1.5 mb-3">${['all', 'submitted', 'reviewed', 'sent'].map(k => `<button type="button" onclick="attFilter='${k}';renderAtt()" class="hr-tag ${(window.attFilter || 'all') === k ? 'bg-slate-900 text-white' : 'bg-white border border-slate-300 text-slate-700'}" style="padding:6px 12px">${k === 'all' ? (ar ? 'الكل' : 'All') : (ar ? ATT_STATUS[k].ar : ATT_STATUS[k].en)}</button>`).join('')}</div>` : '';
+            if (attTab === 'review' && window.attFilter && window.attFilter !== 'all') list = list.filter(r => r.status === window.attFilter);
+            box.innerHTML = attTabsHtml() + filt + (list.length ? `<div class="grid gap-2.5">${list.map(attCardHtml).join('')}</div>` : `<div class="hr-empty"><i class="fa-regular fa-folder-open"></i>${ar ? 'لا توجد إفادات.' : 'No statements.'}</div>`);
+        }
+        function attSummary(r) {
+            const ar = currentLang === 'ar';
+            if (r.kind === 'absence') return ar ? `${r.absDays || '—'} ${hrNum(r.absDays) === 1 ? 'يوم' : 'أيام'} — من ${hrDate(r.absFrom)} إلى ${hrDate(r.absTo)}` : `${r.absDays} day(s) ${hrDate(r.absFrom)} → ${hrDate(r.absTo)}`;
+            if (r.kind === 'late') return ar ? `${r.lateMin || '—'} دقيقة — بتاريخ ${hrDate(r.lateDate)}` : `${r.lateMin} min on ${hrDate(r.lateDate)}`;
+            if (r.kind === 'early') return ar ? `من الساعة ${r.earlyFrom || '—'} إلى ${r.earlyTo || '—'} — بتاريخ ${hrDate(r.earlyDate)}` : `${r.earlyFrom}–${r.earlyTo} on ${hrDate(r.earlyDate)}`;
+            return ar ? `${r.fpKind === 'out' ? 'الانصراف' : 'الحضور'} — بتاريخ ${hrDate(r.fpDate)}` : `${r.fpKind === 'out' ? 'Departure' : 'Arrival'} on ${hrDate(r.fpDate)}`;
+        }
+        function attCardHtml(r) {
+            const ar = currentLang === 'ar'; const ty = ATT_TYPES[r.kind] || ATT_TYPES.absence; const st = ATT_STATUS[r.status] || ATT_STATUS.submitted;
+            const mine = r.uid === hrUid(); const rev = hrReviewer(); const open = attOpen === r.id; const id = escHtml(r.id);
+            return `<div class="hr-card">
+                <div class="flex flex-wrap items-center gap-1.5"><span class="hr-tag ${ty.tag}"><i class="fa-solid ${ty.ic}"></i>${ar ? ty.ar : ty.en}</span><span class="hr-tag ${st.tag}"><i class="fa-solid ${st.ic}"></i>${ar ? st.ar : st.en}</span><span class="text-[10.5px] font-bold text-slate-400 mr-auto" dir="ltr">${escHtml(r.at24 || '')}</span></div>
+                <div class="font-black text-slate-900 text-[13px]">${escHtml(r.empName || '')} <span class="text-slate-500 font-bold text-[11.5px]">${r.jobTitle ? '— ' + escHtml(r.jobTitle) : ''}</span></div>
+                <div class="font-bold text-slate-600">${escHtml(attSummary(r))}</div>
+                <div class="font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 leading-7">${escHtml(r.statement || '')}</div>
+                ${r.supOpinion ? `<div class="rounded-xl border border-sky-200 bg-sky-50 px-2.5 py-1.5"><div class="text-[10.5px] font-black text-sky-800"><i class="fa-solid fa-user-tie ml-1"></i>${ar ? 'رأي الرئيس المباشر' : 'Supervisor opinion'} — ${escHtml(hrPlainName(r.supName))}</div><div class="font-bold text-slate-800 leading-7">${escHtml(r.supOpinion)}</div></div>` : ''}
+                ${open ? `<div class="hr-box"><label class="hr-lbl"><i class="fa-solid fa-user-tie"></i>${ar ? 'رأي الرئيس المباشر وتأثير المخالفة على سير العمل' : 'Supervisor opinion & impact on work'}</label><textarea id="attOp-${id}" maxlength="800" class="hr-in" placeholder="${ar ? 'اكتب رأيك هنا…' : 'Write your opinion…'}">${escHtml(r.supOpinion || '')}</textarea><div class="flex gap-2"><button type="button" class="hr-btn ok sm" ${attBusy ? 'disabled' : ''} onclick="saveAttOpinion('${id}')"><i class="fa-solid fa-check"></i>${ar ? 'حفظ الرأي' : 'Save'}</button><button type="button" class="hr-btn sec sm" onclick="attOpen='';renderAtt()">${ar ? 'إلغاء' : 'Cancel'}</button></div></div>` : ''}
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" class="hr-btn pri sm" onclick="openAttPrint('${id}')"><i class="fa-solid fa-print"></i>${ar ? 'عرض النموذج وطباعته' : 'View & print'}</button>
+                    ${rev && !open && r.status !== 'sent' ? `<button type="button" class="hr-btn sec sm" onclick="attOpen='${id}';renderAtt()"><i class="fa-solid fa-user-tie"></i>${r.supOpinion ? (ar ? 'تعديل الرأي' : 'Edit opinion') : (ar ? 'إضافة رأي الرئيس المباشر' : 'Add opinion')}</button>` : ''}
+                    ${rev && r.status === 'reviewed' ? `<button type="button" class="hr-btn ok sm" ${attBusy ? 'disabled' : ''} onclick="markAttSent('${id}')"><i class="fa-solid fa-paper-plane"></i>${ar ? 'تم الرفع لإدارة الدوام' : 'Mark as sent'}</button>` : ''}
+                    ${(isDirectorSession() || (mine && r.status === 'submitted')) ? `<button type="button" class="hr-btn del sm" ${attBusy ? 'disabled' : ''} onclick="deleteAtt('${id}')"><i class="fa-solid fa-trash-can"></i>${ar ? 'حذف' : 'Delete'}</button>` : ''}
+                </div></div>`;
+        }
+        function attFormHtml() {
+            const ar = currentLang === 'ar'; const today = dayKeyOf(new Date());
+            const opt = (n, v, lab, ic, chk) => `<label class="hr-opt"><input type="radio" name="${n}" value="${v}" ${chk ? 'checked' : ''} ${n === 'attKind' ? 'onchange="setAttKind(this.value)"' : ''}><span>${ic ? `<i class="fa-solid ${ic}"></i>` : ''}${lab}</span></label>`;
+            const L = (ic, t, req) => `<div class="hr-lbl"><i class="fa-solid ${ic}"></i>${t}${req ? ' <span class="req">*</span>' : ''}</div>`;
+            return `<form id="attForm" class="hr-f" onsubmit="event.preventDefault();submitAtt()">
+              <div class="hr-box">
+                <div class="hr-row2"><div>${L('fa-user', ar ? 'اسم الموظف الثلاثي' : 'Full name', 1)}<input id="atName" class="hr-in" maxlength="60" value="${escHtml(hrMyName())}"></div>
+                <div>${L('fa-briefcase', ar ? 'المسمى الوظيفي' : 'Job title', 1)}<input id="atJob" class="hr-in" maxlength="60" value="${escHtml(hrMyJob())}"></div></div>
+                <div class="hr-row2"><div>${L('fa-hashtag', ar ? 'الرقم الوظيفي' : 'Employee no.', 1)}<input id="atNo" class="hr-in" maxlength="20" inputmode="numeric" dir="ltr" style="text-align:right"></div>
+                <div>${L('fa-building', ar ? 'الإدارة / القسم' : 'Department', 1)}<input id="atDept" class="hr-in" maxlength="60" value="${ar ? 'إدارة الحركة والمواصلات' : 'Transportation & Mobility'}"></div></div>
+                <div>${L('fa-file-contract', ar ? 'نوع العقد' : 'Contract type', 1)}<div class="hr-seg grid-cols-2">${opt('atContract', 'MOH', ar ? 'خدمة مدنية (MOH)' : 'Civil service (MOH)', '', 1)}${opt('atContract', 'HOP', ar ? 'تشغيل ذاتي (HOP)' : 'Self-operation (HOP)', '', 0)}</div></div>
+              </div>
+              <div class="hr-box">
+                <div>${L('fa-triangle-exclamation', ar ? 'نوع المخالفة' : 'Violation type', 1)}<div class="hr-seg grid-cols-2 sm:grid-cols-4">${Object.keys(ATT_TYPES).map(k => opt('attKind', k, ar ? ATT_TYPES[k].ar : ATT_TYPES[k].en, ATT_TYPES[k].ic, attKind === k)).join('')}</div></div>
+                <div data-k="absence" class="hr-row2"><div>${L('fa-calendar-day', ar ? 'من تاريخ' : 'From', 1)}<input id="atAbsFrom" type="date" class="hr-in" value="${today}" onchange="attCalcDays()"></div><div>${L('fa-calendar-check', ar ? 'إلى تاريخ' : 'To', 1)}<input id="atAbsTo" type="date" class="hr-in" value="${today}" onchange="attCalcDays()"></div><div>${L('fa-list-ol', ar ? 'عدد أيام الغياب' : 'Days', 1)}<input id="atAbsDays" type="number" min="1" max="365" class="hr-in" value="1"></div></div>
+                <div data-k="late" class="hr-row2"><div>${L('fa-hourglass-half', ar ? 'مدة التأخير (بالدقائق)' : 'Minutes late', 1)}<input id="atLateMin" type="number" min="1" max="600" class="hr-in" placeholder="${ar ? 'مثال: 25' : 'e.g. 25'}"></div><div>${L('fa-calendar-day', ar ? 'تاريخ التأخير' : 'Date', 1)}<input id="atLateDate" type="date" class="hr-in" value="${today}"></div></div>
+                <div data-k="early" class="hr-row2"><div>${L('fa-clock', ar ? 'من الساعة' : 'From', 1)}<input id="atEarlyFrom" type="time" class="hr-in"></div><div>${L('fa-clock', ar ? 'إلى الساعة' : 'To', 1)}<input id="atEarlyTo" type="time" class="hr-in"></div><div>${L('fa-calendar-day', ar ? 'تاريخ الانسحاب' : 'Date', 1)}<input id="atEarlyDate" type="date" class="hr-in" value="${today}"></div></div>
+                <div data-k="nofp" class="hr-row2"><div>${L('fa-fingerprint', ar ? 'البصمة غير المثبتة' : 'Missed', 1)}<div class="hr-seg grid-cols-2">${opt('atFp', 'in', ar ? 'حضور' : 'Arrival', 'fa-right-to-bracket', 1)}${opt('atFp', 'out', ar ? 'انصراف' : 'Departure', 'fa-right-from-bracket', 0)}</div></div><div>${L('fa-calendar-day', ar ? 'بتاريخ' : 'Date', 1)}<input id="atFpDate" type="date" class="hr-in" value="${today}"></div></div>
+              </div>
+              <div class="hr-box">
+                <div>${L('fa-comment-dots', ar ? 'إفادة الموظف (السبب)' : 'Employee statement', 1)}<textarea id="atStmt" class="hr-in" maxlength="1200" placeholder="${ar ? 'اكتب سبب الغياب أو التأخير أو الانسحاب بوضوح…' : 'State the reason clearly…'}"></textarea></div>
+                <div>${L('fa-paperclip', ar ? 'المرفقات (اختياري)' : 'Attachments (optional)', 0)}<input id="atAttach" class="hr-in" maxlength="120" placeholder="${ar ? 'مثال: تقرير طبي، إجازة اضطرارية…' : 'e.g. medical report'}"></div>
+              </div>
+              <div class="hr-note"><i class="fa-solid fa-circle-info"></i><span>${ar ? 'بعد الإرسال تصل الإفادة إلى الرئيس المباشر لإضافة رأيه، ثم تُطبع بنموذج «إفادة موظف» وتُرفع لإدارة مراقبة انتظام الموارد البشرية. رقم الهوية يُكتب عند الطباعة فقط ولا يُحفظ في المنصة.' : 'Your supervisor adds an opinion, then the form is printed and sent to the attendance office. National ID is entered at print time only and never stored.'}</span></div>
+              <button type="submit" class="hr-btn pri w-full" ${attBusy ? 'disabled' : ''}><i class="fa-solid fa-paper-plane"></i>${ar ? 'إرسال الإفادة' : 'Submit statement'}</button>
+            </form>`;
+        }
+        function setAttKind(v) { if (ATT_TYPES[v]) attKind = v; attSyncKind(); }
+        function attSyncKind() { document.querySelectorAll('#attForm [data-k]').forEach(el => { el.style.display = el.getAttribute('data-k') === attKind ? '' : 'none'; }); }
+        function attCalcDays() { const a = document.getElementById('atAbsFrom'), b = document.getElementById('atAbsTo'), d = document.getElementById('atAbsDays'); if (!a || !b || !d || !a.value || !b.value) return; const n = Math.round((new Date(b.value) - new Date(a.value)) / 864e5) + 1; if (n >= 1) d.value = n; }
+        async function submitAtt() {
+            const ar = currentLang === 'ar'; if (attBusy || !hrStaffOk()) return;
+            if (!firestoreDb || !hrUid()) { hrNoDb(); return; }
+            const v = id => ((document.getElementById(id) || {}).value || '').trim();
+            const radio = n => ((document.querySelector(`input[name="${n}"]:checked`) || {}).value || '');
+            const r = { kind: attKind, empName: hrClean(v('atName'), 60), jobTitle: hrClean(v('atJob'), 60), empNo: hrClean(v('atNo'), 20), dept: hrClean(v('atDept'), 60), contract: radio('atContract') === 'HOP' ? 'HOP' : 'MOH', statement: hrClean(v('atStmt'), 1200), attach: hrClean(v('atAttach'), 120) };
+            const need = [];
+            if (!r.empName) need.push(ar ? 'الاسم' : 'name'); if (!r.jobTitle) need.push(ar ? 'المسمى الوظيفي' : 'job title'); if (!r.empNo) need.push(ar ? 'الرقم الوظيفي' : 'employee no.'); if (!r.dept) need.push(ar ? 'الإدارة' : 'department');
+            if (attKind === 'absence') { r.absFrom = v('atAbsFrom'); r.absTo = v('atAbsTo'); r.absDays = hrNum(v('atAbsDays'), 365); if (!r.absFrom || !r.absTo || !r.absDays) need.push(ar ? 'تواريخ الغياب' : 'absence dates'); else if (r.absTo < r.absFrom) need.push(ar ? '«إلى تاريخ» قبل «من تاريخ»' : 'date order'); }
+            if (attKind === 'late') { r.lateMin = hrNum(v('atLateMin'), 600); r.lateDate = v('atLateDate'); if (!r.lateMin || !r.lateDate) need.push(ar ? 'مدة التأخير وتاريخه' : 'minutes & date'); }
+            if (attKind === 'early') { r.earlyFrom = v('atEarlyFrom'); r.earlyTo = v('atEarlyTo'); r.earlyDate = v('atEarlyDate'); if (!r.earlyFrom || !r.earlyDate) need.push(ar ? 'وقت الانسحاب وتاريخه' : 'time & date'); }
+            if (attKind === 'nofp') { r.fpKind = radio('atFp') === 'out' ? 'out' : 'in'; r.fpDate = v('atFpDate'); if (!r.fpDate) need.push(ar ? 'التاريخ' : 'date'); }
+            if (r.statement.length < 5) need.push(ar ? 'إفادة الموظف' : 'statement');
+            if (need.length) { showToast(ar ? 'أكمل الحقول المطلوبة' : 'Complete required fields', need.join('، '), 'fa-pen', 'amber'); return; }
+            const id = generateCollisionFreeId('AT');
+            const doc = Object.assign(r, { id, uid: hrUid(), accId: (activeStaffMember && activeStaffMember.id) || '', createdAtMs: Date.now(), at24: getFormatted24hTimestamp(), status: 'submitted', supOpinion: '', supName: '', supAtMs: 0, sentAtMs: 0 });
+            attBusy = true; renderAtt();
+            try {
+                await firestoreDb.collection('kah_att_reports').doc(id).set(doc);
+                logCyberEvent(`إفادة دوام (${ATT_TYPES[attKind].ar}) من ${r.empName}.`);
+                try { playQuickSendConfirmationBeep(); } catch (e) {}
+                showToast(ar ? 'تم إرسال الإفادة ✓' : 'Statement submitted ✓', ar ? 'وصلت للرئيس المباشر لإضافة رأيه.' : 'Sent to your supervisor.', 'fa-paper-plane', 'teal');
+                attBusy = false; attTab = 'mine'; await loadAtt();
+            } catch (e) { attBusy = false; renderAtt(); hrNoDb(); }
+        }
+        async function saveAttOpinion(id) {
+            const ar = currentLang === 'ar'; if (attBusy || !hrReviewer()) return;
+            const r = (attRows || []).find(x => x.id === id); if (!r) return;
+            const op = hrClean((document.getElementById('attOp-' + id) || {}).value, 800);
+            if (op.length < 3) { showToast(ar ? 'اكتب رأيك أولاً' : 'Write your opinion first', '', 'fa-pen', 'amber'); return; }
+            attBusy = true;
+            try {
+                const upd = { supOpinion: op, supName: activeStaffMember ? activeStaffMember.arName : '', supAtMs: Date.now(), status: r.status === 'sent' ? 'sent' : 'reviewed' };
+                await firestoreDb.collection('kah_att_reports').doc(id).update(upd); Object.assign(r, upd);
+                logCyberEvent(`رأي الرئيس المباشر على إفادة دوام (${r.empName}).`);
+                showToast(ar ? 'تم حفظ الرأي ✓' : 'Opinion saved ✓', ar ? 'الإفادة جاهزة للطباعة والرفع.' : '', 'fa-check', 'teal');
+            } catch (e) { hrNoDb(); }
+            attBusy = false; attOpen = ''; attPendingN = (attRows || []).filter(x => x.status === 'submitted').length; hrBadges(); renderAtt();
+        }
+        async function markAttSent(id) {
+            if (attBusy || !hrReviewer()) return; const r = (attRows || []).find(x => x.id === id); if (!r) return; attBusy = true;
+            try { const upd = { status: 'sent', sentAtMs: Date.now() }; await firestoreDb.collection('kah_att_reports').doc(id).update(upd); Object.assign(r, upd); logCyberEvent(`رفع إفادة دوام (${r.empName}) لإدارة مراقبة الدوام.`); } catch (e) { hrNoDb(); }
+            attBusy = false; renderAtt();
+        }
+        async function deleteAtt(id) {
+            const ar = currentLang === 'ar'; const r = (attRows || []).find(x => x.id === id); if (!r || attBusy) return;
+            if (!(isDirectorSession() || (r.uid === hrUid() && r.status === 'submitted'))) return;
+            if (!confirm(ar ? 'حذف هذه الإفادة نهائياً؟' : 'Delete this statement?')) return; attBusy = true;
+            try { await firestoreDb.collection('kah_att_reports').doc(id).delete(); attRows = attRows.filter(x => x.id !== id); logCyberEvent(`حذف إفادة دوام (${r.empName}).`); } catch (e) { hrNoDb(); }
+            attBusy = false; attPendingN = hrReviewer() ? (attRows || []).filter(x => x.status === 'submitted').length : 0; hrBadges(); renderAtt();
+        }
+        // ---------- نموذج «إفادة موظف» للطباعة ----------
+        let attPrintRow = null;
+        function openAttPrint(id) {
+            const r = (attRows || []).find(x => x.id === id); if (!r) return; attPrintRow = r;
+            const ck = b => `<span class="ck">${b ? '✓' : ''}</span>`; const k = r.kind; const e = escHtml;
+            const supNm = hrPlainName(r.supName);
+            document.getElementById('attSheet').innerHTML = `
+              <div class="ah"><div class="org">إدارة الحركة والمواصلات<br><span style="font-weight:700;font-size:10.5px">منصة ودّيها — نموذج إلكتروني</span></div>
+                <table><tr><td>رقم المعاملة:</td></tr><tr><td>تاريخ المعاملة:</td></tr></table></div>
+              <div class="ttl">إفـــادة موظـــف</div>
+              <table class="at">
+                <tr><th>اسم الموظف الثلاثي</th><td>${e(r.empName)}</td><th>المسمى الوظيفي</th><td>${e(r.jobTitle)}</td></tr>
+                <tr><th>الرقم الوظيفي</th><td dir="ltr" style="text-align:right">${e(r.empNo)}</td><th>نوع العقد</th><td>${ck(r.contract !== 'HOP')} خدمة مدنية (MOH) &nbsp; ${ck(r.contract === 'HOP')} تشغيل ذاتي (HOP)</td></tr>
+                <tr><th>رقم الهوية</th><td><span class="idb" id="attIdBoxes">${'<b></b>'.repeat(10)}</span></td><th>الإدارة / القسم</th><td>${e(r.dept)}</td></tr>
+                <tr><th colspan="4" style="text-align:center">نوع المخالفة</th></tr>
+                <tr><td colspan="4">${ck(k === 'absence')} <b>الغياب</b> — عدد أيام الغياب: <b>${k === 'absence' ? e(r.absDays) : '……'}</b> &nbsp; من تاريخ: <b>${k === 'absence' ? hrDate(r.absFrom) : '…/…/……'}</b> &nbsp; إلى تاريخ: <b>${k === 'absence' ? hrDate(r.absTo) : '…/…/……'}</b></td></tr>
+                <tr><td colspan="4">${ck(k === 'late')} <b>تأخير</b> — المدة بالدقائق: <b>${k === 'late' ? e(r.lateMin) : '……'}</b> &nbsp; تاريخ التأخير: <b>${k === 'late' ? hrDate(r.lateDate) : '…/…/……'}</b></td></tr>
+                <tr><td colspan="4">${ck(k === 'early')} <b>انسحاب</b> — من الساعة: <b dir="ltr">${k === 'early' ? e(r.earlyFrom) : '…:…'}</b> &nbsp; إلى الساعة: <b dir="ltr">${k === 'early' ? e(r.earlyTo || '—') : '…:…'}</b> &nbsp; تاريخ الانسحاب: <b>${k === 'early' ? hrDate(r.earlyDate) : '…/…/……'}</b></td></tr>
+                <tr><td colspan="4">${ck(k === 'nofp')} <b>عدم إثبات البصمة</b> — ${ck(k === 'nofp' && r.fpKind !== 'out')} حضور &nbsp; ${ck(k === 'nofp' && r.fpKind === 'out')} انصراف &nbsp; في يوم بتاريخ: <b>${k === 'nofp' ? hrDate(r.fpDate) : '…/…/……'}</b></td></tr>
+              </table>
+              <div class="sec"><h5>إفادة الموظف:</h5><div class="txt">${e(r.statement)}</div>
+                <div class="sig"><span>اسم الموظف: ${e(r.empName)}</span><span>التوقيع:</span><span>التاريخ: ${hrDate(dayKeyOf(new Date(r.createdAtMs || Date.now())))}</span></div>
+                <div style="font-size:10.5px;margin-top:5px">• إرفاق الإجازات والمستندات المتعلقة بالمخالفة: ${e(r.attach || '—')} &nbsp; — الملف الوظيفي: (&nbsp;&nbsp;&nbsp;&nbsp;)</div></div>
+              <div class="sec"><h5>رأي الرئيس المباشر وتأثير المخالفة على سير العمل:</h5><div class="txt">${e(r.supOpinion || '')}</div>
+                <div class="sig"><span>الاسم: ${e(supNm)}</span><span>التوقيع:</span><span>التاريخ: ${r.supAtMs ? hrDate(dayKeyOf(new Date(r.supAtMs))) : ''}</span></div></div>
+              <div class="sec"><h5>توصيات إدارة مراقبة الدوام:</h5><div class="lines"><div></div><div></div><div></div></div>
+                <div style="margin-top:8px;font-weight:900;font-size:11px">مدير إدارة مراقبة انتظام الموارد البشرية</div><div style="height:26px"></div></div>
+              <div class="foot"><span>تُرفع إلى: إدارة مراقبة انتظام الموارد البشرية — JED-KAH-Attendance@moh.gov.sa</span><span>رقم الإفادة في المنصة: ${e(r.id)}</span></div>`;
+            const inp = document.getElementById('apvId'); if (inp) inp.value = '';
+            document.getElementById('attPrintView').style.display = 'block';
+        }
+        function fillAttId(v) { const bs = document.querySelectorAll('#attIdBoxes b'); bs.forEach((b, i) => { b.textContent = v[i] || ''; }); }
+        function closeAttPrint() { document.getElementById('attPrintView').style.display = 'none'; const inp = document.getElementById('apvId'); if (inp) inp.value = ''; fillAttId(''); document.body.classList.remove('att-printing'); }
+        function printAttSheet() {
+            document.body.classList.add('att-printing');
+            const done = () => { document.body.classList.remove('att-printing'); window.removeEventListener('afterprint', done); };
+            window.addEventListener('afterprint', done);
+            try { logCyberEvent(`طباعة نموذج إفادة موظف (${attPrintRow ? attPrintRow.empName : ''}).`); } catch (e) {}
+            setTimeout(() => { window.print(); setTimeout(done, 1500); }, 60);
+        }
+        // تنبيه الرئيس المباشر بالإفادات الجديدة (كل دقيقة)
+        async function pollAttPending() {
+            if (!hrReviewer() || !firestoreDb || !hrUid()) { attPendingN = 0; hrBadges(); return; }
+            try {
+                const s = await firestoreDb.collection('kah_att_reports').where('status', '==', 'submitted').get(); let n = 0; s.forEach(() => n++);
+                const ar = currentLang === 'ar';
+                if (attPendingSeen >= 0 && n > attPendingSeen) {
+                    const t = ar ? '📝 إفادة دوام جديدة' : '📝 New attendance statement', b = ar ? 'بانتظار رأيك كرئيس مباشر — شؤون الموظفين' : 'Awaiting your opinion';
+                    try { playQuickSendConfirmationBeep(); } catch (e) {} showToast(t, b, 'fa-user-clock', 'amber'); try { sysNotify(t, b, 'waddiha-att'); } catch (e) {}
+                }
+                attPendingSeen = n; attPendingN = n; hrBadges();
+            } catch (e) {}
+        }
+        setInterval(() => { if (isAuthenticated) pollAttPending(); }, 60000);
+        function hrBadges() {
+            const n = attPendingN || 0;
+            ['menuAttCount', 'mmStaffCount'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = n; el.style.display = n ? '' : 'none'; } });
+        }
+
+        // ---------- (2) ملفات الموظفين ----------
+        const FILE_CATS = {
+            cv: { ar: 'السيرة الذاتية', en: 'CV', ic: 'fa-id-card', c: '#0e7490' },
+            cert: { ar: 'شهادة', en: 'Certificate', ic: 'fa-graduation-cap', c: '#7c3aed' },
+            course: { ar: 'دورة تدريبية', en: 'Course', ic: 'fa-chalkboard-user', c: '#b45309' },
+            other: { ar: 'مستند آخر', en: 'Other', ic: 'fa-file-lines', c: '#475569' }
+        };
+        const FILE_MAX = 4 * 1024 * 1024, FILE_CHUNK = 900000;
+        let fileStaff = [], fileRows = [], fileOpen = '', fileBusy = false, fileQ = '', filePick = {};
+        function filesAdmin() { return isDirectorSession(); }
+        async function openFilesModal() {
+            if (!hrStaffOk()) { if (isVisitorReadOnly()) showVisitorReadOnlyAlert(); return; }
+            fileOpen = filesAdmin() ? '' : hrUid(); fileQ = '';
+            setDisplay('filesModal', true, 'flex');
+            document.getElementById('filesBody').innerHTML = `<div class="hr-empty"><i class="fa-solid fa-spinner fa-spin"></i>${currentLang === 'ar' ? 'جارٍ التحميل…' : 'Loading…'}</div>`;
+            await loadFiles(); renderFiles();
+        }
+        async function loadFiles() {
+            const me = { uid: hrUid(), name: hrMyName(), job: hrMyJob(), roleKey: String(activePermissionKey) };
+            if (!firestoreDb || !me.uid) { fileStaff = null; return; }
+            try {
+                fileRows = [];
+                if (filesAdmin()) {
+                    const us = await firestoreDb.collection('users').get(); const list = [];
+                    (us.docs || []).forEach(d => { const u = d.data() || {}; const rk = String(u.roleKey || ''); if (['3040', '8090'].includes(rk) || u.status === 'blocked') return; const dir = staffAccountsDirectory[u.accId] || {}; list.push({ uid: d.id, name: u.name || hrPlainName(dir.arName) || u.accId, job: u.jobTitle || hrJobOf(dir.arName) || '', roleKey: rk }); });
+                    if (!list.find(x => x.uid === me.uid)) list.push(me);
+                    list.sort((a, b) => String(a.roleKey).localeCompare(String(b.roleKey)) || a.name.localeCompare(b.name, 'ar'));
+                    fileStaff = list;
+                    const fs = await firestoreDb.collection('kah_staff_files').get(); fs.forEach(d => fileRows.push(Object.assign({ id: d.id }, d.data())));
+                } else {
+                    fileStaff = [me];
+                    const fs = await firestoreDb.collection('kah_staff_files').where('ownerUid', '==', me.uid).get(); fs.forEach(d => fileRows.push(Object.assign({ id: d.id }, d.data())));
+                }
+                fileRows.sort((a, b) => (b.atMs || 0) - (a.atMs || 0));
+            } catch (e) { console.warn('loadFiles', e); window.__lfErr = String(e && (e.stack || e.message || e)); fileStaff = null; }
+        }
+        function fmtSize(n) { n = Number(n) || 0; return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+        function hrInitials(n) { const p = String(n || '').split(/\s+/).filter(Boolean); return (p[0] || '؟').charAt(0) + (p[1] ? ' ' + p[1].charAt(0) : ''); }
+        function renderFiles() {
+            const box = document.getElementById('filesBody'); if (!box) return; const ar = currentLang === 'ar';
+            if (fileStaff === null) { box.innerHTML = `<div class="hr-empty"><i class="fa-solid fa-plug-circle-xmark"></i>${ar ? 'تعذّر تحميل الملفات — تأكد من الاتصال ونشر القواعد الجديدة.' : 'Could not load files.'}</div>`; return; }
+            const q = fileQ.trim(); const staff = fileStaff.filter(s => !q || s.name.includes(q) || (s.job || '').includes(q));
+            const total = fileRows.length;
+            const head = filesAdmin() ? `<div class="flex flex-wrap items-center gap-2 mb-3"><div class="relative flex-1 min-w-[180px]"><i class="fa-solid fa-magnifying-glass absolute top-1/2 -translate-y-1/2 right-3 text-slate-400"></i><input class="hr-in" style="padding-right:36px" placeholder="${ar ? 'ابحث باسم الموظف أو المسمى…' : 'Search…'}" value="${escHtml(fileQ)}" oninput="fileQ=this.value;renderFilesList()"></div><span class="hr-tag bg-slate-900 text-white" style="padding:8px 12px">${ar ? 'الموظفون' : 'Staff'}: ${fileStaff.length} • ${ar ? 'الملفات' : 'Files'}: ${total}</span></div>` : `<div class="hr-note mb-3"><i class="fa-solid fa-lock"></i><span>${ar ? 'ملفك الوظيفي خاص بك ويطّلع عليه مدير الإدارة ومساعده فقط. ارفع شهاداتك ودوراتك وسيرتك الذاتية (PDF أو صورة أو Word — حتى 4 ميغابايت للملف).' : 'Your file is visible only to you and the directors.'}</span></div>`;
+            box.innerHTML = head + `<div id="filesList" class="grid gap-2.5"></div>`; renderFilesList();
+        }
+        function renderFilesList() {
+            const el = document.getElementById('filesList'); if (!el) return; const ar = currentLang === 'ar';
+            const q = fileQ.trim(); const staff = (fileStaff || []).filter(s => !q || s.name.includes(q) || (s.job || '').includes(q));
+            if (!staff.length) { el.innerHTML = `<div class="hr-empty"><i class="fa-solid fa-user-slash"></i>${ar ? 'لا يوجد موظف بهذا الاسم.' : 'No match.'}</div>`; return; }
+            el.innerHTML = staff.map(s => {
+                const fl = fileRows.filter(f => f.ownerUid === s.uid); const open = fileOpen === s.uid; const u = escHtml(s.uid);
+                const chips = Object.keys(FILE_CATS).map(k => { const n = fl.filter(f => f.cat === k).length; return n ? `<span class="hr-tag" style="background:${FILE_CATS[k].c}1a;color:${FILE_CATS[k].c}"><i class="fa-solid ${FILE_CATS[k].ic}"></i>${ar ? FILE_CATS[k].ar : FILE_CATS[k].en}${n > 1 ? ' ' + n : ''}</span>` : ''; }).join('');
+                return `<div class="hr-emp"><div class="hr-emp-h" onclick="fileOpen=fileOpen==='${u}'?'':'${u}';renderFilesList()">
+                    <div class="hr-av">${escHtml(hrInitials(s.name))}</div>
+                    <div class="flex-1 min-w-0"><div class="font-black text-slate-900 text-[13px] truncate">${escHtml(s.name)}</div><div class="text-[11px] font-bold text-slate-500 truncate">${escHtml(s.job || '—')}</div>${chips ? `<div class="flex flex-wrap gap-1 mt-1">${chips}</div>` : ''}</div>
+                    <span class="hr-tag ${fl.length ? 'bg-cyan-100 text-cyan-800' : 'bg-slate-100 text-slate-500'}" style="padding:6px 10px"><i class="fa-solid fa-paperclip"></i>${fl.length}</span><i class="fa-solid fa-chevron-${open ? 'up' : 'down'} text-slate-400"></i></div>
+                    ${open ? `<div class="hr-emp-b">${fl.length ? fl.map(f => fileRowHtml(f)).join('') : `<div class="text-center font-bold text-slate-400 py-2">${ar ? 'لا توجد ملفات مرفوعة بعد.' : 'No files yet.'}</div>`}${fileUpHtml(s)}</div>` : ''}</div>`;
+            }).join('');
+        }
+        function fileRowHtml(f) {
+            const ar = currentLang === 'ar'; const c = FILE_CATS[f.cat] || FILE_CATS.other; const id = escHtml(f.id);
+            const canDel = filesAdmin() || f.ownerUid === hrUid();
+            return `<div class="hr-file"><div class="fi" style="background:${c.c}"><i class="fa-solid ${c.ic}"></i></div>
+                <div class="flex-1 min-w-0"><div class="font-black text-slate-900 truncate">${escHtml(f.title || f.fileName)}</div><div class="text-[10.5px] font-bold text-slate-500 truncate">${ar ? c.ar : c.en} • ${fmtSize(f.size)} • <span dir="ltr">${escHtml(f.at24 || '')}</span></div></div>
+                <button type="button" class="hr-btn pri sm" ${fileBusy ? 'disabled' : ''} onclick="downloadStaffFile('${id}')" title="${ar ? 'تحميل' : 'Download'}"><i class="fa-solid fa-download"></i><span class="hidden sm:inline">${ar ? 'تحميل' : 'Download'}</span></button>
+                ${canDel ? `<button type="button" class="hr-btn del sm" ${fileBusy ? 'disabled' : ''} onclick="deleteStaffFile('${id}')" title="${ar ? 'حذف' : 'Delete'}"><i class="fa-solid fa-trash-can"></i></button>` : ''}</div>`;
+        }
+        function fileUpHtml(s) {
+            const ar = currentLang === 'ar'; const u = escHtml(s.uid); const pk = filePick[s.uid];
+            return `<div class="hr-up"><div class="font-black text-slate-800"><i class="fa-solid fa-cloud-arrow-up text-cyan-600 ml-1"></i>${ar ? 'رفع ملف جديد' : 'Upload a file'}</div>
+                <div class="hr-row2"><select id="fuCat-${u}" class="hr-in">${Object.keys(FILE_CATS).map(k => `<option value="${k}">${ar ? FILE_CATS[k].ar : FILE_CATS[k].en}</option>`).join('')}</select>
+                <input id="fuTitle-${u}" class="hr-in" maxlength="80" placeholder="${ar ? 'عنوان الملف (مثال: دورة الإسعافات الأولية)' : 'File title'}"></div>
+                <label class="hr-pick"><input type="file" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onchange="pickStaffFile('${u}', this)"><i class="fa-solid fa-paperclip"></i><span id="fuName-${u}">${pk ? escHtml(pk.name) + ' (' + fmtSize(pk.size) + ')' : (ar ? 'اختر ملفاً — PDF أو صورة أو Word (حتى 4 ميغابايت)' : 'Choose a file (max 4 MB)')}</span></label>
+                <button type="button" class="hr-btn ok" ${fileBusy ? 'disabled' : ''} onclick="uploadStaffFile('${u}')"><i class="fa-solid fa-upload"></i><span id="fuBtn-${u}">${ar ? 'رفع الملف' : 'Upload'}</span></button></div>`;
+        }
+        function pickStaffFile(uid, inp) {
+            const f = inp.files && inp.files[0]; if (!f) return; const ar = currentLang === 'ar';
+            if (f.size > FILE_MAX) { showToast(ar ? 'حجم الملف أكبر من 4 ميغابايت' : 'File larger than 4 MB', ar ? 'اضغط الملف أو صوّره بدقة أقل.' : '', 'fa-file-circle-xmark', 'amber'); inp.value = ''; return; }
+            filePick[uid] = f; const n = document.getElementById('fuName-' + uid); if (n) n.textContent = f.name + ' (' + fmtSize(f.size) + ')';
+            const t = document.getElementById('fuTitle-' + uid); if (t && !t.value) t.value = f.name.replace(/\.[^.]+$/, '').slice(0, 80);
+        }
+        function readAsB64(f) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(f); }); }
+        async function uploadStaffFile(uid) {
+            const ar = currentLang === 'ar'; if (fileBusy) return;
+            if (!(filesAdmin() || uid === hrUid())) return;
+            const f = filePick[uid]; if (!f) { showToast(ar ? 'اختر ملفاً أولاً' : 'Choose a file first', '', 'fa-paperclip', 'amber'); return; }
+            if (!firestoreDb) { hrNoDb(); return; }
+            const cat = (document.getElementById('fuCat-' + uid) || {}).value || 'other';
+            const title = hrClean((document.getElementById('fuTitle-' + uid) || {}).value || f.name, 80);
+            const s = (fileStaff || []).find(x => x.uid === uid) || {};
+            fileBusy = true; const btn = document.getElementById('fuBtn-' + uid); if (btn) btn.textContent = ar ? 'جارٍ الرفع…' : 'Uploading…';
+            const id = generateCollisionFreeId('SF'); const written = [];
+            try {
+                const b64 = await readAsB64(f); const n = Math.max(1, Math.ceil(b64.length / FILE_CHUNK));
+                for (let i = 0; i < n; i++) {
+                    const cid = id + '_' + i; await firestoreDb.collection('kah_staff_file_chunks').doc(cid).set({ fileId: id, i, ownerUid: uid, data: b64.slice(i * FILE_CHUNK, (i + 1) * FILE_CHUNK) }); written.push(cid);
+                    if (btn) btn.textContent = (ar ? 'جارٍ الرفع… ' : 'Uploading… ') + Math.round((i + 1) / n * 100) + '%';
+                }
+                const meta = { id, ownerUid: uid, ownerName: hrClean(s.name, 60), cat: FILE_CATS[cat] ? cat : 'other', title, fileName: hrClean(f.name, 120), mime: String(f.type || 'application/octet-stream').slice(0, 100), size: f.size, chunks: n, byName: activeStaffMember ? activeStaffMember.arName : '', atMs: Date.now(), at24: getFormatted24hTimestamp() };
+                await firestoreDb.collection('kah_staff_files').doc(id).set(meta); fileRows.unshift(meta); delete filePick[uid];
+                logCyberEvent(`رفع ملف (${FILE_CATS[meta.cat].ar}: ${title}) لملف الموظف ${meta.ownerName}.`);
+                showToast(ar ? 'تم رفع الملف ✓' : 'File uploaded ✓', title, 'fa-cloud-arrow-up', 'teal');
+            } catch (e) { for (const c of written) { try { await firestoreDb.collection('kah_staff_file_chunks').doc(c).delete(); } catch (x) {} } hrNoDb(); }
+            fileBusy = false; renderFilesList();
+        }
+        async function downloadStaffFile(id) {
+            const ar = currentLang === 'ar'; const f = fileRows.find(x => x.id === id); if (!f || fileBusy || !firestoreDb) return;
+            fileBusy = true; showToast(ar ? 'جارٍ تجهيز الملف…' : 'Preparing file…', f.title || f.fileName, 'fa-download', 'teal');
+            try {
+                let b64 = ''; for (let i = 0; i < (Number(f.chunks) || 1); i++) { const d = await firestoreDb.collection('kah_staff_file_chunks').doc(id + '_' + i).get(); if (!d.exists) throw new Error('missing'); b64 += (d.data() || {}).data || ''; }
+                const bin = atob(b64); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+                const url = URL.createObjectURL(new Blob([u8], { type: f.mime || 'application/octet-stream' }));
+                const a = document.createElement('a'); a.href = url; a.download = f.fileName || ((f.title || 'file') + ''); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+                logCyberEvent(`تحميل ملف (${f.title}) من ملف الموظف ${f.ownerName}.`);
+            } catch (e) { showToast(ar ? 'تعذّر تحميل الملف' : 'Download failed', '', 'fa-triangle-exclamation', 'amber'); }
+            fileBusy = false; renderFilesList();
+        }
+        async function deleteStaffFile(id) {
+            const ar = currentLang === 'ar'; const f = fileRows.find(x => x.id === id); if (!f || fileBusy) return;
+            if (!(filesAdmin() || f.ownerUid === hrUid())) return;
+            if (!confirm((ar ? 'حذف الملف «' : 'Delete «') + (f.title || f.fileName) + (ar ? '» نهائياً؟' : '»?'))) return;
+            fileBusy = true;
+            try { await firestoreDb.collection('kah_staff_files').doc(id).delete(); for (let i = 0; i < (Number(f.chunks) || 1); i++) { try { await firestoreDb.collection('kah_staff_file_chunks').doc(id + '_' + i).delete(); } catch (x) {} } fileRows = fileRows.filter(x => x.id !== id); logCyberEvent(`حذف ملف (${f.title}) من ملف الموظف ${f.ownerName}.`); }
+            catch (e) { hrNoDb(); }
+            fileBusy = false; renderFilesList();
         }
 
         // ===== شاشة الاستقبال بملء الشاشة (عامة لكل السائقين بغض النظر عن الجدول) =====
