@@ -641,6 +641,38 @@ body.mm-open { overflow: hidden; }
   input, select, textarea { font-size: 16px !important; }
   .premium-card { border-radius: 1.25rem; }
 }
+
+/* ===== بوابة إنشاء الطلبات — قالب فاخر ===== */
+.req-hero{position:relative;overflow:hidden;border-radius:28px;padding:22px 20px 20px;color:#fff;
+ background:radial-gradient(520px 260px at 90% -10%,rgba(34,211,238,.22),transparent 60%),radial-gradient(520px 300px at 0% 120%,rgba(245,158,11,.22),transparent 60%),linear-gradient(155deg,#0b2545 0%,#061629 55%,#040d1c 100%);
+ border:1.5px solid rgba(251,191,36,.55);box-shadow:0 0 0 1px rgba(251,191,36,.12) inset,0 18px 40px rgba(2,8,23,.45),0 0 34px rgba(251,191,36,.16)}
+.req-hero .rh-glow{position:absolute;inset:auto -30% -60% auto;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(251,191,36,.18),transparent 65%);pointer-events:none}
+.req-hero .rh-corner{position:absolute;width:26px;height:26px;border:3px solid #fbbf24;filter:drop-shadow(0 0 6px rgba(251,191,36,.8));pointer-events:none}
+.req-hero .rh-c1{top:10px;right:10px;border-left:0;border-bottom:0;border-radius:0 12px 0 0}
+.req-hero .rh-c2{top:10px;left:10px;border-right:0;border-bottom:0;border-radius:12px 0 0 0}
+.req-hero .rh-top{position:relative;display:flex;align-items:flex-start;gap:14px;padding-top:4px}
+.req-hero .rh-ico{width:56px;height:56px;flex-shrink:0;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#1c1303;
+ background:linear-gradient(145deg,#fde68a,#f59e0b 60%,#b45309);box-shadow:0 0 0 5px rgba(251,191,36,.14),0 10px 22px rgba(245,158,11,.35)}
+.req-hero .rh-head{min-width:0;flex:1}
+.req-hero .rh-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:900;color:#fde68a;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.45);padding:3px 10px;border-radius:999px}
+.req-hero .rh-title{margin-top:7px;font-size:22px;line-height:1.3;font-weight:900;background:linear-gradient(180deg,#fff,#fde68a 70%,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+.req-hero .rh-sub{margin-top:5px;font-size:12.5px;line-height:1.7;font-weight:700;color:#cbd5e1}
+.req-hero .rh-chips{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 14px}
+.req-hero .rh-chips span{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 4px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font-size:11px;text-align:center}
+.req-hero .rh-chips i{font-size:16px;color:#fbbf24}
+.req-hero .rh-chips b{font-weight:900;color:#e2e8f0}
+.req-hero .rh-btn{position:relative;overflow:hidden;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:15px 18px;border-radius:18px;cursor:pointer;
+ font-size:15.5px;font-weight:900;color:#1c1303;background:linear-gradient(180deg,#fde68a 0%,#fbbf24 45%,#f59e0b 100%);border:1px solid #fde68a;
+ box-shadow:0 10px 26px rgba(245,158,11,.42),0 0 0 4px rgba(251,191,36,.12);transition:transform .15s,box-shadow .15s}
+.req-hero .rh-btn:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(245,158,11,.5),0 0 0 4px rgba(251,191,36,.18)}
+.req-hero .rh-btn:active{transform:scale(.985)}
+.req-hero .rh-btn-ico{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(28,19,3,.12)}
+.req-hero .rh-chev{font-size:12px;opacity:.6}
+.req-hero .rh-shine{position:absolute;top:-30%;bottom:-30%;width:70px;left:-90px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:rhShine 3.6s ease-in-out infinite}
+@keyframes rhShine{0%,55%{left:-90px}100%{left:110%}}
+html[dir="ltr"] .req-hero .rh-chev{transform:scaleX(-1)}
+@media (min-width:640px){.req-hero{padding:26px 28px}.req-hero .rh-title{font-size:26px}.req-hero .rh-btn{max-width:520px;margin:0 auto}}
+@media (prefers-reduced-motion:reduce){.req-hero .rh-shine{animation:none;display:none}}
 body:not(.er-req) .er-only{display:none !important}
 body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body.er-req #tab-schedules, body.er-req #tab-admin, body.er-req #view-schedules, body.er-req #view-admin, body.er-req #menuPolicyBtn{display:none !important}
 </style>
@@ -1095,19 +1127,27 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         <!-- VIEW 2: ER / REQUESTER PORTAL                                 -->
         <!-- ============================================================= -->
         <section id="view-requester" class="hidden space-y-5">
-            <div class="luxury-Command-card text-white rounded-3xl p-5 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-rose-300 text-xl shrink-0">
-                        <i class="fa-solid fa-heart-pulse"></i>
-                    </div>
-                    <div>
-                        <span id="uiErBadge" class="bg-rose-600 text-white text-[11px] font-black px-2.5 py-0.5 rounded-md">قسم الطوارئ — المدير المناوب</span>
-                        <h2 id="uiErTitle" class="text-base sm:text-xl font-black mt-1">بوابة إنشاء الطلبات ومتابعة السائق وتقييم الخدمة</h2>
+            <div class="req-hero">
+                <span class="rh-corner rh-c1"></span><span class="rh-corner rh-c2"></span><span class="rh-glow"></span>
+                <div class="rh-top">
+                    <div class="rh-ico"><i class="fa-solid fa-truck-medical"></i></div>
+                    <div class="rh-head">
+                        <span id="reqHeroBadge" class="rh-badge"><i class="fa-solid fa-user-check"></i><span id="reqHeroBadgeTxt">لجميع المستخدمين</span></span>
+                        <h2 id="uiErTitle" class="rh-title">بوابة إنشاء الطلبات</h2>
+                        <p id="reqHeroSub" class="rh-sub">أنشئ طلبك ليصل فوراً إلى السائق المناوب بملء الشاشة، ثم تابعه خطوة بخطوة وقيّم الخدمة.</p>
                     </div>
                 </div>
-                <button type="button" id="erCreateOrderBtn" onclick="openNewRequestModal()" class="w-full sm:w-auto bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 text-slate-950 font-black px-5 py-3 rounded-2xl shadow-lg transition flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer">
-                    <i class="fa-solid fa-paper-plane"></i>
+                <div class="rh-chips">
+                    <span><i class="fa-solid fa-vial"></i><b class="i18n" data-ar="عيّنات" data-en="Samples">عيّنات</b></span>
+                    <span><i class="fa-solid fa-pills"></i><b class="i18n" data-ar="أدوية" data-en="Medications">أدوية</b></span>
+                    <span><i class="fa-solid fa-kit-medical"></i><b class="i18n" data-ar="مستلزمات" data-en="Supplies">مستلزمات</b></span>
+                    <span><i class="fa-solid fa-van-shuttle"></i><b class="i18n" data-ar="نقل موظفين" data-en="Staff transport">نقل موظفين</b></span>
+                </div>
+                <button type="button" id="erCreateOrderBtn" onclick="openNewRequestModal()" class="rh-btn">
+                    <span class="rh-shine"></span>
+                    <span class="rh-btn-ico"><i class="fa-solid fa-paper-plane"></i></span>
                     <span id="uiErBtnCreate">إنشاء طلب نقل جديد الآن</span>
+                    <i class="fa-solid fa-chevron-left rh-chev"></i>
                 </button>
             </div>
             <div id="erControlCard" class="er-only"></div>
@@ -2895,7 +2935,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 uiMapFooterNote: 'مستشفى الملك عبدالعزيز بجدة ⬅️ مركز السموم',
                 uiBtnGmapsNav: 'ملاحة Google Maps ↗',
                 uiErBadge: 'قسم الطوارئ — المدير المناوب',
-                uiErTitle: 'بوابة إنشاء الطلبات ومتابعة السائق وتقييم الخدمة',
+                uiErTitle: 'بوابة إنشاء الطلبات',
                 uiErBtnCreate: 'إنشاء طلب نقل جديد الآن',
                 uiErMapHeader: 'الخريطة والملاحة (موقعك الحالي)',
                 uiSchedMainTitle: 'جداول المناوبات المعتمدة — تتجدد تلقائياً',
@@ -2981,7 +3021,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 uiMapFooterNote: 'King Abdulaziz Hospital ⬅️ Poison Control Center',
                 uiBtnGmapsNav: 'Google Maps Nav ↗',
                 uiErBadge: 'Emergency Dept — On-Duty Manager',
-                uiErTitle: 'Order Creation, Live Driver Tracking & Service Rating',
+                uiErTitle: 'Orders Portal',
                 uiErBtnCreate: 'Submit New Transport Order Now',
                 uiErMapHeader: 'Map & navigation (your current location)',
                 uiSchedMainTitle: 'Approved duty schedules — auto-renewing',
@@ -5081,6 +5121,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 requestedAt24: getFormatted24hTimestamp(),
                 createdAtMs: Date.now(),
                 createdByActor: actorName,
+                createdByUid: (() => { try { const u = firebaseAuth && firebaseAuth.currentUser; return u ? u.uid : ''; } catch (e) { return ''; } })(),
                 acceptedByActor: '',
                 lockVersion: 1,
                 ratingStars: 0
@@ -7157,7 +7198,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                         <i class="fa-solid fa-paper-plane"></i>
                     </div>
                     <h3 class="font-black text-base">${currentLang === 'ar' ? 'لا توجد طلبات نشطة حالياً (0 طلبات)' : 'No Active Orders (0 Orders)'}</h3>
-                    <p class="text-xs text-slate-500">${isVisitorReadOnly() ? (currentLang === 'ar' ? 'أنت تتصفح البوابة بوضع الزائر (للاطلاع فقط).' : 'Browsing in Visitor Mode (View Only).') : (currentLang === 'ar' ? 'اضغط على «إنشاء طلب نقل جديد الآن» لرفع طلب وتحديد اسم المدير المناوب.' : 'Click "Submit New Transport Order Now" to create a request.')}</p>
+                    <p class="text-xs text-slate-500">${isVisitorReadOnly() ? (currentLang === 'ar' ? 'أنت تتصفح البوابة بوضع الزائر (للاطلاع فقط).' : 'Browsing in Visitor Mode (View Only).') : (currentLang === 'ar' ? 'اضغط على «إنشاء طلب نقل جديد الآن» لرفع طلبك ومتابعته.' : 'Click "Submit New Transport Order Now" to create a request.')}</p>
                 </div>`;
                 return;
             }
@@ -7980,12 +8021,21 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 ${sup ? `<div class="text-[11px] font-bold text-slate-500">${ar ? 'مشرف وحدة السائقين في الدوام: ' : 'Drivers supervisor on duty: '}${escHtml(sup)}</div>` : ''}</div></div>
                 ${call(ph)}</div>`;
         }
+        function renderReqHero() {
+            const ar = currentLang === 'ar'; const rk = String(activePermissionKey || '');
+            const nm = activeStaffMember ? escPlainName(ar ? activeStaffMember.arName : (activeStaffMember.enName || activeStaffMember.arName)) : '';
+            const role = (ar ? ROLE_SHORT_AR : ROLE_SHORT_EN)[rk] || '';
+            const b = document.getElementById('reqHeroBadgeTxt'); if (b) b.textContent = [nm, role].filter(Boolean).join(' • ') || (ar ? 'لجميع المستخدمين' : 'For all users');
+            const t = document.getElementById('uiErTitle'); if (t) t.textContent = ar ? 'بوابة إنشاء الطلبات' : 'Orders Portal';
+            const p = document.getElementById('reqHeroSub'); if (p) p.textContent = ar ? 'أنشئ طلبك ليصل فوراً إلى السائق المناوب بملء الشاشة، ثم تابعه خطوة بخطوة وقيّم الخدمة.' : 'Your order reaches the on-duty driver full-screen instantly — then track it step by step and rate the service.';
+        }
         function renderAll() {
             try { renderVehicleRequestBoxes(); } catch (e) {}
             if (!isAuthenticated) return;
             renderHeaderState();
             renderDriverControlView();
             try { renderErControlCard(); } catch (e) {}
+            try { renderReqHero(); } catch (e) {}
             renderErRequesterView();
             try { renderEscalationAlerts(); } catch (e) {}
             try { checkEscalationResolvedNotices(); } catch (e) {}
