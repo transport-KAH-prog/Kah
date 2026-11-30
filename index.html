@@ -1045,7 +1045,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                             <h3 id="uiQueueHeading" class="font-black text-base sm:text-lg">سجل الطلبات الواردة والنشطة</h3>
                             <span id="activeQueueCount" class="bg-cyan-100 text-cyan-900 text-xs px-3 py-0.5 rounded-full font-black">0 طلبات</span>
                         </div>
-                        <button type="button" id="driverViewCreateReqBtn" onclick="openNewRequestModal()" class="text-xs bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white font-black px-4 py-2.5 rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer">
+                        <button type="button" id="driverViewCreateReqBtn" style="display:none" onclick="openNewRequestModal()" class="hidden text-xs bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white font-black px-4 py-2.5 rounded-xl shadow-md transition flex items-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-plus"></i>
                             <span id="uiBtnNewOrder">إنشاء طلب نقل جديد</span>
                         </button>
@@ -7041,7 +7041,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (menuPhotoBtn) menuPhotoBtn.classList.toggle('hidden', isVisitor);
             refreshMenuByRole();
 
-            if (driverCreateBtn) driverCreateBtn.classList.toggle('hidden', isVisitor);
+            if (driverCreateBtn) driverCreateBtn.classList.add('hidden'); // إنشاء الطلب مكانه خانة «الطلبات» فقط
             if (erCreateBtn) erCreateBtn.classList.toggle('hidden', isVisitor);
             if (footerPhotoBtn) footerPhotoBtn.classList.toggle('hidden', isVisitor);
             if (supportBtn) supportBtn.classList.toggle('hidden', isVisitor);
