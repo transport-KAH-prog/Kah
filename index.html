@@ -356,6 +356,10 @@ body.theme-sugar::before { background: #2a1d08; }
 /* شاشة الدخول: تبدأ تحت شريط «نسخة تجريبية / متصل الآن» وشريط حالة الجوال بدون تداخل */
 #securityLockGate { padding-top: calc(env(safe-area-inset-top) + 50px) !important; justify-content: flex-start !important; }
 #securityLockGate > * { flex-shrink: 0; }
+        .me-car-pin { position: relative; width: 44px; height: 44px; }
+        .me-car-pin .custom-map-pin { position: relative; z-index: 2; }
+        .me-car-pin .me-ring { position: absolute; inset: -10px; border-radius: 999px; background: rgba(2,132,199,.28); animation: meRing 1.8s ease-out infinite; z-index: 1; }
+        @keyframes meRing { 0% { transform: scale(.55); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
         /* ===== شؤون الموظفين: إفادات الدوام + ملفات الموظفين ===== */
         .hr-tabs { display: flex; gap: 6px; background: #e2e8f0; border-radius: 16px; padding: 5px; margin-bottom: 14px; }
         .hr-tab { flex: 1; min-height: 42px; border-radius: 12px; font-size: 12px; font-weight: 900; color: #475569; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
@@ -440,6 +444,7 @@ body.theme-sugar::before { background: #2a1d08; }
         }
 
 #attModal{z-index:9689 !important}
+#liveMapModal{z-index:9689 !important}
 #filesModal{z-index:9689 !important}
 /* النوافذ المنبثقة فوق الشريط العلوي وشريط التنقل السفلي (لا تداخل) */
 #incomingOrderCenterModal{z-index:9710 !important}
@@ -869,6 +874,7 @@ body.mm-open { overflow: hidden; }
                       <button type="button" id="menuTripDeleteBtn" style="display:none" onclick="openTripDeleteModal(); toggleMoreMenu(false)" class="menu-item menu-rose"><span class="mi-ico"><i class="fa-solid fa-trash-can"></i></span><span class="flex flex-col leading-tight text-right"><span>حذف سجل الرحلات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="حذف رحلات محددة أو منتهية" data-en="Delete selected or finished trips">حذف رحلات محددة أو منتهية</span></span></button>
                       <button type="button" id="menuEscLogBtn" style="display:none" onclick="openEscLogModal(); toggleMoreMenu(false)" class="menu-item menu-rose"><span class="mi-ico"><i class="fa-solid fa-clipboard-list"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="إفادات الطلبات" data-en="Order reports">إفادات الطلبات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="عدم قبول الطلب أو عدم وصول السائق" data-en="Not accepted or driver no-show">عدم قبول الطلب أو عدم وصول السائق</span></span></button>
                       <button type="button" id="menuTrashBtn" style="display:none" onclick="openTrashModal(); toggleMoreMenu(false)" class="menu-item menu-orange"><span class="mi-ico"><i class="fa-solid fa-trash-arrow-up"></i></span><span class="flex flex-col leading-tight text-right"><span>سجل المحذوفات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="استرداد خلال 30 يوماً" data-en="Restore within 30 days">استرداد خلال 30 يوماً</span></span></button>
+                      <button type="button" id="menuLiveMapBtn" style="display:none" onclick="openLiveMapModal(); toggleMoreMenu(false)" class="menu-item menu-sky"><span class="mi-ico"><i class="fa-solid fa-map-location-dot"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="الخريطة الحية" data-en="Live map">الخريطة الحية</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="مواقع السائقين وطالبي الخدمة الآن" data-en="Drivers & requesters now">مواقع السائقين وطالبي الخدمة الآن</span></span></button>
                     </div></div>
                     <div class="menu-sec" id="menuSec-staff" data-title-ar="شؤون الموظفين" data-title-en="Staff affairs"><div class="menu-grid">
                       <button type="button" id="menuAttBtn" style="display:none" onclick="openAttModal(); toggleMoreMenu(false)" class="menu-item menu-amber"><span class="mi-ico"><i class="fa-solid fa-user-clock"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="الإفادات" data-en="Statements">الإفادات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="طلبات مرفوضة • غياب • تأخير • انسحاب" data-en="Declined orders • absence • lateness">طلبات مرفوضة • غياب • تأخير • انسحاب</span></span><span id="menuAttCount" class="hr-cnt" style="display:none">0</span></button>
@@ -1661,6 +1667,24 @@ body.mm-open { overflow: hidden; }
                 <button type="button" onclick="setDisplay('trashModal', false)" class="text-slate-300 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div id="trashBody" class="p-4 text-xs max-h-[78vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- ===== الخريطة الحية (المدير ومساعده) ===== -->
+    <div id="liveMapModal" style="display:none" class="fixed inset-0 z-[179] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
+        <div class="bg-slate-50 rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto text-slate-900">
+            <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 shrink-0 rounded-xl bg-sky-500/25 border border-sky-300/40 flex items-center justify-center text-sky-200"><i class="fa-solid fa-map-location-dot"></i></div>
+                    <div class="min-w-0"><h3 class="font-black text-sm sm:text-base kah-desc" data-ar="الخريطة الحية" data-en="Live map">الخريطة الحية</h3><p class="text-[11px] text-slate-300 kah-desc" data-ar="مواقع السائقين وطالبي الخدمة لحظة بلحظة" data-en="Drivers and requesters in real time">مواقع السائقين وطالبي الخدمة لحظة بلحظة</p></div>
+                </div>
+                <button type="button" onclick="closeLiveMapModal()" class="text-slate-300 hover:text-white text-lg cursor-pointer" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-3 text-xs">
+                <div id="liveMapStats" class="flex flex-wrap gap-1.5 mb-2"></div>
+                <div id="liveMapBox" style="height:min(52vh,460px)" class="rounded-2xl overflow-hidden border border-slate-200 bg-slate-200"></div>
+                <div id="liveMapList" class="grid sm:grid-cols-2 gap-2 mt-3 max-h-[26vh] overflow-y-auto"></div>
+            </div>
         </div>
     </div>
 
@@ -3488,6 +3512,10 @@ body.mm-open { overflow: hidden; }
             setDisplay('menuTrashBtn', dir, 'flex');
             setDisplay('menuEscLogBtn', escLogAllowed(), 'flex');
             setDisplay('menuAttBtn', hrStaffOk(), 'flex');
+            try { if (isAuthenticated && receivesOrders() && !isVisitorReadOnly()) startDriverAutoLocation(); else stopDriverAutoLocation(); } catch (e) {}
+            try { if (isAuthenticated && String(activePermissionKey) === '3040' && !isVisitorReadOnly()) startRequesterLocation(); else stopRequesterLocation(); } catch (e) {}
+            setDisplay('menuLiveMapBtn', isDirectorSession(), 'flex');
+            if (!isDirectorSession()) { try { closeLiveMapModal(); } catch (e) {} }
             setDisplay('menuFilesBtn', hrStaffOk(), 'flex');
             if (hrStaffOk() && attPendingSeen < 0) { attPendingSeen = 0; pollAttPending().then(() => { attPendingSeen = attPendingN; }); } if (!isAuthenticated) { attPendingSeen = -1; attPendingN = 0; kahMyProf = {}; attStaff = null; attRows = []; fileStaff = []; fileRows = []; hrBadges(); }
             updateMenuSections();
@@ -4910,6 +4938,7 @@ body.mm-open { overflow: hidden; }
             if (isAuthenticated && activeStaffMember) {
                 logCyberEvent(`تسجيل خروج آمن للموظف: ${activeStaffMember.arName}`);
             }
+            try { markLocationOffline(); } catch (e) {}
             const offlineP = markPresenceOfflineAndGetPromise();
             stopCloudListeners();
             const outAt = Date.now(); const doSignOut = () => { if ((window.__kahLoginAt || 0) > outAt || authInFlight) return; /* لا تُخرج جلسة دخول جديدة تمت خلال الثواني التالية */ try { if (firebaseAuth) firebaseAuth.signOut().catch(() => {}); } catch (e) {} };
@@ -7368,9 +7397,10 @@ body.mm-open { overflow: hidden; }
                     attribution: '© OpenStreetMap | مستشفى الملك عبدالعزيز بجدة'
                 }).addTo(driverMapInstance);
                 L.marker(hospitalPos, { icon: pinIcon('#0f172a', '🏥') }).addTo(driverMapInstance).bindPopup('<b>مستشفى الملك عبدالعزيز بجدة</b>');
-                L.marker(driverCarPos, { icon: pinIcon('#0284c7', '🚗') }).addTo(driverMapInstance).bindPopup('<b>🚗 سيارة السائق المناوب</b><br>إدارة الحركة والمواصلات');
+                driverCarMarker = L.marker(myGpsPos || driverCarPos, { icon: L.divIcon({ className: '', html: '<div class="me-car-pin"><span class="me-ring"></span><div class="custom-map-pin" style="width:44px;height:44px;background:#0284c7;color:#fff;font-size:21px;">🚗</div></div>', iconSize: [44, 44], iconAnchor: [22, 22] }), zIndexOffset: 1000 }).addTo(driverMapInstance).bindPopup('<b>🚗 موقع سيارتك</b><br>' + (myGpsPos ? 'محدّث من GPS جوالك' : 'بانتظار تحديد موقعك…'));
                 L.marker(poisonPos, { icon: pinIcon('#7c3aed', '☣️') }).addTo(driverMapInstance).bindPopup('<b>مركز السموم والكيمياء الطبية</b>');
-                L.polyline([hospitalPos, driverCarPos, poisonPos], { color: '#0ea5e9', weight: 4, dashArray: '8, 6' }).addTo(driverMapInstance);
+                L.polyline([hospitalPos, poisonPos], { color: '#0ea5e9', weight: 4, dashArray: '8, 6' }).addTo(driverMapInstance);
+                if (myGpsPos) driverMapInstance.setView(myGpsPos, 16);
             }
 
             if (document.getElementById('requesterLeafletMap') && !requesterMapInstance) {
@@ -7380,7 +7410,7 @@ body.mm-open { overflow: hidden; }
                     attribution: '© OpenStreetMap | مستشفى الملك عبدالعزيز بجدة'
                 }).addTo(requesterMapInstance);
                 L.marker(hospitalPos, { icon: pinIcon('#dc2626', '🏥') }).addTo(requesterMapInstance).bindPopup('<b>قسم الطوارئ - مستشفى الملك عبدالعزيز</b>');
-                L.marker(driverCarPos, { icon: pinIcon('#0284c7', '🚗') }).addTo(requesterMapInstance).bindPopup('<b>🚗 سيارة السائق المناوب</b>');
+                window.requesterDemoCar = L.marker(driverCarPos, { icon: pinIcon('#0284c7', '🚗') }).addTo(requesterMapInstance).bindPopup('<b>🚗 سيارة السائق المناوب</b>');
                 L.marker(poisonPos, { icon: pinIcon('#7c3aed', '☣️') }).addTo(requesterMapInstance).bindPopup('<b>مركز السموم والكيمياء الطبية</b>');
                 L.polyline([hospitalPos, driverCarPos, poisonPos], { color: '#0ea5e9', weight: 4, dashArray: '8, 6' }).addTo(requesterMapInstance);
             }
@@ -7397,12 +7427,158 @@ body.mm-open { overflow: hidden; }
                 : (currentLang === 'ar' ? 'قمر صناعي' : 'Satellite');
         }
 
+
+        // ===== موقع السائق التلقائي: بعد الدخول مباشرة يصبح «متصل الآن» ويُحدَّد موقعه على الخريطة =====
+        let driverCarMarker = null, myGpsPos = null, geoWatchId = null, geoLoginTag = -1, geoFirstFix = false, geoDeniedShown = false;
+        function startDriverAutoLocation() {
+            const tag = window.__kahLoginAt || 1; if (geoLoginTag === tag) return; geoLoginTag = tag;
+            try { if (!acceptingOrders) setAcceptingOrders(true); else { updateNetworkStatusBanner(navigator.onLine !== false); } } catch (e) {}
+            if (!navigator.geolocation) return;
+            geoFirstFix = false; geoDeniedShown = false;
+            try { if (geoWatchId !== null) navigator.geolocation.clearWatch(geoWatchId); } catch (e) {}
+            try { geoWatchId = navigator.geolocation.watchPosition(onDriverGps, onDriverGpsErr, { enableHighAccuracy: true, maximumAge: 10000, timeout: 25000 }); } catch (e) {}
+        }
+        function onDriverGps(pos) {
+            if (!pos || !pos.coords) return;
+            myGpsPos = [pos.coords.latitude, pos.coords.longitude];
+            try { pushMyLocation(myGpsPos[0], myGpsPos[1], pos.coords.accuracy); } catch (e) {}
+            try { initRealMaps(); } catch (e) {}
+            const ar = currentLang === 'ar';
+            if (driverCarMarker) {
+                driverCarMarker.setLatLng(myGpsPos);
+                try { driverCarMarker.setPopupContent('<b>🚗 ' + (ar ? 'موقع سيارتك الآن' : 'Your car now') + '</b><br>' + (activeStaffMember ? escHtml(activeStaffMember.arName) : '') + '<br><span style="font-size:11px">' + (ar ? 'الدقة ±' : 'Accuracy ±') + Math.round(pos.coords.accuracy || 0) + (ar ? ' م' : ' m') + '</span>'); } catch (e) {}
+            }
+            if (!geoFirstFix) {
+                geoFirstFix = true;
+                if (driverMapInstance) { try { driverMapInstance.invalidateSize(); driverMapInstance.setView(myGpsPos, 16); } catch (e) {} }
+                showToast(ar ? '📍 تم تحديد موقعك على الخريطة' : '📍 Your location is on the map', ar ? 'يتحدّث موقع سيارتك تلقائياً أثناء فتح المنصة.' : 'Updates automatically while the platform is open.', 'fa-location-dot', 'teal');
+            }
+        }
+        function onDriverGpsErr(e) {
+            if (!e || geoDeniedShown) return;
+            if (e.code === 1) { geoDeniedShown = true; showToast(currentLang === 'ar' ? 'اسمح للمنصة بالوصول إلى موقعك' : 'Allow location access', currentLang === 'ar' ? 'من إعدادات الجوال ← المتصفح ← الموقع: «أثناء الاستخدام»، ثم أعد تحميل الصفحة.' : 'Enable location for this site, then reload.', 'fa-location-crosshairs', 'amber'); }
+        }
+        function stopDriverAutoLocation() {
+            try { if (geoWatchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(geoWatchId); } catch (e) {}
+            geoWatchId = null; geoLoginTag = -1; geoFirstFix = false;
+        }
+
+
+        // ===== المتابعة الحية للمواقع: السائقون وطالبو الخدمة ← الإدارة (المدير ومساعده) =====
+        // السائق: يُنشر موقعه لطالبي الخدمة والإدارة — طالب الخدمة (المدير المناوب): يُنشر موقعه للإدارة فقط
+        const LOC_FRESH_MS = 15 * 60000;
+        let locLastPush = { t: 0, lat: 0, lng: 0 }, reqGeoWatch = null, reqGpsPos = null, reqMeMarker = null, reqLocTag = -1;
+        let locReqUnsub = null, reqDrvMarkers = {}, liveMap = null, liveMarkers = {}, liveUnsub = null, liveRows = [], liveTileLayer = null;
+        function locRole() { return String(activePermissionKey); }
+        function locShares() { const rk = locRole(); return isAuthenticated && !isVisitorReadOnly() && (rk === '4050' || rk === '3040'); }
+        function locDist(a, b, c, d) { const R = 6371000, r = x => x * Math.PI / 180; const s = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(s)); }
+        function pushMyLocation(lat, lng, acc, force) {
+            if (!locShares() || !firestoreDb || typeof lat !== 'number' || typeof lng !== 'number') return;
+            const uid = hrUid(); if (!uid) return;
+            const now = Date.now(); const moved = locLastPush.t ? locDist(locLastPush.lat, locLastPush.lng, lat, lng) : 1e9;
+            if (!force && ((now - locLastPush.t < 20000 && moved < 40) || now - locLastPush.t < 5000)) return;
+            locLastPush = { t: now, lat, lng };
+            const rk = locRole();
+            const doc = { uid, accId: (activeStaffMember && activeStaffMember.id) || '', name: hrPlainName(activeStaffMember && activeStaffMember.arName) || '', roleKey: rk,
+                lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, acc: Math.round(acc || 0), atMs: now, online: rk === '4050' ? !!acceptingOrders : true };
+            firestoreDb.collection('kah_locations').doc(uid).set(doc).catch(() => {});
+        }
+        function locStatusChanged() { if (locRole() === '4050' && myGpsPos) pushMyLocation(myGpsPos[0], myGpsPos[1], 0, true); }
+        function markLocationOffline() {
+            try { const uid = hrUid(); if (uid && firestoreDb && locLastPush.t) firestoreDb.collection('kah_locations').doc(uid).update({ online: false, atMs: Date.now() }).catch(() => {}); } catch (e) {}
+            locLastPush = { t: 0, lat: 0, lng: 0 };
+        }
+        // ---- طالب الخدمة: تحديد موقعه تلقائياً + رؤية سيارات السائقين على خريطته ----
+        function startRequesterLocation() {
+            const tag = window.__kahLoginAt || 1; if (reqLocTag === tag) return; reqLocTag = tag;
+            if (navigator.geolocation) {
+                try { if (reqGeoWatch !== null) navigator.geolocation.clearWatch(reqGeoWatch); } catch (e) {}
+                try { reqGeoWatch = navigator.geolocation.watchPosition(onRequesterGps, () => {}, { enableHighAccuracy: true, maximumAge: 15000, timeout: 25000 }); } catch (e) {}
+            }
+            try { if (locReqUnsub) locReqUnsub(); } catch (e) {}
+            locReqUnsub = null;
+            if (firestoreDb) { try { locReqUnsub = firestoreDb.collection('kah_locations').where('roleKey', '==', '4050').onSnapshot(s => { const rows = []; s.forEach(d => rows.push(d.data())); renderRequesterDrivers(rows); }, () => {}); } catch (e) {} }
+        }
+        function stopRequesterLocation() {
+            try { if (reqGeoWatch !== null && navigator.geolocation) navigator.geolocation.clearWatch(reqGeoWatch); } catch (e) {}
+            try { if (locReqUnsub) locReqUnsub(); } catch (e) {}
+            reqGeoWatch = null; locReqUnsub = null; reqLocTag = -1;
+            try { Object.values(reqDrvMarkers).forEach(m => m.remove()); } catch (e) {} reqDrvMarkers = {};
+            try { if (reqMeMarker) reqMeMarker.remove(); } catch (e) {} reqMeMarker = null;
+        }
+        function onRequesterGps(pos) {
+            if (!pos || !pos.coords) return; reqGpsPos = [pos.coords.latitude, pos.coords.longitude];
+            pushMyLocation(reqGpsPos[0], reqGpsPos[1], pos.coords.accuracy);
+            try { initRealMaps(); } catch (e) {}
+            if (typeof L === 'undefined' || !requesterMapInstance) return;
+            const ar = currentLang === 'ar';
+            if (!reqMeMarker) {
+                reqMeMarker = L.marker(reqGpsPos, { icon: L.divIcon({ className: '', html: '<div class="custom-map-pin" style="width:38px;height:38px;background:#dc2626;color:#fff;font-size:17px;">🧑‍⚕️</div>', iconSize: [38, 38], iconAnchor: [19, 19] }) })
+                    .addTo(requesterMapInstance).bindPopup('<b>' + (ar ? 'موقعك الآن' : 'You are here') + '</b>');
+            } else reqMeMarker.setLatLng(reqGpsPos);
+        }
+        function liveCarIcon(on, big) { const s = big ? 44 : 40; return L.divIcon({ className: '', html: `<div class="me-car-pin" style="width:${s}px;height:${s}px">${on ? '<span class="me-ring"></span>' : ''}<div class="custom-map-pin" style="width:${s}px;height:${s}px;background:${on ? '#0284c7' : '#64748b'};color:#fff;font-size:${big ? 20 : 18}px;">🚗</div></div>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] }); }
+        function liveAgo(ms) { const m = Math.max(0, Math.round((Date.now() - (ms || 0)) / 60000)); const ar = currentLang === 'ar'; return m < 1 ? (ar ? 'الآن' : 'now') : (ar ? `منذ ${m} د` : `${m} min ago`); }
+        function renderRequesterDrivers(rows) {
+            try { initRealMaps(); } catch (e) {}
+            if (typeof L === 'undefined' || !requesterMapInstance) return;
+            const ar = currentLang === 'ar'; const now = Date.now(); const keep = {};
+            const myOrder = (requests || []).find(r => activeStaffMember && r.createdByActor === activeStaffMember.arName && ['accepted', 'en_route_er', 'arrived_pickup', 'en_route_dest', 'in_transit'].includes(r.status) && r.driver);
+            rows.filter(d => d && d.online && now - (d.atMs || 0) < LOC_FRESH_MS && typeof d.lat === 'number').forEach(d => {
+                keep[d.uid] = 1; const mine = myOrder && samePerson(hrPlainName(myOrder.driver), d.name);
+                const html = `<b>🚗 ${escHtml(d.name)}</b>${mine ? `<br><span style="color:#0369a1;font-weight:800">${ar ? 'السائق المتجه لطلبك' : 'Your driver'}</span>` : ''}<br><span style="font-size:11px">${ar ? 'آخر تحديث' : 'Updated'}: ${liveAgo(d.atMs)}</span>`;
+                if (reqDrvMarkers[d.uid]) { reqDrvMarkers[d.uid].setLatLng([d.lat, d.lng]); reqDrvMarkers[d.uid].setIcon(liveCarIcon(true, mine)); reqDrvMarkers[d.uid].setPopupContent(html); }
+                else reqDrvMarkers[d.uid] = L.marker([d.lat, d.lng], { icon: liveCarIcon(true, mine) }).addTo(requesterMapInstance).bindPopup(html);
+            });
+            Object.keys(reqDrvMarkers).forEach(k => { if (!keep[k]) { try { reqDrvMarkers[k].remove(); } catch (e) {} delete reqDrvMarkers[k]; } });
+            if (Object.keys(keep).length && window.requesterDemoCar) { try { window.requesterDemoCar.remove(); } catch (e) {} window.requesterDemoCar = null; }
+        }
+        // ---- الإدارة: الخريطة الحية لكل السائقين وطالبي الخدمة ----
+        function openLiveMapModal() {
+            if (!isDirectorSession()) return;
+            setDisplay('liveMapModal', true, 'flex');
+            setTimeout(() => {
+                if (typeof L === 'undefined') { document.getElementById('liveMapList').innerHTML = `<div class="hr-empty"><i class="fa-solid fa-map"></i>${currentLang === 'ar' ? 'تعذّر تحميل الخريطة — تأكد من الاتصال بالإنترنت.' : 'Map failed to load.'}</div>`; return; }
+                if (!liveMap) {
+                    liveMap = L.map('liveMapBox', { zoomControl: true }).setView([21.4422, 39.2114], 13);
+                    liveTileLayer = L.tileLayer(LICENSED_MAP_TILES.street, { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(liveMap);
+                    L.marker([21.4422, 39.2114], { icon: L.divIcon({ className: '', html: '<div class="custom-map-pin" style="width:38px;height:38px;background:#0f172a;color:#fff;font-size:17px;">🏥</div>', iconSize: [38, 38], iconAnchor: [19, 19] }) }).addTo(liveMap).bindPopup('<b>المستشفى</b>');
+                }
+                liveMap.invalidateSize();
+                try { if (liveUnsub) liveUnsub(); } catch (e) {}
+                liveUnsub = firestoreDb ? firestoreDb.collection('kah_locations').onSnapshot(s => { const rows = []; s.forEach(d => rows.push(d.data())); liveRows = rows; renderLiveMap(); }, () => { document.getElementById('liveMapList').innerHTML = `<div class="hr-empty"><i class="fa-solid fa-plug-circle-xmark"></i>${currentLang === 'ar' ? 'تعذّر تحميل المواقع — تأكد من نشر القواعد الجديدة.' : 'Could not load locations.'}</div>`; }) : null;
+            }, 80);
+        }
+        function closeLiveMapModal() { setDisplay('liveMapModal', false); try { if (liveUnsub) liveUnsub(); } catch (e) {} liveUnsub = null; }
+        function renderLiveMap(focusUid) {
+            if (typeof L === 'undefined' || !liveMap) return;
+            const ar = currentLang === 'ar'; const now = Date.now(); const keep = {};
+            const rows = liveRows.filter(d => d && typeof d.lat === 'number' && now - (d.atMs || 0) < 12 * 3600000)
+                .sort((a, b) => (a.roleKey === b.roleKey ? 0 : a.roleKey === '4050' ? -1 : 1) || (b.atMs || 0) - (a.atMs || 0));
+            rows.forEach(d => {
+                keep[d.uid] = 1; const fresh = d.online && now - (d.atMs || 0) < LOC_FRESH_MS; const drv = d.roleKey === '4050';
+                const icon = drv ? liveCarIcon(fresh) : L.divIcon({ className: '', html: `<div class="custom-map-pin" style="width:38px;height:38px;background:${fresh ? '#dc2626' : '#94a3b8'};color:#fff;font-size:17px;">🧑‍⚕️</div>`, iconSize: [38, 38], iconAnchor: [19, 19] });
+                const html = `<b>${drv ? '🚗' : '🧑‍⚕️'} ${escHtml(d.name)}</b><br>${drv ? (ar ? 'سائق' : 'Driver') : (ar ? 'طالب خدمة' : 'Requester')} — ${fresh ? (ar ? 'متصل' : 'online') : (ar ? 'غير متصل' : 'offline')}<br><span style="font-size:11px">${ar ? 'آخر تحديث' : 'Updated'}: ${liveAgo(d.atMs)}</span>`;
+                if (liveMarkers[d.uid]) { liveMarkers[d.uid].setLatLng([d.lat, d.lng]); liveMarkers[d.uid].setIcon(icon); liveMarkers[d.uid].setPopupContent(html); }
+                else liveMarkers[d.uid] = L.marker([d.lat, d.lng], { icon }).addTo(liveMap).bindPopup(html);
+            });
+            Object.keys(liveMarkers).forEach(k => { if (!keep[k]) { try { liveMarkers[k].remove(); } catch (e) {} delete liveMarkers[k]; } });
+            const nD = rows.filter(d => d.roleKey === '4050' && d.online && now - d.atMs < LOC_FRESH_MS).length, nR = rows.filter(d => d.roleKey !== '4050' && d.online && now - d.atMs < LOC_FRESH_MS).length;
+            const st = document.getElementById('liveMapStats'); if (st) st.innerHTML = `<span class="hr-tag bg-sky-100 text-sky-800">🚗 ${ar ? 'سائقون متصلون' : 'Drivers online'}: ${nD}</span><span class="hr-tag bg-rose-100 text-rose-800">🧑‍⚕️ ${ar ? 'طالبو خدمة' : 'Requesters'}: ${nR}</span>`;
+            const list = document.getElementById('liveMapList');
+            if (list) list.innerHTML = rows.length ? rows.map(d => { const fresh = d.online && now - (d.atMs || 0) < LOC_FRESH_MS; const drv = d.roleKey === '4050';
+                return `<button type="button" onclick="liveFocus('${escHtml(d.uid)}')" class="w-full text-right flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer"><span class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center text-[17px]" style="background:${fresh ? (drv ? '#e0f2fe' : '#ffe4e6') : '#f1f5f9'}">${drv ? '🚗' : '🧑‍⚕️'}</span><span class="flex-1 min-w-0"><span class="block font-black text-slate-900 text-[12.5px] truncate">${escHtml(d.name)}</span><span class="block text-[10.5px] font-bold text-slate-500">${drv ? (ar ? 'سائق' : 'Driver') : (ar ? 'طالب خدمة' : 'Requester')} • ${liveAgo(d.atMs)}</span></span><span class="w-2.5 h-2.5 rounded-full ${fresh ? 'bg-emerald-500' : 'bg-slate-300'}"></span></button>`; }).join('')
+                : `<div class="hr-empty"><i class="fa-solid fa-location-crosshairs"></i>${ar ? 'لا توجد مواقع بعد — تظهر عند دخول السائقين وطالبي الخدمة وسماحهم بالموقع.' : 'No locations yet.'}</div>`;
+            if (focusUid) liveFocus(focusUid);
+        }
+        function liveFocus(uid) { const m = liveMarkers[uid]; if (!m || !liveMap) return; liveMap.setView(m.getLatLng(), 16); try { m.openPopup(); } catch (e) {} }
+
         function syncCurrentMobileGps(targetType) {
             initRealMaps();
             if (!navigator.geolocation) return;
             navigator.geolocation.getCurrentPosition((pos) => {
                 const coords = [pos.coords.latitude, pos.coords.longitude];
-                if (targetType === 'driver' && driverMapInstance) driverMapInstance.setView(coords, 15);
+                if (targetType === 'driver') { onDriverGps(pos); if (driverMapInstance) driverMapInstance.setView(coords, 16); }
                 else if (targetType === 'er' && requesterMapInstance) requesterMapInstance.setView(coords, 15);
                 showToast(currentLang === 'ar' ? 'تم تحديث إحداثيات GPS بنجاح ✓' : 'GPS Coordinates Updated ✓', '', 'fa-location-dot', 'teal');
             }, () => {
@@ -7649,6 +7825,7 @@ body.mm-open { overflow: hidden; }
             try { localStorage.setItem('kah_accepting_orders', acceptingOrders ? '1' : '0'); } catch (e) {}
             if (!acceptingOrders && radarActiveReqId) { try { closeRadarModal(); } catch (e) {} }
             updateNetworkStatusBanner(navigator.onLine !== false);
+            try { locStatusChanged(); } catch (e) {}
             try { logCyberEvent((activeStaffMember ? activeStaffMember.arName : '') + (acceptingOrders ? ' — متصل: يستقبل الطلبات.' : ' — غير متصل: أوقف استقبال الطلبات.')); } catch (e) {}
             showToast(acceptingOrders ? (ar ? '🟢 متصل الآن' : '🟢 Online now') : (ar ? '🔴 غير متصل' : '🔴 Offline'),
                 acceptingOrders ? (ar ? 'ستصلك الطلبات الجديدة مع نغمة التنبيه.' : 'New orders will reach you with the alert tone.') : (ar ? 'أوقفت استقبال الطلبات الجديدة على هذا الجهاز.' : 'You stopped receiving new orders on this device.'),
