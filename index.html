@@ -712,6 +712,19 @@ html[dir="ltr"] .req-hero .rh-chev{transform:scaleX(-1)}
 .mr-sheet .sg .dsg{display:flex;flex-direction:column;align-items:center;line-height:1.7;text-align:center}
 .mr-sheet .sg .dsg b{font-size:12.5px}.mr-sheet .sg .dsg em{font-style:normal;font-size:9.5px;color:#64748b;border-top:1px solid #94a3b8;padding-top:1px;min-width:120px}
 .mr-sheet .sigimg{height:58px;max-width:200px;object-fit:contain;margin:2px 0 -4px}
+.mr-sheet .sig-wait{display:flex;align-items:center;justify-content:center;height:58px;font-size:10.5px;font-weight:900;color:#b45309;border:1.5px dashed #f59e0b;border-radius:10px;padding:0 12px;margin:2px 0;background:#fffbeb}
+.mr-sheet .sig-ok{font-size:9px;font-weight:800;color:#047857}
+.mr-sheet .trial{display:inline-block;margin-top:6px;font-size:10px;font-weight:900;color:#9a3412;background:#fff7ed;border:1px solid #fdba74;border-radius:999px;padding:2px 12px}
+.mr-sheet .nt[contenteditable="false"]{background:#f8fafc}
+#mrModal .mr-start{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #e2e8f0;font-size:11.5px;font-weight:900;color:#0f172a}
+#mrModal .mr-start i{color:#d97706}#mrModal .mr-start input{border:1px solid #cbd5e1;border-radius:10px;padding:6px 8px;font-weight:800;font-size:12px;background:#f8fafc}
+#mrModal .mr-start button{padding:7px 14px;border-radius:10px;background:#0f172a;color:#fde68a;font-weight:900;font-size:11.5px;cursor:pointer}
+#mrModal .mr-start small{flex-basis:100%;font-size:10px;font-weight:700;color:#64748b;line-height:1.7}
+.mr-box .ok{position:absolute;top:-7px;inset-inline-end:-4px;font-size:9px;font-weight:900;color:#fff;background:#059669;padding:1px 7px;border-radius:999px;box-shadow:0 0 0 2px #fff}
+.mr-approve{display:inline-flex;align-items:center;gap:6px}
+.mr-approve.armed{background:#b91c1c !important;color:#fff !important;border-color:#fecaca !important}
+.mr-apv-st{font-size:11px;font-weight:900;padding:5px 10px;border-radius:10px}
+.mr-apv-st.ok{background:rgba(16,185,129,.18);color:#6ee7b7}.mr-apv-st.wait{background:rgba(245,158,11,.16);color:#fde68a}
 .mr-sheet .nt[contenteditable]{outline:none}.mr-sheet .nt[contenteditable]:focus{border-color:#d4a017;box-shadow:0 0 0 3px rgba(212,160,23,.2)}
 .mr-sheet .nt.empty:empty::before{content:attr(data-ph);color:#94a3b8;font-weight:700}
 @media print{.mr-sheet .nt.empty:empty::before{content:''}}
@@ -776,6 +789,7 @@ html[dir="ltr"] .req-hero .rh-chev{transform:scaleX(-1)}
  @page{size:A4;margin:6mm}
 }
 body:not(.er-req) .er-only{display:none !important}
+body.drv-role .req-hero{display:none !important}
 body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body.er-req #tab-schedules, body.er-req #tab-admin, body.er-req #view-schedules, body.er-req #view-admin, body.er-req #menuPolicyBtn{display:none !important}
 </style>
 </head>
@@ -1888,6 +1902,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 <div class="mr-grid" id="mrMonthsGrid"></div>
                 <div class="mr-h"><i class="fa-solid fa-award"></i><span>التقرير السنوي</span><em>يُرفع بنهاية كل سنة</em></div>
                 <div id="mrYearBox"></div>
+                <div id="mrStartRow"></div>
                 <p class="mr-hint"><i class="fa-solid fa-signature"></i>كل تقرير مُعدّ آلياً من سجل الطلبات والأرشيف، وممهور بتوقيع مدير الإدارة أ. يوسف محمد خيري. اضغط المربع لفتح المستند ثم «تحميل PDF».</p>
             </div>
         </div>
@@ -1896,6 +1911,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         <div class="apv-bar">
             <button type="button" onclick="closeMrPrint()" class="hr-btn sec sm"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
             <span class="text-[12px] font-black text-amber-200" id="mrBarTitle"></span>
+            <span id="mrApvSlot" class="flex items-center gap-2"></span>
             <button type="button" onclick="printMgmtReport()" class="hr-btn pri sm"><i class="fa-solid fa-file-arrow-down"></i> تحميل PDF / طباعة</button>
         </div>
         <div id="mrSheet" class="mr-sheet"></div>
@@ -3696,7 +3712,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (!isDirectorSession()) { try { closeLiveMapModal(); } catch (e) {} }
             setDisplay('menuFilesBtn', hrStaffOk(), 'flex');
             setDisplay('mmReportsTile', mrAllowed(), 'flex'); setDisplay('admMrBtn', mrAllowed(), 'flex'); mrBadge(); if (!mrAllowed()) { try { setDisplay('mrModal', false); closeMrPrint(); } catch (e) {} }
-            document.body.classList.toggle('er-req', isErReq()); setDisplay('menuPolicyBtn', !isErReq(), 'flex');
+            document.body.classList.toggle('er-req', isErReq()); document.body.classList.toggle('drv-role', isAuthenticated && String(activePermissionKey) === '4050'); setDisplay('menuPolicyBtn', !isErReq(), 'flex');
             if (isErReq() && currentRole !== 'requester') { try { switchRole('requester'); } catch (e) {} }
             if (hrStaffOk() && attPendingSeen < 0) { attPendingSeen = 0; pollAttPending().then(() => { attPendingSeen = attPendingN; }); } if (!isAuthenticated) { attPendingSeen = -1; attPendingN = 0; kahMyProf = {}; attStaff = null; attRows = []; fileStaff = []; fileRows = []; hrBadges(); }
             updateMenuSections();
@@ -5179,6 +5195,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 showVisitorReadOnlyAlert();
                 return;
             }
+            if (String(activePermissionKey) === '4050') return; // السائق يستقبل الطلبات ولا يُنشئها
             document.getElementById('newRequestModal').classList.remove('hidden');
             document.getElementById('newRequestModal').classList.add('flex');
             try { setReqCategory(reqCategory); } catch (e) {}
@@ -8181,13 +8198,74 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function mrNewKeys() { const n = new Date(); const pv = new Date(n.getFullYear(), n.getMonth() - 1, 1); const ks = []; if (pv.getFullYear() >= ARCHIVE_FIRST_YEAR && pv.getTime() >= new Date(ARCHIVE_FIRST_YEAR, 10, 1).getTime()) ks.push(mrKey('m', pv.getFullYear(), pv.getMonth())); if (n.getMonth() === 0 && n.getFullYear() - 1 >= ARCHIVE_FIRST_YEAR) ks.push(mrKey('y', n.getFullYear() - 1)); const sn = mrSeen(); return ks.filter(k => !sn[k]); }
         function mrBadge() { try { const n = mrAllowed() ? mrNewKeys().length : 0; const b = document.getElementById('mmReportsNew'); if (b) b.style.display = n ? '' : 'none'; const c = document.getElementById('admMrNew'); if (c) c.style.display = n ? '' : 'none'; } catch (e) {} }
         function mrNotesKeyFor(k, y, m) { return 'kah_mr_notes_' + mrKey(k, y, m); }
-        function mrSaveNotes(el) { try { if (mrCur) localStorage.setItem(mrNotesKeyFor(mrCur.k, mrCur.y, mrCur.m), el.innerText.trim()); } catch (e) {} }
+        // الإعدادات والاعتماد والملاحظات تُحفظ في قاعدة البيانات (kah_mr) لتكون مشتركة بين الأجهزة
+        const PLATFORM_TRIAL = true; // عند الاعتماد الرسمي للمنصة تُجعل false فتختفي عبارة «نسخة تجريبية» من التقارير
+        let mrStartMs = 0; let mrDocs = {}; let mrNotesTimer = null; let mrApvArmed = false;
+        function mrIsDir() { return isAuthenticated && !isVisitorReadOnly() && String(activePermissionKey) === '1020'; }
+        async function mrLoadMeta() {
+            if (!(isFirebaseCloudActive && firestoreDb)) return;
+            try { const s = await firestoreDb.collection('kah_mr').get(); const o = {}; s.forEach(d => { o[d.id] = d.data() || {}; }); mrDocs = o; mrStartMs = Number((o.config || {}).startMs) || 0; } catch (e) {}
+        }
+        function mrDoc(key) { return mrDocs[key] || {}; }
+        async function mrWrite(key, patch) {
+            const cur = Object.assign({ key, notes: '', notesBy: '', notesAtMs: 0, approvedAtMs: 0, approvedBy: '', approvedByUid: '' }, mrDoc(key), patch);
+            Object.keys(cur).forEach(k => { if (!['key', 'notes', 'notesBy', 'notesAtMs', 'approvedAtMs', 'approvedBy', 'approvedByUid'].includes(k)) delete cur[k]; });
+            mrDocs[key] = cur;
+            if (isFirebaseCloudActive && firestoreDb) await firestoreDb.collection('kah_mr').doc(key).set(cur);
+            return cur;
+        }
+        function mrStartRowHtml() {
+            if (!isDirectorSession()) return '';
+            const v = mrStartMs ? dayKeyOf(new Date(mrStartMs)) : '';
+            return `<div class="mr-start"><i class="fa-solid fa-flag-checkered"></i><span>بداية احتساب التقارير:</span><input type="date" id="mrStartIn" value="${v}"><button type="button" onclick="mrSaveStart()">حفظ</button>
+                <small>الطلبات المسجلة قبل هذا التاريخ (طلبات التجربة والاختبار) لا تُحتسب في أي تقرير. ${v ? '' : 'لم يُحدَّد بعد — تُحتسب كل الطلبات.'}</small></div>`;
+        }
+        async function mrSaveStart() {
+            if (!isDirectorSession()) return;
+            const v = (document.getElementById('mrStartIn') || {}).value || '';
+            const ms = v ? new Date(v + 'T00:00:00').getTime() : 0;
+            try {
+                if (isFirebaseCloudActive && firestoreDb) await firestoreDb.collection('kah_mr').doc('config').set({ startMs: ms, by: activeStaffMember ? activeStaffMember.arName : '', atMs: Date.now() });
+                mrStartMs = ms; mrDocs.config = { startMs: ms };
+                showToast('تم الحفظ ✓', ms ? 'تبدأ التقارير بالاحتساب من ' + v : 'تُحتسب كل الطلبات في التقارير.', 'fa-flag-checkered', 'teal');
+                logCyberEvent('تحديد بداية احتساب التقارير: ' + (v || 'بدون'));
+                renderMrBoxes();
+            } catch (e) { reportCloudError('بداية احتساب التقارير', e); }
+        }
+        function mrSaveNotes(el) {
+            if (!mrCur) return; const txt = el.innerText.trim().slice(0, 4000); const key = mrKey(mrCur.k, mrCur.y, mrCur.m);
+            try { localStorage.setItem(mrNotesKeyFor(mrCur.k, mrCur.y, mrCur.m), txt); } catch (e) {}
+            clearTimeout(mrNotesTimer);
+            mrNotesTimer = setTimeout(async () => { try { await mrWrite(key, { notes: txt, notesBy: activeStaffMember ? activeStaffMember.arName : '', notesAtMs: Date.now() }); } catch (e) { reportCloudError('ملاحظات التقرير', e); } }, 900);
+        }
+        function mrApvBarHtml() {
+            if (!mrCur) return '';
+            const d = mrDoc(mrKey(mrCur.k, mrCur.y, mrCur.m));
+            if (d.approvedAtMs) return `<span class="mr-apv-st ok"><i class="fa-solid fa-circle-check"></i> معتمد</span>`;
+            if (mrCur.partial) return `<span class="mr-apv-st wait"><i class="fa-solid fa-hourglass-half"></i> يُعتمد بعد اكتمال المدة</span>`;
+            if (mrIsDir()) return `<button type="button" id="mrApvBtn" onclick="mrApprove(this)" class="hr-btn sec sm mr-approve"><i class="fa-solid fa-signature"></i> <span>اعتماد التقرير وإضافة التوقيع</span></button>`;
+            return `<span class="mr-apv-st wait"><i class="fa-solid fa-clock"></i> بانتظار اعتماد مدير الإدارة</span>`;
+        }
+        async function mrApprove(btn) {
+            if (!mrIsDir() || !mrCur || mrCur.partial) return;
+            if (!mrApvArmed) { mrApvArmed = true; btn.classList.add('armed'); btn.querySelector('span').textContent = 'اضغط مرة أخرى لتأكيد الاعتماد'; setTimeout(() => { mrApvArmed = false; try { btn.classList.remove('armed'); btn.querySelector('span').textContent = 'اعتماد التقرير وإضافة التوقيع'; } catch (e) {} }, 5000); return; }
+            mrApvArmed = false; btn.disabled = true;
+            try {
+                const nt = document.querySelector('#mrSheet .nt'); const notes = nt ? nt.innerText.trim().slice(0, 4000) : '';
+                const key = mrKey(mrCur.k, mrCur.y, mrCur.m);
+                await mrWrite(key, { notes, approvedAtMs: Date.now(), approvedBy: activeStaffMember ? activeStaffMember.arName : '', approvedByUid: (firebaseAuth && firebaseAuth.currentUser) ? firebaseAuth.currentUser.uid : '' });
+                logCyberEvent('اعتماد ' + (mrCur.k === 'y' ? 'التقرير السنوي ' + mrCur.y : 'التقرير الشهري ' + (mrCur.m + 1) + '/' + mrCur.y) + ' من مدير الإدارة.');
+                showToast('تم اعتماد التقرير ✓', 'أُضيف توقيع مدير الإدارة، وصار التقرير جاهزاً للرفع.', 'fa-signature', 'teal');
+                await buildMgmtReport(mrCur.k, mrCur.y, mrCur.m, null);
+            } catch (e) { btn.disabled = false; reportCloudError('اعتماد التقرير', e); }
+        }
         function openMgmtReport() {
             if (!mrAllowed()) { if (isVisitorReadOnly()) showVisitorReadOnlyAlert(); return; }
             try { toggleMoreMenu(false); } catch (e) {}
             const n = new Date(); mrYearSel = n.getMonth() === 0 ? n.getFullYear() - 1 : n.getFullYear();
             if (mrYearSel < ARCHIVE_FIRST_YEAR) mrYearSel = ARCHIVE_FIRST_YEAR;
             renderMrBoxes(); setDisplay('mrModal', true, 'flex');
+            mrLoadMeta().then(() => { try { renderMrBoxes(); } catch (e) {} });
         }
         function mrSetYear(y) { mrYearSel = y; renderMrBoxes(); }
         function renderMrBoxes() {
@@ -8201,15 +8279,17 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 const k = mrKey('m', mrYearSel, i); const isNew = nk.includes(k);
                 const st = pre ? 'قبل التشغيل' : fut ? 'لم يحن' : live ? 'حتى اليوم' : (sn[k] ? 'تم فتحه' : 'جاهز');
                 const dis = pre || fut;
+                const apv = !!mrDoc(k).approvedAtMs;
                 return `<button type="button" class="mr-box ${dis ? 'off' : live ? 'live' : 'ready'} ${isNew ? 'new' : ''}" ${dis ? 'disabled' : `onclick="buildMgmtReport('m',${mrYearSel},${i},this)"`}>
-                    ${isNew ? '<span class="nb">جديد</span>' : ''}<span class="ic"><i class="fa-solid ${dis ? 'fa-lock' : live ? 'fa-hourglass-half' : 'fa-file-lines'}"></i></span>
+                    ${isNew ? '<span class="nb">جديد</span>' : ''}${apv ? '<span class="ok">معتمد ✓</span>' : ''}<span class="ic"><i class="fa-solid ${dis ? 'fa-lock' : live ? 'fa-hourglass-half' : 'fa-file-lines'}"></i></span>
                     <b>${nm}</b><small>${st}</small></button>`;
             }).join('');
             const yLive = mrYearSel === cy, yk = mrKey('y', mrYearSel);
             document.getElementById('mrYearBox').innerHTML = `<button type="button" class="mr-year ${yLive ? 'live' : ''} ${nk.includes(yk) ? 'new' : ''}" onclick="buildMgmtReport('y',${mrYearSel},0,this)">
                 <span class="ic"><i class="fa-solid fa-book-bookmark"></i></span>
-                <span class="tx"><b>التقرير السنوي لعام ${mrYearSel}م</b><small>${yLive ? 'حتى تاريخه — يكتمل في 31 ديسمبر' : 'جاهز للرفع'} • أعمال ومنجزات الإدارة خلال العام</small></span>
+                <span class="tx"><b>التقرير السنوي لعام ${mrYearSel}م</b><small>${yLive ? 'حتى تاريخه — يكتمل في 31 ديسمبر' : (mrDoc(yk).approvedAtMs ? 'معتمد ✓ — جاهز للرفع' : 'بانتظار الاعتماد')} • أعمال ومنجزات الإدارة خلال العام</small></span>
                 <span class="go"><i class="fa-solid fa-file-arrow-down"></i></span></button>`;
+            const sr = document.getElementById('mrStartRow'); if (sr) sr.innerHTML = mrStartRowHtml();
         }
         async function mrFetch(fromMs, toMs) {
             const yrs = []; for (let y = new Date(fromMs).getFullYear(); y <= new Date(toMs - 1).getFullYear(); y++) yrs.push(y);
@@ -8276,13 +8356,20 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 const to = Math.min(Date.now() + 1, yearly ? new Date(y + 1, 0, 1).getTime() : new Date(y, m + 1, 1).getTime());
                 const partial = to < (yearly ? new Date(y + 1, 0, 1).getTime() : new Date(y, m + 1, 1).getTime());
                 const pFrom = yearly ? new Date(y - 1, 0, 1).getTime() : new Date(y, m - 1, 1).getTime();
+                await mrLoadMeta();
                 const all = await mrFetch(pFrom, to);
+                all.reqs = all.reqs.filter(r => !mrStartMs || Number(r.createdAtMs) >= mrStartMs); // استبعاد طلبات التجربة قبل بداية الاحتساب
                 const cur = all.reqs.filter(r => r.createdAtMs >= from), prv = all.reqs.filter(r => r.createdAtMs < from);
                 const vreq = all.vreq ? all.vreq.filter(r => r.createdAtMs >= from) : null;
                 const att = all.att ? all.att.filter(r => r.issuedAtMs >= from) : null;
-                mrCur = { k: yearly ? 'y' : 'm', y, m };
-                let notes = ''; try { notes = localStorage.getItem(mrNotesKeyFor(mrCur.k, y, m)) || ''; } catch (e) {}
-                document.getElementById('mrSheet').innerHTML = mrSheetHtml({ yearly, y, m, from, to, partial, cur, prv, vreq, att, notes, hasPrev: pFrom >= new Date(ARCHIVE_FIRST_YEAR, 0, 1).getTime() });
+                mrCur = { k: yearly ? 'y' : 'm', y, m, partial };
+                const dk = mrDoc(mrKey(mrCur.k, y, m));
+                let notes = dk.notes || ''; if (!notes && !(isFirebaseCloudActive && firestoreDb)) { try { notes = localStorage.getItem(mrNotesKeyFor(mrCur.k, y, m)) || ''; } catch (e) {} }
+                const apv = dk.approvedAtMs ? { at: dk.approvedAtMs, by: dk.approvedBy } : null;
+                const canEdit = !apv || mrIsDir();
+                const startNote = mrStartMs && mrStartMs > from ? new Date(mrStartMs).toLocaleDateString('en-GB') : '';
+                document.getElementById('mrSheet').innerHTML = mrSheetHtml({ yearly, y, m, from, to, partial, cur, prv, vreq, att, notes, apv, canEdit, startNote, hasPrev: pFrom >= new Date(ARCHIVE_FIRST_YEAR, 0, 1).getTime() && (!mrStartMs || mrStartMs <= from) });
+                mrApvArmed = false; const slot = document.getElementById('mrApvSlot'); if (slot) slot.innerHTML = mrApvBarHtml();
                 document.getElementById('mrBarTitle').textContent = yearly ? `التقرير السنوي ${y}م` : `التقرير الشهري — ${MR_MONTHS[m]} ${y}م`;
                 setDisplay('mrModal', false);
                 document.getElementById('mrPrintView').style.display = 'block'; document.getElementById('mrPrintView').scrollTop = 0;
@@ -8329,7 +8416,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
               <div class="mid">${logo}<div>منصة ودّيها</div></div>
               <table><tr><td>رقم التقرير: <b dir="ltr">${repNo}</b></td></tr><tr><td>التاريخ: ${hij ? e(hij) + ' — ' : ''}${greg}</td></tr><tr><td>المرفقات: —</td></tr></table>
             </div>
-            <div class="mt"><h1>${o.yearly ? 'التقرير السنوي' : 'التقرير الشهري'} لأعمال إدارة الحركة والمواصلات</h1><p>${period} — الفترة من ${new Date(o.from).toLocaleDateString('en-GB')} إلى ${new Date(o.to - 1).toLocaleDateString('en-GB')}${o.partial ? ' (حتى تاريخه)' : ''}</p></div>
+            <div class="mt"><h1>${o.yearly ? 'التقرير السنوي' : 'التقرير الشهري'} لأعمال إدارة الحركة والمواصلات</h1><p>${period} — الفترة من ${new Date(o.from).toLocaleDateString('en-GB')} إلى ${new Date(o.to - 1).toLocaleDateString('en-GB')}${o.partial ? ' (حتى تاريخه)' : ''}${o.startNote ? ' — يبدأ الاحتساب من ' + o.startNote : ''}</p>${PLATFORM_TRIAL ? '<span class="trial">نسخة تجريبية — تقرير استرشادي قبل الاعتماد الرسمي للمنصة</span>' : ''}</div>
             <div class="to"><b>${MR_TO}</b> &nbsp;&nbsp;&nbsp; المحترم<br>السلام عليكم ورحمة الله وبركاته، وبعد:<br>
               نرفع لسعادتكم ${o.yearly ? 'التقرير السنوي' : 'التقرير الشهري'} لأعمال إدارة الحركة والمواصلات بالمستشفى ${period}، متضمناً مؤشرات الأداء وحجم المهام المنفذة وأداء السائقين وحالة الأسطول، للاطلاع والتوجيه.</div>
             <div class="sec"><h3>أولاً: الملخص التنفيذي ومؤشرات الأداء</h3>
@@ -8377,13 +8464,13 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             ${o.att ? `<div class="sec"><h3>تاسعاً: إفادات الدوام الصادرة لمنسوبي الإدارة</h3>
               <table class="t"><thead><tr>${Object.values(ATT_TYPES).map(t => `<th>${t.ar}</th>`).join('')}<th>الإجمالي</th></tr></thead><tbody><tr>${attRow}<td><b>${mrN(o.att.length)}</b></td></tr></tbody></table></div>` : ''}
             <div class="sec mr-notes-sec"><h3>${o.att ? 'عاشراً' : 'تاسعاً'}: الإنجازات والملاحظات والتوصيات</h3>
-              <div class="nt ${o.notes.trim() ? '' : 'empty'}" contenteditable="true" data-ph="اضغط هنا لكتابة الإنجازات والملاحظات والتوصيات (اختياري) — تُحفظ تلقائياً" oninput="this.classList.toggle('empty', !this.innerText.trim()); mrSaveNotes(this)">${e(o.notes.trim())}</div></div>
+              <div class="nt ${o.notes.trim() ? '' : 'empty'}" contenteditable="${o.canEdit ? 'true' : 'false'}" data-ph="${o.canEdit ? 'اضغط هنا لكتابة الإنجازات والملاحظات والتوصيات (اختياري) — تُحفظ تلقائياً وتظهر لكل المخوّلين' : 'لا توجد ملاحظات'}" oninput="this.classList.toggle('empty', !this.innerText.trim()); mrSaveNotes(this)">${e(o.notes.trim())}</div></div>
             <div class="to" style="margin-top:10px;background:#f8fafc;border-right-color:#0b2545">وتفضلوا بقبول خالص التحية والتقدير،،،</div>
             <div class="sg">
-              <div class="dsg"><span>مدير إدارة الحركة والمواصلات</span><b>${e(dirName)}</b><img class="sigimg" src="${DIRECTOR_SIGNATURE_URL}" alt="التوقيع"><em>التوقيع</em></div>
+              <div class="dsg"><span>مدير إدارة الحركة والمواصلات</span><b>${e(dirName)}</b>${o.apv ? `<img class="sigimg" src="${DIRECTOR_SIGNATURE_URL}" alt="التوقيع"><em>التوقيع</em><span class="sig-ok">اعتُمد إلكترونياً بتاريخ ${new Date(o.apv.at).toLocaleDateString('en-GB')}</span>` : `<span class="sig-wait">${o.partial ? 'يُعتمد ويُوقَّع بعد اكتمال المدة' : 'بانتظار اعتماد مدير الإدارة'}</span><em>التوقيع</em>`}</div>
               <div>اعتماد / توجيه سعادة مساعد المشرف العام<br>للخدمات الإدارية والتشغيل<br>..............................................<br>التوقيع:</div>
             </div>
-            <div class="ft"><span>أُعدّ هذا التقرير آلياً من منصة ودّيها بتاريخ ${greg} — الأرقام مستخرجة من سجل الطلبات والأرشيف</span><span dir="ltr">${repNo}</span></div>`;
+            <div class="ft"><span>أُعدّ هذا التقرير آلياً من منصة ودّيها بتاريخ ${greg} — الأرقام مستخرجة من سجل الطلبات والأرشيف${PLATFORM_TRIAL ? ' — نسخة تجريبية' : ''}</span><span dir="ltr">${repNo}</span></div>`;
         }
         function printMgmtReport() { try { document.querySelectorAll('#mrSheet .mr-notes-sec').forEach(x => { const nt = x.querySelector('.nt'); x.classList.toggle('nt-empty', !(nt && nt.innerText.trim())); }); } catch (e) {} const t0 = document.title; try { document.title = 'ودّيها - ' + (document.getElementById('mrBarTitle').textContent || 'تقرير'); } catch (e) {} document.body.classList.add('mr-printing'); setTimeout(() => { try { window.print(); } finally { setTimeout(() => { document.body.classList.remove('mr-printing'); document.title = t0; }, 800); } }, 60); }
         function closeMrPrint() { document.getElementById('mrPrintView').style.display = 'none'; document.body.classList.remove('mr-printing'); }
