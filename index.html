@@ -1745,8 +1745,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     <input id="nuName" type="text" maxlength="60" placeholder="الاسم الكامل" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-bold">
                     <input id="nuDept" type="text" maxlength="60" placeholder="الإدارة التي يتبع لها" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-bold">
                     <input id="nuJob" type="text" maxlength="60" placeholder="المسمى الوظيفي" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-bold">
-                    <select id="nuRole" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-bold">
-                        <option value="3040">طالب خدمة / مدير مناوب (بوابة الطلبات)</option>
+                    <select id="nuRole" onchange="nuRoleChanged(this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-bold">
+                        <option value="9010">حساب قسم من خارج الإدارة (طالب خدمة)</option>
+                        <option value="3040">المدير المناوب — قسم الطوارئ</option>
                         <option value="4050">سائق</option>
                         <option value="5060">مشرف وحدة السائقين</option>
                         <option value="6070">مشرف أسطول السيارات</option>
@@ -2499,6 +2500,16 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 canManageFleet: false,
                 canManageDrivers: false
             },
+            '9010': {
+                key: '9010',
+                arName: 'طالب خدمة — قسم من خارج الإدارة (إنشاء ومتابعة طلبات القسم)',
+                enName: 'Service requester — external department (create & track department orders)',
+                defaultTab: 'requester',
+                canResetRequests: false,
+                canViewInbox: false,
+                canManageFleet: false,
+                canManageDrivers: false
+            },
             '4050': {
                 key: '4050',
                 arName: 'السائق المناوب (استقبال وتنفيذ الطلبات الميدانية)',
@@ -2589,6 +2600,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function getAuthorizedDriverPhone(driverObj) {
             if (!isAuthenticated || isVisitorReadOnly()) return '05••••••••';
             const id = typeof driverObj === 'string' ? driverObj : (driverObj && driverObj.id);
+            const dObj = typeof driverObj === 'string' ? (driversRoster.find(x => x.id === id) || {}) : (driverObj || {});
+            if (!phoneAllowed(dObj.name || '')) return '05••••••••';
             return driverPhones[id] || '05••••••••';
         }
 
@@ -2675,13 +2688,17 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
         function startCloudListeners(roleKey) {
             stopCloudListeners();
-            if (isFirebaseCloudActive && firestoreDb) startFleetListener();
+            const extReq = ['3040', '9010'].includes(String(roleKey));
+            if (isFirebaseCloudActive && firestoreDb && !extReq) startFleetListener();
             if (isFirebaseCloudActive && firestoreDb) startScheduleListeners();
             try { startHayakListeners(roleKey); } catch (e) {}
             if (isFirebaseCloudActive && firestoreDb) startVehicleRequestsListener();
             if (!isFirebaseCloudActive || !firestoreDb || roleKey === '8090') return;
 
-            cloudUnsubs.push(firestoreDb.collection('kah_requests').orderBy('createdAtMs', 'desc').limit(100)
+            const reqQuery = extReq
+                ? firestoreDb.collection('kah_requests').where('extGrp', '==', myExtGrp()).limit(150) // طالب الخدمة الخارجي: طلبات قسمه فقط
+                : firestoreDb.collection('kah_requests').orderBy('createdAtMs', 'desc').limit(100);
+            cloudUnsubs.push(reqQuery
                 .onSnapshot(snapshot => {
                     const cloudReqs = [];
                     let newestPending = null;
@@ -2692,7 +2709,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                         if (data.status === 'pending') newestPending = data;
                     });
                     const prevMap = {}; requests.forEach(r => { prevMap[r.id] = r.status; prevMap['d_' + r.id] = (r.declines || []).length; });
+                    if (extReq) cloudReqs.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
                     requests = cloudReqs; try { updateAppBadge(); } catch (e) {}
+                    if (extReq) { try { renderRequesterDrivers(extDriverRows()); } catch (e) {} }
                     if (isAuthenticated) {
                         try { notifyRequesterIfNeeded(prevMap, cloudReqs); } catch (e) {}
                         renderAll();
@@ -2727,7 +2746,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
         async function loadDriverPhones(roleKey) {
             driverPhones = {};
-            if (!isFirebaseCloudActive || !firestoreDb || roleKey === '8090') return;
+            if (!isFirebaseCloudActive || !firestoreDb || ['8090', '3040', '9010'].includes(String(roleKey))) return; // أرقام السائقين لمنسوبي الإدارة فقط
             try {
                 const snap = await firestoreDb.collection('driver_private').get();
                 snap.forEach(d => { driverPhones[d.id] = (d.data() || {}).phone || ''; });
@@ -3369,8 +3388,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         // =================================================================
         // 12. المتصلون والإحصائيات + سجل الزوار + الخريطة + الدليل
         // =================================================================
-        const ROLE_SHORT_AR = { '1020': 'مدير الإدارة', '2030': 'مؤسس النظام', '3040': 'الطوارئ', '4050': 'سائق', '5060': 'مشرف السائقين', '6070': 'مشرف الأسطول', '7080': 'الإداري والإحصائيات', '8090': 'زائر' };
-        const ROLE_SHORT_EN = { '1020': 'Director', '2030': 'Founder', '3040': 'ER Manager', '4050': 'Driver', '5060': 'Drivers Sup.', '6070': 'Fleet Sup.', '7080': 'Admin & Stats', '8090': 'Visitor' };
+        const ROLE_SHORT_AR = { '1020': 'مدير الإدارة', '2030': 'مؤسس النظام', '3040': 'الطوارئ', '4050': 'سائق', '5060': 'مشرف السائقين', '6070': 'مشرف الأسطول', '7080': 'الإداري والإحصائيات', '8090': 'زائر', '9010': 'قسم خارجي' };
+        const ROLE_SHORT_EN = { '1020': 'Director', '2030': 'Founder', '3040': 'ER Manager', '4050': 'Driver', '5060': 'Drivers Sup.', '6070': 'Fleet Sup.', '7080': 'Admin & Stats', '8090': 'Visitor', '9010': 'Department' };
         const PRESENCE_ONLINE_WINDOW_MS = 5 * 60 * 1000;
         let presenceDocs = {};
         let presenceHeartbeatTimer = null;
@@ -3682,8 +3701,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             setDisplay('menuTrashBtn', dir, 'flex');
             setDisplay('menuEscLogBtn', false, 'flex'); // دُمجت في «الإفادات» ضمن شؤون الموظفين
             setDisplay('menuAttBtn', hrStaffOk(), 'flex');
-            try { if (isAuthenticated && !isVisitorReadOnly() && String(activePermissionKey) !== '3040') startDriverAutoLocation(); else stopDriverAutoLocation(); } catch (e) {} // طلب الموقع الفعلي عند الدخول لكل المستخدمين
-            try { if (isAuthenticated && String(activePermissionKey) === '3040' && !isVisitorReadOnly()) startRequesterLocation(); else stopRequesterLocation(); } catch (e) {}
+            try { if (isAuthenticated && !isVisitorReadOnly() && !isErReq()) startDriverAutoLocation(); else stopDriverAutoLocation(); } catch (e) {} // طلب الموقع الفعلي عند الدخول لكل المستخدمين
+            try { if (isAuthenticated && isErReq() && !isVisitorReadOnly()) startRequesterLocation(); else stopRequesterLocation(); } catch (e) {}
             setDisplay('menuLiveMapBtn', isDirectorSession(), 'flex');
             if (!isDirectorSession()) { try { closeLiveMapModal(); } catch (e) {} }
             setDisplay('menuFilesBtn', hrStaffOk(), 'flex');
@@ -3771,7 +3790,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         // ===== إدارة المستخدمين (للمدير ومساعده) =====
         let managedUsers = [];
-        const MANAGED_ROLES = ['3040', '4050', '5060', '6070', '7080', '8090'];
+        const MANAGED_ROLES = ['3040', '4050', '5060', '6070', '7080', '8090', '9010'];
         function getProvisionAuth() {
             let sec = null;
             try { sec = (firebase.apps || []).find(a => a && a.name === 'kahProvision') || null; } catch (e) {}
@@ -3936,23 +3955,33 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function copyTextSafe(t) {
             try { navigator.clipboard.writeText(t).then(() => showToast('تم النسخ ✓', '', 'fa-copy', 'teal')); } catch (e) {}
         }
+        function nuRoleChanged(v) {
+            const d = v === '9010';
+            const n = document.getElementById('nuName'), j = document.getElementById('nuJob'), dp = document.getElementById('nuDept');
+            if (n) n.placeholder = d ? 'اسم القسم (مثال: قسم المختبر — الوردية الصباحية)' : 'الاسم الكامل';
+            if (dp) dp.placeholder = d ? 'الإدارة التي يتبع لها القسم' : 'الإدارة التي يتبع لها';
+            if (j) { j.placeholder = d ? 'حساب قسم (اختياري)' : 'المسمى الوظيفي'; }
+        }
         async function createNewUser() {
             if (!isDirectorSession() || !firestoreDb) return;
             const g = id => ((document.getElementById(id) || {}).value || '').trim();
             const name = g('nuName'), dept = g('nuDept'), job = g('nuJob'), role = g('nuRole'), pin = g('nuPin');
             const out = document.getElementById('nuResult'); out.classList.remove('hidden');
-            if (name.length < 3 || !dept || !job) { out.textContent = '✗ أكمل الاسم والإدارة والمسمى الوظيفي.'; return; }
+            const isDeptAcc = role === '9010';
+            if (isDeptAcc && !job) { document.getElementById('nuJob').value = 'حساب قسم'; }
+            const job2 = isDeptAcc ? (job || 'حساب قسم') : job;
+            if (name.length < 3 || !dept || !job2) { out.textContent = isDeptAcc ? '✗ اكتب اسم القسم والإدارة التي يتبع لها.' : '✗ أكمل الاسم والإدارة والمسمى الوظيفي.'; return; }
             if (!/^\d{4}$/.test(pin)) { out.textContent = '✗ الرمز السري يجب أن يكون 4 أرقام.'; return; }
             if (!MANAGED_ROLES.includes(role)) { out.textContent = '✗ صلاحية غير صالحة.'; return; }
             const btn = document.getElementById('nuCreateBtn'); btn.disabled = true; out.textContent = 'جارٍ الإنشاء…';
             try {
                 const secAuth = getProvisionAuth();
                 const { cred, code } = await provisionAuthAccount(secAuth, pin);
-                const doc = { accId: 'u' + code, roleKey: role, driverId: null, name: name, dept: dept, jobTitle: job, status: 'active', suspendedUntilMs: 0 };
+                const doc = { accId: 'u' + code, roleKey: role, driverId: null, name: name, dept: dept, jobTitle: job2, status: 'active', suspendedUntilMs: 0 };
                 await firestoreDb.collection('users').doc(cred.user.uid).set(doc);
                 await secAuth.signOut();
                 logCyberEvent('إنشاء مستخدم جديد: ' + name + ' — ' + ((permissionMatrix[role] || {}).arName || role));
-                out.textContent = '✓ تم إنشاء المستخدم\nالاسم: ' + name + '\nالإدارة: ' + dept + '\nالمسمى: ' + job + '\nرقم المستخدم: ' + code + '\nالرمز السري: ' + pin + '\n(سلّمهما له بشكل خاص — الرمز لا يظهر مرة أخرى)';
+                out.textContent = '✓ تم إنشاء المستخدم\nالاسم: ' + name + '\nالإدارة: ' + dept + '\nالمسمى: ' + job2 + '\nرقم المستخدم: ' + code + '\nالرمز السري: ' + pin + '\n(سلّمهما له بشكل خاص — الرمز لا يظهر مرة أخرى)';
                 ['nuName', 'nuDept', 'nuJob'].forEach(i => { document.getElementById(i).value = ''; });
                 document.getElementById('nuPin').value = randomPin4();
                 loadManagedUsers();
@@ -4768,12 +4797,49 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 renderAll();
             } catch (e) { showToast(currentLang === 'ar' ? 'تعذّر الإرسال — تأكد من نشر القواعد الجديدة' : 'Failed — publish the new rules', (e && e.code) || '', 'fa-triangle-exclamation', 'rose'); }
         }
+        // «جهة التواصل الآن» لطالبي الخدمة من خارج الإدارة: اسم ورقم السائق المناوب للوردية الحالية والورديتين التاليتين فقط + مشرف وحدة السائقين
+        // يُنشرها أي منسوب للإدارة متصل — فلا تصل للحساب الخارجي بقية الأرقام ولا الجدول ولا الإجازات حتى تقنياً
+        function rawPhoneOf(name) {
+            const nz = x => normName(String(x || '').replace(/^(أ\.|د\.|م\.)\s*/, '').replace(/\s*\(.*\)\s*$/, '')).replace(/ئ/g, 'ي');
+            const t = nz(name); if (!t) return '';
+            try { const d = driversRoster.find(x => nz(x.name) === t); if (d && driverPhones[d.id]) return driverPhones[d.id]; } catch (e) {}
+            const m = allScheduleStaff(); const k = Object.keys(m).find(x => m[x] && nz(x) === t);
+            return k ? m[k] : '';
+        }
+        function dutySlotsAhead(count) {
+            const order = ['morning', 'evening', 'night']; const start = { morning: [7, 30], evening: [15, 30], night: [23, 30] };
+            let k = currentShiftKey(); let n = shiftDutyDay(k); const out = [];
+            for (let i = 0; i < count; i++) {
+                const iso = numToIso(n).split('-').map(Number); const st = start[k];
+                const from = new Date(iso[0], iso[1] - 1, iso[2], st[0], st[1], 0, 0).getTime();
+                const nm = escPlainName(assignCell(k, n).shown || '');
+                out.push({ k, fromMs: from, toMs: from + 8 * 3600000, name: nm, phone: nm ? String(rawPhoneOf(nm) || '') : '' });
+                const idx = order.indexOf(k); if (idx === 2) { k = 'morning'; n = n + 1; } else k = order[idx + 1];
+            }
+            return out;
+        }
+        function publishDutyDoc() {
+            if (!firestoreDb || !isAuthenticated || isErReq() || isVisitorReadOnly()) return;
+            let slots = []; try { slots = dutySlotsAhead(3); } catch (e) { return; }
+            const supAcc = staffAccountsDirectory[ESC_SUP_ID] || {}; const supName = escPlainName(supAcc.arName || '').replace(/^(أ\.|د\.|م\.)\s*/, '');
+            const sup = { name: supName, phone: String(rawPhoneOf(supName) || '') };
+            const j = JSON.stringify({ slots, sup }); if (j === dutyPubJson) return; dutyPubJson = j;
+            firestoreDb.collection('kah_schedule').doc('duty').set({ slots, sup, atMs: Date.now() }).catch(() => {});
+        }
+        function extDutyNow() {
+            const d = extDutyDoc; if (!d || !Array.isArray(d.slots)) return null; const now = Date.now();
+            return d.slots.find(x => x && now >= x.fromMs && now < x.toMs) || null;
+        }
+        setInterval(() => { try { publishDutyDoc(); } catch (e) {} try { if (isErReq()) renderErControlCard(); } catch (e) {} }, 5 * 60000); // تحديث تلقائي عند تبدّل الوردية
         function startVehicleRequestsListener() {
             if (!firestoreDb || String(activePermissionKey) === '8090') return;
             try {
-                cloudUnsubs.push(firestoreDb.collection('kah_vehicle_requests').orderBy('createdAtMs', 'desc').limit(80).onSnapshot(snap => {
+                const vqExt = isErReq();
+                const vq = vqExt ? (() => { const u = firebaseAuth && firebaseAuth.currentUser; return firestoreDb.collection('kah_vehicle_requests').where('createdByUid', '==', u ? u.uid : 'X').limit(80); })()
+                    : firestoreDb.collection('kah_vehicle_requests').orderBy('createdAtMs', 'desc').limit(80);
+                cloudUnsubs.push(vq.onSnapshot(snap => {
                     const prev = {}; vehicleRequests.forEach(r => { prev[r.id] = r.status; });
-                    const arr = []; snap.forEach(d => arr.push(d.data()));
+                    const arr = []; snap.forEach(d => arr.push(d.data())); if (vqExt) arr.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
                     const first = !vehicleRequests.length && !window.__vreqLoaded; window.__vreqLoaded = true;
                     vehicleRequests = arr;
                     if (!first && VREQ_HANDLERS.includes(String(activePermissionKey))) {
@@ -5165,6 +5231,25 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             document.getElementById('optionalBoxChevron').classList.toggle('rotate-180');
         }
 
+        // حساب القسم: «من» ثابت على اسم القسم، ويُكتب اسم صاحب الطلب إلزامياً
+        function applyDeptSenderLock() {
+            const sel = document.getElementById('formSenderType'); if (!sel) return;
+            const old = sel.querySelector('option[data-dept]');
+            const lbl = document.querySelector('#individualRequesterLabel span');
+            const inp = document.getElementById('formIndividualName');
+            if (isDeptAcc()) {
+                const dn = String((kahMyProf && kahMyProf.name) || (activeStaffMember && hrPlainName(activeStaffMember.arName)) || 'قسم').slice(0, 60);
+                let o = old; if (!o) { o = document.createElement('option'); o.setAttribute('data-dept', '1'); sel.insertBefore(o, sel.firstChild); }
+                o.value = dn; o.textContent = '🏬 ' + dn; sel.value = dn; sel.disabled = true;
+                onSenderTypeChange(dn);
+                if (lbl) lbl.textContent = currentLang === 'ar' ? 'اسم صاحب الطلب في القسم (إلزامي):' : 'Requester name in the department (required):';
+                if (inp) inp.placeholder = currentLang === 'ar' ? 'اكتب اسم الموظف الذي يطلب الخدمة…' : 'Employee requesting the service…';
+            } else {
+                if (old) old.remove(); sel.disabled = false;
+                if (lbl) lbl.textContent = currentLang === 'ar' ? 'تفاصيل جهة الاستلام / اسم صاحب الطلب:' : 'Receiving entity / requester name:';
+                if (inp) inp.placeholder = currentLang === 'ar' ? 'اكتب اسم الموظف أو القسم...' : 'Employee or department name...';
+            }
+        }
         function openNewRequestModal() {
             if (!isAuthenticated) return;
             if (isVisitorReadOnly()) {
@@ -5175,6 +5260,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             document.getElementById('newRequestModal').classList.remove('hidden');
             document.getElementById('newRequestModal').classList.add('flex');
             try { setReqCategory(reqCategory); } catch (e) {}
+            try { applyDeptSenderLock(); } catch (e) {}
             try {
                 const dm = document.getElementById('formDutyManagerName');
                 if (dm && !dm.value && activeStaffMember && String(activeStaffMember.id).indexOf('er_manager_') === 0) {
@@ -5203,6 +5289,11 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const missionOrderNo = sanitizeHtmlInput(((document.getElementById('formMissionOrder') || {}).value || '').trim()).slice(0, 30);
 
             let senderFinal = senderType;
+            if (isDeptAcc() && indivName.length < 3) {
+                showToast(currentLang === 'ar' ? 'اكتب اسم صاحب الطلب في القسم' : 'Enter the requester name', currentLang === 'ar' ? 'حساب القسم مشترك، فيلزم اسم الموظف الذي طلب الخدمة.' : 'Department account is shared.', 'fa-id-badge', 'amber');
+                try { document.getElementById('formIndividualName').focus(); } catch (e2) {}
+                return;
+            }
             if (senderType === 'الطوارئ - المدير المناوب' && dutyManagerName) {
                 senderFinal = `${senderType} (${dutyManagerName})`;
             } else if (indivName) {
@@ -5251,6 +5342,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 createdAtMs: Date.now(),
                 createdByActor: actorName,
                 createdByUid: (() => { try { const u = firebaseAuth && firebaseAuth.currentUser; return u ? u.uid : ''; } catch (e) { return ''; } })(),
+                extGrp: isErReq() ? myExtGrp() : (senderType === 'الطوارئ - المدير المناوب' ? 'ER' : 'INT'),
                 acceptedByActor: '',
                 lockVersion: 1,
                 ratingStars: 0
@@ -5270,7 +5362,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 `${title} — من: ${senderFinal} ← إلى: ${destination}`
             );
 
-            if (activePermissionKey === '3040') {
+            if (isErReq()) {
                 playQuickSendConfirmationBeep();
                 showToast(
                     currentLang === 'ar' ? `تم إرسال الطلب #${newId} إلى السائق المناوب ✓` : `Order #${newId} Sent to On-Duty Driver ✓`,
@@ -5351,7 +5443,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         // المستوى الثاني = مساعد المدير والمدير: تنبيه فوري إذا لم يوجد مستلم، أو بعد 10 دقائق دون معالجة
         const ESC_SUP_ID = 'sup_drivers_ayedh', ESC_TIER2_ROLES = ['1020', '2030'], ESC_UP_MIN = 10;
         function escSupOnDuty(ms) { const d = new Date(ms || Date.now()); const wd = d.getDay(), m = d.getHours() * 60 + d.getMinutes(); return wd <= 4 && m >= 450 && m < 930; } // الأحد–الخميس 07:30–15:30
-        function escShiftDuty() { try { const k = currentShiftKey(); return assignCell(k, shiftDutyDay(k)).shown || ''; } catch (e) { return ''; } }
+        function escShiftDuty() { try { if (isErReq()) { const x = extDutyNow(); return x ? (x.name || '') : ''; } const k = currentShiftKey(); return assignCell(k, shiftDutyDay(k)).shown || ''; } catch (e) { return ''; } }
         function escAccByName(nm) { if (!nm) return null; return Object.values(staffAccountsDirectory).find(a => a && a.roleKey === '4050' && samePerson(escPlainName(a.arName), nm)) || null; }
         function escRoute(req, type) {
             const tier1 = []; let dutyName = escShiftDuty();
@@ -5377,8 +5469,19 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         function escOpen(req, type) { return (req.escalations || []).find(e => e.type === type && !e.resolved); }
         function escHHMM(ms) { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+        // سياسة إظهار أرقام الجوالات: يظهر رقم الموظف فقط أثناء نوبته الحالية في جدول المهمات، ويظهر رقم مشرف وحدة السائقين دائماً لخدمة المستفيدين
+        // (مدير الإدارة ومؤسس النظام ومشرف وحدة السائقين يطّلعون على كل الأرقام بحكم الإدارة والتنسيق)
+        function phonesFullAccess() { return isAuthenticated && !isErReq() && !isVisitorReadOnly(); } // منسوبو الإدارة يطّلعون على أرقام زملائهم — والقيد على طالبي الخدمة من خارج الإدارة
+        function isSupName(name) { try { const st = staffAccountsDirectory[ESC_SUP_ID]; return !!(name && st && samePerson(escPlainName(st.arName), escPlainName(name))); } catch (e) { return false; } }
+        function isOnDutyNow(name) { try { const d = escShiftDuty(); return !!(name && d && samePerson(d, escPlainName(name))); } catch (e) { return false; } }
+        function phoneAllowed(name, slotNow) {
+            if (!isAuthenticated || isVisitorReadOnly()) return false;
+            if (phonesFullAccess() || isSupName(name)) return true;
+            return slotNow === undefined ? isOnDutyNow(name) : !!slotNow;
+        }
+        const PHONE_MASK_HTML = '<span class="inline-flex items-center gap-1 text-slate-400 font-mono" dir="ltr"><i class="fa-solid fa-lock text-[9px]"></i>05••••••••</span>';
         function phoneForName(name) {
-            if (!name || isVisitorReadOnly()) return '';
+            if (!name || isVisitorReadOnly() || !phoneAllowed(name)) return '';
             try { const d = driversRoster.find(x => samePerson(x.name, name)); if (d && driverPhones[d.id]) return driverPhones[d.id]; } catch (e) {}
             try { const m = allScheduleStaff(); const k = Object.keys(m).find(n => m[n] && samePerson(n, name)); if (k) return m[k]; } catch (e) {}
             return '';
@@ -5623,8 +5726,11 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         };
         let attRows = [], attTab = '', attKind = 'absence', attOpen = '', attBusy = false, attPendingN = 0, attPendingSeen = -1, attStaff = null, attPrefill = null;
         function hrUid() { try { return (firebaseAuth && firebaseAuth.currentUser && firebaseAuth.currentUser.uid) || ''; } catch (e) { return ''; } }
-        function hrStaffOk() { return isAuthenticated && !isVisitorReadOnly() && !['8090', '3040'].includes(String(activePermissionKey)); } // المدير المناوب (الطوارئ) ليس من منسوبي الإدارة
-        function isErReq() { return isAuthenticated && String(activePermissionKey) === '3040'; }
+        function hrStaffOk() { return isAuthenticated && !isVisitorReadOnly() && !['8090', '3040', '9010'].includes(String(activePermissionKey)); } // المدير المناوب (الطوارئ) ليس من منسوبي الإدارة
+        function isErReq() { return isAuthenticated && ['3040', '9010'].includes(String(activePermissionKey)); } // طالبو الخدمة من خارج الإدارة (الطوارئ وحسابات الأقسام): يرون طلباتهم فقط
+        function isErDuty() { return isAuthenticated && String(activePermissionKey) === '3040'; }
+        function isDeptAcc() { return isAuthenticated && String(activePermissionKey) === '9010'; }
+        function myExtGrp() { const rk = String(activePermissionKey || ''); if (rk === '3040') return 'ER'; if (rk === '9010') { try { const u = firebaseAuth && firebaseAuth.currentUser; return u ? u.uid : 'X'; } catch (e) { return 'X'; } } return 'INT'; }
         function attIsDir() { return isAuthenticated && !isVisitorReadOnly() && ATT_DIR_ROLES.includes(String(activePermissionKey)); }
         function attIsSup() { return isAuthenticated && !isVisitorReadOnly() && String(activePermissionKey) === ATT_SUP_ROLE; }
         function hrReviewer() { return attIsDir() || attIsSup(); }
@@ -5670,7 +5776,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (attStaff || !firestoreDb) return;
             try {
                 const us = await firestoreDb.collection('users').get(); const list = [];
-                (us.docs || []).forEach(d => { const u = d.data() || {}; const rk = String(u.roleKey || ''); if (['3040', '8090', '1020'].includes(rk) || u.status === 'blocked' || d.id === hrUid()) return; if (attIsSup() && rk !== '4050') return; const dir = staffAccountsDirectory[u.accId] || {}; list.push({ uid: d.id, name: u.name || hrPlainName(dir.arName) || u.accId, job: u.jobTitle || hrJobOf(dir.arName) || '', rk, dept: u.dept || '' }); });
+                (us.docs || []).forEach(d => { const u = d.data() || {}; const rk = String(u.roleKey || ''); if (['3040', '9010', '8090', '1020'].includes(rk) || u.status === 'blocked' || d.id === hrUid()) return; if (attIsSup() && rk !== '4050') return; const dir = staffAccountsDirectory[u.accId] || {}; list.push({ uid: d.id, name: u.name || hrPlainName(dir.arName) || u.accId, job: u.jobTitle || hrJobOf(dir.arName) || '', rk, dept: u.dept || '' }); });
                 list.sort((a, b) => a.name.localeCompare(b.name, 'ar')); attStaff = list;
             } catch (e) { attStaff = []; }
         }
@@ -5961,7 +6067,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 fileRows = [];
                 if (filesAdmin()) {
                     const us = await firestoreDb.collection('users').get(); const list = [];
-                    (us.docs || []).forEach(d => { const u = d.data() || {}; const rk = String(u.roleKey || ''); if (['3040', '8090'].includes(rk) || u.status === 'blocked') return; const dir = staffAccountsDirectory[u.accId] || {}; list.push({ uid: d.id, name: u.name || hrPlainName(dir.arName) || u.accId, job: u.jobTitle || hrJobOf(dir.arName) || '', roleKey: rk }); });
+                    (us.docs || []).forEach(d => { const u = d.data() || {}; const rk = String(u.roleKey || ''); if (['3040', '9010', '8090'].includes(rk) || u.status === 'blocked') return; const dir = staffAccountsDirectory[u.accId] || {}; list.push({ uid: d.id, name: u.name || hrPlainName(dir.arName) || u.accId, job: u.jobTitle || hrJobOf(dir.arName) || '', roleKey: rk }); });
                     if (!list.find(x => x.uid === me.uid)) list.push(me);
                     list.sort((a, b) => String(a.roleKey).localeCompare(String(b.roleKey)) || a.name.localeCompare(b.name, 'ar'));
                     fileStaff = list;
@@ -6396,7 +6502,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const phones = allScheduleStaff(); const vis = isVisitorReadOnly(); const nowKey = currentShiftKey();
             const daysAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], daysEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
             const shared = ar ? 'يتوزع على البقية' : 'Shared by the rest';
-            const contact = (ph, big) => !ph ? '' : vis ? `<div class="text-[10.5px] text-slate-400 font-mono" dir="ltr">05••••••••</div>` : `<div class="flex items-center justify-center gap-1.5 ${big ? 'mt-2' : 'mt-1'}"><a href="tel:${ph}" class="${big ? 'px-3 py-1.5 text-[12px]' : 'px-1.5 py-0.5 text-[10px]'} rounded-lg bg-white/90 border border-slate-200 text-slate-800 font-mono font-black hover:bg-cyan-50" dir="ltr">📞${big ? ' ' + ph : '<span class="hidden sm:inline"> ' + ph + '</span>'}</a><a href="https://wa.me/966${ph.substring(1)}" target="_blank" rel="noopener noreferrer" class="${big ? 'w-8 h-8 text-base' : 'w-6 h-6 text-[12px]'} rounded-lg bg-emerald-500 text-white flex items-center justify-center"><i class="fa-brands fa-whatsapp"></i></a></div>`;
+            const contact = (ph, big, nm, slotNow) => !ph ? '' : (vis || !phoneAllowed(nm, slotNow)) ? `<div class="text-[10.5px] ${big ? 'mt-2' : 'mt-1'}">${PHONE_MASK_HTML}</div>` : `<div class="flex items-center justify-center gap-1.5 ${big ? 'mt-2' : 'mt-1'}"><a href="tel:${ph}" class="${big ? 'px-3 py-1.5 text-[12px]' : 'px-1.5 py-0.5 text-[10px]'} rounded-lg bg-white/90 border border-slate-200 text-slate-800 font-mono font-black hover:bg-cyan-50" dir="ltr">📞${big ? ' ' + ph : '<span class="hidden sm:inline"> ' + ph + '</span>'}</a><a href="https://wa.me/966${ph.substring(1)}" target="_blank" rel="noopener noreferrer" class="${big ? 'w-8 h-8 text-base' : 'w-6 h-6 text-[12px]'} rounded-lg bg-emerald-500 text-white flex items-center justify-center"><i class="fa-brands fa-whatsapp"></i></a></div>`;
             // بطاقات «مناوبو اليوم»
             const hero = keys.map(k => {
                 const meta = SHIFT_META[k]; const c = assignCell(k, t0); const live = k === nowKey;
@@ -6406,7 +6512,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     <div class="mt-3 text-[10.5px] font-black ${live ? 'text-amber-300' : 'text-slate-500'}">${ar ? 'المناوب اليوم' : 'On duty today'}</div>
                     ${c.lv ? `<div class="text-[11px] font-black ${live ? 'text-rose-200' : 'text-rose-700'}"><s>${escHtml(c.base)}</s> — 🏖️ ${ar ? 'إجازة' : 'leave'}</div>` : ''}
                     <div class="text-[17px] font-black mt-0.5 ${c.shown ? '' : (live ? 'text-amber-200' : 'text-amber-700')} ${live ? '' : 'text-slate-900'}">${c.shown ? (c.lv ? '🔁 ' : '') + escHtml(c.shown) : (c.lv ? shared : '—')}</div>
-                    ${contact(phones[c.shown] || '', true)}
+                    ${contact(phones[c.shown] || '', true, c.shown, live)}
                 </div>`;
             }).join('');
             const tables = keys.map(k => {
@@ -6419,7 +6525,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                         rows += `<td ${isT ? 'data-today="1"' : ''} class="border border-slate-200 px-1 sm:px-1.5 py-2 text-center align-top min-w-[96px] sm:min-w-[108px] ${isT ? 'bg-amber-50 ring-2 ring-inset ring-amber-400' : c.lv ? 'bg-rose-50/60' : ''} ${past ? 'opacity-60' : ''}">
                             <span class="inline-block text-[10.5px] font-black px-2 py-0.5 rounded-full ${isT ? 'bg-amber-400 text-amber-950' : 'bg-emerald-100 text-emerald-800'}" dir="ltr">${numToDm(n)}${isT ? (ar ? ' • اليوم' : ' • today') : ''}</span>
                             ${c.lv ? `<div class="text-[11px] font-black text-rose-700 mt-1"><s>${escHtml(c.base)}</s></div><div class="text-[10px] font-black text-rose-600">🏖️ ${ar ? 'إجازة' : 'leave'}</div><div class="text-[11.5px] font-black mt-0.5 ${c.shown ? 'text-indigo-700' : 'text-amber-700'}">${c.shown ? '🔁 ' + escHtml(c.shown) : shared}</div>` : `<div class="text-[12.5px] font-black text-slate-900 mt-1.5 leading-5">${escHtml(c.shown || '—')}</div>`}
-                            ${contact(phones[c.shown] || '', false)}
+                            ${contact(phones[c.shown] || '', false, c.shown, n === t0 && k === nowKey)}
                         </td>`;
                     }
                     rows += '</tr>';
@@ -6831,13 +6937,14 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 for (let i = 0; i < 7; i++) {
                     const n = start + w * 7 + i; const base = assigneeFor(key, n); const lv = base ? leaveFor(base, n) : null;
                     const shown = lv ? (lv.sub || '') : base;
-                    days.push({ d: numToDm(n), n: shown || (lv ? (ar ? 'يتوزع على البقية' : 'Shared by the rest') : '—'), p: phones[shown] || '', today: n === t0, leave: lv ? { orig: base, type: lv.type, sub: lv.sub || '' } : null });
+                    days.push({ d: numToDm(n), n: shown || (lv ? (ar ? 'يتوزع على البقية' : 'Shared by the rest') : '—'), p: (phones[shown] && phoneAllowed(shown, n === shiftDutyDay(key) && key === currentShiftKey())) ? phones[shown] : '', masked: !!phones[shown], today: n === t0, leave: lv ? { orig: base, type: lv.type, sub: lv.sub || '' } : null });
                 }
                 weeks.push({ label: (ar ? 'الأسبوع ' : 'Week ') + (w + 1) + ' (' + numToDm(start + w * 7) + ' - ' + numToDm(start + w * 7 + 6) + ')' + (w === 0 ? (ar ? ' — الحالي' : ' — current') : ''), days });
             }
             const staffSummary = (sh.staff || []).map(s => {
                 const lv = leaveFor(s.n, t0);
-                return { n: s.n + (lv ? (ar ? ' — في إجازة' : ' — on leave') + (dir ? ' (' + leaveLabel(lv.type) + ')' : '') : ''), p: s.p || '' };
+                const okP = s.p && phoneAllowed(s.n);
+                return { n: s.n + (lv ? (ar ? ' — في إجازة' : ' — on leave') + (dir ? ' (' + leaveLabel(lv.type) + ')' : '') : ''), p: okP ? s.p : '', masked: !!s.p && !okP };
             });
             container.innerHTML = `<div class="mb-4">${leavePanelHtml()}</div>` + buildFullPdfScheduleHtml(
                 (ar ? meta.ar : meta.en) + ' • ' + meta.time,
@@ -6846,18 +6953,31 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 ar ? 'الموظف المدوّن في كل تاريخ هو المناوب الرسمي في هذه الوردية. عند وجود إجازة يظهر البديل إن حُدِّد، ويُحدِّث المدير ومساعده الجداول والإجازات من زر «إدارة الجداول والإجازات».' : 'The employee shown on each date is the official on-duty staff for this shift. During a leave the substitute (if set) is shown. The Director and Assistant manage schedules and leaves from “Manage schedules & leaves”.'
             );
         }
+        let dutyPubJson = '', extDutyDoc = null;
         function startScheduleListeners() {
             if (!firestoreDb) return;
+            const rkS = String(activePermissionKey || '');
+            if (rkS === '3040' || rkS === '9010') { // طالب الخدمة الخارجي: لا يقرأ الجدول ولا الإجازات — فقط «جهة التواصل الآن» (المناوب وقت نوبته + مشرف وحدة السائقين)
+                try {
+                    cloudUnsubs.push(firestoreDb.collection('kah_schedule').doc('duty').onSnapshot(snap => {
+                        extDutyDoc = snap && snap.exists ? (snap.data() || null) : null;
+                        if (isAuthenticated) { try { renderErControlCard(); } catch (e) {} }
+                    }, () => {}));
+                } catch (e) {}
+                return;
+            }
             try {
                 cloudUnsubs.push(firestoreDb.collection('kah_schedule').doc('config').onSnapshot(snap => {
                     const d = snap && snap.exists ? snap.data() : null;
                     if (d && d.shifts && d.shifts.morning && d.shifts.evening && d.shifts.night) scheduleConfig = { epoch: d.epoch || DEFAULT_SCHEDULE.epoch, shifts: d.shifts, roster: d.roster || null };
                     else scheduleConfig = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
                     if (isAuthenticated) { renderSchedulesView(); if (schedAdminOpen()) renderSchedAdmin(); }
+                    try { publishDutyDoc(); } catch (e) {}
                 }, () => {}));
                 cloudUnsubs.push(firestoreDb.collection('kah_leaves').onSnapshot(snap => {
                     const arr = []; snap.forEach(x => arr.push(x.data())); scheduleLeaves = arr.filter(l => l && l.name && l.from && l.to);
                     if (isAuthenticated) { renderSchedulesView(); if (schedAdminOpen()) renderSchedAdmin(); }
+                    try { publishDutyDoc(); } catch (e) {}
                 }, () => {}));
             } catch (e) {}
         }
@@ -7074,7 +7194,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 <!-- Quick Direct Contact Cards (Fix #6: Masked for Visitor 8090) -->
                 <div class="px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     ${staffSummary.map(s => {
-                        const displayPhone = isVisitor ? '05•••••••• (محمي للزائر)' : (s.p || '—');
+                        const displayPhone = isVisitor ? '05•••••••• (محمي للزائر)' : (s.p || (s.masked ? '05•••••••• — ' + (currentLang === 'ar' ? 'يظهر وقت نوبته' : 'shown during shift') : '—'));
                         return `
                         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
                             <div>
@@ -7118,7 +7238,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                                             <div class="flex items-center justify-center gap-1 mt-1">
                                                 <a href="tel:${day.p}" class="bg-slate-100 hover:bg-cyan-100 text-slate-800 border border-slate-300 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold" dir="ltr">${day.p}</a>
                                                 <a href="https://wa.me/966${day.p.substring(1)}" target="_blank" rel="noopener noreferrer" class="text-emerald-600 hover:text-emerald-700 text-sm"><i class="fa-brands fa-whatsapp"></i></a>
-                                            </div>` : `<div class="text-[10px] text-slate-400 font-mono mt-1" dir="ltr">05••••••••</div>`}
+                                            </div>` : (day.masked ? `<div class="text-[10px] mt-1">${PHONE_MASK_HTML}</div>` : '')}
                                         </td>
                                     `).join('')}
                                 </tr>
@@ -7534,11 +7654,11 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     </td>
                     <td class="py-3 px-4 font-bold text-slate-600">${d.shift}</td>
                     <td class="py-3 px-4">
-                        ${!isVisitor ? `
+                        ${(!isVisitor && decodedPhone.indexOf('•') < 0) ? `
                         <div class="flex items-center gap-1.5 font-mono font-bold">
                             <a href="tel:${decodedPhone}" class="text-cyan-700 hover:underline" dir="ltr">${decodedPhone}</a>
                             <a href="https://wa.me/966${decodedPhone.substring(1)}" target="_blank" rel="noopener noreferrer" class="text-emerald-600 text-sm"><i class="fa-brands fa-whatsapp"></i></a>
-                        </div>` : `<span class="text-slate-400 font-mono text-xs" dir="ltr">05•••••••• (محمي)</span>`}
+                        </div>` : `<span class="text-slate-400 font-mono text-xs" dir="ltr"><i class="fa-solid fa-lock text-[9px]"></i> 05•••••••• (${currentLang === 'ar' ? 'يظهر وقت نوبته' : 'shown during shift'})</span>`}
                     </td>
                     <td class="py-3 px-4">
                         <select ${(!canEditDrivers || isVisitor) ? 'disabled' : ''} onchange="assignManualVehicleToDriver('${d.id}', this.value)" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-900 ${(!canEditDrivers || isVisitor) ? 'opacity-70 cursor-not-allowed' : ''}">
@@ -7717,6 +7837,13 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const doc = { uid, accId: (activeStaffMember && activeStaffMember.id) || '', name: hrPlainName(activeStaffMember && activeStaffMember.arName) || '', roleKey: rk,
                 lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, acc: Math.round(acc || 0), atMs: now, online: rk === '4050' ? !!acceptingOrders : true };
             firestoreDb.collection('kah_locations').doc(uid).set(doc).catch(() => {});
+            if (rk === '4050') { // يظهر موقع السائق لطالب الخدمة على طلبه النشط فقط
+                try {
+                    const me = hrPlainName(activeStaffMember && activeStaffMember.arName);
+                    (requests || []).filter(r => r && ['accepted', 'en_route_er', 'arrived_pickup', 'en_route_dest', 'in_transit'].includes(r.status) && r.driver && samePerson(hrPlainName(r.driver), me))
+                        .forEach(r => { firestoreDb.collection('kah_requests').doc(r.id).update({ drvLoc: { lat: doc.lat, lng: doc.lng, atMs: now } }).catch(() => {}); });
+                } catch (e) {}
+            }
         }
         function locStatusChanged() { if (locRole() === '4050' && myGpsPos) pushMyLocation(myGpsPos[0], myGpsPos[1], 0, true); }
         function markLocationOffline() {
@@ -7732,7 +7859,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             }
             try { if (locReqUnsub) locReqUnsub(); } catch (e) {}
             locReqUnsub = null;
-            if (firestoreDb) { try { locReqUnsub = firestoreDb.collection('kah_locations').where('roleKey', '==', '4050').onSnapshot(s => { const rows = []; s.forEach(d => rows.push(d.data())); renderRequesterDrivers(rows); }, () => {}); } catch (e) {} }
+            try { renderRequesterDrivers(extDriverRows()); } catch (e) {} // موقع السائق المكلّف بطلبات القسم فقط — يُقرأ من الطلب نفسه
         }
         function stopRequesterLocation() {
             try { if (reqGeoWatch !== null && navigator.geolocation) navigator.geolocation.clearWatch(reqGeoWatch); } catch (e) {}
@@ -7754,14 +7881,20 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         function liveCarIcon(on, big) { const s = big ? 44 : 40; return L.divIcon({ className: '', html: `<div class="me-car-pin" style="width:${s}px;height:${s}px">${on ? '<span class="me-ring"></span>' : ''}<div class="custom-map-pin" style="width:${s}px;height:${s}px;background:${on ? '#0284c7' : '#64748b'};color:#fff;font-size:${big ? 20 : 18}px;">🚗</div></div>`, iconSize: [s, s], iconAnchor: [s / 2, s / 2] }); }
         function liveAgo(ms) { const m = Math.max(0, Math.round((Date.now() - (ms || 0)) / 60000)); const ar = currentLang === 'ar'; return m < 1 ? (ar ? 'الآن' : 'now') : (ar ? `منذ ${m} د` : `${m} min ago`); }
+        const EXT_ACTIVE = ['accepted', 'en_route_er', 'arrived_pickup', 'en_route_dest', 'in_transit'];
+        function extDriverRows() {
+            const now = Date.now();
+            return (requests || []).filter(r => r && EXT_ACTIVE.includes(r.status) && r.drvLoc && typeof r.drvLoc.lat === 'number' && now - (r.drvLoc.atMs || 0) < LOC_FRESH_MS)
+                .map(r => ({ uid: 'req_' + r.id, name: hrPlainName(r.driver || ''), lat: r.drvLoc.lat, lng: r.drvLoc.lng, atMs: r.drvLoc.atMs, online: true, mine: true, reqId: r.id }));
+        }
         function renderRequesterDrivers(rows) {
             try { initRealMaps(); } catch (e) {}
             if (typeof L === 'undefined' || !requesterMapInstance) return;
             const ar = currentLang === 'ar'; const now = Date.now(); const keep = {};
             const myOrder = (requests || []).find(r => activeStaffMember && r.createdByActor === activeStaffMember.arName && ['accepted', 'en_route_er', 'arrived_pickup', 'en_route_dest', 'in_transit'].includes(r.status) && r.driver);
             rows.filter(d => d && d.online && now - (d.atMs || 0) < LOC_FRESH_MS && typeof d.lat === 'number').forEach(d => {
-                keep[d.uid] = 1; const mine = myOrder && samePerson(hrPlainName(myOrder.driver), d.name);
-                const html = `<b>🚗 ${escHtml(d.name)}</b>${mine ? `<br><span style="color:#0369a1;font-weight:800">${ar ? 'السائق المتجه لطلبك' : 'Your driver'}</span>` : ''}<br><span style="font-size:11px">${ar ? 'آخر تحديث' : 'Updated'}: ${liveAgo(d.atMs)}</span>`;
+                keep[d.uid] = 1; const mine = d.mine || (myOrder && samePerson(hrPlainName(myOrder.driver), d.name));
+                const html = `<b>🚗 ${escHtml(d.name)}</b>${mine ? `<br><span style="color:#0369a1;font-weight:800">${ar ? 'السائق المتجه لطلبك' : 'Your driver'}${d.reqId ? ' #' + escHtml(d.reqId) : ''}</span>` : ''}<br><span style="font-size:11px">${ar ? 'آخر تحديث' : 'Updated'}: ${liveAgo(d.atMs)}</span>`;
                 if (reqDrvMarkers[d.uid]) { reqDrvMarkers[d.uid].setLatLng([d.lat, d.lng]); reqDrvMarkers[d.uid].setIcon(liveCarIcon(true, mine)); reqDrvMarkers[d.uid].setPopupContent(html); }
                 else reqDrvMarkers[d.uid] = L.marker([d.lat, d.lng], { icon: liveCarIcon(true, mine) }).addTo(requesterMapInstance).bindPopup(html);
             });
@@ -8197,16 +8330,19 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (!isErReq()) { el.innerHTML = ''; return; }
             const ar = currentLang === 'ar'; const vis = isVisitorReadOnly();
             let duty = '', ph = '', meta = null;
-            try { const k = currentShiftKey(); meta = SHIFT_META[k]; duty = escShiftDuty(); ph = duty ? (allScheduleStaff()[duty] || '') : ''; } catch (e) {}
+            try { const x = extDutyNow(); meta = SHIFT_META[x ? x.k : currentShiftKey()]; duty = x ? (x.name || '') : ''; ph = x ? (x.phone || '') : ''; } catch (e) {}
             const supOn = (() => { try { return escSupOnDuty(); } catch (e) { return false; } })();
-            const sup = supOn && staffAccountsDirectory[ESC_SUP_ID] ? escPlainName(ar ? staffAccountsDirectory[ESC_SUP_ID].arName : staffAccountsDirectory[ESC_SUP_ID].enName) : '';
+            const supAcc = staffAccountsDirectory[ESC_SUP_ID];
+            const sup = supAcc ? escPlainName(ar ? supAcc.arName : supAcc.enName) : '';
+            const supPh = (extDutyDoc && extDutyDoc.sup && extDutyDoc.sup.phone) || '';
             const call = n => n && !vis ? `<a href="tel:${escHtml(n)}" class="inline-flex items-center gap-1.5 bg-emerald-600 text-white font-mono font-black text-[12px] px-3 py-1.5 rounded-xl shrink-0" dir="ltr"><i class="fa-solid fa-phone"></i>${escHtml(n)}</a>` : '';
             el.innerHTML = `<div class="premium-card rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0"><div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-id-badge"></i></div>
                 <div class="min-w-0"><div class="text-[11px] font-black text-slate-500">${ar ? 'السائق المناوب الآن' : 'On-duty driver now'}${meta ? ` • ${ar ? meta.ar : meta.en}` : ''}</div>
                 <div class="text-[15px] font-black text-slate-900">${duty ? escHtml(duty) : (ar ? 'يُوجَّه الطلب لكل السائقين المتصلين' : 'Sent to all online drivers')}</div>
-                ${sup ? `<div class="text-[11px] font-bold text-slate-500">${ar ? 'مشرف وحدة السائقين في الدوام: ' : 'Drivers supervisor on duty: '}${escHtml(sup)}</div>` : ''}</div></div>
-                ${call(ph)}</div>`;
+                </div></div>
+                ${call(ph)}
+                ${sup ? `<div class="w-full flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5"><div class="text-[11.5px] font-bold text-slate-600"><i class="fa-solid fa-user-shield text-sky-600 ml-1"></i>${ar ? 'مشرف وحدة السائقين' : 'Drivers supervisor'}: <b class="text-slate-900">${escHtml(sup)}</b>${supOn ? '' : ` <span class="text-[10px] text-slate-400">(${ar ? 'خارج الدوام الرسمي الآن' : 'off duty now'})</span>`}<div class="text-[10px] text-slate-400 font-semibold">${ar ? 'للتواصل عند حدوث أي إشكالية في الطلب' : 'Contact for any issue with your order'}</div></div>${supPh && !vis ? `<a href="tel:${escHtml(supPh)}" class="inline-flex items-center gap-1.5 bg-sky-700 text-white font-mono font-black text-[12px] px-3 py-1.5 rounded-xl shrink-0" dir="ltr"><i class="fa-solid fa-phone"></i>${escHtml(supPh)}</a>` : ''}</div>` : ''}</div>`;
         }
         function renderReqHero() {
             const ar = currentLang === 'ar'; const rk = String(activePermissionKey || '');
@@ -8844,7 +8980,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         const HY_ST = { pending: ['بانتظار الاعتماد', 'soon', 'fa-hourglass-half'], approved: ['معتمد', 'ok', 'fa-circle-check'], rejected: ['مرفوض', 'ex', 'fa-circle-xmark'] };
         function hyChip(st) { const s = HY_ST[st] || HY_ST.pending; return `<span class="ops-chip ${s[1]}"><i class="fa-solid ${s[2]}"></i>${s[0]}</span>`; }
         function startHayakListeners(roleKey) {
-            if (!hyCloud() || ['3040', '8090'].includes(String(roleKey))) return;
+            if (!hyCloud() || ['3040', '9010', '8090'].includes(String(roleKey))) return;
             try {
                 cloudUnsubs.push(firestoreDb.collection('kah_hayak_outages').where('status', '==', 'open').onSnapshot(snap => {
                     let o = null; snap.forEach(d => { const x = d.data(); if (!o || x.startMs > o.startMs) o = x; }); hyOpen = o; renderHyBanner(); hyRefreshOpen();
@@ -9106,7 +9242,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     if (sp) d.photo = sp;
                 } catch (e) {}
             });
-            ['1020', '2030', '3040', '4050', '5060', '6070', '7080', '8090'].forEach(rk => {
+            ['1020', '2030', '3040', '4050', '5060', '6070', '7080', '8090', '9010'].forEach(rk => {
                 try {
                     const rp = localStorage.getItem('kah_role_photo_' + rk);
                     if (rp) roleProfilePhotos[rk] = rp;
