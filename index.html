@@ -472,6 +472,9 @@ body.theme-sugar::before { background: #2a1d08; }
 /* ===== هوية ودّيها: الشعار المعتمد ===== */
 .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
 .brand-hero-wrap { position: relative; display: flex; justify-content: center; padding: 6px 4px 2px; }
+#securityLockGate #lockBrandLogo { max-width: 230px !important; width: 230px !important; height: auto !important; }
+.lock-video-link { display: inline-flex; align-items: center; gap: 6px; margin: 0 auto 8px; font-size: 11.5px; font-weight: 900; color: #fbbf24; background: none; border: 0; cursor: pointer; }
+.lock-video-link i { font-size: 14px; }
 .brand-hero-wrap::before { content: ''; position: absolute; inset: 8% 18%; background: radial-gradient(closest-side, rgba(34,211,238,.22), rgba(245,158,11,.08) 60%, transparent); filter: blur(14px); pointer-events: none; }
 .brand-hero-logo { position: relative; width: 100%; max-width: 290px; height: auto; filter: drop-shadow(0 10px 24px rgba(0,0,0,.45)); animation: brandIn .8s cubic-bezier(.2,.8,.2,1) both; -webkit-user-select: none; user-select: none; }
 @keyframes brandIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
@@ -876,8 +879,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
     <div id="securityLockGate" style="position:fixed;top:0;right:0;bottom:0;left:0;background:#020813;color:#fff;z-index:150;padding-top:80px" class="fixed inset-0 z-[150] bg-gradient-to-br from-[#020813] via-[#041f35] to-[#020813] text-white flex flex-col items-center justify-center p-3 sm:p-5 select-none overflow-y-auto">
         
         <!-- Top Bar: Cyber Shield + Language Switcher + Theme Switcher -->
-        <div class="w-full max-w-[380px] flex items-center justify-between gap-2 mb-2.5">
-            <button type="button" onclick="openCyberSecurityModal()" class="bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/40 px-3 py-1.5 rounded-xl text-[10.5px] font-black text-cyan-300 flex items-center gap-1.5 shadow cursor-pointer transition">
+        <div class="w-full max-w-[380px] flex items-center justify-end gap-2 mb-2">
+            <button type="button" onclick="openCyberSecurityModal()" style="display:none" class="bg-slate-900/90 hover:bg-slate-800 border border-cyan-500/40 px-3 py-1.5 rounded-xl text-[10.5px] font-black text-cyan-300 flex items-center gap-1.5 shadow cursor-pointer transition">
                 <i class="fa-solid fa-shield-halved text-emerald-400 animate-pulse"></i>
                 <span id="uiLockShieldStatus">الدخول الآمن مفعّل</span>
             </button>
@@ -901,7 +904,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 <img id="lockScreenAppIconImg" src="" alt="أيقونة إدارة الحركة والمواصلات" class="w-full h-full app-icon-exact icon-pulse-glow">
             </div>
 
-            <div class="inline-flex items-center gap-1.5 bg-cyan-950/90 border border-cyan-500/40 text-cyan-300 text-[10.5px] font-extrabold px-3 py-0.5 rounded-full mb-1.5">
+            <div class="hidden inline-flex items-center gap-1.5 bg-cyan-950/90 border border-cyan-500/40 text-cyan-300 text-[10.5px] font-extrabold px-3 py-0.5 rounded-full mb-1.5" style="display:none">
                 <i class="fa-solid fa-hospital-user text-amber-400"></i>
                 <span id="uiLockClusterBadge">تجمع جدة الصحي الأول • مستشفى الملك عبدالعزيز بجدة</span>
             </div>
@@ -909,9 +912,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             <h1 id="uiLockMainTitle" class="sr-only text-[38px] leading-[1.1] font-black text-white tracking-tight">ودّيها</h1>
             <div dir="ltr" class="sr-only">Waddiha</div>
             <div id="uiLockBrandSub" class="sr-only text-[12.5px] font-extrabold text-slate-200 mt-1.5">منصة إدارة الحركة والمواصلات</div>
-            <p class="waddiha-tagline i18n" data-ar="منصة ودّيها مخصصة لإدارة الحركة والمواصلات بالمستشفيات والمراكز الصحية" data-en="Waddiha is dedicated to transport &amp; mobility management in hospitals and health centers">منصة ودّيها مخصصة لإدارة الحركة والمواصلات بالمستشفيات والمراكز الصحية</p>
-            <button type="button" onclick="openIntroVideo()" class="lock-video-btn"><span class="lv-play"><i class="fa-solid fa-play"></i></span><span class="i18n" data-ar="شاهد الفيديو التعريفي" data-en="Watch the intro video">شاهد الفيديو التعريفي</span></button>
-            <p id="uiLockSubTitle" class="text-[11px] text-slate-400 font-semibold mt-0.5 mb-3.5">أدخل رقم المستخدم والرمز السري للبدء</p>
+            
+            
+            <p id="uiLockSubTitle" class="text-[11px] text-slate-400 font-semibold mt-0 mb-2.5">أدخل رقم المستخدم والرمز السري للبدء</p>
 
             <!-- Brute-Force Lockout Warning Banner -->
             <div id="cyberLockoutBanner" class="hidden mb-3 bg-rose-950 border-2 border-rose-500 text-rose-200 rounded-2xl p-3 text-xs font-black space-y-1 animate-pulse">
@@ -939,7 +942,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             </div>
 
             <!-- 4 Dots Indicator -->
-            <div class="flex items-center justify-center gap-3 mb-3" dir="ltr">
+            <div class="hidden flex items-center justify-center gap-3 mb-3" style="display:none" dir="ltr">
                 <span id="pinDot0" class="w-2.5 h-2.5 rounded-full bg-slate-700 transition-all"></span>
                 <span id="pinDot1" class="w-2.5 h-2.5 rounded-full bg-slate-700 transition-all"></span>
                 <span id="pinDot2" class="w-2.5 h-2.5 rounded-full bg-slate-700 transition-all"></span>
@@ -967,6 +970,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 <button type="button" onclick="verifyGatePin()" id="uiLockBtnEnter" class="keypad-btn bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-black text-xs py-2.5 rounded-xl cursor-pointer shadow-lg">✓ دخول</button>
             </div>
 
+            <button type="button" onclick="openIntroVideo()" class="lock-video-link"><i class="fa-solid fa-circle-play"></i><span class="i18n" data-ar="شاهد الفيديو التعريفي" data-en="Watch the intro video">شاهد الفيديو التعريفي</span></button>
             <!-- Lock Gate Footer (Exact match to user request: إدارة الحركة والمواصلات) -->
             <div class="pt-2.5 border-t border-slate-800/90 text-[10px] text-slate-400 font-bold flex items-center justify-between">
                 <span id="uiLockCopyright">© 2026 ودّيها™ — جميع الحقوق محفوظة</span>
@@ -8016,6 +8020,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const dot = document.getElementById('liveNetStatusDot');
             const txt = document.getElementById('liveNetStatusText');
             if (!badge || !dot || !txt) return;
+            badge.style.visibility = (!isAuthenticated && isOnline) ? 'hidden' : ''; // في شاشة الدخول: لا تظهر إلا عند انقطاع الإنترنت
 
             const rcv = isAuthenticated && receivesOrders();
             badge.disabled = !rcv; badge.style.cursor = rcv ? 'pointer' : 'default';
