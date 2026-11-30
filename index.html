@@ -788,7 +788,56 @@ html[dir="ltr"] .req-hero .rh-chev{transform:scaleX(-1)}
  body.mr-printing .mr-sheet{margin:0 !important;box-shadow:none !important;zoom:1 !important;width:auto !important;min-height:0 !important;padding:8mm 9mm !important}
  @page{size:A4;margin:6mm}
 }
+/* ===== العمليات: الوثائق والصيانة • الفحص اليومي • الرحلات المجدولة • تأكيد الاستلام ===== */
+#opsModal{z-index:9688 !important}#podModal{z-index:9720 !important}
+.ops-hico{width:42px;height:42px;flex-shrink:0;border-radius:13px;display:flex;align-items:center;justify-content:center;color:#1c1303;font-size:17px;background:linear-gradient(145deg,#fde68a,#f59e0b 60%,#b45309)}
+.ops-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:639px){.ops-tiles{grid-template-columns:1fr}}
+.ops-tile{position:relative;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:22px;cursor:pointer;text-align:start;color:#fff;overflow:hidden;
+ background:radial-gradient(260px 140px at 100% 0%,rgba(34,211,238,.18),transparent 60%),linear-gradient(155deg,#0b2545,#061629);border:1.5px solid rgba(251,191,36,.5);box-shadow:0 10px 24px rgba(2,8,23,.3);transition:transform .15s}
+.ops-tile:hover{transform:translateY(-2px)}
+.ops-tile .ic{width:46px;height:46px;flex-shrink:0;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:19px;color:#1c1303;background:linear-gradient(145deg,#fde68a,#f59e0b 60%,#b45309);box-shadow:0 0 0 4px rgba(251,191,36,.14)}
+.ops-tile b{display:block;font-size:14px;font-weight:900;color:#fde68a}.ops-tile small{display:block;font-size:10.5px;font-weight:700;color:#cbd5e1;line-height:1.6}
+.ops-tile .cnt{position:absolute;top:8px;inset-inline-end:10px;font-size:10px;font-weight:900;color:#fff;background:#e11d48;padding:1px 8px;border-radius:999px;box-shadow:0 0 0 2px #061629}
+.ops-tile .cnt.ok{background:#059669}
+.ops-sec{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:12px;margin-bottom:10px}
+.ops-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.ops-h{font-weight:900;font-size:13px;color:#0f172a;display:flex;align-items:center;gap:7px}.ops-h i{color:#d97706}
+.ops-chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:900;padding:3px 9px;border-radius:999px;border:1px solid}
+.ops-chip.ex{background:#fff1f2;color:#be123c;border-color:#fda4af}.ops-chip.soon{background:#fffbeb;color:#b45309;border-color:#fcd34d}
+.ops-chip.ok{background:#ecfdf5;color:#047857;border-color:#6ee7b7}.ops-chip.na{background:#f1f5f9;color:#64748b;border-color:#cbd5e1}
+.ops-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+@media (max-width:520px){.ops-grid4{grid-template-columns:repeat(2,1fr)}}
+.ops-grid4 > div{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:7px;display:flex;flex-direction:column;gap:4px}
+.ops-grid4 small{font-size:10px;font-weight:800;color:#64748b}
+.ops-in{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:7px 9px;font-weight:800;font-size:12px;background:#fff}
+.ops-btn{white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:12px;font-weight:900;font-size:12px;cursor:pointer;border:1px solid transparent}
+.ops-btn.pri{background:linear-gradient(180deg,#fde68a,#fbbf24 45%,#f59e0b);color:#1c1303;border-color:#fde68a}
+.ops-btn.dk{background:#0f172a;color:#fde68a}.ops-btn.gh{background:#f1f5f9;color:#334155;border-color:#e2e8f0}.ops-btn.rd{background:#fff1f2;color:#be123c;border-color:#fecdd3}
+.ops-btn:disabled{opacity:.55;cursor:wait}
+.ops-log{margin-top:8px;font-size:11px;font-weight:700;color:#334155;line-height:1.8}
+.ops-log div{display:flex;gap:6px;border-top:1px dashed #e2e8f0;padding-top:3px}
+.ops-chk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:420px){.ops-chk{grid-template-columns:1fr}}
+.ops-chk label{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:10px 12px;font-weight:900;font-size:12.5px;cursor:pointer}
+.ops-chk label.bad{border-color:#fda4af;background:#fff1f2;color:#9f1239}
+.ops-chk label i{color:#d97706;margin-inline-end:6px}
+.ops-chk .tg{font-size:10.5px;font-weight:900;padding:3px 10px;border-radius:999px;background:#dcfce7;color:#166534}
+.ops-chk label.bad .tg{background:#fecdd3;color:#9f1239}
+.ops-days{display:flex;flex-wrap:wrap;gap:6px}
+.ops-days label{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:999px;background:#f1f5f9;border:1px solid #e2e8f0;font-weight:900;font-size:11.5px;cursor:pointer}
+.ops-days input:checked + span{color:#b45309}
+.drv-check-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:22px;color:#fff;border:1.5px solid rgba(251,191,36,.5);
+ background:linear-gradient(155deg,#0b2545,#061629);box-shadow:0 10px 24px rgba(2,8,23,.25)}
+.drv-check-card.done{border-color:rgba(52,211,153,.6)}
+.drv-check-card b{display:block;font-size:14px;font-weight:900;color:#fde68a}.drv-check-card.done b{color:#6ee7b7}
+.drv-check-card small{display:block;font-size:11px;font-weight:700;color:#cbd5e1}
+.pod-cv{width:100%;height:150px;margin-top:6px;border:2px dashed #94a3b8;border-radius:16px;background:#fff;touch-action:none;cursor:crosshair}
+.pod-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:11.5px;font-weight:900;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;padding:8px 10px}
+.pod-line button{font-size:11px;font-weight:900;color:#047857;text-decoration:underline;cursor:pointer}
+
 body:not(.er-req) .er-only{display:none !important}
+.mm-sec-note{display:flex;gap:8px;align-items:flex-start;font-size:11px;font-weight:800;line-height:1.7;color:#a7f3d0;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);border-radius:14px;padding:9px 11px;margin-bottom:8px}.mm-sec-note i{color:#34d399;margin-top:3px}
 body.drv-role .req-hero{display:none !important}
 body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body.er-req #tab-schedules, body.er-req #tab-admin, body.er-req #view-schedules, body.er-req #view-admin, body.er-req #menuPolicyBtn{display:none !important}
 </style>
@@ -837,9 +886,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             </button>
 
             <div class="flex items-center gap-1.5">
-                <button type="button" onclick="cycleAppColorTheme()" class="bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-400/40 px-2.5 py-1.5 rounded-xl text-[10.5px] font-black flex items-center gap-1 shadow cursor-pointer transition" title="تغيير سمة الألوان">
-                    <i class="fa-solid fa-palette"></i>
-                </button>
                 <button type="button" id="lockLangBtn" onclick="toggleLanguage()" class="bg-slate-900/90 hover:bg-slate-800 text-cyan-300 border border-cyan-500/40 px-3 py-1.5 rounded-xl text-[11px] font-black flex items-center gap-1.5 shadow cursor-pointer transition" style="min-width:84px;justify-content:center">
                     <i class="fa-solid fa-globe text-amber-400"></i>
                     <span id="lockLangToggleText">English</span>
@@ -974,9 +1020,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     </div>
 
 
-                    <button type="button" id="guestbookQuickBtn" style="display:none" onclick="openGuestbookModal()" class="items-center gap-1.5 bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 px-3 py-1.5 rounded-xl text-[11px] font-black cursor-pointer shadow">
-                        <i class="fa-solid fa-feather-pointed"></i><span>اكتب رأيك</span>
-                    </button>
+                    
                     <!-- Menu (☰) -->
                     <button type="button" id="moreMenuBtn" onclick="toggleMoreMenu()" aria-label="القائمة" class="bg-slate-800/90 hover:bg-slate-700 text-white border border-slate-600 px-3 py-1.5 rounded-xl text-sm font-black flex items-center gap-1.5 cursor-pointer transition shadow-sm">
                         <i class="fa-solid fa-bars"></i>
@@ -1002,8 +1046,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     <button type="button" class="mm-tile menu-indigo" data-sec="admin" onclick="openMenuSec('admin')"><span class="mi-ico"><i class="fa-solid fa-shield-halved"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="الإدارة" data-en="Administration">الإدارة</span><span class="mm-tile-d kah-desc" data-ar="المستخدمون • البريد • الأرشيف • المحذوفات" data-en="Users • inbox • archive • trash">المستخدمون • البريد • الأرشيف • المحذوفات</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" class="mm-tile menu-blue" data-sec="staff" onclick="openMenuSec('staff')"><span class="mi-ico"><i class="fa-solid fa-id-card-clip"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="شؤون الموظفين" data-en="Staff affairs">شؤون الموظفين</span><span class="mm-tile-d kah-desc" data-ar="الإفادات • ملفات الموظفين" data-en="Statements • staff files">الإفادات • ملفات الموظفين</span></span><span id="mmStaffCount" class="hr-cnt" style="display:none">0</span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" class="mm-tile menu-cyan" data-sec="settings" onclick="openMenuSec('settings')"><span class="mi-ico"><i class="fa-solid fa-gear"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="الإعدادات" data-en="Settings">الإعدادات</span><span class="mm-tile-d kah-desc" data-ar="الإشعارات • النغمة والصوت • الخريطة" data-en="Alerts • tone & volume • map">الإشعارات • النغمة والصوت • الخريطة</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
-                    <button type="button" class="mm-tile menu-amber" data-sec="prefs" onclick="openMenuSec('prefs')"><span class="mi-ico"><i class="fa-solid fa-star"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="التفضيلات" data-en="Preferences">التفضيلات</span><span class="mm-tile-d kah-desc" data-ar="سمة الألوان • اللغة • صورتك" data-en="Theme • language • photo">سمة الألوان • اللغة • صورتك</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
-                    <button type="button" class="mm-tile menu-emerald" data-sec="help" onclick="openMenuSec('help')"><span class="mi-ico"><i class="fa-solid fa-headset"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="المساعدة والدعم" data-en="Help & support">المساعدة والدعم</span><span class="mm-tile-d kah-desc" data-ar="الدعم الفني • الدليل • البريد الرسمي" data-en="Support • guide • official email">الدعم الفني • الدليل • البريد الرسمي</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
+                    <button type="button" class="mm-tile menu-amber" data-sec="prefs" onclick="openMenuSec('prefs')"><span class="mi-ico"><i class="fa-solid fa-star"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="التفضيلات" data-en="Preferences">التفضيلات</span><span class="mm-tile-d kah-desc" data-ar="اللغة • صورتك" data-en="Language • photo">اللغة • صورتك</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
+                    <button type="button" class="mm-tile menu-emerald" data-sec="help" onclick="openMenuSec('help')"><span class="mi-ico"><i class="fa-solid fa-headset"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="المساعدة والدعم" data-en="Help & support">المساعدة والدعم</span><span class="mm-tile-d kah-desc" data-ar="الدعم الفني • الدليل • الحماية • البريد الرسمي" data-en="Support • guide • security • official email">الدعم الفني • الدليل • الحماية • البريد الرسمي</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                   </div>
                   <div id="menuSections">
                     <div class="menu-sec" id="menuSec-admin" data-title-ar="الإدارة" data-title-en="Administration"><div class="menu-grid">
@@ -1076,10 +1120,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     </button>
                 </div></div></div>
                     <div class="menu-sec" id="menuSec-prefs" data-title-ar="التفضيلات" data-title-en="Preferences"><div class="menu-grid">
-                      <button type="button" onclick="cycleAppColorTheme()" class="menu-item menu-fuchsia">
-                        <span class="mi-ico"><i class="fa-solid fa-palette text-amber-400"></i></span>
-                        <span class="flex flex-col leading-tight text-right"><span id="uiThemeBtnText">سمة الألوان</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="تغيير مظهر ألوان النظام" data-en="Change the app colors">تغيير مظهر ألوان النظام</span></span>
-                    </button>
+                      
                       <button type="button" onclick="toggleLanguage()" class="menu-item menu-sky">
                         <span class="mi-ico"><i class="fa-solid fa-globe text-amber-400"></i></span>
                         <span class="flex flex-col leading-tight text-right"><span id="headerLangToggleText">English</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="تبديل لغة الواجهة" data-en="Switch interface language">تبديل لغة الواجهة</span></span>
@@ -1094,15 +1135,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                       <button type="button" id="menuGuideBtn" onclick="openGuideModal(); toggleMoreMenu(false)" class="menu-item menu-violet">
                         <span class="mi-ico"><i class="fa-solid fa-circle-info"></i></span><span class="flex flex-col leading-tight text-right"><span>شرح النظام وطريقة التثبيت</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="دليل الاستخدام وطريقة التثبيت" data-en="User guide & install steps">دليل الاستخدام وطريقة التثبيت</span></span>
                     </button>
-                      <button type="button" onclick="openCyberSecurityModal()" class="menu-item menu-emerald" title="درع الحماية والأمن السيبراني">
-                        <span class="mi-ico"><i class="fa-solid fa-shield-halved text-emerald-400"></i></span>
-                        <span class="flex flex-col leading-tight text-right"><span id="uiBtnCyber">الحماية</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="حالة الحماية والتشفير" data-en="Security & encryption status">حالة الحماية والتشفير</span></span>
-                    </button>
-                      <button type="button" id="menuGuestbookBtn" style="display:none" onclick="openGuestbookModal(); toggleMoreMenu(false)" class="menu-item menu-yellow">
-                        <span class="mi-ico"><i class="fa-solid fa-feather-pointed"></i></span><span class="flex flex-col leading-tight text-right"><span>سجل الزوار والآراء</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="آراء الزوار المعتمدة" data-en="Approved visitor feedback">آراء الزوار المعتمدة</span></span>
-                        <span id="menuGuestbookPending" style="display:none" class="bg-rose-600 text-white text-[10px] font-black px-1.5 rounded-full">0</span>
-                    </button>
-                    </div><div class="mm-extra"><a href="mailto:JED-KAH-Tr@moh.gov.sa" class="menu-item menu-emerald mm-wide"><span class="mi-ico"><i class="fa-solid fa-envelope"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="البريد الرسمي للإدارة" data-en="Official department email">البريد الرسمي للإدارة</span><span class="text-[11.5px] font-black mm-mail" dir="ltr">JED-KAH-Tr@moh.gov.sa</span></span><span class="mm-go"><i class="fa-solid fa-paper-plane"></i></span></a></div></div>
+                      
+                      
+                    </div><div class="mm-extra"><div class="mm-sec-note"><i class="fa-solid fa-shield-halved"></i><span class="i18n" data-ar="المنصة محمية: اتصال مشفّر، دخول برقم المستخدم والرمز السري، قفل تلقائي بعد 3 محاولات خاطئة، وسجل تدقيق لكل إجراء." data-en="Protected: encrypted connection, user number + PIN login, auto-lock after 3 wrong attempts, and an audit log of every action.">المنصة محمية: اتصال مشفّر، دخول برقم المستخدم والرمز السري، قفل تلقائي بعد 3 محاولات خاطئة، وسجل تدقيق لكل إجراء.</span></div><a href="mailto:JED-KAH-Tr@moh.gov.sa" class="menu-item menu-emerald mm-wide"><span class="mi-ico"><i class="fa-solid fa-envelope"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="البريد الرسمي للإدارة" data-en="Official department email">البريد الرسمي للإدارة</span><span class="text-[11.5px] font-black mm-mail" dir="ltr">JED-KAH-Tr@moh.gov.sa</span></span><span class="mm-go"><i class="fa-solid fa-paper-plane"></i></span></a></div></div>
                     <div class="menu-sec" id="menuSec-about" data-title-ar="عن ودّيها" data-title-en="About Waddiha"><div class="about-tagline"><i class="fa-solid fa-hospital"></i><span class="i18n" data-ar="منصة ودّيها مخصصة لإدارة الحركة والمواصلات بالمستشفيات والمراكز الصحية" data-en="Waddiha is dedicated to transport &amp; mobility management in hospitals and health centers">منصة ودّيها مخصصة لإدارة الحركة والمواصلات بالمستشفيات والمراكز الصحية</span></div><div class="menu-grid">
                       <button type="button" id="menuVideoBtn" onclick="openIntroVideo(); toggleMoreMenu(false)" class="menu-item menu-rose mm-video"><span class="mi-ico"><i class="fa-solid fa-circle-play"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="الفيديو التعريفي" data-en="Intro video">الفيديو التعريفي</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="جولة في المنصة خلال 3 دقائق" data-en="A 3-minute platform tour">جولة في المنصة خلال 3 دقائق</span></span></button>
                       <button type="button" id="menuIntroBtn" onclick="openIntroModal(); toggleMoreMenu(false)" class="menu-item menu-amber"><span class="mi-ico"><i class="fa-solid fa-landmark"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="نبذة المنصة وكلمات القيادة" data-en="About & leadership words">نبذة المنصة وكلمات القيادة</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="مقدمة ودّيها وكلمة المدير والمؤسس" data-en="Waddiha intro, director & founder words">مقدمة ودّيها وكلمة المدير والمؤسس</span></span></button>
@@ -1168,6 +1203,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 <span class="as-track"><span class="as-knob"></span></span>
             </button>
             <div id="dutyReadyCard" style="display:none" class="duty-card"></div>
+            <div id="drvCheckCard" style="display:none"></div>
             <div id="cmdHeroCard" class="luxury-Command-card text-white rounded-3xl p-5 shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
                 <div class="flex items-start sm:items-center gap-3.5">
                     <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 flex items-center justify-center text-xl shrink-0">
@@ -1316,6 +1352,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         <!-- VIEW 4: FLEET (16), DRIVERS, USER PHOTOS & STATISTICS         -->
         <!-- ============================================================= -->
         <section id="view-admin" class="hidden space-y-5">
+            <div id="opsTiles" class="ops-tiles" style="display:none"></div>
             <!-- KPI Row -->
             <div id="adminStatsSection" class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                 <div class="premium-card p-5 rounded-3xl flex items-center justify-between">
@@ -1642,45 +1679,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         </div>
     </div>
 
-    <!-- ================================================================= -->
-    <!-- MODAL: سجل الزوار والآراء                                         -->
-    <!-- ================================================================= -->
-    <div id="guestbookModal" style="display:none" class="fixed inset-0 z-[175] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
-        <div class="bg-[#fffaf0] rounded-3xl max-w-2xl w-full shadow-2xl border-2 border-amber-300 overflow-hidden my-auto text-slate-900">
-            <div class="px-5 py-4 flex items-center justify-between" style="background:linear-gradient(135deg,#1f3b57,#0b2742 60%,#3a2a12);color:#fff">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/50 flex items-center justify-center text-amber-300"><i class="fa-solid fa-feather-pointed"></i></div>
-                    <div>
-                        <h3 class="font-black text-sm sm:text-base">سجل الزوار والآراء</h3>
-                        <p class="text-[11px] text-amber-100/80">انطباعات من اطّلعوا على البرنامج — تظهر بعد اعتماد المدير أو مساعده</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeGuestbookModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-
-            <div class="p-4 space-y-4">
-                <div class="rounded-2xl border border-amber-300 bg-white p-3.5 space-y-2 shadow-sm">
-                    <div class="text-xs font-black text-amber-800 flex items-center gap-1.5"><i class="fa-solid fa-pen-nib"></i>اكتب رأيك وانطباعك عن البرنامج</div>
-                    <input id="guestbookAuthor" type="text" maxlength="40" placeholder="اسمك (اختياري)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-800">
-                    <textarea id="guestbookText" rows="3" maxlength="600" placeholder="ما رأيك في البرنامج؟ وما انطباعك بعد الاطلاع عليه؟" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-slate-800"></textarea>
-                    <div class="flex items-center justify-between gap-2">
-                        <span id="guestbookCounter" class="text-[10.5px] font-bold text-slate-500">0 / 600</span>
-                        <button type="button" onclick="submitGuestbookEntry()" class="px-4 py-2 rounded-xl text-xs font-black cursor-pointer text-slate-950 shadow" style="background:linear-gradient(135deg,#f5c542,#e6a91c)"><i class="fa-solid fa-paper-plane ml-1"></i>إرسال للاعتماد</button>
-                    </div>
-                </div>
-
-                <div id="guestbookPendingBox" style="display:none" class="rounded-2xl border border-rose-300 bg-rose-50 p-3.5 space-y-2">
-                    <div class="text-xs font-black text-rose-800 flex items-center gap-1.5"><i class="fa-solid fa-hourglass-half"></i>بانتظار اعتمادك <span id="guestbookPendingCount" class="bg-rose-600 text-white text-[10px] px-1.5 rounded-full">0</span></div>
-                    <div id="guestbookPendingList" class="space-y-2"></div>
-                </div>
-
-                <div>
-                    <div class="text-xs font-black text-slate-700 mb-2 flex items-center gap-1.5"><i class="fa-solid fa-book-open text-amber-600"></i>الآراء المعتمدة <span id="guestbookApprovedCount" class="bg-amber-500 text-slate-950 text-[10px] px-1.5 rounded-full font-black">0</span></div>
-                    <div id="guestbookApprovedList" class="space-y-2.5"></div>
-                </div>
-            </div>
-        </div>
-    </div>
+    
 
     <!-- ================================================================= -->
     <!-- MODAL: شرح النظام وطريقة التثبيت                                   -->
@@ -1709,7 +1708,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                         <option value="5060">مشرف وحدة السائقين</option>
                         <option value="6070">مشرف أسطول السيارات</option>
                         <option value="7080">إداري (إحصائيات)</option>
-                        <option value="8090">زائر (اطلاع فقط)</option>
                     </select>
                     <div class="flex items-center gap-2">
                         <span class="font-black text-slate-700">الرمز السري:</span>
@@ -1850,6 +1848,42 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
     </div>
 
     <!-- ===== إفادات الدوام (غياب / تأخير / انسحاب / عدم إثبات البصمة) ===== -->
+    <!-- ===== العمليات: وثائق المركبات والصيانة • الفحص اليومي • الرحلات المجدولة (نافذة عامة) ===== -->
+    <div id="opsModal" style="display:none" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
+        <div class="ops-card bg-slate-50 rounded-3xl max-w-3xl w-full shadow-2xl border border-amber-300/60 overflow-hidden my-auto text-slate-900">
+            <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="opsIco" class="ops-hico"><i class="fa-solid fa-car"></i></div>
+                    <div class="min-w-0"><h3 id="opsTitle" class="font-black text-sm sm:text-base text-amber-200"></h3><p id="opsSub" class="text-[11px] text-slate-300"></p></div>
+                </div>
+                <button type="button" onclick="closeOpsModal()" class="text-slate-300 hover:text-white text-lg cursor-pointer" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="opsBody" class="p-4 text-xs max-h-[78vh] overflow-y-auto"></div>
+        </div>
+    </div>
+    <!-- ===== تأكيد الاستلام عند التسليم (اسم المستلم + توقيعه) ===== -->
+    <div id="podModal" style="display:none" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-emerald-300 overflow-hidden my-auto text-slate-900">
+            <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5"><div class="ops-hico" style="background:linear-gradient(145deg,#6ee7b7,#059669)"><i class="fa-solid fa-file-signature"></i></div>
+                <div><h3 class="font-black text-sm sm:text-base text-emerald-200">تأكيد الاستلام</h3><p id="podSub" class="text-[11px] text-slate-300"></p></div></div>
+                <button type="button" onclick="closePod()" class="text-slate-300 hover:text-white text-lg cursor-pointer" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4 space-y-3 text-xs">
+                <label class="block font-black">اسم المستلم في الجهة <span class="text-rose-600">*</span>
+                    <input id="podName" maxlength="60" class="ops-in mt-1" style="padding:10px 12px;font-size:13px" placeholder="الاسم كما يذكره المستلم"></label>
+                <label class="block font-black">الرقم الوظيفي (اختياري)
+                    <input id="podEmp" maxlength="20" inputmode="numeric" class="ops-in mt-1" style="padding:10px 12px;font-size:13px" placeholder="—"></label>
+                <div>
+                    <div class="flex items-center justify-between font-black"><span>توقيع المستلم <span class="text-rose-600">*</span></span><button type="button" onclick="podClear()" class="text-[11px] text-rose-600 font-black cursor-pointer"><i class="fa-solid fa-eraser"></i> مسح</button></div>
+                    <canvas id="podCanvas" width="640" height="240" class="pod-cv"></canvas>
+                    <div class="text-[10.5px] text-slate-500 font-bold mt-1">يوقّع المستلم بإصبعه داخل المربع.</div>
+                </div>
+                <div id="podErr" class="hidden text-rose-700 font-black bg-rose-50 border border-rose-200 rounded-xl p-2"></div>
+                <button type="button" onclick="podSubmit()" class="w-full py-3.5 rounded-2xl font-black text-sm text-white bg-gradient-to-r from-emerald-600 to-teal-600 shadow-lg cursor-pointer"><i class="fa-solid fa-check-double"></i> تأكيد التسليم وإغلاق المهمة</button>
+            </div>
+        </div>
+    </div>
     <div id="attModal" style="display:none" class="fixed inset-0 z-[179] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
         <div class="bg-slate-50 rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto text-slate-900">
             <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between gap-3">
@@ -2598,7 +2632,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
         function startCloudListeners(roleKey) {
             stopCloudListeners();
-            if (isFirebaseCloudActive && firestoreDb) startFeedbackListener(roleKey);
             if (isFirebaseCloudActive && firestoreDb) startFleetListener();
             if (isFirebaseCloudActive && firestoreDb) startScheduleListeners();
             if (isFirebaseCloudActive && firestoreDb) startVehicleRequestsListener();
@@ -3284,9 +3317,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
         function restoreSavedColorTheme() {
             try {
-                const id = localStorage.getItem('kah_theme_id');
-                const i = colorThemes.findIndex(t => t.id === id);
-                if (i > 0) applyColorThemeByIndex(i, true);
+                localStorage.removeItem('kah_theme_id'); // مظهر واحد معتمد يمثل هوية ودّيها
             } catch (e) {}
         }
 
@@ -3527,105 +3558,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
 
         // ---------- سجل الزوار والآراء ----------
-        function startFeedbackListener(roleKey) {
-            if (!isFirebaseCloudActive || !firestoreDb) return;
-            const col = firestoreDb.collection('kah_feedback');
-            const q = isDirectorRoleKey(roleKey) ? col.orderBy('createdAtMs', 'desc').limit(150) : col.where('approved', '==', true).limit(150);
-            cloudUnsubs.push(q.onSnapshot(snap => {
-                feedbackDocs = [];
-                snap.forEach(d => feedbackDocs.push(d.data()));
-                feedbackDocs.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-                renderGuestbook();
-            }, err => reportCloudError(currentLang === 'ar' ? 'سجل الزوار' : 'Guestbook', err)));
-        }
-
-        function fbCardHtml(f, withActions) {
-            const when = fmtDateTime(f.createdAtMs);
-            const who = (f.author && String(f.author).trim()) ? f.author : (currentLang === 'ar' ? 'زائر كريم' : 'Guest');
-            const acts = withActions ? `<div class="flex flex-wrap gap-1.5 pt-2">
-                    <button type="button" onclick="decideFeedback('${escHtml(f.id)}', true)" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-black cursor-pointer">✓ اعتماد</button>
-                    <button type="button" onclick="decideFeedback('${escHtml(f.id)}', false)" class="px-3 py-1 rounded-lg bg-slate-700 text-white text-[11px] font-black cursor-pointer">رفض</button>
-                    <button type="button" onclick="deleteFeedbackEntry('${escHtml(f.id)}')" class="px-3 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-black cursor-pointer">حذف</button></div>` : '';
-            return `<div class="relative rounded-2xl border border-amber-300 bg-white p-4 shadow-sm" style="background-image:linear-gradient(135deg,#fffdf6,#fff6de)">
-                <i class="fa-solid fa-quote-right absolute top-3 left-3 text-amber-300 text-xl"></i>
-                <p class="text-[13px] font-bold text-slate-800 leading-relaxed pl-6">${escHtml(f.text)}</p>
-                <div class="flex items-center justify-between pt-2 mt-2 border-t border-amber-200 text-[10.5px] font-bold text-amber-800">
-                    <span><i class="fa-solid fa-user-pen ml-1"></i>${escHtml(who)}</span><span dir="ltr">${when}</span>
-                </div>${acts}</div>`;
-        }
-
-        function renderGuestbook() {
-            const approved = feedbackDocs.filter(f => f.approved === true);
-            const pending = feedbackDocs.filter(f => f.approved !== true && f.status !== 'rejected');
-            const dir = isDirectorSession();
-            const al = document.getElementById('guestbookApprovedList');
-            if (al) al.innerHTML = approved.length ? approved.map(f => fbCardHtml(f, dir ? 'del' : false).replace(/<div class="flex flex-wrap gap-1.5 pt-2">.*?<\/div>/s, dir ? `<div class="pt-2"><button type="button" onclick="deleteFeedbackEntry('${escHtml(f.id)}')" class="px-3 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-black cursor-pointer">حذف</button></div>` : '')).join('')
-                : '<div class="text-center text-xs font-bold text-slate-400 py-6 rounded-2xl border border-dashed border-amber-300 bg-white">لا توجد آراء معتمدة بعد. كن أول من يشاركنا انطباعه.</div>';
-            const ac = document.getElementById('guestbookApprovedCount'); if (ac) ac.textContent = String(approved.length);
-            setDisplay('guestbookPendingBox', dir && pending.length > 0, 'block');
-            const pl = document.getElementById('guestbookPendingList');
-            if (pl) pl.innerHTML = dir ? pending.map(f => fbCardHtml(f, true)).join('') : '';
-            const pc = document.getElementById('guestbookPendingCount'); if (pc) pc.textContent = String(pending.length);
-            const mp = document.getElementById('menuGuestbookPending');
-            if (mp) { mp.textContent = String(pending.length); mp.style.display = (dir && pending.length) ? 'inline-block' : 'none'; }
-        }
-
-        function openGuestbookModal() {
-            if (!isAuthenticated) return;
-            setDisplay('guestbookModal', true, 'flex');
-            const ta = document.getElementById('guestbookText');
-            if (ta && !ta.dataset.bound) {
-                ta.dataset.bound = '1';
-                ta.addEventListener('input', () => { const c = document.getElementById('guestbookCounter'); if (c) c.textContent = `${ta.value.length} / 600`; });
-            }
-            renderGuestbook();
-        }
-        function closeGuestbookModal() { setDisplay('guestbookModal', false); }
-
-        async function submitGuestbookEntry() {
-            const ta = document.getElementById('guestbookText');
-            const au = document.getElementById('guestbookAuthor');
-            const text = ((ta && ta.value) || '').trim();
-            if (text.length < 3) { showToast(currentLang === 'ar' ? 'اكتب رأيك أولاً' : 'Please write your opinion', '', 'fa-pen', 'amber'); return; }
-            if (!isFirebaseCloudActive || !firestoreDb || !firebaseAuth || !firebaseAuth.currentUser) {
-                showToast(currentLang === 'ar' ? 'تعذّر الإرسال: لا يوجد اتصال بالخادم' : 'Cannot send: offline', '', 'fa-wifi', 'amber'); return;
-            }
-            const id = generateCollisionFreeId('FB');
-            const doc = {
-                id, text: text.slice(0, 600), author: ((au && au.value) || '').trim().slice(0, 40),
-                accId: activeStaffMember ? activeStaffMember.id : '', roleKey: String(activePermissionKey),
-                createdAtMs: Date.now(), approved: false, status: 'pending', decidedBy: '', decidedAtMs: 0
-            };
-            try {
-                await firestoreDb.collection('kah_feedback').doc(id).set(doc);
-                if (ta) ta.value = ''; if (au) au.value = '';
-                const c = document.getElementById('guestbookCounter'); if (c) c.textContent = '0 / 600';
-                playQuickSendConfirmationBeep();
-                showToast(currentLang === 'ar' ? 'شكراً لك 🌹 وصل رأيك' : 'Thank you 🌹 Your note was received',
-                    currentLang === 'ar' ? 'سيظهر في السجل بعد اعتماد المدير أو مساعده.' : 'It will appear after the Director or Assistant approves it.', 'fa-feather-pointed', 'teal');
-            } catch (e) {
-                reportCloudError(currentLang === 'ar' ? 'إرسال الرأي' : 'Send feedback', e);
-            }
-        }
-
-        async function decideFeedback(id, approve) {
-            if (!isDirectorSession() || !firestoreDb) return;
-            try {
-                await firestoreDb.collection('kah_feedback').doc(id).update({
-                    approved: !!approve, status: approve ? 'approved' : 'rejected',
-                    decidedBy: activeStaffMember ? activeStaffMember.arName : '', decidedAtMs: Date.now()
-                });
-                logCyberEvent(`${approve ? 'اعتماد' : 'رفض'} رأي في سجل الزوار (${id}).`);
-            } catch (e) { reportCloudError(currentLang === 'ar' ? 'اعتماد الرأي' : 'Decide feedback', e); }
-        }
-        async function deleteFeedbackEntry(id) {
-            if (!isDirectorSession() || !firestoreDb) return;
-            if (!confirm(currentLang === 'ar' ? 'حذف هذا الرأي نهائياً؟' : 'Delete this entry permanently?')) return;
-            try { await firestoreDb.collection('kah_feedback').doc(id).delete(); logCyberEvent(`حذف رأي من سجل الزوار (${id}).`); }
-            catch (e) { reportCloudError(currentLang === 'ar' ? 'حذف الرأي' : 'Delete feedback', e); }
-        }
-
-        // ---------- إظهار/إخفاء الخريطة (للمدير ومساعده فقط) ----------
         function applyMapsVisibility() {
             const hide = mapsHiddenByManager && isDirectorSession();
             const set = (id, h) => { const el = document.getElementById(id); if (el) el.style.display = h ? 'none' : ''; };
@@ -3659,7 +3591,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             ['fa-box-archive', 'الأرشيف السنوي', 'في نهاية كل سنة ميلادية تُنقل طلبات السنة كلها تلقائياً إلى «الأرشيف» في القائمة ☰، وتبدأ التقارير والإحصائيات السنة الجديدة من الصفر. لا يُحذف أي طلب، ويمكن تصدير أرشيف أي سنة إلى Excel. يراه المدير ومساعده والمشرفون والإداري.'],
             ['fa-route', 'مراحل الطلب والتقييم', '<b>1)</b> المرسل ينشئ الطلب فيرنّ بملء شاشة السائقين حتى يقبل أحدهم أو يرفض بسبب يصل لمشرف وحدة السائقين.<br><b>2)</b> السائق يضغط «الذهاب إلى جهة الاستلام» فتفتح الخريطة، ثم «تسجيل وصول» فيُشعَر طالب الخدمة ويبدأ عدّاد الانتظار.<br><b>3)</b> «الذهاب إلى جهة التسليم» تفتح الخريطة، وعند الوصول «وصول — انتهى الطلب».<br><b>4)</b> يقيّم السائق وطالب الخدمة بعضهما من 1 إلى 5 نجوم دون تعليق.'],
             ['fa-hospital', 'ما هو هذا النظام؟', 'منصة إدارة الحركة والمواصلات بمستشفى الملك عبدالعزيز بجدة (تجمع جدة الصحي الأول). تُنشأ فيها طلبات النقل (عينات، مستلزمات، مهام ميدانية)، فتصل فوراً لشاشات السائقين بنغمة تنبيه، ويتابعها المدير والمساعد لحظة بلحظة. الطلبات تحتوي المهمة والمكان فقط، دون أي بيانات مرضى.'],
-            ['fa-users-gear', 'الأدوار والصلاحيات', '<b>المدير ومساعده:</b> صلاحية كاملة، رؤية كل ما يحدث، المتصلون والإحصائيات، اعتماد آراء الزوار، إخفاء الخريطة.<br><b>الطوارئ:</b> إنشاء ومتابعة وتقييم الطلبات.<br><b>السائق:</b> استقبال الطلب بملء الشاشة وقبوله.<br><b>مشرف السائقين / الأسطول:</b> متابعة السائقين والمركبات.<br><b>الإداري:</b> الإحصائيات والتقارير.<br><b>الزائر:</b> اطلاع فقط، ويكتب رأيه في سجل الزوار.'],
+            ['fa-users-gear', 'الأدوار والصلاحيات', '<b>المدير ومساعده:</b> صلاحية كاملة، رؤية كل ما يحدث، المتصلون والإحصائيات، إخفاء الخريطة، اعتماد تقارير الأعمال.<br><b>الطوارئ:</b> إنشاء ومتابعة وتقييم الطلبات.<br><b>السائق:</b> استقبال الطلب بملء الشاشة وقبوله.<br><b>مشرف السائقين / الأسطول:</b> متابعة السائقين والمركبات.<br><b>الإداري:</b> الإحصائيات والتقارير.'],
             ['fa-key', 'الدخول', 'اكتب رقم المستخدم الذي سلّمه لك المدير، ثم أدخل رمزك السري (4 أرقام) واضغط «دخول». الرمز شخصي لكل حساب، فلا تشاركه. بعد 3 محاولات خاطئة يُقفل الدخول دقيقة.'],
             ['fa-paper-plane', 'إنشاء الطلب وقبوله', '1) من «إنشاء طلب نقل جديد» اختر نوع الطلب والجهة والوجهة وأرسل.<br>2) يظهر الطلب بملء شاشة السائقين مع نغمة متواصلة.<br>3) أول سائق يضغط «قبول الطلب» يستلمه، وتتوقف النغمة عند الجميع.<br>4) يتابع الطالب حالة الطلب وصولاً إلى التسليم، ثم يقيّم الخدمة.'],
             ['fa-bell', 'التنبيهات والنغمات', 'من زر ☰ اختر النغمة (نغمة 1 / نغمة 2) ومستوى الصوت. للتنبيه الفوري: اترك التطبيق مفتوحاً وفعّل «إشعارات الخلفية». الإشعارات التي تصل والتطبيق مغلق تماماً تحتاج خدمة دفع إضافية غير مفعّلة حالياً.'],
@@ -3673,7 +3605,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             ['fa-box-archive', 'Yearly archive', 'At the end of each calendar year all orders move automatically to the “Archive” in the ☰ menu, and reports start the new year from zero. Nothing is deleted; any year can be exported to Excel. Visible to the Director, Assistant, supervisors and admin.'],
             ['fa-route', 'Order stages & rating', '<b>1)</b> The requester creates the order; it rings full-screen on drivers\' devices until one accepts, or declines with a reason sent to the drivers supervisor.<br><b>2)</b> The driver taps “Go to pickup” (opens maps), then “I have arrived” — the requester is notified and the waiting timer starts.<br><b>3)</b> “Go to destination” opens maps; on arrival tap “Arrived — order complete”.<br><b>4)</b> Driver and requester rate each other from 1 to 5 stars, no comments.'],
             ['fa-hospital', 'What is this system?', 'A transport & mobility platform for King Abdulaziz Hospital, Jeddah (Jeddah First Health Cluster). Requests (specimens, supplies, field tasks) reach drivers instantly with an alert tone while the Director and Assistant follow every step. Requests carry task and location only — no patient data.'],
-            ['fa-users-gear', 'Roles', '<b>Director & Assistant:</b> full access, online users & stats, approve guest notes, hide map.<br><b>ER:</b> create/track/rate requests.<br><b>Driver:</b> receives full-screen alert and accepts.<br><b>Supervisors:</b> follow drivers and fleet.<br><b>Admin:</b> statistics.<br><b>Visitor:</b> read-only; can leave a note in the guestbook.'],
+            ['fa-users-gear', 'Roles', '<b>Director & Assistant:</b> full access, online users & stats, hide map, approve business reports.<br><b>ER:</b> create/track/rate requests.<br><b>Driver:</b> receives full-screen alert and accepts.<br><b>Supervisors:</b> follow drivers and fleet.<br><b>Admin:</b> statistics.<br><b>Visitor:</b> read-only; can leave a note in the guestbook.'],
             ['fa-key', 'Sign in', 'Type the user number the Director gave you, enter your 4-digit PIN, tap Sign in. The PIN is personal. Three wrong attempts lock sign-in for one minute.'],
             ['fa-paper-plane', 'Creating & accepting a request', '1) Tap “New transport request”, choose type, origin and destination.<br>2) It rings full-screen on drivers’ devices.<br>3) The first driver to accept takes it; the tone stops for everyone.<br>4) The requester tracks it until delivery, then rates the service.'],
             ['fa-bell', 'Alerts & tones', 'Use ☰ to pick a tone and volume. For instant alerts keep the app open and enable background notifications. Alerts while the app is fully closed need an extra push service (not enabled yet).'],
@@ -3712,13 +3644,12 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (!isDirectorSession()) { try { closeLiveMapModal(); } catch (e) {} }
             setDisplay('menuFilesBtn', hrStaffOk(), 'flex');
             setDisplay('mmReportsTile', mrAllowed(), 'flex'); setDisplay('admMrBtn', mrAllowed(), 'flex'); mrBadge(); if (!mrAllowed()) { try { setDisplay('mrModal', false); closeMrPrint(); } catch (e) {} }
+            try { const sig = isAuthenticated + '_' + activePermissionKey + '_' + opsUid(); if (sig !== window.__opsSig) { window.__opsSig = sig; opsOnLogin(); } } catch (e) {}
             document.body.classList.toggle('er-req', isErReq()); document.body.classList.toggle('drv-role', isAuthenticated && String(activePermissionKey) === '4050'); setDisplay('menuPolicyBtn', !isErReq(), 'flex');
             if (isErReq() && currentRole !== 'requester') { try { switchRole('requester'); } catch (e) {} }
             if (hrStaffOk() && attPendingSeen < 0) { attPendingSeen = 0; pollAttPending().then(() => { attPendingSeen = attPendingN; }); } if (!isAuthenticated) { attPendingSeen = -1; attPendingN = 0; kahMyProf = {}; attStaff = null; attRows = []; fileStaff = []; fileRows = []; hrBadges(); }
             updateMenuSections();
             setDisplay('schedAdminBtn', dir, 'inline-flex');
-            setDisplay('menuGuestbookBtn', isAuthenticated, 'flex');
-            setDisplay('guestbookQuickBtn', visitor, 'flex');
             applyMapsVisibility();
         }
 
@@ -4303,7 +4234,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 const cred = await firebaseAuth.signInWithEmailAndPassword(accountEmail(chosenAccId), accountPassword(pin));
                 const profSnap = await firestoreDb.collection('users').doc(cred.user.uid).get();
                 const prof = profSnap.exists ? profSnap.data() : null;
-                const perm = prof ? permissionMatrix[prof.roleKey] : null;
+                const perm = (prof && String(prof.roleKey) !== '8090') ? permissionMatrix[prof.roleKey] : null; // حساب الزائر أُلغي
                 if (prof && (prof.status === 'blocked' || (Number(prof.suspendedUntilMs) || 0) > Date.now())) {
                     await firebaseAuth.signOut();
                     enteredPinBuffer = '';
@@ -6206,28 +6137,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             renderAll();
         }
 
-        function markOrderDelivered(reqId) {
-            if (isVisitorReadOnly()) {
-                showVisitorReadOnlyAlert();
-                return;
-            }
-            const req = requests.find(r => r.id === reqId);
-            if (!req) return;
-            if (req.status === 'arrived_pickup') req.waitSeconds = Math.round((Date.now() - (req.arrivedPickupAtMs || Date.now())) / 1000);
-            req.status = 'delivered';
-            req.deliveredAtMs = Date.now();
-            req.etaMinutes = 0;
-            saveStateToLocal();
-            playQuickSendConfirmationBeep();
-            showToast(
-                currentLang === 'ar' ? `تم تسليم الطلب #${req.id} وإغلاق المهمة ✓` : `Order #${req.id} Delivered ✓`,
-                '',
-                'fa-check-double',
-                'teal'
-            );
-            renderAll();
-        }
-
         function rateRequestService(reqId, stars) {
             if (isVisitorReadOnly()) {
                 showVisitorReadOnlyAlert();
@@ -7308,6 +7217,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     </div>
                     ${req.missionOrderNo ? `<div class="text-xs bg-sky-50 text-sky-900 p-2 rounded-xl border border-sky-200 font-black"><i class="fa-solid fa-file-signature ml-1"></i>${currentLang === 'ar' ? 'أمر المهمة رقم: ' : 'Mission order No.: '}${escHtml(req.missionOrderNo)}</div>` : ''}
                     ${req.optionalNote ? `<div class="text-xs bg-amber-50 text-amber-900 p-2.5 rounded-xl border border-amber-200 font-bold"><i class="fa-solid fa-comment-dots ml-1"></i>${req.optionalNote}</div>` : ''}
+                    ${podLineHtml(req)}
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
                         <div class="flex items-center gap-2.5 text-xs font-extrabold">
                             ${getDriverAvatarHtml(req.driver, 'w-11 h-11')}
@@ -7392,6 +7302,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
                     ${req.status === 'arrived_pickup' ? `<div class="p-3.5 rounded-2xl bg-violet-50 border-2 border-violet-400 flex items-center justify-between gap-3"><div class="text-sm font-black text-violet-900"><i class="fa-solid fa-location-dot ml-1"></i>${currentLang === 'ar' ? 'وصل السائق إليكم — يرجى تجهيز العينة/المريض' : 'The driver has arrived — please get ready'}</div><div class="text-xs font-black text-violet-800">${currentLang === 'ar' ? 'مدة الانتظار' : 'Waiting'} <b class="kah-wait font-mono text-base" data-since="${req.arrivedPickupAtMs || 0}">00:00</b></div></div>` : ''}
                     ${renderEscalationBox(req)}
+                    ${podLineHtml(req)}
                     <!-- Service Rating Box (1 to 5 Stars) by Service Requester -->
                     ${(req.status === 'delivered' && String(activePermissionKey) !== '4050') ? `<div class="p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row items-center justify-between gap-3">
                         <div>
@@ -8306,9 +8217,14 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     try { const s = await firestoreDb.collection('kah_att_reports').where('issuedAtMs', '>=', fromMs).where('issuedAtMs', '<', toMs).limit(3000).get(); att = []; s.forEach(d => att.push(d.data())); } catch (e) { att = null; }
                 }
             }
+            let checks = null;
+            if (isFirebaseCloudActive && firestoreDb) {
+                try { const fk = dayKeyOf(new Date(fromMs)), tk = dayKeyOf(new Date(toMs)); const s = await firestoreDb.collection('kah_vehicle_checks').where('day', '>=', fk).where('day', '<', tk).limit(5000).get(); checks = []; s.forEach(d => checks.push(d.data())); } catch (e) { checks = null; }
+                try { await loadFleetDocs(true); } catch (e) {}
+            }
             (requests || []).forEach(add);
             if (!cloud && vreq && !vreq.length) vreq = (vehicleRequests || []).filter(r => r.createdAtMs >= fromMs && r.createdAtMs < toMs);
-            return { reqs: Object.values(map), vreq, att };
+            return { reqs: Object.values(map), vreq, att, checks };
         }
         function mrCat(t) {
             t = String(t || '');
@@ -8362,13 +8278,14 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 const cur = all.reqs.filter(r => r.createdAtMs >= from), prv = all.reqs.filter(r => r.createdAtMs < from);
                 const vreq = all.vreq ? all.vreq.filter(r => r.createdAtMs >= from) : null;
                 const att = all.att ? all.att.filter(r => r.issuedAtMs >= from) : null;
+                const checks = all.checks ? all.checks.filter(c => c.day >= dayKeyOf(new Date(from))) : null;
                 mrCur = { k: yearly ? 'y' : 'm', y, m, partial };
                 const dk = mrDoc(mrKey(mrCur.k, y, m));
                 let notes = dk.notes || ''; if (!notes && !(isFirebaseCloudActive && firestoreDb)) { try { notes = localStorage.getItem(mrNotesKeyFor(mrCur.k, y, m)) || ''; } catch (e) {} }
                 const apv = dk.approvedAtMs ? { at: dk.approvedAtMs, by: dk.approvedBy } : null;
                 const canEdit = !apv || mrIsDir();
                 const startNote = mrStartMs && mrStartMs > from ? new Date(mrStartMs).toLocaleDateString('en-GB') : '';
-                document.getElementById('mrSheet').innerHTML = mrSheetHtml({ yearly, y, m, from, to, partial, cur, prv, vreq, att, notes, apv, canEdit, startNote, hasPrev: pFrom >= new Date(ARCHIVE_FIRST_YEAR, 0, 1).getTime() && (!mrStartMs || mrStartMs <= from) });
+                document.getElementById('mrSheet').innerHTML = mrSheetHtml({ yearly, y, m, from, to, partial, cur, prv, vreq, att, checks, notes, apv, canEdit, startNote, hasPrev: pFrom >= new Date(ARCHIVE_FIRST_YEAR, 0, 1).getTime() && (!mrStartMs || mrStartMs <= from) });
                 mrApvArmed = false; const slot = document.getElementById('mrApvSlot'); if (slot) slot.innerHTML = mrApvBarHtml();
                 document.getElementById('mrBarTitle').textContent = yearly ? `التقرير السنوي ${y}م` : `التقرير الشهري — ${MR_MONTHS[m]} ${y}م`;
                 setDisplay('mrModal', false);
@@ -8450,12 +8367,15 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                   <tr><td class="l">تمت معالجتها</td><td>${mrN(escOk)} (${mrPct(escOk, S.esc.length)}%)</td></tr>
                   <tr><td class="l">طلبات لم تُستكمل حتى نهاية الفترة</td><td>${mrN(S.open)}</td></tr>
                   <tr><td class="l">متوسط انتظار السائق لدى الجهة</td><td>${mrMin(S.wait)}</td></tr>
+                  <tr><td class="l">طلبات موثّق استلامها بتوقيع المستلم</td><td>${mrN(o.cur.filter(r => r.status === 'delivered' && r.pod).length)} (${mrPct(o.cur.filter(r => r.status === 'delivered' && r.pod).length, S.done)}%)</td></tr>
                 </tbody></table></div>
               <div class="sec"><h3>ثامناً: الأسطول وطلبات تأمين المركبات</h3>
                 <table class="t"><tbody>
                   <tr><td class="l">السيارات بحالة جيدة</td><td>${mrN(fl.good)} من ${mrN(flT)}</td></tr>
                   <tr><td class="l">السيارات بحالة غير جيدة</td><td>${mrN(fl.fair)}</td></tr>
                   <tr><td class="l">السيارات المعطّلة</td><td>${mrN(fl.broken)}</td></tr>
+                  ${(() => { const fk = dayKeyOf(new Date(o.from)), tk = dayKeyOf(new Date(o.to)); let mt = 0, ex = 0, sn = 0; Object.values(fleetDocs || {}).forEach(d => { (d.log || []).forEach(x => { if (x.d >= fk && x.d < tk) mt++; }); DOC_FIELDS.forEach(([k]) => { const st = docState(d[k]); if (st === 'ex') ex++; else if (st === 'soon') sn++; }); }); return `<tr><td class="l">أعمال الصيانة المسجلة</td><td>${mrN(mt)}</td></tr><tr><td class="l">وثائق منتهية / قريبة الانتهاء</td><td>${mrN(ex)} / ${mrN(sn)}</td></tr>`; })()}
+                  ${o.checks ? `<tr><td class="l">الفحوصات اليومية للمركبات</td><td>${mrN(o.checks.length)}${o.checks.filter(c => c.issues).length ? ' (' + mrN(o.checks.filter(c => c.issues).length) + ' بملاحظات)' : ''}</td></tr>` : ''}
                   ${vq ? `<tr><td class="l">طلبات تأمين المركبات</td><td>${mrN(vq.length)}</td></tr>
                   <tr><td class="l">المعتمدة / المنفذة</td><td>${mrN(vc('approved') + vc('done'))}</td></tr>
                   <tr><td class="l">المرفوضة / الملغاة</td><td>${mrN(vc('rejected') + vc('cancelled'))}</td></tr>` : ''}
@@ -8475,6 +8395,309 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function printMgmtReport() { try { document.querySelectorAll('#mrSheet .mr-notes-sec').forEach(x => { const nt = x.querySelector('.nt'); x.classList.toggle('nt-empty', !(nt && nt.innerText.trim())); }); } catch (e) {} const t0 = document.title; try { document.title = 'ودّيها - ' + (document.getElementById('mrBarTitle').textContent || 'تقرير'); } catch (e) {} document.body.classList.add('mr-printing'); setTimeout(() => { try { window.print(); } finally { setTimeout(() => { document.body.classList.remove('mr-printing'); document.title = t0; }, 800); } }, 60); }
         function closeMrPrint() { document.getElementById('mrPrintView').style.display = 'none'; document.body.classList.remove('mr-printing'); }
 
+        // =================================================================
+        // العمليات: تأكيد الاستلام • وثائق المركبات والصيانة • الفحص اليومي • الرحلات المجدولة المتكررة
+        // =================================================================
+        const OPS_FLEET_VIEW = ['1020', '2030', '5060', '6070', '7080'];
+        const OPS_FLEET_EDIT = ['1020', '2030', '5060', '6070'];
+        const OPS_REC_EDIT = ['1020', '2030', '5060'];
+        const OPS_REC_RUN = ['1020', '2030', '5060', '4050'];
+        function opsRk() { return String(activePermissionKey || ''); }
+        function opsUid() { try { return (firebaseAuth && firebaseAuth.currentUser) ? firebaseAuth.currentUser.uid : ''; } catch (e) { return ''; } }
+        function opsMe() { return activeStaffMember ? escPlainName(activeStaffMember.arName) : ''; }
+        function opsCloud() { return !!(isFirebaseCloudActive && firestoreDb); }
+        function opsToday() { return dayKeyOf(new Date()); }
+        function opsVehLabel(line) { const v = (fleetVehicles || []).find(x => Number(x.line) === Number(line)); return v ? `سطر ${v.line}: ${v.name} ${v.type || ''} (${v.plate || '—'})` : 'سطر ' + line; }
+        function opsDateAr(k) { if (!k) return '—'; const p = String(k).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : k; }
+        function openOpsModal(ico, title, sub, html) {
+            document.getElementById('opsIco').innerHTML = `<i class="fa-solid ${ico}"></i>`;
+            document.getElementById('opsTitle').textContent = title; document.getElementById('opsSub').textContent = sub || '';
+            document.getElementById('opsBody').innerHTML = html; setDisplay('opsModal', true, 'flex');
+            try { toggleMoreMenu(false); } catch (e) {}
+        }
+        function closeOpsModal() { setDisplay('opsModal', false); }
+
+        // ---------- 1) تأكيد الاستلام عند التسليم ----------
+        let podReqId = null, podDrawn = false, podCtx = null;
+        function markOrderDelivered(reqId) {
+            if (isVisitorReadOnly()) { showVisitorReadOnlyAlert(); return; }
+            const req = requests.find(r => r.id === reqId); if (!req) return;
+            podReqId = reqId; podDrawn = false;
+            document.getElementById('podSub').textContent = `الطلب #${req.id} — ${String(req.destination || '').slice(0, 50)}`;
+            document.getElementById('podName').value = ''; document.getElementById('podEmp').value = '';
+            document.getElementById('podErr').classList.add('hidden');
+            setDisplay('podModal', true, 'flex'); podInitCanvas();
+            setTimeout(() => { try { document.getElementById('podName').focus(); } catch (e) {} }, 80);
+        }
+        function closePod() { setDisplay('podModal', false); podReqId = null; }
+        function podInitCanvas() {
+            const c = document.getElementById('podCanvas'); if (!c) return;
+            podCtx = c.getContext('2d'); podCtx.fillStyle = '#fff'; podCtx.fillRect(0, 0, c.width, c.height);
+            podCtx.strokeStyle = '#1e3a8a'; podCtx.lineWidth = 4; podCtx.lineCap = 'round'; podCtx.lineJoin = 'round';
+            if (c.__bound) return; c.__bound = true; let drawing = false;
+            const pt = e => { const r = c.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return [(t.clientX - r.left) * c.width / r.width, (t.clientY - r.top) * c.height / r.height]; };
+            const down = e => { e.preventDefault(); drawing = true; const [x, y] = pt(e); podCtx.beginPath(); podCtx.moveTo(x, y); };
+            const move = e => { if (!drawing) return; e.preventDefault(); const [x, y] = pt(e); podCtx.lineTo(x, y); podCtx.stroke(); podDrawn = true; };
+            const up = () => { drawing = false; };
+            c.addEventListener('pointerdown', down); c.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+            c.addEventListener('touchstart', down, { passive: false }); c.addEventListener('touchmove', move, { passive: false }); c.addEventListener('touchend', up);
+        }
+        function podClear() { podDrawn = false; podInitCanvas(); }
+        function podSigData() {
+            try { const c = document.getElementById('podCanvas'); const o = document.createElement('canvas'); o.width = 320; o.height = 120; const x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 320, 120); x.drawImage(c, 0, 0, 320, 120); return o.toDataURL('image/png'); } catch (e) { return ''; }
+        }
+        function podSubmit() {
+            const err = document.getElementById('podErr');
+            const name = sanitizeHtmlInput((document.getElementById('podName').value || '').trim().replace(/\s+/g, ' ')).slice(0, 60);
+            const emp = sanitizeHtmlInput((document.getElementById('podEmp').value || '').trim()).slice(0, 20);
+            if (name.length < 3) { err.textContent = 'اكتب اسم المستلم (3 أحرف على الأقل).'; err.classList.remove('hidden'); return; }
+            if (!podDrawn) { err.textContent = 'يلزم توقيع المستلم داخل المربع.'; err.classList.remove('hidden'); return; }
+            const req = requests.find(r => r.id === podReqId); if (!req) { closePod(); return; }
+            req.pod = { name, empNo: emp, sig: podSigData(), atMs: Date.now(), by: opsMe() };
+            closePod(); finalizeDelivered(req);
+        }
+        function finalizeDelivered(req) {
+            if (req.status === 'arrived_pickup') req.waitSeconds = Math.round((Date.now() - (req.arrivedPickupAtMs || Date.now())) / 1000);
+            req.status = 'delivered'; req.deliveredAtMs = Date.now(); req.etaMinutes = 0;
+            saveStateToLocal(); playQuickSendConfirmationBeep();
+            logCyberEvent(`تسليم الطلب (#${req.id}) واستلامه من: ${req.pod ? req.pod.name : '—'}.`);
+            showToast(currentLang === 'ar' ? `تم تسليم الطلب #${req.id} وتوثيق الاستلام ✓` : `Order #${req.id} delivered ✓`, req.pod ? 'المستلم: ' + req.pod.name : '', 'fa-check-double', 'teal');
+            renderAll();
+        }
+        function podLineHtml(req) {
+            if (!req || req.status !== 'delivered' || !req.pod) return '';
+            const t = new Date(req.pod.atMs || req.deliveredAtMs || Date.now()); const hh = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+            return `<div class="pod-line"><i class="fa-solid fa-file-signature"></i><span>${currentLang === 'ar' ? 'استلمه' : 'Received by'}: ${escHtml(req.pod.name)}${req.pod.empNo ? ' (' + escHtml(req.pod.empNo) + ')' : ''} — ${hh}</span>${req.pod.sig ? `<button type="button" onclick="podShow('${escHtml(req.id)}')">${currentLang === 'ar' ? 'عرض التوقيع' : 'View signature'}</button>` : ''}</div>`;
+        }
+        function podShow(id) {
+            const r = requests.find(x => x.id === id); if (!r || !r.pod) return;
+            openOpsModal('fa-file-signature', 'توقيع المستلم', `الطلب #${r.id}`, `<div class="ops-sec text-center"><img src="${r.pod.sig}" alt="التوقيع" style="max-width:100%;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px"><div class="mt-2 font-black text-[12.5px]">${escHtml(r.pod.name)}${r.pod.empNo ? ' — ' + escHtml(r.pod.empNo) : ''}</div><div class="text-[11px] text-slate-500 font-bold">${new Date(r.pod.atMs).toLocaleString('en-GB')} • السائق: ${escHtml(r.pod.by || r.driver || '')}</div></div>`);
+        }
+
+        // ---------- 2) وثائق المركبات والصيانة ----------
+        let fleetDocs = {}; let fleetDocsLoaded = false;
+        const DOC_FIELDS = [['regExp', 'الاستمارة'], ['insExp', 'التأمين'], ['inspExp', 'الفحص الدوري'], ['nextMaint', 'الصيانة القادمة']];
+        const MAINT_TYPES = ['صيانة دورية', 'تغيير زيت', 'إطارات', 'بطارية', 'إصلاح عطل', 'تكييف', 'أخرى'];
+        function docState(k) { if (!k) return 'na'; const d = Math.floor((new Date(k + 'T00:00:00').getTime() - new Date(opsToday() + 'T00:00:00').getTime()) / 864e5); return d < 0 ? 'ex' : d <= 30 ? 'soon' : 'ok'; }
+        function docChip(k) { const st = docState(k); const lbl = { ex: 'منتهية', soon: 'خلال 30 يوماً', ok: 'سارية', na: 'غير مدخلة' }[st]; return `<span class="ops-chip ${st}">${lbl}</span>`; }
+        async function loadFleetDocs(force) {
+            if (!opsCloud() || !OPS_FLEET_VIEW.includes(opsRk())) return;
+            if (fleetDocsLoaded && !force) return;
+            try { const s = await firestoreDb.collection('kah_fleet_docs').get(); const m = {}; s.forEach(d => { const x = d.data() || {}; if (x.line != null) m[String(x.line)] = x; }); fleetDocs = m; fleetDocsLoaded = true; } catch (e) { reportCloudError('وثائق المركبات', e); }
+            renderOpsTiles();
+        }
+        function fleetDocAlerts() { let n = 0; Object.values(fleetDocs).forEach(d => DOC_FIELDS.forEach(([k]) => { const st = docState(d[k]); if (st === 'ex' || st === 'soon') n++; })); return n; }
+        function openFleetDocs() {
+            if (!OPS_FLEET_VIEW.includes(opsRk())) return;
+            openOpsModal('fa-file-shield', 'وثائق المركبات والصيانة', 'الاستمارة • التأمين • الفحص الدوري • الصيانة — مع تنبيه قبل الانتهاء بشهر', '<div class="text-center p-6 font-black text-slate-500">جارٍ التحميل…</div>');
+            loadFleetDocs(true).then(renderFleetDocs);
+        }
+        function renderFleetDocs(openLine) {
+            const can = OPS_FLEET_EDIT.includes(opsRk()); const alerts = fleetDocAlerts();
+            const head = `<div class="ops-sec ops-row"><span class="ops-h"><i class="fa-solid fa-bell"></i>${alerts ? `يوجد ${alerts} تنبيه (منتهية أو قريبة الانتهاء)` : 'لا توجد وثائق منتهية أو قريبة الانتهاء'}</span></div>`;
+            const order = (fleetVehicles || []).map(v => v.line).sort((a, b) => { const w = l => { const d = fleetDocs[String(l)] || {}; return DOC_FIELDS.some(([k]) => docState(d[k]) === 'ex') ? 0 : DOC_FIELDS.some(([k]) => docState(d[k]) === 'soon') ? 1 : 2; }; return w(a) - w(b) || a - b; });
+            const cards = order.map(l => {
+                const d = fleetDocs[String(l)] || {}; const ed = can && String(openLine) === String(l);
+                const grid = DOC_FIELDS.map(([k, lb]) => `<div><small>${lb}</small>${ed ? `<input type="date" class="ops-in" id="fd_${k}" value="${escHtml(d[k] || '')}">` : `<b class="text-[12px]">${opsDateAr(d[k])}</b>${docChip(d[k])}`}</div>`).join('');
+                const log = (d.log || []).slice(-5).reverse().map(x => `<div><b>${opsDateAr(x.d)}</b><span>${escHtml(x.type)}${x.note ? ' — ' + escHtml(x.note) : ''}</span></div>`).join('');
+                const addLog = ed ? `<div class="ops-grid4" style="grid-template-columns:1fr 1fr 2fr"><div><small>تاريخ الصيانة</small><input type="date" class="ops-in" id="fd_ld" value="${opsToday()}"></div><div><small>النوع</small><select class="ops-in" id="fd_lt">${MAINT_TYPES.map(t => `<option>${t}</option>`).join('')}</select></div><div><small>ملاحظة (اختياري)</small><input class="ops-in" id="fd_ln" maxlength="120" placeholder="مثال: تغيير فحمات"></div></div>` : '';
+                return `<div class="ops-sec"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-car-side"></i>${escHtml(opsVehLabel(l))}</span>
+                    ${can ? (ed ? `<span class="flex gap-2"><button type="button" class="ops-btn pri" onclick="saveFleetDoc(${l}, this)"><i class="fa-solid fa-floppy-disk"></i> حفظ</button><button type="button" class="ops-btn gh" onclick="renderFleetDocs()">إلغاء</button></span>` : `<button type="button" class="ops-btn dk" onclick="renderFleetDocs(${l})"><i class="fa-solid fa-pen"></i> تحديث</button>`) : ''}</div>
+                    <div class="ops-grid4">${grid}</div>${addLog}
+                    ${log ? `<div class="ops-log"><div style="border:0"><b><i class="fa-solid fa-screwdriver-wrench text-amber-600"></i> آخر أعمال الصيانة</b></div>${log}</div>` : ''}</div>`;
+            }).join('');
+            document.getElementById('opsBody').innerHTML = head + cards;
+        }
+        async function saveFleetDoc(line, btn) {
+            if (!OPS_FLEET_EDIT.includes(opsRk())) return; btn.disabled = true;
+            const cur = Object.assign({ line: Number(line), regExp: '', insExp: '', inspExp: '', nextMaint: '', log: [] }, fleetDocs[String(line)] || {});
+            DOC_FIELDS.forEach(([k]) => { const el = document.getElementById('fd_' + k); if (el) cur[k] = el.value || ''; });
+            const ln = (document.getElementById('fd_ln') || {}).value || ''; const lt = (document.getElementById('fd_lt') || {}).value || ''; const ld = (document.getElementById('fd_ld') || {}).value || '';
+            const addLog = !!ln.trim() || (lt && lt !== MAINT_TYPES[0]) ? true : false;
+            const log = (cur.log || []).slice();
+            if (addLog && ld) log.push({ d: ld, type: lt, note: sanitizeHtmlInput(ln.trim()).slice(0, 120), by: opsMe() });
+            const rec = { line: Number(line), regExp: cur.regExp, insExp: cur.insExp, inspExp: cur.inspExp, nextMaint: cur.nextMaint, log: log.slice(-40), byName: opsMe(), atMs: Date.now() };
+            try {
+                if (opsCloud()) await firestoreDb.collection('kah_fleet_docs').doc('v' + line).set(rec);
+                fleetDocs[String(line)] = rec; logCyberEvent(`تحديث وثائق/صيانة السيارة (سطر ${line}).`);
+                showToast('تم الحفظ ✓', opsVehLabel(line), 'fa-file-shield', 'teal'); renderFleetDocs(); renderOpsTiles();
+            } catch (e) { btn.disabled = false; reportCloudError('وثائق المركبات', e); }
+        }
+        function fleetLogAdd(line, type, note) { /* محجوز للتوسعة */ }
+
+        // ---------- 3) الفحص اليومي للمركبة قبل الوردية ----------
+        const CHECK_ITEMS = [['tires', 'الإطارات', 'fa-circle-dot'], ['fuel', 'الوقود', 'fa-gas-pump'], ['oil', 'الزيت والسوائل', 'fa-oil-can'], ['lights', 'الأنوار والإشارات', 'fa-lightbulb'], ['ac', 'التكييف', 'fa-snowflake'], ['clean', 'النظافة', 'fa-broom'], ['safety', 'أدوات السلامة والطفاية', 'fa-fire-extinguisher']];
+        let myCheckToday = null; let myCheckLoadedDay = ''; let checksToday = []; let checksLoadedDay = '';
+        function checkId(day, uid) { return day + '_' + uid; }
+        async function loadMyCheck(force) {
+            const uid = opsUid(); const day = opsToday(); if (!opsCloud() || !uid || opsRk() !== '4050') return;
+            if (myCheckLoadedDay === day && !force) return;
+            try { const d = await firestoreDb.collection('kah_vehicle_checks').doc(checkId(day, uid)).get(); myCheckToday = d && d.exists ? d.data() : null; myCheckLoadedDay = day; } catch (e) { myCheckToday = null; }
+            renderDriverCheckCard();
+        }
+        function renderDriverCheckCard() {
+            const el = document.getElementById('drvCheckCard'); if (!el) return;
+            if (!isAuthenticated || opsRk() !== '4050') { el.innerHTML = ''; el.style.display = 'none'; return; }
+            el.style.display = '';
+            const c = myCheckToday && myCheckToday.day === opsToday() ? myCheckToday : null;
+            el.innerHTML = c ? `<div class="drv-check-card done"><div class="flex items-center gap-3"><div class="ops-hico" style="background:linear-gradient(145deg,#6ee7b7,#059669)"><i class="fa-solid fa-clipboard-check"></i></div><div><b>تم الفحص اليومي ✓</b><small>${escHtml(opsVehLabel(c.line))} — ${c.issues ? `<span style="color:#fda4af">${c.issues} ملاحظة أُبلغ بها مشرف الأسطول</span>` : 'كل البنود سليمة'}</small></div></div><button type="button" class="ops-btn gh" onclick="openDailyCheck()">تعديل</button></div>`
+                : `<div class="drv-check-card"><div class="flex items-center gap-3"><div class="ops-hico"><i class="fa-solid fa-clipboard-list"></i></div><div><b>الفحص اليومي للمركبة</b><small>قبل بدء الوردية — يستغرق دقيقة واحدة</small></div></div><button type="button" class="ops-btn pri" onclick="openDailyCheck()"><i class="fa-solid fa-play"></i> ابدأ الفحص</button></div>`;
+        }
+        function openDailyCheck() {
+            const c = myCheckToday && myCheckToday.day === opsToday() ? myCheckToday : null;
+            const myLine = (() => { try { const d = driversRoster.find(x => x.id === (activeStaffMember || {}).driverId); const m = d && String(d.vehicleLine || '').match(/\d+/); return m ? Number(m[0]) : 1; } catch (e) { return 1; } })();
+            const line = c ? c.line : myLine; const items = c ? c.items || {} : {};
+            const html = `<div class="ops-sec"><small class="font-black text-slate-500">المركبة</small><select id="ckLine" class="ops-in mt-1">${(fleetVehicles || []).map(v => `<option value="${v.line}" ${Number(v.line) === Number(line) ? 'selected' : ''}>${escHtml(opsVehLabel(v.line))}</option>`).join('')}</select></div>
+                <div class="ops-chk">${CHECK_ITEMS.map(([k, lb, ic]) => { const bad = items[k] === false; return `<label class="${bad ? 'bad' : ''}" onclick="ckToggle(this)" data-k="${k}" data-ok="${bad ? '0' : '1'}"><span><i class="fa-solid ${ic}"></i>${lb}</span><span class="tg">${bad ? 'يوجد ملاحظة' : 'سليم'}</span></label>`; }).join('')}</div>
+                <div class="ops-grid4" style="grid-template-columns:1fr 2fr"><div><small>قراءة العداد (كم)</small><input id="ckOdo" inputmode="numeric" class="ops-in" value="${c && c.odo ? c.odo : ''}" placeholder="اختياري"></div><div><small>ملاحظات</small><input id="ckNotes" maxlength="300" class="ops-in" value="${c ? escHtml(c.notes || '') : ''}" placeholder="اكتب الملاحظة إن وجدت"></div></div>
+                <p class="text-[10.5px] font-bold text-slate-500 mt-2">اضغط على البند لتغييره إلى «يوجد ملاحظة». تُبلَّغ الملاحظات لمشرف الأسطول تلقائياً.</p>
+                <button type="button" class="ops-btn pri w-full mt-3" style="padding:13px" onclick="submitDailyCheck(this)"><i class="fa-solid fa-clipboard-check"></i> حفظ الفحص اليومي</button>`;
+            openOpsModal('fa-clipboard-list', 'الفحص اليومي للمركبة', 'قبل بدء الوردية — ' + opsDateAr(opsToday()), html);
+        }
+        function ckToggle(el) { const ok = el.getAttribute('data-ok') === '1'; el.setAttribute('data-ok', ok ? '0' : '1'); el.classList.toggle('bad', ok); el.querySelector('.tg').textContent = ok ? 'يوجد ملاحظة' : 'سليم'; }
+        async function submitDailyCheck(btn) {
+            const uid = opsUid(); if (!uid) return; btn.disabled = true;
+            const items = {}; document.querySelectorAll('#opsBody .ops-chk label').forEach(l => { items[l.getAttribute('data-k')] = l.getAttribute('data-ok') === '1'; });
+            const issues = Object.values(items).filter(v => !v).length; const day = opsToday();
+            const rec = { id: checkId(day, uid), line: Number(document.getElementById('ckLine').value) || 1, day, driverUid: uid, driverName: opsMe(), items, odo: Math.max(0, parseInt((document.getElementById('ckOdo').value || '').replace(/\D/g, ''), 10) || 0), notes: sanitizeHtmlInput((document.getElementById('ckNotes').value || '').trim()).slice(0, 300), issues, atMs: Date.now() };
+            try {
+                if (opsCloud()) await firestoreDb.collection('kah_vehicle_checks').doc(rec.id).set(rec);
+                myCheckToday = rec; myCheckLoadedDay = day; closeOpsModal(); renderDriverCheckCard();
+                logCyberEvent(`الفحص اليومي للسيارة (سطر ${rec.line}) — ${issues ? issues + ' ملاحظة' : 'سليمة'}.`);
+                showToast('تم حفظ الفحص اليومي ✓', issues ? 'أُبلغ مشرف الأسطول بالملاحظات.' : 'كل البنود سليمة — وردية موفقة.', 'fa-clipboard-check', issues ? 'amber' : 'teal');
+            } catch (e) { btn.disabled = false; reportCloudError('الفحص اليومي', e); }
+        }
+        async function loadChecksDay(day) {
+            if (!opsCloud() || !OPS_FLEET_VIEW.includes(opsRk())) return [];
+            try { const s = await firestoreDb.collection('kah_vehicle_checks').where('day', '==', day).limit(200).get(); const a = []; s.forEach(d => a.push(d.data())); return a; } catch (e) { reportCloudError('الفحوصات اليومية', e); return []; }
+        }
+        async function refreshChecksToday() { if (!OPS_FLEET_VIEW.includes(opsRk())) return; checksToday = await loadChecksDay(opsToday()); checksLoadedDay = opsToday(); renderOpsTiles(); }
+        function openChecksBoard(day) {
+            if (!OPS_FLEET_VIEW.includes(opsRk())) return; day = day || opsToday();
+            openOpsModal('fa-clipboard-check', 'الفحص اليومي للمركبات', 'نتائج فحص السائقين قبل الوردية', '<div class="text-center p-6 font-black text-slate-500">جارٍ التحميل…</div>');
+            loadChecksDay(day).then(list => {
+                if (day === opsToday()) { checksToday = list; checksLoadedDay = day; renderOpsTiles(); }
+                list.sort((a, b) => (b.issues || 0) - (a.issues || 0) || (b.atMs || 0) - (a.atMs || 0));
+                const done = new Set(list.map(x => Number(x.line))); const notDone = (fleetVehicles || []).filter(v => v.available !== false && !done.has(Number(v.line)));
+                const rows = list.map(c => `<div class="ops-sec"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-car-side"></i>${escHtml(opsVehLabel(c.line))}</span><span class="ops-chip ${c.issues ? 'ex' : 'ok'}">${c.issues ? c.issues + ' ملاحظة' : 'سليمة'}</span></div>
+                    <div class="text-[11px] font-bold text-slate-600 mt-1">السائق: ${escHtml(c.driverName || '—')} • ${new Date(c.atMs).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}${c.odo ? ' • العداد: ' + Number(c.odo).toLocaleString('en-US') + ' كم' : ''}</div>
+                    ${c.issues ? `<div class="flex flex-wrap gap-1.5 mt-2">${CHECK_ITEMS.filter(([k]) => c.items && c.items[k] === false).map(([, lb]) => `<span class="ops-chip ex">${lb}</span>`).join('')}</div>` : ''}
+                    ${c.notes ? `<div class="text-[11.5px] font-bold text-slate-800 mt-2 bg-amber-50 border border-amber-200 rounded-xl p-2">${escHtml(c.notes)}</div>` : ''}</div>`).join('');
+                document.getElementById('opsBody').innerHTML = `<div class="ops-sec ops-row"><span class="ops-h"><i class="fa-solid fa-calendar-day"></i>اليوم</span><input type="date" class="ops-in" style="width:auto" value="${day}" onchange="openChecksBoard(this.value)"></div>
+                    <div class="ops-sec ops-row"><span class="ops-h"><i class="fa-solid fa-list-check"></i>تم فحص ${list.length} مركبة${list.filter(x => x.issues).length ? ` — منها ${list.filter(x => x.issues).length} بملاحظات` : ''}</span></div>
+                    ${rows || '<div class="ops-sec text-center font-black text-slate-500">لا توجد فحوصات مسجلة في هذا اليوم.</div>'}
+                    ${notDone.length && day === opsToday() ? `<div class="ops-sec"><div class="ops-h"><i class="fa-solid fa-hourglass-half"></i>لم تُفحص بعد</div><div class="flex flex-wrap gap-1.5 mt-2">${notDone.map(v => `<span class="ops-chip na">سطر ${v.line}</span>`).join('')}</div></div>` : ''}`;
+            });
+        }
+
+        // ---------- 4) الرحلات المجدولة المتكررة ----------
+        let recTrips = []; let recLoadedAt = 0; let recTimer = null;
+        const REC_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+        const REC_KINDS = ['نقل موظفين', 'نقل موظفات', 'مهمة رسمية', 'مراسلات رسمية', 'أخرى'];
+        async function loadRecTrips(force) {
+            if (!opsCloud() || !isAuthenticated) return;
+            if (!force && Date.now() - recLoadedAt < 10 * 60000) return;
+            try { const s = await firestoreDb.collection('kah_recurring').get(); const a = []; s.forEach(d => a.push(d.data())); recTrips = a; recLoadedAt = Date.now(); } catch (e) {}
+            renderOpsTiles();
+        }
+        function startRecurringEngine() {
+            stopRecurringEngine(); if (!OPS_REC_RUN.includes(opsRk())) return;
+            const tick = async () => { try { await loadRecTrips(false); await runRecurring(); } catch (e) {} };
+            setTimeout(tick, 4000); recTimer = setInterval(tick, 60000);
+        }
+        function stopRecurringEngine() { if (recTimer) { clearInterval(recTimer); recTimer = null; } }
+        async function runRecurring() {
+            if (!opsCloud() || !isAuthenticated || !OPS_REC_RUN.includes(opsRk())) return;
+            const now = new Date(); const wd = now.getDay(); const ymd = dayKeyOf(now).replace(/-/g, ''); const nowMin = now.getHours() * 60 + now.getMinutes();
+            for (const t of recTrips) {
+                if (!t || !t.active || !(t.days || []).includes(wd) || !/^\d{2}:\d{2}$/.test(t.time || '')) continue;
+                const [h, m] = t.time.split(':').map(Number); const at = h * 60 + m;
+                if (nowMin < at - 15 || nowMin > at + 60) continue; // يُنشأ قبل الموعد بربع ساعة
+                const id = 'RC-' + ymd + '-' + String(t.id).replace(/[^A-Za-z0-9]/g, '').slice(-8);
+                if (requests.some(r => r.id === id)) continue;
+                try { const ex = await firestoreDb.collection('kah_requests').doc(id).get(); if (ex && ex.exists) continue; } catch (e) { continue; }
+                const avail = driversRoster.find(d => d.available) || driversRoster[0];
+                const req = { id, title: sanitizeHtmlInput('🔁 ' + (t.title || 'رحلة مجدولة') + ' — ' + t.time), pickup: t.pickup || 'إدارة الحركة والمواصلات', dutyManagerName: '', optionalNote: t.note || '', missionOrderNo: '', assignKind: 'رحلة مجدولة', destination: t.destination || '—', status: 'pending', etaMinutes: 15, etaUrgent: false,
+                    driver: avail ? avail.name : '', vehicleLine: avail ? avail.vehicleLine : '', requestedAt24: getFormatted24hTimestamp(), createdAtMs: Date.now(), createdByActor: 'رحلة مجدولة — ' + (t.by || ''), createdByUid: opsUid(), acceptedByActor: '', lockVersion: 1, ratingStars: 0, recurringId: t.id };
+                requests.unshift(req); saveStateToLocal(id);
+                logCyberEvent(`إنشاء رحلة مجدولة تلقائياً (#${id}) — ${t.title} ${t.time}.`);
+                renderAll();
+            }
+        }
+        function openRecurring(editId) {
+            const can = OPS_REC_EDIT.includes(opsRk());
+            openOpsModal('fa-repeat', 'الرحلات المجدولة المتكررة', 'تُنشأ تلقائياً قبل موعدها بربع ساعة وتصل للسائقين كطلب عادي', '<div class="text-center p-6 font-black text-slate-500">جارٍ التحميل…</div>');
+            loadRecTrips(true).then(() => renderRecurring(editId));
+        }
+        function renderRecurring(editId) {
+            const can = OPS_REC_EDIT.includes(opsRk()); const e = escHtml;
+            const t = editId ? recTrips.find(x => x.id === editId) || {} : {};
+            const form = can ? `<div class="ops-sec"><div class="ops-h mb-2"><i class="fa-solid fa-plus"></i>${editId ? 'تعديل رحلة' : 'إضافة رحلة مجدولة'}</div>
+                <div class="ops-grid4" style="grid-template-columns:1fr 1fr">
+                  <div><small>نوع الرحلة</small><select id="rcKind" class="ops-in">${REC_KINDS.map(k => `<option ${t.title === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
+                  <div><small>الموعد</small><input id="rcTime" type="time" class="ops-in" value="${e(t.time || '07:00')}"></div>
+                  <div><small>من (نقطة الانطلاق)</small><input id="rcFrom" maxlength="60" class="ops-in" value="${e(t.pickup || '')}" placeholder="مثال: سكن الموظفات"></div>
+                  <div><small>إلى (الوجهة)</small><input id="rcTo" maxlength="60" class="ops-in" value="${e(t.destination || '')}" placeholder="مثال: البوابة الرئيسية للمستشفى"></div>
+                </div>
+                <div class="mt-2"><small class="font-black text-slate-500">أيام التكرار</small><div class="ops-days mt-1">${REC_DAYS.map((d, i) => `<label><input type="checkbox" class="rcDay" value="${i}" ${(t.days || [0, 1, 2, 3, 4]).includes(i) ? 'checked' : ''}><span>${d}</span></label>`).join('')}</div></div>
+                <div class="mt-2"><small class="font-black text-slate-500">ملاحظة للسائق (اختياري)</small><input id="rcNote" maxlength="150" class="ops-in mt-1" value="${e(t.note || '')}"></div>
+                <div class="flex gap-2 mt-3"><button type="button" class="ops-btn pri" onclick="saveRecTrip('${e(editId || '')}', this)"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>${editId ? `<button type="button" class="ops-btn gh" onclick="renderRecurring()">إلغاء</button>` : ''}</div></div>` : '';
+            const list = recTrips.slice().sort((a, b) => String(a.time).localeCompare(String(b.time))).map(x => `<div class="ops-sec"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-van-shuttle"></i>${e(x.title)} — <span dir="ltr">${e(x.time)}</span></span><span class="ops-chip ${x.active ? 'ok' : 'na'}">${x.active ? 'مفعّلة' : 'موقوفة'}</span></div>
+                <div class="text-[11.5px] font-bold text-slate-600 mt-1">${e(x.pickup || '—')} ← ${e(x.destination || '—')}</div>
+                <div class="text-[11px] font-bold text-slate-500 mt-1">${(x.days || []).map(i => REC_DAYS[i]).join('، ')}${x.note ? ' • ' + e(x.note) : ''}</div>
+                ${can ? `<div class="flex flex-wrap gap-2 mt-2"><button type="button" class="ops-btn gh" onclick="renderRecurring('${e(x.id)}')"><i class="fa-solid fa-pen"></i> تعديل</button><button type="button" class="ops-btn ${x.active ? 'gh' : 'dk'}" onclick="toggleRecTrip('${e(x.id)}')">${x.active ? 'إيقاف' : 'تفعيل'}</button><button type="button" class="ops-btn rd" onclick="deleteRecTrip('${e(x.id)}', this)"><i class="fa-solid fa-trash"></i> حذف</button></div>` : ''}</div>`).join('');
+            document.getElementById('opsBody').innerHTML = form + (list || '<div class="ops-sec text-center font-black text-slate-500">لا توجد رحلات مجدولة بعد.</div>');
+        }
+        async function saveRecTrip(editId, btn) {
+            if (!OPS_REC_EDIT.includes(opsRk())) return;
+            const days = [...document.querySelectorAll('#opsBody .rcDay:checked')].map(x => Number(x.value));
+            const from = sanitizeHtmlInput((document.getElementById('rcFrom').value || '').trim()).slice(0, 60), to = sanitizeHtmlInput((document.getElementById('rcTo').value || '').trim()).slice(0, 60);
+            const time = document.getElementById('rcTime').value || '';
+            if (!from || !to || !/^\d{2}:\d{2}$/.test(time) || !days.length) { showToast('أكمل البيانات', 'حدّد الموعد ونقطة الانطلاق والوجهة ويوماً واحداً على الأقل.', 'fa-pen', 'amber'); return; }
+            btn.disabled = true;
+            const prev = editId ? recTrips.find(x => x.id === editId) || {} : {};
+            const rec = { id: editId || ('rec' + Date.now().toString(36)), title: document.getElementById('rcKind').value, pickup: from, destination: to, time, days, note: sanitizeHtmlInput((document.getElementById('rcNote').value || '').trim()).slice(0, 150), active: editId ? prev.active !== false : true, by: opsMe(), atMs: Date.now() };
+            try { if (opsCloud()) await firestoreDb.collection('kah_recurring').doc(rec.id).set(rec); recTrips = recTrips.filter(x => x.id !== rec.id).concat([rec]); logCyberEvent(`حفظ رحلة مجدولة: ${rec.title} ${rec.time}.`); showToast('تم الحفظ ✓', `${rec.title} — ${rec.time}`, 'fa-repeat', 'teal'); renderRecurring(); renderOpsTiles(); }
+            catch (e) { btn.disabled = false; reportCloudError('الرحلات المجدولة', e); }
+        }
+        async function toggleRecTrip(id) {
+            if (!OPS_REC_EDIT.includes(opsRk())) return; const x = recTrips.find(r => r.id === id); if (!x) return;
+            const rec = Object.assign({}, x, { active: !x.active, by: opsMe(), atMs: Date.now() });
+            try { if (opsCloud()) await firestoreDb.collection('kah_recurring').doc(id).set(rec); Object.assign(x, rec); renderRecurring(); renderOpsTiles(); } catch (e) { reportCloudError('الرحلات المجدولة', e); }
+        }
+        let recDelArm = '';
+        async function deleteRecTrip(id, btn) {
+            if (!OPS_REC_EDIT.includes(opsRk())) return;
+            if (recDelArm !== id) { recDelArm = id; btn.innerHTML = 'اضغط للتأكيد'; setTimeout(() => { if (recDelArm === id) { recDelArm = ''; try { btn.innerHTML = '<i class="fa-solid fa-trash"></i> حذف'; } catch (e) {} } }, 4000); return; }
+            recDelArm = '';
+            try { if (opsCloud()) await firestoreDb.collection('kah_recurring').doc(id).delete(); recTrips = recTrips.filter(x => x.id !== id); logCyberEvent('حذف رحلة مجدولة.'); renderRecurring(); renderOpsTiles(); } catch (e) { reportCloudError('الرحلات المجدولة', e); }
+        }
+
+        // ---------- البطاقات في خانة الأسطول + التنبيهات ----------
+        function renderOpsTiles() {
+            const el = document.getElementById('opsTiles'); if (!el) return;
+            const rk = opsRk(); const show = isAuthenticated && OPS_FLEET_VIEW.includes(rk);
+            el.style.display = show ? '' : 'none'; if (!show) return;
+            const al = fleetDocAlerts(); const ckIss = checksToday.filter(x => x.issues).length; const act = recTrips.filter(x => x.active).length;
+            el.innerHTML = `<button type="button" class="ops-tile" onclick="openFleetDocs()"><span class="ic"><i class="fa-solid fa-file-shield"></i></span><span><b>وثائق المركبات والصيانة</b><small>الاستمارة • التأمين • الفحص الدوري • سجل الصيانة</small></span>${al ? `<span class="cnt">${al} تنبيه</span>` : ''}</button>
+                <button type="button" class="ops-tile" onclick="openChecksBoard()"><span class="ic"><i class="fa-solid fa-clipboard-check"></i></span><span><b>الفحص اليومي للمركبات</b><small>نتائج فحص السائقين قبل الوردية</small></span>${checksLoadedDay === opsToday() ? `<span class="cnt ${ckIss ? '' : 'ok'}">${ckIss ? ckIss + ' بملاحظات' : checksToday.length + ' فحص'}</span>` : ''}</button>
+                <button type="button" class="ops-tile" onclick="openRecurring()"><span class="ic"><i class="fa-solid fa-repeat"></i></span><span><b>الرحلات المجدولة</b><small>نقل الموظفين والموظفات بمواعيد ثابتة</small></span>${act ? `<span class="cnt ok">${act} مفعّلة</span>` : ''}</button>`;
+        }
+        let opsAlertShown = '';
+        async function opsOnLogin() {
+            renderDriverCheckCard(); renderOpsTiles();
+            if (!isAuthenticated) { stopRecurringEngine(); fleetDocs = {}; fleetDocsLoaded = false; myCheckToday = null; myCheckLoadedDay = ''; checksToday = []; checksLoadedDay = ''; recTrips = []; recLoadedAt = 0; opsAlertShown = ''; return; }
+            startRecurringEngine();
+            try { await loadMyCheck(true); } catch (e) {}
+            if (OPS_FLEET_VIEW.includes(opsRk())) {
+                try { await loadFleetDocs(true); await refreshChecksToday(); await loadRecTrips(true); } catch (e) {}
+                const key = opsRk() + '_' + opsToday();
+                if (['1020', '2030', '6070'].includes(opsRk()) && opsAlertShown !== key) {
+                    opsAlertShown = key; const al = fleetDocAlerts(); const ck = checksToday.filter(x => x.issues).length;
+                    if (al || ck) showToast('🚗 تنبيهات الأسطول', [al ? al + ' وثيقة منتهية أو قريبة الانتهاء' : '', ck ? ck + ' مركبة بملاحظات في فحص اليوم' : ''].filter(Boolean).join(' • '), 'fa-triangle-exclamation', 'amber');
+                }
+            }
+        }
         function renderAll() {
             try { renderVehicleRequestBoxes(); } catch (e) {}
             if (!isAuthenticated) return;
@@ -8482,6 +8705,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             renderDriverControlView();
             try { renderErControlCard(); } catch (e) {}
             try { renderReqHero(); } catch (e) {}
+            try { renderDriverCheckCard(); renderOpsTiles(); } catch (e) {}
             renderErRequesterView();
             try { renderEscalationAlerts(); } catch (e) {}
             try { checkEscalationResolvedNotices(); } catch (e) {}
