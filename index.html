@@ -641,6 +641,8 @@ body.mm-open { overflow: hidden; }
   input, select, textarea { font-size: 16px !important; }
   .premium-card { border-radius: 1.25rem; }
 }
+body:not(.er-req) .er-only{display:none !important}
+body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body.er-req #tab-schedules, body.er-req #tab-admin, body.er-req #view-schedules, body.er-req #view-admin, body.er-req #menuPolicyBtn{display:none !important}
 </style>
 </head>
 <body id="appBodyThemeRoot" class="antialiased min-h-screen flex flex-col justify-between">
@@ -1017,7 +1019,7 @@ body.mm-open { overflow: hidden; }
                 <span class="as-track"><span class="as-knob"></span></span>
             </button>
             <div id="dutyReadyCard" style="display:none" class="duty-card"></div>
-            <div class="luxury-Command-card text-white rounded-3xl p-5 shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+            <div id="cmdHeroCard" class="luxury-Command-card text-white rounded-3xl p-5 shadow-xl flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
                 <div class="flex items-start sm:items-center gap-3.5">
                     <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 flex items-center justify-center text-xl shrink-0">
                         <i class="fa-solid fa-tower-broadcast"></i>
@@ -1108,6 +1110,7 @@ body.mm-open { overflow: hidden; }
                     <span id="uiErBtnCreate">إنشاء طلب نقل جديد الآن</span>
                 </button>
             </div>
+            <div id="erControlCard" class="er-only"></div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 <div id="erQueueColumn" class="lg:col-span-7 space-y-4">
@@ -3517,6 +3520,8 @@ body.mm-open { overflow: hidden; }
             setDisplay('menuLiveMapBtn', isDirectorSession(), 'flex');
             if (!isDirectorSession()) { try { closeLiveMapModal(); } catch (e) {} }
             setDisplay('menuFilesBtn', hrStaffOk(), 'flex');
+            document.body.classList.toggle('er-req', isErReq()); setDisplay('menuPolicyBtn', !isErReq(), 'flex');
+            if (isErReq() && currentRole !== 'requester') { try { switchRole('requester'); } catch (e) {} }
             if (hrStaffOk() && attPendingSeen < 0) { attPendingSeen = 0; pollAttPending().then(() => { attPendingSeen = attPendingN; }); } if (!isAuthenticated) { attPendingSeen = -1; attPendingN = 0; kahMyProf = {}; attStaff = null; attRows = []; fileStaff = []; fileRows = []; hrBadges(); }
             updateMenuSections();
             setDisplay('schedAdminBtn', dir, 'inline-flex');
@@ -5419,7 +5424,8 @@ body.mm-open { overflow: hidden; }
         };
         let attRows = [], attTab = '', attKind = 'absence', attOpen = '', attBusy = false, attPendingN = 0, attPendingSeen = -1, attStaff = null, attPrefill = null;
         function hrUid() { try { return (firebaseAuth && firebaseAuth.currentUser && firebaseAuth.currentUser.uid) || ''; } catch (e) { return ''; } }
-        function hrStaffOk() { return isAuthenticated && !isVisitorReadOnly() && String(activePermissionKey) !== '8090'; }
+        function hrStaffOk() { return isAuthenticated && !isVisitorReadOnly() && !['8090', '3040'].includes(String(activePermissionKey)); } // المدير المناوب (الطوارئ) ليس من منسوبي الإدارة
+        function isErReq() { return isAuthenticated && String(activePermissionKey) === '3040'; }
         function attIsDir() { return isAuthenticated && !isVisitorReadOnly() && ATT_DIR_ROLES.includes(String(activePermissionKey)); }
         function attIsSup() { return isAuthenticated && !isVisitorReadOnly() && String(activePermissionKey) === ATT_SUP_ROLE; }
         function hrReviewer() { return attIsDir() || attIsSup(); }
@@ -6528,6 +6534,7 @@ body.mm-open { overflow: hidden; }
             ]
         };
         function openPolicyModal() {
+            if (isErReq()) return;
             const ar = currentLang === 'ar'; const secs = ar ? POLICY_DOC.ar : POLICY_DOC.en;
             const meta = POLICY_DOC.meta.map(m => `<div class="rounded-xl bg-slate-50 border border-slate-200 p-2"><div class="text-[10px] text-slate-500 font-bold">${ar ? m[0] : m[2]}</div><div class="font-black text-[11.5px]" dir="auto">${escHtml(ar ? m[1] : m[3])}</div></div>`).join('');
             const sec = s => `<details class="rounded-2xl border border-slate-200 bg-white overflow-hidden" ${s[0] === '1.0' ? 'open' : ''}><summary class="cursor-pointer list-none px-3.5 py-2.5 font-black text-sm text-sky-900 bg-sky-50/60">${s[0]} ${escHtml(s[1])}</summary><ol class="px-4 py-2.5 space-y-1.5 text-[12.5px] leading-7 font-semibold text-slate-700">${s[2].map((x, i) => `<li><b class="text-sky-700">${s[0].split('.')[0]}.${i + 1}</b> ${escHtml(x)}</li>`).join('')}</ol></details>`;
@@ -6952,6 +6959,7 @@ body.mm-open { overflow: hidden; }
         placeRoleNav(); window.addEventListener('resize', placeRoleNav);
         function switchRole(role) {
             try { const mp = document.getElementById('moreMenuPanel'); if (mp && !mp.classList.contains('hidden')) toggleMoreMenu(false); } catch (e) {}
+            if (isErReq() && role !== 'requester') role = 'requester'; // الجداول والأسطول من شؤون الإدارة الداخلية
             currentRole = role;
             ['driver', 'requester', 'schedules', 'admin'].forEach(r => {
                 const v = document.getElementById(`view-${r}`);
@@ -7955,11 +7963,29 @@ body.mm-open { overflow: hidden; }
             });
         }
 
+        // ===== مركز طلبات المدير المناوب (الطوارئ) في خانة التحكم =====
+        function renderErControlCard() {
+            const el = document.getElementById('erControlCard'); if (!el) return;
+            if (!isErReq()) { el.innerHTML = ''; return; }
+            const ar = currentLang === 'ar'; const vis = isVisitorReadOnly();
+            let duty = '', ph = '', meta = null;
+            try { const k = currentShiftKey(); meta = SHIFT_META[k]; duty = escShiftDuty(); ph = duty ? (allScheduleStaff()[duty] || '') : ''; } catch (e) {}
+            const supOn = (() => { try { return escSupOnDuty(); } catch (e) { return false; } })();
+            const sup = supOn && staffAccountsDirectory[ESC_SUP_ID] ? escPlainName(ar ? staffAccountsDirectory[ESC_SUP_ID].arName : staffAccountsDirectory[ESC_SUP_ID].enName) : '';
+            const call = n => n && !vis ? `<a href="tel:${escHtml(n)}" class="inline-flex items-center gap-1.5 bg-emerald-600 text-white font-mono font-black text-[12px] px-3 py-1.5 rounded-xl shrink-0" dir="ltr"><i class="fa-solid fa-phone"></i>${escHtml(n)}</a>` : '';
+            el.innerHTML = `<div class="premium-card rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0"><div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-id-badge"></i></div>
+                <div class="min-w-0"><div class="text-[11px] font-black text-slate-500">${ar ? 'السائق المناوب الآن' : 'On-duty driver now'}${meta ? ` • ${ar ? meta.ar : meta.en}` : ''}</div>
+                <div class="text-[15px] font-black text-slate-900">${duty ? escHtml(duty) : (ar ? 'يُوجَّه الطلب لكل السائقين المتصلين' : 'Sent to all online drivers')}</div>
+                ${sup ? `<div class="text-[11px] font-bold text-slate-500">${ar ? 'مشرف وحدة السائقين في الدوام: ' : 'Drivers supervisor on duty: '}${escHtml(sup)}</div>` : ''}</div></div>
+                ${call(ph)}</div>`;
+        }
         function renderAll() {
             try { renderVehicleRequestBoxes(); } catch (e) {}
             if (!isAuthenticated) return;
             renderHeaderState();
             renderDriverControlView();
+            try { renderErControlCard(); } catch (e) {}
             renderErRequesterView();
             try { renderEscalationAlerts(); } catch (e) {}
             try { checkEscalationResolvedNotices(); } catch (e) {}
