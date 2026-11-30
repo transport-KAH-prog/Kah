@@ -718,7 +718,7 @@ html[dir="ltr"] .req-hero .rh-chev{transform:scaleX(-1)}
 .mr-year .go{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(251,191,36,.16);color:#fde68a;border:1px solid rgba(251,191,36,.45)}
 .mr-year.new{animation:mrPulse 1.8s ease-in-out infinite}
 #mrModal .mr-hint{margin-top:12px;font-size:10.5px;font-weight:800;color:#475569;line-height:1.8}#mrModal .mr-hint i{color:#d97706;margin-inline-end:5px}
-.mm-tile .mr-new{margin-inline-start:6px}
+.mm-tile .mr-new{margin-inline-start:0;align-self:flex-start;width:auto;flex:none;margin:2px 0}
 .adm-mr-btn{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:900;padding:10px 16px;border-radius:12px;cursor:pointer;color:#1c1303;background:linear-gradient(180deg,#fde68a,#fbbf24 45%,#f59e0b);border:1px solid #fde68a;box-shadow:0 6px 16px rgba(245,158,11,.35)}
 .mr-sheet .sg .dsg{display:flex;flex-direction:column;align-items:center;line-height:1.7;text-align:center}
 .mr-sheet .sg .dsg b{font-size:12.5px}.mr-sheet .sg .dsg em{font-style:normal;font-size:9.5px;color:#64748b;border-top:1px solid #94a3b8;padding-top:1px;min-width:120px}
@@ -6891,11 +6891,11 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const S = 'سعد الغامدي', Am = 'عبد العزيز العامري', Ay = 'عايض القرني';
             const F = 'فهد القرشي', Y = 'ياسين البارقي', H = 'حسن حداد';
             return { epoch: '2026-11-08', shifts: {
-                morning: { weeks: 3, staff: [{ n: K, p: '0550384868' }, { n: M, p: '0533480065' }, { n: Z, p: '0504776027' }, { n: A, p: '0502185615' }],
+                morning: { weeks: 3, staff: [{ n: K, p: '' }, { n: M, p: '' }, { n: Z, p: '' }, { n: A, p: '' }],
                     pattern: [K, K, K, K, K, A, A, M, M, M, M, M, A, A, Z, Z, Z, Z, Z, A, A] },
-                evening: { weeks: 3, staff: [{ n: S, p: '0561461002' }, { n: Am, p: '0537898803' }, { n: Ay, p: '0504908689' }],
+                evening: { weeks: 3, staff: [{ n: S, p: '' }, { n: Am, p: '' }, { n: Ay, p: '' }],
                     pattern: [S, S, S, S, S, Am, Am, Am, Ay, Ay, S, S, Am, Am, Ay, Ay, Ay, Ay, Ay, Am, Am] },
-                night: { weeks: 3, staff: [{ n: F, p: '0500654949' }, { n: Y, p: '0507033637' }, { n: H, p: '0564865763' }],
+                night: { weeks: 3, staff: [{ n: F, p: '' }, { n: Y, p: '' }, { n: H, p: '' }],
                     pattern: [F, F, F, F, F, Y, Y, Y, H, H, F, F, Y, Y, H, H, H, H, H, Y, Y] }
             } };
         })();
@@ -6909,6 +6909,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function allScheduleStaff() {
             const m = {};
             Object.values(scheduleConfig.shifts || {}).forEach(sh => (sh.staff || []).forEach(s => { if (s && s.n && !m[s.n]) m[s.n] = s.p || ''; }));
+            // الأرقام لا تُكتب في كود المنصة المنشور — تُستكمل من بيانات السائقين المحمية في قاعدة البيانات (لمنسوبي الإدارة فقط)
+            Object.keys(m).forEach(k => { if (!m[k]) { try { const d = driversRoster.find(x => samePerson(x.name, k)); if (d && driverPhones[d.id]) m[k] = driverPhones[d.id]; } catch (e) {} } });
             const seen = new Set(Object.keys(m).map(normName));
             try { Object.values(getRoster().shifts || {}).forEach(list => (list || []).forEach(p => { if (p && p.n && !Object.keys(m).some(k => samePerson(k, p.n))) m[p.n] = ''; })); } catch (e) {}
             return m;
