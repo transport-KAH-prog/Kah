@@ -837,6 +837,46 @@ html[dir="ltr"] .req-hero .rh-chev{transform:scaleX(-1)}
 .pod-line{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:11.5px;font-weight:900;color:#065f46;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;padding:8px 10px}
 .pod-line button{font-size:11px;font-weight:900;color:#047857;text-decoration:underline;cursor:pointer}
 
+/* ===== تعطّل نظام حيّاك ===== */
+.hy-drop{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border:2px dashed #94a3b8;border-radius:16px;background:#fff;font-weight:900;font-size:12px;color:#334155;cursor:pointer;text-align:center}
+.hy-drop i{font-size:20px;color:#d97706}
+.hy-evlink{font-weight:900;color:#0e7490;text-decoration:underline;cursor:pointer}
+.hy-ev{position:fixed;inset:0;z-index:9800;background:rgba(2,6,23,.9);display:flex;align-items:center;justify-content:center;padding:14px}
+.hy-ev-in{position:relative;max-width:720px;width:100%}.hy-ev-x{position:absolute;top:-12px;left:-6px;width:38px;height:38px;border-radius:50%;background:#fff;color:#0f172a;font-size:16px;z-index:2;cursor:pointer}
+#hyBanner{display:flex;flex-direction:column;gap:10px}
+.hy-banner{width:100%;display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:20px;text-align:start;cursor:pointer;color:#fff;border:1.5px solid;box-shadow:0 10px 24px rgba(2,8,23,.22)}
+.hy-banner.warn{background:linear-gradient(135deg,#7c2d12,#b45309);border-color:#fbbf24}
+.hy-banner.info{background:linear-gradient(135deg,#0b2545,#123b6b);border-color:rgba(251,191,36,.6)}
+.hy-banner > i{font-size:20px;color:#fde68a}
+.hy-banner .tx{flex:1;min-width:0}.hy-banner b{display:block;font-size:14px;font-weight:900}.hy-banner small{display:block;font-size:11px;font-weight:700;opacity:.9;line-height:1.6}
+.hy-banner .go{flex-shrink:0;font-size:12px;font-weight:900;background:rgba(255,255,255,.16);padding:7px 12px;border-radius:12px}
+.hy-pulse{width:14px;height:14px;border-radius:50%;background:#fde68a;flex-shrink:0;box-shadow:0 0 0 0 rgba(253,230,138,.7);animation:hyP 1.6s infinite}
+@keyframes hyP{0%{box-shadow:0 0 0 0 rgba(253,230,138,.7)}70%{box-shadow:0 0 0 12px rgba(253,230,138,0)}100%{box-shadow:0 0 0 0 rgba(253,230,138,0)}}
+.hy-tabs{display:flex;gap:6px;background:#e2e8f0;padding:4px;border-radius:14px;margin-bottom:12px;overflow-x:auto}
+.hy-tabs button{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;border-radius:11px;font-weight:900;font-size:12px;color:#334155;cursor:pointer;white-space:nowrap}
+.hy-tabs button.on{background:#0f172a;color:#fde68a;box-shadow:0 4px 12px rgba(15,23,42,.25)}
+.hy-state{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;margin-bottom:10px;border:1.5px solid}
+.hy-state .ic{width:46px;height:46px;flex-shrink:0;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:21px}
+.hy-state b{display:block;font-size:14px;font-weight:900}.hy-state small{display:block;font-size:11px;font-weight:700;line-height:1.7;margin-top:2px}
+.hy-state.ok{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}.hy-state.ok .ic{background:#059669;color:#fff}
+.hy-state.warn{background:#fff7ed;border-color:#fdba74;color:#7c2d12}.hy-state.warn .ic{background:linear-gradient(145deg,#fbbf24,#ea580c);color:#fff}
+.hy-me{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.hy-me span{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:6px 12px;color:#0f172a}
+.hy-me i{color:#d97706}
+.hy-regs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hy-reg{display:flex;flex-direction:column;align-items:center;gap:5px;padding:18px 8px;border-radius:20px;cursor:pointer;color:#fff;border:0;box-shadow:0 12px 26px rgba(2,8,23,.25);transition:transform .12s}
+.hy-reg:active{transform:scale(.97)}.hy-reg:disabled{opacity:.6}
+.hy-reg i{font-size:26px}.hy-reg b{font-size:15px;font-weight:900}.hy-reg small{font-size:10.5px;font-weight:700;opacity:.9}
+.hy-reg.in{background:linear-gradient(160deg,#059669,#047857)}.hy-reg.out{background:linear-gradient(160deg,#0b2545,#1e3a8a)}
+.hy-done{display:flex;align-items:center;gap:10px;padding:14px;border-radius:20px;background:#ecfdf5;border:1.5px solid #6ee7b7;color:#065f46}
+.hy-done i{font-size:22px}.hy-done b{display:block;font-size:13px;font-weight:900}.hy-done small{display:block;font-size:10.5px;font-weight:700}
+.hy-steps{display:grid;gap:6px;margin-top:12px}
+.hy-steps div{display:flex;align-items:center;gap:10px;font-size:11.5px;font-weight:800;color:#334155;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px 10px}
+.hy-steps b{width:24px;height:24px;flex-shrink:0;border-radius:50%;background:#0f172a;color:#fde68a;display:flex;align-items:center;justify-content:center;font-size:12px}
+.hy-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px dashed #e2e8f0}
+.hy-row b{display:block;font-size:13px;font-weight:900;color:#0f172a}.hy-row small{display:block;font-size:11px;font-weight:700;color:#64748b}
+.hy-rej{flex-basis:100%;display:flex;gap:6px}
+
 body:not(.er-req) .er-only{display:none !important}
 .mm-sec-note{display:flex;gap:8px;align-items:flex-start;font-size:11px;font-weight:800;line-height:1.7;color:#a7f3d0;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);border-radius:14px;padding:9px 11px;margin-bottom:8px}.mm-sec-note i{color:#34d399;margin-top:3px}
 body.drv-role .req-hero{display:none !important}
@@ -1046,7 +1086,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     <button type="button" class="mm-tile menu-violet" data-sec="about" onclick="openMenuSec('about')"><span class="mi-ico"><i class="fa-solid fa-circle-info"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="عن ودّيها" data-en="About Waddiha">عن ودّيها</span><span class="mm-tile-d kah-desc" data-ar="الفيديو • النبذة • السياسات • الأيقونة • المشاركة" data-en="About • policies • icon • share">الفيديو • النبذة • السياسات • الأيقونة • المشاركة</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" id="mmReportsTile" style="display:none" class="mm-tile menu-amber" onclick="openMgmtReport()"><span class="mi-ico"><i class="fa-solid fa-file-contract"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="تقارير الأعمال" data-en="Business reports">تقارير الأعمال</span><span id="mmReportsNew" class="mr-new" style="display:none">جديد</span><span class="mm-tile-d kah-desc" data-ar="الشهري والسنوي — لمساعد المشرف العام للخدمات الإدارية والتشغيل" data-en="Monthly &amp; annual — to the Asst. General Supervisor for Admin Services &amp; Ops">الشهري والسنوي — لمساعد المشرف العام للخدمات الإدارية والتشغيل</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" class="mm-tile menu-indigo" data-sec="admin" onclick="openMenuSec('admin')"><span class="mi-ico"><i class="fa-solid fa-shield-halved"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="الإدارة" data-en="Administration">الإدارة</span><span class="mm-tile-d kah-desc" data-ar="المستخدمون • البريد • الأرشيف • المحذوفات" data-en="Users • inbox • archive • trash">المستخدمون • البريد • الأرشيف • المحذوفات</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
-                    <button type="button" class="mm-tile menu-blue" data-sec="staff" onclick="openMenuSec('staff')"><span class="mi-ico"><i class="fa-solid fa-id-card-clip"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="شؤون الموظفين" data-en="Staff affairs">شؤون الموظفين</span><span class="mm-tile-d kah-desc" data-ar="الإفادات • بلاغات الطلبات • ملفات الموظفين" data-en="Statements • order reports • staff files">الإفادات • بلاغات الطلبات • ملفات الموظفين</span></span><span id="mmStaffCount" class="hr-cnt" style="display:none">0</span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
+                    <button type="button" class="mm-tile menu-blue" data-sec="staff" onclick="openMenuSec('staff')"><span class="mi-ico"><i class="fa-solid fa-id-card-clip"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="شؤون الموظفين" data-en="Staff affairs">شؤون الموظفين</span><span class="mm-tile-d kah-desc" data-ar="الإفادات • تعطّل حيّاك • ملفات الموظفين" data-en="Statements • Hayyak outage • staff files">الإفادات • تعطّل حيّاك • ملفات الموظفين</span></span><span id="mmStaffCount" class="hr-cnt" style="display:none">0</span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" class="mm-tile menu-cyan" data-sec="settings" onclick="openMenuSec('settings')"><span class="mi-ico"><i class="fa-solid fa-gear"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="الإعدادات" data-en="Settings">الإعدادات</span><span class="mm-tile-d kah-desc" data-ar="الإشعارات • النغمة والصوت • اللغة • صورتك" data-en="Alerts • tone & volume • language • photo">الإشعارات • النغمة والصوت • اللغة • صورتك</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" class="mm-tile menu-emerald" data-sec="help" onclick="openMenuSec('help')"><span class="mi-ico"><i class="fa-solid fa-headset"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="المساعدة والدعم" data-en="Help & support">المساعدة والدعم</span><span class="mm-tile-d kah-desc" data-ar="الدعم الفني • الدليل • الحماية • البريد الرسمي" data-en="Support • guide • security • official email">الدعم الفني • الدليل • الحماية • البريد الرسمي</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                   </div>
@@ -1075,6 +1115,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     <div class="menu-sec" id="menuSec-staff" data-title-ar="شؤون الموظفين" data-title-en="Staff affairs"><div class="menu-grid">
                       <button type="button" id="menuEscLogBtn" style="display:none" onclick="openEscLogModal(); toggleMoreMenu(false)" class="menu-item menu-rose"><span class="mi-ico"><i class="fa-solid fa-clipboard-list"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="إفادات الطلبات" data-en="Order reports">إفادات الطلبات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="عدم قبول الطلب أو عدم وصول السائق" data-en="Not accepted or driver no-show">عدم قبول الطلب أو عدم وصول السائق</span></span></button>
                       <button type="button" id="menuAttBtn" style="display:none" onclick="openAttModal(); toggleMoreMenu(false)" class="menu-item menu-amber"><span class="mi-ico"><i class="fa-solid fa-user-clock"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="الإفادات" data-en="Statements">الإفادات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="الدوام • مهام الإسناد • الانضباط • بلاغات الطلبات" data-en="Attendance • task orders • order reports">الدوام • مهام الإسناد • الانضباط • بلاغات الطلبات</span></span><span id="menuAttCount" class="hr-cnt" style="display:none">0</span></button>
+                      <button type="button" id="menuHayakBtn" style="display:none" onclick="openHayak(); toggleMoreMenu(false)" class="menu-item menu-emerald"><span class="mi-ico"><i class="fa-solid fa-fingerprint"></i></span><span class="flex flex-col leading-tight text-right"><span>تعطّل نظام «حيّاك»</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="إثبات الحضور والانصراف عند تعطّل النظام" data-en="Attendance proof when Hayyak is down">إثبات الحضور والانصراف عند تعطّل النظام</span></span><span id="menuHayakCount" class="hr-cnt" style="display:none">0</span></button>
                       <button type="button" id="menuFilesBtn" style="display:none" onclick="openFilesModal(); toggleMoreMenu(false)" class="menu-item menu-sky"><span class="mi-ico"><i class="fa-solid fa-folder-open"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="ملفات الموظفين" data-en="Staff files">ملفات الموظفين</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="الشهادات • الدورات • السيرة الذاتية" data-en="Certificates • courses • CV">الشهادات • الدورات • السيرة الذاتية</span></span></button>
                     </div></div>
                     <div class="menu-sec" id="menuSec-settings" data-title-ar="الإعدادات" data-title-en="Settings"><div class="menu-grid">
@@ -1190,6 +1231,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
     <!-- 3. MAIN WORKSPACE                                                 -->
     <!-- ================================================================= -->
     <main id="appMainWorkspace" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-6">
+        <div id="hyBanner" style="display:none"></div>
         <div id="escalationAlertsPanel" style="display:none"></div>
 
         <!-- ============================================================= -->
@@ -2635,6 +2677,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             stopCloudListeners();
             if (isFirebaseCloudActive && firestoreDb) startFleetListener();
             if (isFirebaseCloudActive && firestoreDb) startScheduleListeners();
+            try { startHayakListeners(roleKey); } catch (e) {}
             if (isFirebaseCloudActive && firestoreDb) startVehicleRequestsListener();
             if (!isFirebaseCloudActive || !firestoreDb || roleKey === '8090') return;
 
@@ -3644,6 +3687,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             setDisplay('menuLiveMapBtn', isDirectorSession(), 'flex');
             if (!isDirectorSession()) { try { closeLiveMapModal(); } catch (e) {} }
             setDisplay('menuFilesBtn', hrStaffOk(), 'flex');
+            setDisplay('menuHayakBtn', hrStaffOk(), 'flex'); if (!isAuthenticated) { hyOpen = null; hyPending = []; hyMine = []; hyHist = []; } try { renderHyBanner(); hyBadge(); } catch (e) {}
             setDisplay('mmReportsTile', mrAllowed(), 'flex'); setDisplay('admMrBtn', mrAllowed(), 'flex'); mrBadge(); if (!mrAllowed()) { try { setDisplay('mrModal', false); closeMrPrint(); } catch (e) {} }
             try { const sig = isAuthenticated + '_' + activePermissionKey + '_' + opsUid(); if (sig !== window.__opsSig) { window.__opsSig = sig; opsOnLogin(); } } catch (e) {}
             document.body.classList.toggle('er-req', isErReq()); document.body.classList.toggle('drv-role', isAuthenticated && String(activePermissionKey) === '4050'); setDisplay('menuPolicyBtn', !isErReq(), 'flex');
@@ -8755,6 +8799,234 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     if (al || ck) showToast('🚗 تنبيهات الأسطول', [al ? al + ' وثيقة منتهية أو قريبة الانتهاء' : '', ck ? ck + ' مركبة بملاحظات في فحص اليوم' : ''].filter(Boolean).join(' • '), 'fa-triangle-exclamation', 'amber');
                 }
             }
+        }
+        // =================================================================
+        // تعطّل نظام «حيّاك»: إثبات العطل + تسجيل الحضور والانصراف البديل + اعتماد المدير ومساعده + كشف للطباعة
+        // =================================================================
+        let hyOpen = null; let hyPending = []; let hyMine = []; let hyHist = []; let hyTab = 'now'; let hyBusy = false;
+        function hyStaff() { return hrStaffOk(); }
+        function hyMgr() { return isAuthenticated && !isVisitorReadOnly() && ['1020', '2030'].includes(String(activePermissionKey)); }
+        function hyCanClose() { return hyMgr() || (isAuthenticated && String(activePermissionKey) === '5060'); }
+        function hyCloud() { return !!(isFirebaseCloudActive && firestoreDb); }
+        function hyT(ms) { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+        function hyD(ms) { const d = new Date(ms); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; }
+        function hyDT(ms) { return hyD(ms) + ' — ' + hyT(ms); }
+        function hyDur(a, b) { const m = Math.max(0, Math.round(((b || Date.now()) - a) / 60000)); return m < 60 ? m + ' دقيقة' : Math.floor(m / 60) + ' ساعة' + (m % 60 ? ' و' + (m % 60) + ' دقيقة' : ''); }
+        const HY_ST = { pending: ['بانتظار الاعتماد', 'soon', 'fa-hourglass-half'], approved: ['معتمد', 'ok', 'fa-circle-check'], rejected: ['مرفوض', 'ex', 'fa-circle-xmark'] };
+        function hyChip(st) { const s = HY_ST[st] || HY_ST.pending; return `<span class="ops-chip ${s[1]}"><i class="fa-solid ${s[2]}"></i>${s[0]}</span>`; }
+        function startHayakListeners(roleKey) {
+            if (!hyCloud() || ['3040', '8090'].includes(String(roleKey))) return;
+            try {
+                cloudUnsubs.push(firestoreDb.collection('kah_hayak_outages').where('status', '==', 'open').onSnapshot(snap => {
+                    let o = null; snap.forEach(d => { const x = d.data(); if (!o || x.startMs > o.startMs) o = x; }); hyOpen = o; renderHyBanner(); hyRefreshOpen();
+                }, err => reportCloudError('حالة نظام حيّاك', err)));
+                if (['1020', '2030'].includes(String(roleKey))) cloudUnsubs.push(firestoreDb.collection('kah_hayak_logs').where('status', '==', 'pending').onSnapshot(snap => {
+                    const a = []; snap.forEach(d => a.push(d.data())); hyPending = a.sort((x, y) => x.atMs - y.atMs); renderHyBanner(); hyBadge(); hyRefreshOpen();
+                }, err => reportCloudError('تسجيلات حيّاك', err)));
+            } catch (e) {}
+        }
+        function hyBadge() { const n = hyMgr() ? hyPending.length : 0; const el = document.getElementById('menuHayakCount'); if (el) { el.textContent = n; el.style.display = n ? '' : 'none'; } }
+        function hyMineFor(o, type) { return o ? hyMine.find(x => x.outageId === o.id && x.type === type) : null; }
+        function renderHyBanner() {
+            const el = document.getElementById('hyBanner'); if (!el) return;
+            if (!isAuthenticated || !hyStaff()) { el.style.display = 'none'; el.innerHTML = ''; return; }
+            let h = '';
+            if (hyOpen) h += `<button type="button" class="hy-banner warn" onclick="openHayak('now')"><span class="hy-pulse"></span><span class="tx"><b>نظام «حيّاك» متعطّل الآن</b><small>منذ ${hyT(hyOpen.startMs)} — سجّل حضورك أو انصرافك من هنا ليُعتمد رسمياً</small></span><span class="go">تسجيل <i class="fa-solid fa-chevron-left"></i></span></button>`;
+            if (hyMgr() && hyPending.length) h += `<button type="button" class="hy-banner info" onclick="openHayak('approve')"><i class="fa-solid fa-user-check"></i><span class="tx"><b>${hyPending.length} تسجيل بانتظار اعتمادك</b><small>حضور وانصراف أثناء تعطّل نظام حيّاك</small></span><span class="go">مراجعة <i class="fa-solid fa-chevron-left"></i></span></button>`;
+            el.innerHTML = h; el.style.display = h ? '' : 'none';
+        }
+        async function hyLoadMine() {
+            const uid = hrUid(); if (!hyCloud() || !uid) return;
+            try { const s = await firestoreDb.collection('kah_hayak_logs').where('uid', '==', uid).limit(60).get(); const a = []; s.forEach(d => a.push(d.data())); hyMine = a.sort((x, y) => y.atMs - x.atMs); } catch (e) {}
+        }
+        async function hyLoadHist() {
+            if (!hyCloud()) return;
+            try { const s = await firestoreDb.collection('kah_hayak_outages').orderBy('startMs', 'desc').limit(40).get(); const a = []; s.forEach(d => a.push(d.data())); hyHist = a.sort((x, y) => y.startMs - x.startMs); } catch (e) {}
+        }
+        async function openHayak(tab) {
+            if (!hyStaff()) return;
+            hyTab = tab || (hyOpen ? 'now' : 'now');
+            openOpsModal('fa-fingerprint', 'تعطّل نظام «حيّاك»', 'إثبات الحضور والانصراف عند تعطّل النظام — يُعتمد من المدير ومساعده', '<div class="text-center p-6 font-black text-slate-500">جارٍ التحميل…</div>');
+            await Promise.all([hyLoadMine(), hyLoadHist()]); renderHayak();
+        }
+        function hyRefreshOpen() { try { const m = document.getElementById('opsModal'); if (m && m.style.display !== 'none' && document.getElementById('hyRoot')) renderHayak(); } catch (e) {} }
+        function hyTabs() {
+            const t = [['now', 'fa-fingerprint', 'الحالة والتسجيل'], ['mine', 'fa-list-check', 'سجلّي']];
+            if (hyMgr()) t.push(['approve', 'fa-user-check', 'الاعتماد' + (hyPending.length ? ` (${hyPending.length})` : '')]);
+            if (hyMgr() || hyCanClose()) t.push(['hist', 'fa-clock-rotate-left', 'سجل الأعطال']);
+            return `<div class="hy-tabs">${t.map(([k, ic, lb]) => `<button type="button" class="${hyTab === k ? 'on' : ''}" onclick="hyTab='${k}';renderHayak()"><i class="fa-solid ${ic}"></i>${lb}</button>`).join('')}</div>`;
+        }
+        function renderHayak() {
+            const root = document.getElementById('opsBody'); if (!root) return;
+            let body = '';
+            if (hyTab === 'mine') body = hyMineHtml(); else if (hyTab === 'approve' && hyMgr()) body = hyApproveHtml(); else if (hyTab === 'hist') body = hyHistHtml(); else body = hyNowHtml();
+            root.innerHTML = `<div id="hyRoot">${hyTabs()}${body}</div>`;
+        }
+        function hyNowHtml() {
+            const e = escHtml; const now = Date.now();
+            const steps = `<div class="hy-steps"><div><b>1</b><span>إثبات العطل في المنصة (اليوم والوقت)</span></div><div><b>2</b><span>كل موظف يسجّل حضوره أو انصرافه — الاسم والوقت تلقائياً</span></div><div><b>3</b><span>يعتمدها المدير أو المساعد ويُطبع كشف رسمي لمراقبة الدوام</span></div></div>`;
+            if (!hyOpen) return `<div class="hy-state ok"><div class="ic"><i class="fa-solid fa-circle-check"></i></div><div><b>نظام «حيّاك» يعمل</b><small>لا يوجد عطل مسجّل حالياً. سجّل حضورك وانصرافك في حيّاك كالمعتاد.</small></div></div>
+                <div class="ops-sec"><div class="ops-h mb-2"><i class="fa-solid fa-triangle-exclamation"></i>هل نظام حيّاك لا يعمل الآن؟</div>
+                <p class="text-[11.5px] font-bold text-slate-600 leading-6 mb-2">أبلِغ عن العطل ليُسجَّل بتاريخه ووقته، فيتمكن جميع منسوبي الإدارة من إثبات حضورهم وانصرافهم من المنصة.</p>
+                <select id="hyCause" class="ops-in mb-2"><option>النظام خارج الخدمة</option><option>النظام تحت الصيانة</option><option>جهاز البصمة لا يعمل</option><option>انقطاع الشبكة في موقع الجهاز</option><option>أخرى</option></select>
+                <input id="hyNote" maxlength="150" class="ops-in mb-2" placeholder="ملاحظة (اختياري) — مثال: رسالة الخطأ الظاهرة">
+                <div class="text-[11px] font-black text-slate-600 mb-1">الدليل: صورة أو تسجيل فيديو من شاشة نظام حيّاك <span class="text-rose-600">*</span></div>
+                <label class="hy-drop mb-2"><input type="file" accept="image/*,video/*" onchange="hyEvPick(this)" style="display:none"><i class="fa-solid fa-camera"></i><span id="hyEvName">اضغط لالتقاط صورة أو اختيار فيديو (حتى 9 ميغابايت)</span></label>
+                <div id="hyEvPrev" class="mb-3"></div>
+                <button type="button" class="ops-btn pri w-full" style="padding:13px" onclick="hyReport(this)"><i class="fa-solid fa-bullhorn"></i> إثبات تعطّل نظام حيّاك الآن</button></div>${steps}`;
+            const inR = hyMineFor(hyOpen, 'in'), outR = hyMineFor(hyOpen, 'out');
+            const btn = (type, r, lb, ic) => r ? `<div class="hy-done"><i class="fa-solid fa-circle-check"></i><div><b>تم تسجيل ${lb}</b><small>${hyT(r.atMs)} • ${HY_ST[r.status] ? HY_ST[r.status][0] : ''}</small></div></div>` : `<button type="button" class="hy-reg ${type}" onclick="hyRegister('${type}', this)"><i class="fa-solid ${ic}"></i><b>تسجيل ${lb}</b><small>${hyT(now)} — يُسجَّل الوقت تلقائياً</small></button>`;
+            return `<div class="hy-state warn"><div class="ic"><i class="fa-solid fa-triangle-exclamation"></i></div><div><b>نظام «حيّاك» متعطّل منذ ${hyT(hyOpen.startMs)}</b><small>${e(hyOpen.cause || '')}${hyOpen.note ? ' — ' + e(hyOpen.note) : ''} • أُثبت بواسطة: ${e(hyOpen.reportedBy || '—')} • ${hyD(hyOpen.startMs)}${hyOpen.evidence ? ` • <button type="button" class="hy-evlink" onclick="hyEvShow('${e(hyOpen.id)}')"><i class="fa-solid fa-image"></i> عرض الدليل</button>` : ''}</small></div></div>
+                <div class="hy-me"><span><i class="fa-solid fa-user"></i>${e(hrMyName())}</span>${hrMyJob() ? `<span>${e(hrMyJob())}</span>` : ''}</div>
+                <div class="hy-regs">${btn('in', inR, 'الحضور', 'fa-right-to-bracket')}${btn('out', outR, 'الانصراف', 'fa-right-from-bracket')}</div>
+                <p class="text-[10.5px] font-bold text-slate-500 leading-6 mt-2"><i class="fa-solid fa-lock text-amber-600"></i> الوقت يُسجَّل تلقائياً ولا يمكن تعديله، ويُرفع للمدير ومساعده للاعتماد.</p>
+                ${hyCanClose() ? `<button type="button" class="ops-btn dk w-full mt-3" onclick="hyClose(this)"><i class="fa-solid fa-plug-circle-check"></i> عاد نظام حيّاك للعمل — إنهاء العطل</button>` : ''}${steps}`;
+        }
+        function hyMineHtml() {
+            const e = escHtml;
+            if (!hyMine.length) return '<div class="ops-sec text-center font-black text-slate-500">لا توجد تسجيلات لك أثناء تعطّل نظام حيّاك.</div>';
+            return hyMine.map(r => `<div class="ops-sec ops-row"><div><div class="ops-h"><i class="fa-solid ${r.type === 'in' ? 'fa-right-to-bracket' : 'fa-right-from-bracket'}"></i>${r.type === 'in' ? 'حضور' : 'انصراف'} — <span dir="ltr">${hyT(r.atMs)}</span></div><div class="text-[11px] font-bold text-slate-500 mt-1">${hyD(r.atMs)}${r.decidedBy ? ' • ' + (r.status === 'approved' ? 'اعتمده' : 'رفضه') + ': ' + e(r.decidedBy) : ''}${r.reason ? ' • السبب: ' + e(r.reason) : ''}</div></div>${hyChip(r.status)}</div>`).join('');
+        }
+        function hyApproveHtml() {
+            const e = escHtml;
+            if (!hyPending.length) return '<div class="hy-state ok"><div class="ic"><i class="fa-solid fa-circle-check"></i></div><div><b>لا توجد تسجيلات بانتظار الاعتماد</b><small>تظهر هنا تسجيلات الحضور والانصراف أثناء الأعطال.</small></div></div>';
+            const groups = {}; hyPending.forEach(r => { (groups[r.outageId] = groups[r.outageId] || []).push(r); });
+            return Object.entries(groups).map(([oid, rows]) => { const o = hyHist.find(x => x.id === oid) || (hyOpen && hyOpen.id === oid ? hyOpen : null);
+                return `<div class="ops-sec"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-triangle-exclamation"></i>عطل ${o ? hyDT(o.startMs) : ''}</span><button type="button" class="ops-btn pri" onclick="hyDecideAll('${e(oid)}', this)"><i class="fa-solid fa-check-double"></i> اعتماد الكل (${rows.length})</button></div>
+                ${rows.map(r => `<div class="hy-row"><div><b>${e(r.name)}</b><small>${e(r.job || '')} • ${r.type === 'in' ? 'حضور' : 'انصراف'} <span dir="ltr">${hyT(r.atMs)}</span></small></div><div class="flex gap-1.5"><button type="button" class="ops-btn gh" onclick="hyDecide('${e(r.id)}','approved',this)"><i class="fa-solid fa-check text-emerald-600"></i> اعتماد</button><button type="button" class="ops-btn rd" onclick="hyReject('${e(r.id)}',this)"><i class="fa-solid fa-xmark"></i> رفض</button></div></div>`).join('')}</div>`; }).join('');
+        }
+        function hyHistHtml() {
+            const e = escHtml;
+            if (!hyHist.length) return '<div class="ops-sec text-center font-black text-slate-500">لا توجد أعطال مسجّلة.</div>';
+            return hyHist.map(o => `<div class="ops-sec"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-calendar-day"></i>${hyD(o.startMs)} — <span dir="ltr">${hyT(o.startMs)}${o.endMs ? ' → ' + hyT(o.endMs) : ''}</span></span><span class="ops-chip ${o.status === 'open' ? 'ex' : 'ok'}">${o.status === 'open' ? 'العطل قائم' : 'انتهى — ' + hyDur(o.startMs, o.endMs)}</span></div>
+                <div class="text-[11px] font-bold text-slate-600 mt-1">${e(o.cause || '')}${o.note ? ' — ' + e(o.note) : ''} • أُثبت بواسطة: ${e(o.reportedBy || '—')}${o.evidence ? ` • <button type="button" class="hy-evlink" onclick="hyEvShow('${e(o.id)}')"><i class="fa-solid fa-image"></i> عرض الدليل</button>` : ''}</div>
+                <div class="flex flex-wrap gap-2 mt-2">${hyMgr() ? `<button type="button" class="ops-btn dk" onclick="hyPrint('${e(o.id)}', this)"><i class="fa-solid fa-file-arrow-down"></i> كشف الحضور والانصراف (PDF)</button>` : ''}${o.status === 'open' && hyCanClose() ? `<button type="button" class="ops-btn gh" onclick="hyClose(this,'${e(o.id)}')">إنهاء العطل</button>` : ''}</div></div>`).join('');
+        }
+        let hyEv = null; const HY_EV_MAX = 9 * 1024 * 1024, HY_EV_CHUNK = 900000;
+        async function hyEvPick(inp) {
+            const f = inp.files && inp.files[0]; if (!f) return; const pv = document.getElementById('hyEvPrev'); const nm = document.getElementById('hyEvName');
+            try {
+                if (/^image\//.test(f.type)) {
+                    const url = URL.createObjectURL(f); const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+                    const sc = Math.min(1, 1600 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+                    const d = c.toDataURL('image/jpeg', 0.82); hyEv = { mime: 'image/jpeg', b64: d.split(',')[1], size: Math.round(d.length * 0.75) };
+                    if (pv) pv.innerHTML = `<img src="${d}" style="max-height:200px;border-radius:12px;border:1px solid #e2e8f0;margin:0 auto">`;
+                } else if (/^video\//.test(f.type)) {
+                    if (f.size > HY_EV_MAX) { showToast('الفيديو أكبر من 9 ميغابايت', 'قصّر التسجيل إلى ثوانٍ قليلة تُظهر العطل.', 'fa-film', 'amber'); inp.value = ''; return; }
+                    hyEv = { mime: f.type || 'video/mp4', b64: await readAsB64(f), size: f.size };
+                    if (pv) pv.innerHTML = `<video src="${URL.createObjectURL(f)}" controls playsinline style="max-height:200px;border-radius:12px;margin:0 auto"></video>`;
+                } else { showToast('نوع الملف غير مدعوم', 'اختر صورة أو فيديو.', 'fa-file', 'amber'); return; }
+                if (nm) nm.textContent = f.name + ' — ' + fmtSize(hyEv.size);
+            } catch (e) { showToast('تعذّر قراءة الملف', '', 'fa-triangle-exclamation', 'amber'); }
+        }
+        async function hyEvUpload(id, btn) {
+            const n = Math.max(1, Math.ceil(hyEv.b64.length / HY_EV_CHUNK)); const done = [];
+            try {
+                for (let i = 0; i < n; i++) { const cid = id + '_' + i; await firestoreDb.collection('kah_hayak_files').doc(cid).set({ fileId: id, i, ownerUid: hrUid(), data: hyEv.b64.slice(i * HY_EV_CHUNK, (i + 1) * HY_EV_CHUNK) }); done.push(cid); if (btn) btn.innerHTML = 'جارٍ رفع الدليل… ' + Math.round((i + 1) / n * 100) + '%'; }
+            } catch (e) { for (const c of done) { try { await firestoreDb.collection('kah_hayak_files').doc(c).delete(); } catch (x) {} } throw e; }
+            const ev = { mime: hyEv.mime, size: hyEv.size, chunks: n }; hyEv = null; return ev;
+        }
+        async function hyEvShow(id) {
+            const o = (hyOpen && hyOpen.id === id) ? hyOpen : hyHist.find(x => x.id === id); if (!o || !o.evidence || !hyCloud()) return;
+            const box = document.createElement('div'); box.className = 'hy-ev'; box.innerHTML = '<div class="hy-ev-in"><button type="button" class="hy-ev-x" onclick="this.closest(\'.hy-ev\').remove()"><i class="fa-solid fa-xmark"></i></button><div class="text-center text-white font-black p-6">جارٍ تحميل الدليل…</div></div>'; document.body.appendChild(box);
+            try {
+                let b64 = ''; for (let i = 0; i < (Number(o.evidence.chunks) || 1); i++) { const d = await firestoreDb.collection('kah_hayak_files').doc(o.id + '_' + i).get(); if (!d.exists) throw new Error('missing'); b64 += (d.data() || {}).data || ''; }
+                const src = 'data:' + o.evidence.mime + ';base64,' + b64;
+                box.querySelector('.hy-ev-in').innerHTML = `<button type="button" class="hy-ev-x" onclick="this.closest('.hy-ev').remove()"><i class="fa-solid fa-xmark"></i></button>` + (/^video/.test(o.evidence.mime) ? `<video src="${src}" controls playsinline autoplay style="max-width:100%;max-height:75vh;border-radius:14px;margin:0 auto"></video>` : `<img src="${src}" style="max-width:100%;max-height:75vh;border-radius:14px;margin:0 auto">`) + `<div class="text-center text-slate-200 font-bold text-[11.5px] mt-2">دليل عطل حيّاك — أُثبت بواسطة ${escHtml(o.reportedBy || '')} • ${hyDT(o.startMs)}</div>`;
+            } catch (e) { box.remove(); showToast('تعذّر تحميل الدليل', '', 'fa-triangle-exclamation', 'amber'); }
+        }
+        async function hyReport(btn) {
+            if (!hyStaff() || !hyCloud()) { hrNoDb(); return; }
+            if (hyOpen) { renderHayak(); return; }
+            if (!hyEv) { showToast('أرفق الدليل', 'صورة أو فيديو من شاشة نظام حيّاك إلزامي لإثبات العطل.', 'fa-camera', 'amber'); return; }
+            btn.disabled = true;
+            const now = Date.now(); const id = 'HY-' + dayKeyOf(new Date(now)).replace(/-/g, '') + '-' + hyT(now).replace(':', '') + '-' + Math.random().toString(36).slice(2, 6);
+            const rec = { id, startMs: now, endMs: 0, day: dayKeyOf(new Date(now)), cause: (document.getElementById('hyCause') || {}).value || 'النظام خارج الخدمة', note: hrClean((document.getElementById('hyNote') || {}).value, 150), reportedBy: hrMyName(), reportedByUid: hrUid(), status: 'open', closedBy: '', closedAtMs: 0, certified: false, certifiedBy: '', certifiedRole: '', certifiedAtMs: 0 };
+            try { rec.evidence = await hyEvUpload(id, btn); } catch (e) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-bullhorn"></i> إثبات تعطّل نظام حيّاك الآن'; reportCloudError('رفع الدليل', e); return; }
+            try { await firestoreDb.collection('kah_hayak_outages').doc(id).set(rec); hyOpen = rec; hyHist.unshift(rec); logCyberEvent(`إثبات تعطّل نظام حيّاك (${rec.cause}) بواسطة ${rec.reportedBy}.`); showToast('تم إثبات تعطّل نظام حيّاك ✓', 'يمكن الآن لمنسوبي الإدارة تسجيل الحضور والانصراف من المنصة.', 'fa-bullhorn', 'amber'); renderHyBanner(); renderHayak(); }
+            catch (e) { btn.disabled = false; reportCloudError('إثبات العطل', e); }
+        }
+        async function hyRegister(type, btn) {
+            if (!hyStaff() || !hyOpen || hyBusy) return; if (!hyCloud()) { hrNoDb(); return; }
+            if (hyMineFor(hyOpen, type)) { renderHayak(); return; }
+            hyBusy = true; btn.disabled = true;
+            const now = Date.now(); const uid = hrUid();
+            const rec = { id: hyOpen.id + '_' + uid + '_' + type, outageId: hyOpen.id, uid, name: hrMyName(), job: hrMyJob(), type, atMs: now, day: dayKeyOf(new Date(now)), status: 'pending', decidedBy: '', decidedAtMs: 0, reason: '' };
+            try { await firestoreDb.collection('kah_hayak_logs').doc(rec.id).set(rec); hyMine.unshift(rec); logCyberEvent(`تسجيل ${type === 'in' ? 'حضور' : 'انصراف'} أثناء تعطّل حيّاك: ${rec.name} ${hyT(now)}.`); showToast(`تم تسجيل ${type === 'in' ? 'حضورك' : 'انصرافك'} ✓`, `الساعة ${hyT(now)} — بانتظار اعتماد المدير أو المساعد`, 'fa-fingerprint', 'teal'); renderHayak(); }
+            catch (e) { btn.disabled = false; reportCloudError('تسجيل الحضور/الانصراف', e); }
+            finally { hyBusy = false; }
+        }
+        async function hyClose(btn, oid) {
+            if (!hyCanClose()) return; const o = oid ? hyHist.find(x => x.id === oid) : hyOpen; if (!o) return;
+            if (!btn.dataset.arm) { btn.dataset.arm = '1'; const t = btn.innerHTML; btn.innerHTML = 'اضغط مرة أخرى للتأكيد'; setTimeout(() => { if (btn.dataset.arm) { delete btn.dataset.arm; try { btn.innerHTML = t; } catch (e) {} } }, 4000); return; }
+            btn.disabled = true;
+            const upd = Object.assign({}, o, { status: 'closed', endMs: Date.now(), closedBy: hrMyName(), closedAtMs: Date.now() });
+            try { await firestoreDb.collection('kah_hayak_outages').doc(o.id).set(upd); Object.assign(o, upd); if (hyOpen && hyOpen.id === o.id) hyOpen = null; logCyberEvent(`إنهاء عطل نظام حيّاك (مدته ${hyDur(upd.startMs, upd.endMs)}).`); showToast('تم إنهاء العطل ✓', 'عاد التسجيل عبر نظام حيّاك.', 'fa-plug-circle-check', 'teal'); renderHyBanner(); renderHayak(); }
+            catch (e) { btn.disabled = false; reportCloudError('إنهاء العطل', e); }
+        }
+        async function hyDecide(id, status, btn, reason) {
+            if (!hyMgr()) return; const r = hyPending.find(x => x.id === id); if (!r) return; if (btn) btn.disabled = true;
+            const upd = Object.assign({}, r, { status, decidedBy: hrMyName(), decidedAtMs: Date.now(), reason: reason || '' });
+            try { await firestoreDb.collection('kah_hayak_logs').doc(id).set(upd); hyPending = hyPending.filter(x => x.id !== id); hyBadge(); renderHyBanner(); renderHayak(); }
+            catch (e) { if (btn) btn.disabled = false; reportCloudError('اعتماد التسجيل', e); }
+        }
+        function hyReject(id, btn) {
+            const row = btn.closest('.hy-row'); if (!row) return;
+            if (row.querySelector('.hy-rej')) return;
+            row.insertAdjacentHTML('beforeend', `<div class="hy-rej"><input class="ops-in" maxlength="120" placeholder="سبب الرفض (مطلوب)"><button type="button" class="ops-btn rd" onclick="const v=this.previousElementSibling.value.trim(); if(v.length<3){this.previousElementSibling.focus();return;} hyDecide('${escHtml(id)}','rejected',this,hrClean(v,120))">تأكيد الرفض</button></div>`);
+        }
+        async function hyDecideAll(oid, btn) {
+            if (!hyMgr()) return; btn.disabled = true;
+            const rows = hyPending.filter(x => x.outageId === oid);
+            for (const r of rows) { try { await firestoreDb.collection('kah_hayak_logs').doc(r.id).set(Object.assign({}, r, { status: 'approved', decidedBy: hrMyName(), decidedAtMs: Date.now(), reason: '' })); hyPending = hyPending.filter(x => x.id !== r.id); } catch (e) { reportCloudError('اعتماد التسجيلات', e); break; } }
+            logCyberEvent(`اعتماد ${rows.length} تسجيل حضور/انصراف أثناء تعطّل حيّاك.`);
+            showToast('تم الاعتماد ✓', `${rows.length} تسجيل`, 'fa-check-double', 'teal'); hyBadge(); renderHyBanner(); renderHayak();
+        }
+        async function hyPrint(oid, btn) {
+            if (!hyMgr() || !hyCloud()) return; const o = hyHist.find(x => x.id === oid); if (!o) return; btn.disabled = true;
+            let rows = [];
+            try { const s = await firestoreDb.collection('kah_hayak_logs').where('outageId', '==', oid).limit(300).get(); s.forEach(d => rows.push(d.data())); } catch (e) { reportCloudError('كشف الحضور', e); btn.disabled = false; return; }
+            // اعتماد الكشف: يُثبَّت عند طباعته من المدير أو المساعد — ويظهر التوقيع فقط إن اعتمده مدير الإدارة
+            if (!o.certified && rows.length && rows.every(r => r.status !== 'pending')) {
+                const upd = Object.assign({}, o, { certified: true, certifiedBy: hrMyName(), certifiedRole: String(activePermissionKey), certifiedAtMs: Date.now() });
+                try { await firestoreDb.collection('kah_hayak_outages').doc(o.id).set(upd); Object.assign(o, upd); } catch (e) {}
+            }
+            btn.disabled = false;
+            const e = escHtml; const byName = (a, b) => String(a.name).localeCompare(String(b.name), 'ar');
+            const people = {}; rows.forEach(r => { const p = people[r.uid] = people[r.uid] || { name: r.name, job: r.job, in: null, out: null }; p[r.type] = r; });
+            const list = Object.values(people).sort(byName);
+            const cell = r => !r ? '—' : `<span dir="ltr">${hyT(r.atMs)}</span>${r.status === 'approved' ? '' : `<br><small style="color:${r.status === 'rejected' ? '#be123c' : '#b45309'}">${HY_ST[r.status][0]}</small>`}`;
+            const pending = rows.some(r => r.status === 'pending');
+            const signed = o.certified && o.certifiedRole === '1020' && !pending;
+            const now = new Date(); let hij = ''; try { hij = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch (x) {}
+            document.getElementById('mrSheet').innerHTML = `
+            <div class="mh"><div class="org">المملكة العربية السعودية<br>وزارة الصحة — تجمع جدة الصحي الأول<br>مستشفى الملك عبدالعزيز بجدة<br>إدارة الحركة والمواصلات</div>
+              <div class="mid">${(typeof OFFICIAL_APP_ICON_SMALL_URL !== 'undefined') ? `<img src="${OFFICIAL_APP_ICON_SMALL_URL}" alt="">` : ''}<div>منصة ودّيها</div></div>
+              <table><tr><td>رقم الكشف: <b dir="ltr">${e(o.id)}</b></td></tr><tr><td>التاريخ: ${hij ? e(hij) + ' — ' : ''}${hyD(now.getTime())}م</td></tr><tr><td>عدد الموظفين: ${list.length}</td></tr></table></div>
+            <div class="mt"><h1>كشف إثبات الحضور والانصراف أثناء تعطّل نظام «حيّاك»</h1><p>يوم ${hyD(o.startMs)}م — العطل من <span dir="ltr">${hyT(o.startMs)}</span> إلى <span dir="ltr">${o.endMs ? hyT(o.endMs) : 'حتى تاريخه'}</span>${o.endMs ? ' (' + hyDur(o.startMs, o.endMs) + ')' : ''}</p>${typeof PLATFORM_TRIAL !== 'undefined' && PLATFORM_TRIAL ? '<span class="trial">نسخة تجريبية — قبل الاعتماد الرسمي للمنصة</span>' : ''}</div>
+            <div class="to"><b>سعادة مدير إدارة مراقبة الدوام</b> &nbsp;&nbsp;&nbsp; المحترم<br>السلام عليكم ورحمة الله وبركاته، وبعد:<br>
+              نفيدكم بأن نظام «حيّاك» لإثبات الحضور والانصراف تعذّر العمل عليه يوم ${hyD(o.startMs)}م من الساعة <span dir="ltr">${hyT(o.startMs)}</span>${o.endMs ? ` حتى الساعة <span dir="ltr">${hyT(o.endMs)}</span>` : ''} (${e(o.cause || 'عطل فني')}${o.note ? ' — ' + e(o.note) : ''})، وقد أثبت منسوبو الإدارة الموضحة أسماؤهم أدناه حضورهم وانصرافهم عبر منصة ودّيها في الأوقات المسجّلة آلياً، وتم التحقق منها واعتمادها. نأمل التكرم بالاطلاع واعتماد ذلك.</div>
+            <div class="sec"><h3>بيان الحضور والانصراف</h3>
+              <table class="t"><thead><tr><th>#</th><th>اسم الموظف</th><th>المسمى الوظيفي</th><th>وقت الحضور</th><th>وقت الانصراف</th></tr></thead>
+              <tbody>${list.map((p, i) => `<tr><td>${i + 1}</td><td class="l">${e(p.name)}</td><td class="l">${e(p.job || '—')}</td><td>${cell(p.in)}</td><td>${cell(p.out)}</td></tr>`).join('') || '<tr><td colspan="5">لا توجد تسجيلات</td></tr>'}</tbody></table></div>
+            <div class="sec"><h3>بيانات العطل</h3><table class="t"><tbody>
+              <tr><td class="l">نوع العطل</td><td>${e(o.cause || '—')}</td></tr>
+              <tr><td class="l">أُثبت العطل بواسطة</td><td>${e(o.reportedBy || '—')} — ${hyDT(o.startMs)}</td></tr>
+              <tr><td class="l">دليل العطل</td><td>${o.evidence ? (/^video/.test(o.evidence.mime || '') ? 'تسجيل فيديو' : 'صورة') + ' من شاشة نظام حيّاك — محفوظ في المنصة برقم ' + e(o.id) : '—'}</td></tr>
+              <tr><td class="l">إنهاء العطل</td><td>${o.endMs ? e(o.closedBy || '—') + ' — ' + hyDT(o.endMs) : 'لم يُنهَ بعد'}</td></tr>
+              <tr><td class="l">آلية التسجيل</td><td>يسجّل الموظف بنفسه، ويُثبَّت الوقت آلياً من المنصة دون إمكانية تعديله</td></tr></tbody></table></div>
+            ${pending ? '<div class="to" style="background:#fff7ed;border-right-color:#f59e0b">تنبيه: يوجد تسجيلات لم تُعتمد بعد — يُعتمد الكشف بعد اكتمال الاعتماد.</div>' : ''}
+            <div class="to" style="margin-top:10px;background:#f8fafc;border-right-color:#0b2545">وتفضلوا بقبول خالص التحية والتقدير،،،</div>
+            <div class="sg">
+              <div class="dsg"><span>مدير إدارة الحركة والمواصلات</span><b>${e(typeof MR_DIR_NAME !== 'undefined' ? MR_DIR_NAME : '')}</b>${signed ? `<img class="sigimg" src="${DIRECTOR_SIGNATURE_URL}" alt="التوقيع"><em>التوقيع</em><span class="sig-ok">اعتُمد إلكترونياً بتاريخ ${hyD(o.certifiedAtMs)}</span>` : `<span class="sig-wait">${pending ? 'بانتظار اكتمال الاعتماد' : (o.certified ? 'اعتمده: ' + e(o.certifiedBy) : 'بانتظار اعتماد مدير الإدارة')}</span><em>التوقيع</em>`}</div>
+              <div>اعتماد إدارة مراقبة الدوام<br><br>..............................................<br>التوقيع:</div>
+            </div>
+            <div class="ft"><span>أُعدّ هذا الكشف آلياً من منصة ودّيها — الأوقات مسجّلة آلياً ولا تقبل التعديل</span><span dir="ltr">${e(o.id)}</span></div>`;
+            document.getElementById('mrBarTitle').textContent = 'كشف الحضور والانصراف — ' + hyD(o.startMs);
+            const slot = document.getElementById('mrApvSlot'); if (slot) slot.innerHTML = '';
+            mrCur = null; closeOpsModal();
+            document.getElementById('mrPrintView').style.display = 'block'; document.getElementById('mrPrintView').scrollTop = 0;
+            logCyberEvent(`فتح كشف الحضور والانصراف لعطل حيّاك (${o.id}).`);
         }
         function renderAll() {
             try { renderVehicleRequestBoxes(); } catch (e) {}
