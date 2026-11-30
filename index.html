@@ -673,6 +673,108 @@ body.mm-open { overflow: hidden; }
 html[dir="ltr"] .req-hero .rh-chev{transform:scaleX(-1)}
 @media (min-width:640px){.req-hero{padding:26px 28px}.req-hero .rh-title{font-size:26px}.req-hero .rh-btn{max-width:520px;margin:0 auto}}
 @media (prefers-reduced-motion:reduce){.req-hero .rh-shine{animation:none;display:none}}
+/* ===== التقارير الرسمية (الشهري / السنوي) ===== */
+#moreMenuPanel .mm-tile.mm-gold{background:linear-gradient(135deg,rgba(120,80,10,.55),rgba(15,23,42,.85));border:1.5px solid rgba(251,191,36,.7);box-shadow:0 0 18px rgba(251,191,36,.18)}
+#moreMenuPanel .mm-tile.mm-gold .mi-ico{background:linear-gradient(145deg,#fde68a,#f59e0b 60%,#b45309);color:#1c1303;box-shadow:0 0 0 4px rgba(251,191,36,.15)}
+#moreMenuPanel .mm-tile.mm-gold .mm-tile-t{color:#fde68a}
+
+/* ===== تقارير الأعمال: مربعات المدد ===== */
+#mrModal .mr-years{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+#mrModal .mr-years button{flex:0 0 auto;padding:7px 16px;border-radius:999px;font-weight:900;font-size:12.5px;background:#e2e8f0;color:#334155;cursor:pointer;border:1px solid transparent}
+#mrModal .mr-years button.on{background:#0f172a;color:#fde68a;border-color:#fbbf24;box-shadow:0 4px 12px rgba(15,23,42,.25)}
+#mrModal .mr-h{display:flex;align-items:center;gap:7px;margin:14px 0 8px;font-weight:900;font-size:13px;color:#0f172a}
+#mrModal .mr-h i{color:#d97706}#mrModal .mr-h em{margin-inline-start:auto;font-style:normal;font-size:10.5px;font-weight:800;color:#64748b}
+#mrModal .mr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:400px){#mrModal .mr-grid{grid-template-columns:repeat(3,1fr)}}
+.mr-box{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 8px;border-radius:16px;cursor:pointer;transition:transform .15s,box-shadow .15s;border:1.5px solid #e2e8f0;background:#fff}
+.mr-box .ic{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.mr-box b{font-size:12.5px;font-weight:900;color:#0f172a}.mr-box small{font-size:9.5px;font-weight:800;color:#64748b}
+.mr-box.ready{background:linear-gradient(160deg,#0b2545,#061629);border-color:rgba(251,191,36,.6);box-shadow:0 6px 16px rgba(2,8,23,.25)}
+.mr-box.ready .ic{background:linear-gradient(145deg,#fde68a,#f59e0b 60%,#b45309);color:#1c1303;box-shadow:0 0 0 4px rgba(251,191,36,.14)}
+.mr-box.ready b{color:#fde68a}.mr-box.ready small{color:#cbd5e1}
+.mr-box.live{background:#fffbeb;border-color:#fbbf24}.mr-box.live .ic{background:#fef3c7;color:#b45309}
+.mr-box.off{cursor:not-allowed;opacity:.5;background:#f1f5f9}.mr-box.off .ic{background:#e2e8f0;color:#94a3b8}
+.mr-box:not(.off):hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(2,8,23,.28)}
+.mr-box.busy,.mr-year.busy{opacity:.6;cursor:wait}
+.mr-box .nb,.mr-new{display:inline-block;font-size:9px;font-weight:900;color:#fff;background:#e11d48;padding:1px 7px;border-radius:999px;box-shadow:0 0 0 2px #fff}
+.mr-box .nb{position:absolute;top:-7px;inset-inline-start:-4px}
+.mr-box.new{animation:mrPulse 1.8s ease-in-out infinite}
+@keyframes mrPulse{0%,100%{box-shadow:0 6px 16px rgba(2,8,23,.25),0 0 0 0 rgba(251,191,36,.55)}50%{box-shadow:0 6px 16px rgba(2,8,23,.25),0 0 0 7px rgba(251,191,36,0)}}
+.mr-year{width:100%;display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:18px;cursor:pointer;text-align:start;color:#fff;
+ background:radial-gradient(300px 120px at 90% 0,rgba(251,191,36,.25),transparent 70%),linear-gradient(155deg,#0b2545,#040d1c);border:1.5px solid rgba(251,191,36,.7);box-shadow:0 10px 24px rgba(2,8,23,.3)}
+.mr-year .ic{width:46px;height:46px;flex-shrink:0;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#1c1303;background:linear-gradient(145deg,#fde68a,#f59e0b 60%,#b45309)}
+.mr-year .tx{flex:1;min-width:0}.mr-year b{display:block;font-size:14.5px;font-weight:900;color:#fde68a}.mr-year small{display:block;font-size:10.5px;font-weight:700;color:#cbd5e1;margin-top:2px}
+.mr-year .go{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(251,191,36,.16);color:#fde68a;border:1px solid rgba(251,191,36,.45)}
+.mr-year.new{animation:mrPulse 1.8s ease-in-out infinite}
+#mrModal .mr-hint{margin-top:12px;font-size:10.5px;font-weight:800;color:#475569;line-height:1.8}#mrModal .mr-hint i{color:#d97706;margin-inline-end:5px}
+.mm-tile .mr-new{margin-inline-start:6px}
+.adm-mr-btn{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:900;padding:10px 16px;border-radius:12px;cursor:pointer;color:#1c1303;background:linear-gradient(180deg,#fde68a,#fbbf24 45%,#f59e0b);border:1px solid #fde68a;box-shadow:0 6px 16px rgba(245,158,11,.35)}
+.mr-sheet .sg .dsg{display:flex;flex-direction:column;align-items:center;line-height:1.7;text-align:center}
+.mr-sheet .sg .dsg b{font-size:12.5px}.mr-sheet .sg .dsg em{font-style:normal;font-size:9.5px;color:#64748b;border-top:1px solid #94a3b8;padding-top:1px;min-width:120px}
+.mr-sheet .sigimg{height:58px;max-width:200px;object-fit:contain;margin:2px 0 -4px}
+.mr-sheet .nt[contenteditable]{outline:none}.mr-sheet .nt[contenteditable]:focus{border-color:#d4a017;box-shadow:0 0 0 3px rgba(212,160,23,.2)}
+.mr-sheet .nt.empty:empty::before{content:attr(data-ph);color:#94a3b8;font-weight:700}
+@media print{.mr-sheet .nt.empty:empty::before{content:''}}
+#mrModal .mr-seg{display:flex;gap:6px;background:#e2e8f0;padding:4px;border-radius:14px}
+#mrModal .mr-seg button{flex:1;padding:10px;border-radius:11px;font-weight:900;font-size:13px;color:#334155;cursor:pointer}
+#mrModal .mr-seg button.on{background:#0f172a;color:#fde68a;box-shadow:0 4px 12px rgba(15,23,42,.25)}
+#mrModal select,#mrModal textarea{width:100%;border:1.5px solid #cbd5e1;border-radius:12px;padding:10px 12px;font-weight:800;font-size:13px;background:#fff;color:#0f172a}
+#mrModal label{display:block;font-size:11.5px;font-weight:900;color:#334155;margin:10px 0 5px}
+#mrModal .mr-go{width:100%;margin-top:14px;padding:14px;border-radius:16px;font-weight:900;font-size:15px;color:#1c1303;background:linear-gradient(180deg,#fde68a,#fbbf24 45%,#f59e0b);border:1px solid #fde68a;box-shadow:0 10px 24px rgba(245,158,11,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+#mrModal .mr-go:disabled{opacity:.6;cursor:wait}
+#mrPrintView{position:fixed;inset:0;z-index:9800;background:#475569;overflow-y:auto;display:none}
+#mrPrintView .apv-bar{position:sticky;top:0;z-index:2;background:#0f172a;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.mr-sheet{width:210mm;min-height:297mm;margin:14px auto;background:#fff;color:#0f172a;padding:11mm 12mm 10mm;font-family:Tahoma,"DejaVu Sans",sans-serif;font-size:11px;line-height:1.55;box-shadow:0 10px 30px rgba(0,0,0,.3);direction:rtl;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@media (max-width:820px){#mrPrintView .mr-sheet{zoom:.46}}
+.mr-sheet .mh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:8px;border-bottom:3px solid #0b2545;position:relative}
+.mr-sheet .mh::after{content:'';position:absolute;bottom:-6px;right:0;left:0;height:2px;background:#d4a017}
+.mr-sheet .mh .org{font-weight:900;font-size:11px;line-height:1.75}
+.mr-sheet .mh .mid{text-align:center}
+.mr-sheet .mh .mid img{height:54px}
+.mr-sheet .mh .mid div{font-size:9.5px;font-weight:900;color:#0b2545;margin-top:2px}
+.mr-sheet .mh table td{border:1px solid #94a3b8;padding:3px 7px;font-size:10px;min-width:118px}
+.mr-sheet .mt{margin:12px 0 8px;text-align:center}
+.mr-sheet .mt h1{display:inline-block;font-size:17px;font-weight:900;color:#fff;background:linear-gradient(90deg,#0b2545,#123b6b);padding:8px 22px;border-radius:10px;border-bottom:3px solid #d4a017}
+.mr-sheet .mt p{font-size:11px;font-weight:800;color:#475569;margin-top:6px}
+.mr-sheet .to{border-right:4px solid #d4a017;background:#fffbeb;padding:8px 12px;border-radius:6px;margin-bottom:10px;line-height:1.9}
+.mr-sheet .to b{font-size:12px}
+.mr-sheet .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}
+.mr-sheet .kp div{border:1px solid #cbd5e1;border-top:3px solid #0b2545;border-radius:8px;padding:7px 6px;text-align:center;background:#f8fafc}
+.mr-sheet .kp div.g{border-top-color:#d4a017;background:#fffbeb}
+.mr-sheet .kp small{display:block;font-size:9.5px;font-weight:800;color:#475569}
+.mr-sheet .kp b{display:block;font-size:17px;font-weight:900;color:#0b2545;margin-top:2px}
+.mr-sheet .kp i{display:block;font-style:normal;font-size:9px;font-weight:800;margin-top:1px}
+.mr-sheet .up{color:#047857}.mr-sheet .dn{color:#b91c1c}.mr-sheet .eq{color:#64748b}
+.mr-sheet h3{font-size:12px;font-weight:900;color:#0b2545;margin:9px 0 5px;padding-right:8px;border-right:4px solid #d4a017;break-after:avoid}
+.mr-sheet .sec{break-inside:avoid}
+.mr-sheet table.t{width:100%;border-collapse:collapse}
+.mr-sheet table.t th{background:#0b2545;color:#fff;font-weight:900;font-size:10px;padding:5px 6px;border:1px solid #0b2545}
+.mr-sheet table.t td{border:1px solid #cbd5e1;padding:3px 6px;font-size:10px;text-align:center}
+.mr-sheet table.t td.l{text-align:right;font-weight:800}
+.mr-sheet table.t tr:nth-child(even) td{background:#f8fafc}
+.mr-sheet table.t tfoot td{background:#fef3c7 !important;font-weight:900}
+.mr-sheet .bar{height:9px;border-radius:5px;background:#e2e8f0;overflow:hidden;min-width:70px}
+.mr-sheet .bar span{display:block;height:100%;background:linear-gradient(90deg,#d4a017,#0b2545)}
+.mr-sheet .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mr-sheet .ch{display:flex;align-items:flex-end;gap:5px;height:95px;padding:6px 4px 0;border-bottom:1.5px solid #0b2545}
+.mr-sheet .ch div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.mr-sheet .ch div span{width:70%;background:linear-gradient(180deg,#d4a017,#0b2545);border-radius:4px 4px 0 0;min-height:2px}
+.mr-sheet .ch div b{font-size:9px;font-weight:900;color:#0b2545}
+.mr-sheet .chl{display:flex;gap:5px;padding:0 4px}.mr-sheet .chl span{flex:1;text-align:center;font-size:8.5px;font-weight:800;color:#475569}
+.mr-sheet .nt{border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;min-height:50px;white-space:pre-wrap;line-height:2}
+.mr-sheet .nt.empty{background:repeating-linear-gradient(#fff 0 21px,#94a3b8 21px 22px)}
+.mr-sheet .sg{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;break-inside:avoid}
+.mr-sheet .sg div{border:1px dashed #94a3b8;border-radius:8px;padding:8px 10px;line-height:2.1;font-weight:800}
+.mr-sheet .ft{margin-top:12px;padding-top:6px;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;font-size:9px;color:#64748b;font-weight:700}
+@media print{
+ body.mr-printing > *:not(#mrPrintView){display:none !important}
+ body.mr-printing #mrPrintView{position:static !important;display:block !important;background:#fff !important;overflow:visible !important}
+ body.mr-printing #mrPrintView .apv-bar{display:none !important}
+ html:has(body.mr-printing), body.mr-printing{background:#fff !important}
+ body.mr-printing .mr-sheet .sec.nt-empty{display:none !important}
+ body.mr-printing .mr-sheet{margin:0 !important;box-shadow:none !important;zoom:1 !important;width:auto !important;min-height:0 !important;padding:8mm 9mm !important}
+ @page{size:A4;margin:6mm}
+}
 body:not(.er-req) .er-only{display:none !important}
 body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body.er-req #tab-schedules, body.er-req #tab-admin, body.er-req #view-schedules, body.er-req #view-admin, body.er-req #menuPolicyBtn{display:none !important}
 </style>
@@ -881,6 +983,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 <div class="mm-head"><button type="button" id="mmBackBtn" onclick="menuBack()" class="mm-iconbtn" style="visibility:hidden" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button><div class="mm-title"><img data-brand-logo="full" src="" alt="ودّيها" class="mm-logo"><span id="mmTitle" class="i18n" data-ar="القائمة" data-en="Menu">القائمة</span></div><button type="button" onclick="toggleMoreMenu(false)" class="mm-iconbtn" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>
                 <div class="mm-body">
                   <div id="mmHome" class="mm-tiles">
+                    <button type="button" id="mmReportsTile" style="display:none" class="mm-tile mm-gold" onclick="openMgmtReport()"><span class="mi-ico"><i class="fa-solid fa-file-contract"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="تقارير الأعمال" data-en="Business reports">تقارير الأعمال</span><span id="mmReportsNew" class="mr-new" style="display:none">جديد</span><span class="mm-tile-d kah-desc" data-ar="الشهري والسنوي — لمساعد المشرف العام للخدمات الإدارية والتشغيل" data-en="Monthly &amp; annual — to the Asst. General Supervisor for Admin Services &amp; Ops">الشهري والسنوي — لمساعد المشرف العام للخدمات الإدارية والتشغيل</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" class="mm-tile menu-violet" data-sec="about" onclick="openMenuSec('about')"><span class="mi-ico"><i class="fa-solid fa-circle-info"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="عن ودّيها" data-en="About Waddiha">عن ودّيها</span><span class="mm-tile-d kah-desc" data-ar="الفيديو • النبذة • السياسات • الأيقونة • المشاركة" data-en="About • policies • icon • share">الفيديو • النبذة • السياسات • الأيقونة • المشاركة</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" class="mm-tile menu-indigo" data-sec="admin" onclick="openMenuSec('admin')"><span class="mi-ico"><i class="fa-solid fa-shield-halved"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="الإدارة" data-en="Administration">الإدارة</span><span class="mm-tile-d kah-desc" data-ar="المستخدمون • البريد • الأرشيف • المحذوفات" data-en="Users • inbox • archive • trash">المستخدمون • البريد • الأرشيف • المحذوفات</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" class="mm-tile menu-blue" data-sec="staff" onclick="openMenuSec('staff')"><span class="mi-ico"><i class="fa-solid fa-id-card-clip"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="شؤون الموظفين" data-en="Staff affairs">شؤون الموظفين</span><span class="mm-tile-d kah-desc" data-ar="الإفادات • ملفات الموظفين" data-en="Statements • staff files">الإفادات • ملفات الموظفين</span></span><span id="mmStaffCount" class="hr-cnt" style="display:none">0</span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
@@ -1245,6 +1348,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     <p id="uiReportsSectionSub" class="text-xs text-slate-500 mt-0.5">تصدير سجل العمليات الموثق إلى ملف Excel (CSV يدعم العربية) أو تقرير PDF رسمي للطباعة والاعتماد</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 no-print">
+                    <button type="button" id="admMrBtn" style="display:none" onclick="openMgmtReport()" class="adm-mr-btn"><i class="fa-solid fa-file-contract"></i><span>تقارير الأعمال (الشهري والسنوي)</span><span id="admMrNew" class="mr-new" style="display:none">جديد</span></button>
                     <button type="button" onclick="exportRequestsToExcelCsv()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black px-4 py-2.5 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition">
                         <i class="fa-solid fa-file-excel"></i>
                         <span id="uiBtnExportExcel">تصدير لتقرير Excel (CSV)</span>
@@ -1765,6 +1869,37 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         </div>
     </div>
 
+    <!-- ===== التقارير الرسمية: الشهري والسنوي لمساعد المشرف العام للخدمات الإدارية والتشغيل ===== -->
+    <div id="mrModal" style="display:none" class="fixed inset-0 z-[179] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
+        <div class="bg-slate-50 rounded-3xl max-w-xl w-full shadow-2xl border border-amber-300/60 overflow-hidden my-auto text-slate-900">
+            <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-slate-950" style="background:linear-gradient(145deg,#fde68a,#f59e0b 60%,#b45309)"><i class="fa-solid fa-file-contract"></i></div>
+                    <div class="min-w-0">
+                        <h3 class="font-black text-sm sm:text-base text-amber-200 kah-desc" data-ar="تقارير الأعمال" data-en="Business reports">تقارير الأعمال</h3>
+                        <p class="text-[11px] text-slate-300 kah-desc" data-ar="تُرفع لمساعد المشرف العام للخدمات الإدارية والتشغيل" data-en="Submitted to the Assistant General Supervisor for Administrative Services &amp; Operations">تُرفع لمساعد المشرف العام للخدمات الإدارية والتشغيل</p>
+                    </div>
+                </div>
+                <button type="button" onclick="setDisplay('mrModal', false)" class="text-slate-300 hover:text-white text-lg cursor-pointer" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-4">
+                <div class="mr-years" id="mrYears"></div>
+                <div class="mr-h"><i class="fa-solid fa-calendar-days"></i><span>التقارير الشهرية</span><em>تُجهَّز تلقائياً بنهاية كل شهر</em></div>
+                <div class="mr-grid" id="mrMonthsGrid"></div>
+                <div class="mr-h"><i class="fa-solid fa-award"></i><span>التقرير السنوي</span><em>يُرفع بنهاية كل سنة</em></div>
+                <div id="mrYearBox"></div>
+                <p class="mr-hint"><i class="fa-solid fa-signature"></i>كل تقرير مُعدّ آلياً من سجل الطلبات والأرشيف، وممهور بتوقيع مدير الإدارة أ. يوسف محمد خيري. اضغط المربع لفتح المستند ثم «تحميل PDF».</p>
+            </div>
+        </div>
+    </div>
+    <div id="mrPrintView" class="no-print-skip">
+        <div class="apv-bar">
+            <button type="button" onclick="closeMrPrint()" class="hr-btn sec sm"><i class="fa-solid fa-arrow-right"></i> رجوع</button>
+            <span class="text-[12px] font-black text-amber-200" id="mrBarTitle"></span>
+            <button type="button" onclick="printMgmtReport()" class="hr-btn pri sm"><i class="fa-solid fa-file-arrow-down"></i> تحميل PDF / طباعة</button>
+        </div>
+        <div id="mrSheet" class="mr-sheet"></div>
+    </div>
     <!-- ===== معاينة نموذج «إفادة موظف» للطباعة ===== -->
     <div id="attPrintView" class="no-print-skip">
         <div class="apv-bar">
@@ -3560,6 +3695,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             setDisplay('menuLiveMapBtn', isDirectorSession(), 'flex');
             if (!isDirectorSession()) { try { closeLiveMapModal(); } catch (e) {} }
             setDisplay('menuFilesBtn', hrStaffOk(), 'flex');
+            setDisplay('mmReportsTile', mrAllowed(), 'flex'); setDisplay('admMrBtn', mrAllowed(), 'flex'); mrBadge(); if (!mrAllowed()) { try { setDisplay('mrModal', false); closeMrPrint(); } catch (e) {} }
             document.body.classList.toggle('er-req', isErReq()); setDisplay('menuPolicyBtn', !isErReq(), 'flex');
             if (isErReq() && currentRole !== 'requester') { try { switchRole('requester'); } catch (e) {} }
             if (hrStaffOk() && attPendingSeen < 0) { attPendingSeen = 0; pollAttPending().then(() => { attPendingSeen = attPendingN; }); } if (!isAuthenticated) { attPendingSeen = -1; attPendingN = 0; kahMyProf = {}; attStaff = null; attRows = []; fileStaff = []; fileRows = []; hrBadges(); }
@@ -8029,6 +8165,229 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const t = document.getElementById('uiErTitle'); if (t) t.textContent = ar ? 'بوابة إنشاء الطلبات' : 'Orders Portal';
             const p = document.getElementById('reqHeroSub'); if (p) p.textContent = ar ? 'أنشئ طلبك ليصل فوراً إلى السائق المناوب بملء الشاشة، ثم تابعه خطوة بخطوة وقيّم الخدمة.' : 'Your order reaches the on-duty driver full-screen instantly — then track it step by step and rate the service.';
         }
+        // =================================================================
+        // التقارير الرسمية: التقرير الشهري والسنوي لأعمال الإدارة — تُرفع لمساعد المشرف العام للخدمات الإدارية والتشغيل
+        // =================================================================
+        const MR_ROLES = ['1020', '2030', '7080'];
+        const MR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+        const MR_TO = 'سعادة مساعد المشرف العام للخدمات الإدارية والتشغيل';
+        const MR_DIR_NAME = 'أ. يوسف محمد خيري';
+        function mrAllowed() { return isAuthenticated && !isVisitorReadOnly() && MR_ROLES.includes(String(activePermissionKey)); }
+        let mrYearSel = new Date().getFullYear(); let mrCur = null;
+        function mrKey(k, y, m) { return k + '_' + y + (k === 'm' ? '_' + m : ''); }
+        function mrSeen() { try { return JSON.parse(localStorage.getItem('kah_mr_seen') || '{}') || {}; } catch (e) { return {}; } }
+        function mrMarkSeen(key) { try { const o = mrSeen(); o[key] = 1; localStorage.setItem('kah_mr_seen', JSON.stringify(o)); } catch (e) {} mrBadge(); }
+        // التقارير الجاهزة الجديدة: تقرير الشهر المنصرم، والتقرير السنوي للسنة الماضية (في يناير)
+        function mrNewKeys() { const n = new Date(); const pv = new Date(n.getFullYear(), n.getMonth() - 1, 1); const ks = []; if (pv.getFullYear() >= ARCHIVE_FIRST_YEAR && pv.getTime() >= new Date(ARCHIVE_FIRST_YEAR, 10, 1).getTime()) ks.push(mrKey('m', pv.getFullYear(), pv.getMonth())); if (n.getMonth() === 0 && n.getFullYear() - 1 >= ARCHIVE_FIRST_YEAR) ks.push(mrKey('y', n.getFullYear() - 1)); const sn = mrSeen(); return ks.filter(k => !sn[k]); }
+        function mrBadge() { try { const n = mrAllowed() ? mrNewKeys().length : 0; const b = document.getElementById('mmReportsNew'); if (b) b.style.display = n ? '' : 'none'; const c = document.getElementById('admMrNew'); if (c) c.style.display = n ? '' : 'none'; } catch (e) {} }
+        function mrNotesKeyFor(k, y, m) { return 'kah_mr_notes_' + mrKey(k, y, m); }
+        function mrSaveNotes(el) { try { if (mrCur) localStorage.setItem(mrNotesKeyFor(mrCur.k, mrCur.y, mrCur.m), el.innerText.trim()); } catch (e) {} }
+        function openMgmtReport() {
+            if (!mrAllowed()) { if (isVisitorReadOnly()) showVisitorReadOnlyAlert(); return; }
+            try { toggleMoreMenu(false); } catch (e) {}
+            const n = new Date(); mrYearSel = n.getMonth() === 0 ? n.getFullYear() - 1 : n.getFullYear();
+            if (mrYearSel < ARCHIVE_FIRST_YEAR) mrYearSel = ARCHIVE_FIRST_YEAR;
+            renderMrBoxes(); setDisplay('mrModal', true, 'flex');
+        }
+        function mrSetYear(y) { mrYearSel = y; renderMrBoxes(); }
+        function renderMrBoxes() {
+            const n = new Date(), cy = n.getFullYear(), cm = n.getMonth(); const sn = mrSeen(); const nk = mrNewKeys();
+            let yh = ''; for (let y = cy; y >= ARCHIVE_FIRST_YEAR; y--) yh += `<button type="button" class="${y === mrYearSel ? 'on' : ''}" onclick="mrSetYear(${y})">${y}م</button>`;
+            document.getElementById('mrYears').innerHTML = yh;
+            const startM = mrYearSel === ARCHIVE_FIRST_YEAR ? 10 : 0; // بداية تشغيل المنصة: نوفمبر 2026
+            document.getElementById('mrMonthsGrid').innerHTML = MR_MONTHS.map((nm, i) => {
+                if (i < startM) return '';
+                const fut = mrYearSel > cy || (mrYearSel === cy && i > cm); const pre = i < startM; const live = mrYearSel === cy && i === cm;
+                const k = mrKey('m', mrYearSel, i); const isNew = nk.includes(k);
+                const st = pre ? 'قبل التشغيل' : fut ? 'لم يحن' : live ? 'حتى اليوم' : (sn[k] ? 'تم فتحه' : 'جاهز');
+                const dis = pre || fut;
+                return `<button type="button" class="mr-box ${dis ? 'off' : live ? 'live' : 'ready'} ${isNew ? 'new' : ''}" ${dis ? 'disabled' : `onclick="buildMgmtReport('m',${mrYearSel},${i},this)"`}>
+                    ${isNew ? '<span class="nb">جديد</span>' : ''}<span class="ic"><i class="fa-solid ${dis ? 'fa-lock' : live ? 'fa-hourglass-half' : 'fa-file-lines'}"></i></span>
+                    <b>${nm}</b><small>${st}</small></button>`;
+            }).join('');
+            const yLive = mrYearSel === cy, yk = mrKey('y', mrYearSel);
+            document.getElementById('mrYearBox').innerHTML = `<button type="button" class="mr-year ${yLive ? 'live' : ''} ${nk.includes(yk) ? 'new' : ''}" onclick="buildMgmtReport('y',${mrYearSel},0,this)">
+                <span class="ic"><i class="fa-solid fa-book-bookmark"></i></span>
+                <span class="tx"><b>التقرير السنوي لعام ${mrYearSel}م</b><small>${yLive ? 'حتى تاريخه — يكتمل في 31 ديسمبر' : 'جاهز للرفع'} • أعمال ومنجزات الإدارة خلال العام</small></span>
+                <span class="go"><i class="fa-solid fa-file-arrow-down"></i></span></button>`;
+        }
+        async function mrFetch(fromMs, toMs) {
+            const yrs = []; for (let y = new Date(fromMs).getFullYear(); y <= new Date(toMs - 1).getFullYear(); y++) yrs.push(y);
+            const map = {}; const add = r => { if (r && r.id && r.createdAtMs >= fromMs && r.createdAtMs < toMs) map[r.id] = r; };
+            let vreq = [], att = null, cloud = false;
+            if (isFirebaseCloudActive && firestoreDb) {
+                try {
+                    const s = await firestoreDb.collection('kah_requests').where('createdAtMs', '>=', fromMs).where('createdAtMs', '<', toMs).orderBy('createdAtMs', 'desc').limit(5000).get();
+                    s.forEach(d => add(Object.assign({ id: d.id }, d.data()))); cloud = true;
+                } catch (e) { reportCloudError('التقرير', e); }
+                for (const y of yrs) { try { const s = await firestoreDb.collection('kah_archive').where('archivedYear', '==', y).limit(5000).get(); s.forEach(d => add(Object.assign({ id: d.id }, d.data()))); } catch (e) {} }
+                try { const s = await firestoreDb.collection('kah_vehicle_requests').where('createdAtMs', '>=', fromMs).where('createdAtMs', '<', toMs).limit(3000).get(); s.forEach(d => vreq.push(d.data())); } catch (e) { vreq = null; }
+                if (['1020', '2030'].includes(String(activePermissionKey))) {
+                    try { const s = await firestoreDb.collection('kah_att_reports').where('issuedAtMs', '>=', fromMs).where('issuedAtMs', '<', toMs).limit(3000).get(); att = []; s.forEach(d => att.push(d.data())); } catch (e) { att = null; }
+                }
+            }
+            (requests || []).forEach(add);
+            if (!cloud && vreq && !vreq.length) vreq = (vehicleRequests || []).filter(r => r.createdAtMs >= fromMs && r.createdAtMs < toMs);
+            return { reqs: Object.values(map), vreq, att };
+        }
+        function mrCat(t) {
+            t = String(t || '');
+            if (/عين|دم|بلازما/.test(t)) return 'العينات ووحدات الدم';
+            if (/أدوية|ادوية|دواء/.test(t)) return 'الأدوية';
+            if (/مستلزم|طرد/.test(t)) return 'المستلزمات الطبية';
+            if (/نقل أفراد|نقل فنيي|مواصلات|رحلة|موظف/.test(t)) return 'نقل الموظفين والمهام الرسمية';
+            if (/مراسل/.test(t)) return 'المراسلات الرسمية';
+            return 'مهام أخرى';
+        }
+        function mrShift(ms) { const d = new Date(ms); const m = d.getHours() * 60 + d.getMinutes(); return m >= 450 && m < 930 ? 0 : m >= 930 && m < 1410 ? 1 : 2; }
+        function mrAvg(a) { return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; }
+        function mrStats(reqs) {
+            const done = reqs.filter(r => r.status === 'delivered');
+            const acc = reqs.filter(r => r.acceptedAtMs && r.createdAtMs).map(r => (r.acceptedAtMs - r.createdAtMs) / 60000).filter(v => v >= 0 && v < 1440);
+            const fin = done.filter(r => r.deliveredAtMs && r.createdAtMs).map(r => (r.deliveredAtMs - r.createdAtMs) / 60000).filter(v => v >= 0 && v < 2880);
+            const arr = reqs.filter(r => r.arrivedPickupAtMs && r.createdAtMs);
+            const onTime = arr.filter(r => (r.arrivedPickupAtMs - r.createdAtMs) / 60000 <= (r.etaUrgent ? 30 : Math.max(30, Number(r.etaMinutes) || 30))).length;
+            const rated = reqs.filter(r => Number(r.ratingStars) > 0).map(r => Number(r.ratingStars));
+            const esc = []; reqs.forEach(r => (r.escalations || []).forEach(e => esc.push(e)));
+            return { total: reqs.length, done: done.length, open: reqs.length - done.length, urgent: reqs.filter(r => r.etaUrgent).length,
+                acc: mrAvg(acc), fin: mrAvg(fin), onTime: arr.length ? onTime / arr.length * 100 : null, rate: mrAvg(rated), rated: rated.length,
+                wait: mrAvg(reqs.filter(r => r.waitSeconds > 0).map(r => r.waitSeconds / 60)), esc };
+        }
+        function mrGroup(reqs, fn) { const m = {}; reqs.forEach(r => { const k = fn(r) || '—'; m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); }
+        const mrN = v => Number(v || 0).toLocaleString('en-US');
+        const mrMin = v => v == null ? '—' : (v < 1 ? 'أقل من دقيقة' : Math.round(v) + ' دقيقة');
+        const mrPct = (a, b) => b ? Math.round(a / b * 100) : 0;
+        function mrDelta(cur, prev) {
+            if (prev == null) return '';
+            if (!prev) return cur ? '<i class="up">▲ جديد</i>' : '<i class="eq">—</i>';
+            const d = Math.round((cur - prev) / prev * 100);
+            return d > 0 ? `<i class="up">▲ ${d}% عن الفترة السابقة</i>` : d < 0 ? `<i class="dn">▼ ${Math.abs(d)}% عن الفترة السابقة</i>` : '<i class="eq">= دون تغيير</i>';
+        }
+        function mrBarRows(rows, total, max) {
+            const e = escHtml; max = max || (rows[0] ? rows[0][1] : 1);
+            return rows.map(([k, v]) => `<tr><td class="l">${e(k)}</td><td>${mrN(v)}</td><td>${mrPct(v, total)}%</td><td style="width:38%"><div class="bar"><span style="width:${Math.max(2, Math.round(v / (max || 1) * 100))}%"></span></div></td></tr>`).join('') || `<tr><td colspan="4">لا توجد بيانات في هذه الفترة</td></tr>`;
+        }
+        async function buildMgmtReport(kind, y, m, btn) {
+            if (!mrAllowed()) return;
+            if (btn) { btn.disabled = true; btn.classList.add('busy'); }
+            try {
+                const yearly = kind === 'y'; y = Number(y); m = Number(m) || 0;
+                const from = yearly ? new Date(y, 0, 1).getTime() : new Date(y, m, 1).getTime();
+                const to = Math.min(Date.now() + 1, yearly ? new Date(y + 1, 0, 1).getTime() : new Date(y, m + 1, 1).getTime());
+                const partial = to < (yearly ? new Date(y + 1, 0, 1).getTime() : new Date(y, m + 1, 1).getTime());
+                const pFrom = yearly ? new Date(y - 1, 0, 1).getTime() : new Date(y, m - 1, 1).getTime();
+                const all = await mrFetch(pFrom, to);
+                const cur = all.reqs.filter(r => r.createdAtMs >= from), prv = all.reqs.filter(r => r.createdAtMs < from);
+                const vreq = all.vreq ? all.vreq.filter(r => r.createdAtMs >= from) : null;
+                const att = all.att ? all.att.filter(r => r.issuedAtMs >= from) : null;
+                mrCur = { k: yearly ? 'y' : 'm', y, m };
+                let notes = ''; try { notes = localStorage.getItem(mrNotesKeyFor(mrCur.k, y, m)) || ''; } catch (e) {}
+                document.getElementById('mrSheet').innerHTML = mrSheetHtml({ yearly, y, m, from, to, partial, cur, prv, vreq, att, notes, hasPrev: pFrom >= new Date(ARCHIVE_FIRST_YEAR, 0, 1).getTime() });
+                document.getElementById('mrBarTitle').textContent = yearly ? `التقرير السنوي ${y}م` : `التقرير الشهري — ${MR_MONTHS[m]} ${y}م`;
+                setDisplay('mrModal', false);
+                document.getElementById('mrPrintView').style.display = 'block'; document.getElementById('mrPrintView').scrollTop = 0;
+                mrMarkSeen(mrKey(mrCur.k, y, m));
+                logCyberEvent(`فتح ${yearly ? 'التقرير السنوي ' + y : 'التقرير الشهري ' + (m + 1) + '/' + y} المرفوع لمساعد المشرف العام للخدمات الإدارية والتشغيل.`);
+            } catch (e) { showToast('تعذّر إنشاء التقرير', String(e && e.message || e).slice(0, 120), 'fa-triangle-exclamation', 'rose'); }
+            finally { if (btn) { btn.disabled = false; btn.classList.remove('busy'); } }
+        }
+        function mrSheetHtml(o) {
+            const e = escHtml; const S = mrStats(o.cur), P = o.hasPrev ? mrStats(o.prv) : null;
+            const period = o.yearly ? `لعام ${o.y}م` : `لشهر ${MR_MONTHS[o.m]} ${o.y}م`;
+            const now = new Date();
+            let hij = ''; try { hij = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch (x) {}
+            const greg = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}م`;
+            const repNo = (o.yearly ? 'AR-' + o.y : 'MR-' + o.y + '-' + String(o.m + 1).padStart(2, '0'));
+            const dirName = MR_DIR_NAME;
+            const cats = mrGroup(o.cur, r => mrCat(r.title));
+            const sh = [0, 0, 0]; o.cur.forEach(r => sh[mrShift(r.createdAtMs)]++);
+            const shRows = [['الوردية الأولى (الصباحية)', sh[0]], ['الوردية الثانية (المسائية)', sh[1]], ['الوردية الثالثة (الليلية)', sh[2]]];
+            const dest = mrGroup(o.cur, r => r.destination).slice(0, 6);
+            const pick = mrGroup(o.cur, r => r.pickup).slice(0, 5);
+            const drv = {}; o.cur.filter(r => r.status === 'delivered').forEach(r => { const k = r.driver || '—'; const d = drv[k] = drv[k] || { n: 0, rt: [], fin: [] }; d.n++; if (Number(r.ratingStars) > 0) d.rt.push(Number(r.ratingStars)); if (r.deliveredAtMs && r.createdAtMs) d.fin.push((r.deliveredAtMs - r.createdAtMs) / 60000); });
+            const drvRows = Object.entries(drv).sort((a, b) => b[1].n - a[1].n).map(([k, d], i) => `<tr><td>${i + 1}</td><td class="l">${e(k)}</td><td>${mrN(d.n)}</td><td>${mrPct(d.n, S.done)}%</td><td>${d.rt.length ? mrAvg(d.rt).toFixed(1) + ' من 5' : '—'}</td><td>${mrMin(mrAvg(d.fin.filter(v => v >= 0 && v < 2880)))}</td></tr>`).join('') || '<tr><td colspan="6">لا توجد طلبات منجزة في هذه الفترة</td></tr>';
+            const escNA = S.esc.filter(x => x.type === 'no_accept').length, escNS = S.esc.filter(x => x.type === 'no_show').length, escOk = S.esc.filter(x => x.resolved).length;
+            const vq = o.vreq; const vc = k => vq ? vq.filter(r => r.status === k).length : 0;
+            const fl = { good: 0, fair: 0, broken: 0 }; try { Object.keys(VEHICLE_INFO).forEach(l => { const st = (fleetHealth[String(l)] || {}).status || (VEHICLE_INFO[l] || {}).base || 'good'; fl[st] = (fl[st] || 0) + 1; }); } catch (x) {}
+            const flT = fl.good + fl.fair + fl.broken;
+            const attRow = o.att ? Object.keys(ATT_TYPES).map(k => `<td>${mrN(o.att.filter(r => r.kind === k).length)}</td>`).join('') : '';
+            let monthly = '';
+            if (o.yearly) {
+                const ms = MR_MONTHS.map((n, i) => { const a = o.cur.filter(r => new Date(r.createdAtMs).getMonth() === i); const s = mrStats(a); return { n, s }; });
+                const mx = Math.max(1, ...ms.map(x => x.s.total));
+                monthly = `<div class="sec"><h3>الأداء الشهري خلال العام</h3>
+                  <div class="ch">${ms.map(x => `<div><b>${x.s.total || ''}</b><span style="height:${Math.round(x.s.total / mx * 100)}%"></span></div>`).join('')}</div>
+                  <div class="chl">${ms.map(x => `<span>${x.n}</span>`).join('')}</div>
+                  <table class="t" style="margin-top:8px"><thead><tr><th>الشهر</th><th>الطلبات</th><th>المنجزة</th><th>نسبة الإنجاز</th><th>العاجلة</th><th>متوسط زمن الإنجاز</th><th>متوسط التقييم</th></tr></thead>
+                  <tbody>${ms.map(x => `<tr><td class="l">${x.n}</td><td>${mrN(x.s.total)}</td><td>${mrN(x.s.done)}</td><td>${mrPct(x.s.done, x.s.total)}%</td><td>${mrN(x.s.urgent)}</td><td>${mrMin(x.s.fin)}</td><td>${x.s.rate ? x.s.rate.toFixed(1) : '—'}</td></tr>`).join('')}</tbody>
+                  <tfoot><tr><td class="l">الإجمالي</td><td>${mrN(S.total)}</td><td>${mrN(S.done)}</td><td>${mrPct(S.done, S.total)}%</td><td>${mrN(S.urgent)}</td><td>${mrMin(S.fin)}</td><td>${S.rate ? S.rate.toFixed(1) : '—'}</td></tr></tfoot></table></div>`;
+            }
+            const logo = (typeof OFFICIAL_APP_ICON_SMALL_URL !== 'undefined' && OFFICIAL_APP_ICON_SMALL_URL) ? `<img src="${OFFICIAL_APP_ICON_SMALL_URL}" alt="">` : '';
+            return `
+            <div class="mh">
+              <div class="org">المملكة العربية السعودية<br>وزارة الصحة — تجمع جدة الصحي الأول<br>مستشفى الملك عبدالعزيز بجدة<br>إدارة الحركة والمواصلات</div>
+              <div class="mid">${logo}<div>منصة ودّيها</div></div>
+              <table><tr><td>رقم التقرير: <b dir="ltr">${repNo}</b></td></tr><tr><td>التاريخ: ${hij ? e(hij) + ' — ' : ''}${greg}</td></tr><tr><td>المرفقات: —</td></tr></table>
+            </div>
+            <div class="mt"><h1>${o.yearly ? 'التقرير السنوي' : 'التقرير الشهري'} لأعمال إدارة الحركة والمواصلات</h1><p>${period} — الفترة من ${new Date(o.from).toLocaleDateString('en-GB')} إلى ${new Date(o.to - 1).toLocaleDateString('en-GB')}${o.partial ? ' (حتى تاريخه)' : ''}</p></div>
+            <div class="to"><b>${MR_TO}</b> &nbsp;&nbsp;&nbsp; المحترم<br>السلام عليكم ورحمة الله وبركاته، وبعد:<br>
+              نرفع لسعادتكم ${o.yearly ? 'التقرير السنوي' : 'التقرير الشهري'} لأعمال إدارة الحركة والمواصلات بالمستشفى ${period}، متضمناً مؤشرات الأداء وحجم المهام المنفذة وأداء السائقين وحالة الأسطول، للاطلاع والتوجيه.</div>
+            <div class="sec"><h3>أولاً: الملخص التنفيذي ومؤشرات الأداء</h3>
+            <div class="kp">
+              <div class="g"><small>إجمالي الطلبات</small><b>${mrN(S.total)}</b>${P ? mrDelta(S.total, P.total) : ''}</div>
+              <div><small>الطلبات المنجزة</small><b>${mrN(S.done)}</b>${P ? mrDelta(S.done, P.done) : ''}</div>
+              <div class="g"><small>نسبة الإنجاز</small><b>${mrPct(S.done, S.total)}%</b></div>
+              <div><small>الطلبات العاجلة</small><b>${mrN(S.urgent)}</b></div>
+              <div><small>متوسط زمن قبول الطلب</small><b>${mrMin(S.acc)}</b></div>
+              <div><small>متوسط زمن الإنجاز</small><b>${mrMin(S.fin)}</b></div>
+              <div class="g"><small>الوصول ضمن المدة المحددة</small><b>${S.onTime == null ? '—' : Math.round(S.onTime) + '%'}</b></div>
+              <div class="g"><small>متوسط تقييم الخدمة</small><b>${S.rate ? S.rate.toFixed(1) + ' من 5' : '—'}</b><i class="eq">${S.rated ? 'من ' + mrN(S.rated) + ' تقييم' : ''}</i></div>
+            </div></div>
+            <div class="sec"><h3>ثانياً: توزيع الطلبات حسب نوع المهمة</h3>
+              <table class="t"><thead><tr><th>نوع المهمة</th><th>العدد</th><th>النسبة</th><th>التوزيع</th></tr></thead><tbody>${mrBarRows(cats, S.total)}</tbody></table></div>
+            <div class="two">
+              <div class="sec"><h3>ثالثاً: التوزيع حسب الورديات</h3><table class="t"><thead><tr><th>الوردية</th><th>العدد</th><th>النسبة</th><th></th></tr></thead><tbody>${mrBarRows(shRows, S.total, Math.max(...sh, 1))}</tbody></table></div>
+              <div class="sec"><h3>رابعاً: أكثر الجهات طلباً للخدمة</h3><table class="t"><thead><tr><th>الجهة الطالبة</th><th>العدد</th><th>النسبة</th><th></th></tr></thead><tbody>${mrBarRows(pick, S.total)}</tbody></table></div>
+            </div>
+            <div class="sec"><h3>خامساً: أكثر الجهات المستلمة (وجهات التسليم)</h3>
+              <table class="t"><thead><tr><th>الجهة المستلمة</th><th>العدد</th><th>النسبة</th><th>التوزيع</th></tr></thead><tbody>${mrBarRows(dest, S.total)}</tbody></table></div>
+            <div class="sec"><h3>سادساً: أداء السائقين</h3>
+              <table class="t"><thead><tr><th>#</th><th>السائق</th><th>المهام المنجزة</th><th>النسبة</th><th>متوسط التقييم</th><th>متوسط زمن الإنجاز</th></tr></thead><tbody>${drvRows}</tbody></table></div>
+            ${monthly}
+            <div class="two">
+              <div class="sec"><h3>سابعاً: إفادات الطلبات (التصعيد)</h3>
+                <table class="t"><tbody>
+                  <tr><td class="l">إجمالي الإفادات</td><td>${mrN(S.esc.length)}</td></tr>
+                  <tr><td class="l">عدم قبول الطلب خلال 30 دقيقة</td><td>${mrN(escNA)}</td></tr>
+                  <tr><td class="l">عدم وصول السائق في الموعد</td><td>${mrN(escNS)}</td></tr>
+                  <tr><td class="l">تمت معالجتها</td><td>${mrN(escOk)} (${mrPct(escOk, S.esc.length)}%)</td></tr>
+                  <tr><td class="l">طلبات لم تُستكمل حتى نهاية الفترة</td><td>${mrN(S.open)}</td></tr>
+                  <tr><td class="l">متوسط انتظار السائق لدى الجهة</td><td>${mrMin(S.wait)}</td></tr>
+                </tbody></table></div>
+              <div class="sec"><h3>ثامناً: الأسطول وطلبات تأمين المركبات</h3>
+                <table class="t"><tbody>
+                  <tr><td class="l">السيارات بحالة جيدة</td><td>${mrN(fl.good)} من ${mrN(flT)}</td></tr>
+                  <tr><td class="l">السيارات بحالة غير جيدة</td><td>${mrN(fl.fair)}</td></tr>
+                  <tr><td class="l">السيارات المعطّلة</td><td>${mrN(fl.broken)}</td></tr>
+                  ${vq ? `<tr><td class="l">طلبات تأمين المركبات</td><td>${mrN(vq.length)}</td></tr>
+                  <tr><td class="l">المعتمدة / المنفذة</td><td>${mrN(vc('approved') + vc('done'))}</td></tr>
+                  <tr><td class="l">المرفوضة / الملغاة</td><td>${mrN(vc('rejected') + vc('cancelled'))}</td></tr>` : ''}
+                </tbody></table></div>
+            </div>
+            ${o.att ? `<div class="sec"><h3>تاسعاً: إفادات الدوام الصادرة لمنسوبي الإدارة</h3>
+              <table class="t"><thead><tr>${Object.values(ATT_TYPES).map(t => `<th>${t.ar}</th>`).join('')}<th>الإجمالي</th></tr></thead><tbody><tr>${attRow}<td><b>${mrN(o.att.length)}</b></td></tr></tbody></table></div>` : ''}
+            <div class="sec mr-notes-sec"><h3>${o.att ? 'عاشراً' : 'تاسعاً'}: الإنجازات والملاحظات والتوصيات</h3>
+              <div class="nt ${o.notes.trim() ? '' : 'empty'}" contenteditable="true" data-ph="اضغط هنا لكتابة الإنجازات والملاحظات والتوصيات (اختياري) — تُحفظ تلقائياً" oninput="this.classList.toggle('empty', !this.innerText.trim()); mrSaveNotes(this)">${e(o.notes.trim())}</div></div>
+            <div class="to" style="margin-top:10px;background:#f8fafc;border-right-color:#0b2545">وتفضلوا بقبول خالص التحية والتقدير،،،</div>
+            <div class="sg">
+              <div class="dsg"><span>مدير إدارة الحركة والمواصلات</span><b>${e(dirName)}</b><img class="sigimg" src="${DIRECTOR_SIGNATURE_URL}" alt="التوقيع"><em>التوقيع</em></div>
+              <div>اعتماد / توجيه سعادة مساعد المشرف العام<br>للخدمات الإدارية والتشغيل<br>..............................................<br>التوقيع:</div>
+            </div>
+            <div class="ft"><span>أُعدّ هذا التقرير آلياً من منصة ودّيها بتاريخ ${greg} — الأرقام مستخرجة من سجل الطلبات والأرشيف</span><span dir="ltr">${repNo}</span></div>`;
+        }
+        function printMgmtReport() { try { document.querySelectorAll('#mrSheet .mr-notes-sec').forEach(x => { const nt = x.querySelector('.nt'); x.classList.toggle('nt-empty', !(nt && nt.innerText.trim())); }); } catch (e) {} const t0 = document.title; try { document.title = 'ودّيها - ' + (document.getElementById('mrBarTitle').textContent || 'تقرير'); } catch (e) {} document.body.classList.add('mr-printing'); setTimeout(() => { try { window.print(); } finally { setTimeout(() => { document.body.classList.remove('mr-printing'); document.title = t0; }, 800); } }, 60); }
+        function closeMrPrint() { document.getElementById('mrPrintView').style.display = 'none'; document.body.classList.remove('mr-printing'); }
+
         function renderAll() {
             try { renderVehicleRequestBoxes(); } catch (e) {}
             if (!isAuthenticated) return;
