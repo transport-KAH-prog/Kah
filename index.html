@@ -1102,6 +1102,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             </div>
 
             <button type="button" onclick="openIntroVideo()" class="lock-video-link"><i class="fa-solid fa-circle-play"></i><span class="i18n" data-ar="شاهد الفيديو التعريفي" data-en="Watch the intro video">شاهد الفيديو التعريفي</span></button>
+            <p class="i18n text-[10px] leading-relaxed text-slate-400 font-bold text-center mb-2" data-ar="🔒 تُسجَّل الأنشطة على المنصة لأغراض أمنية وفق ضوابط الخصوصية، ولا يطّلع عليها إلا المخوَّلون." data-en="🔒 Platform activity is logged for security purposes under privacy controls and is visible only to authorized staff.">🔒 تُسجَّل الأنشطة على المنصة لأغراض أمنية وفق ضوابط الخصوصية، ولا يطّلع عليها إلا المخوَّلون.</p>
             <!-- Lock Gate Footer (Exact match to user request: إدارة الحركة والمواصلات) -->
             <div class="pt-2.5 border-t border-slate-800/90 text-[10px] text-slate-400 font-bold flex items-center justify-between">
                 <span id="uiLockCopyright">© 2026 ودّيها™ — جميع الحقوق محفوظة</span>
@@ -3875,7 +3876,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             ['fa-brands fa-android', 'تثبيت التطبيق على الأندرويد', '1) افتح الرابط في <b>Chrome</b>.<br>2) اضغط ⋮ (القائمة) أعلى الشاشة.<br>3) اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.<br>4) أكّد، وستجد الأيقونة بين تطبيقاتك.'],
             ['fa-desktop', 'على الكمبيوتر', 'افتح الرابط في Chrome أو Edge، ثم اضغط أيقونة التثبيت في شريط العنوان، أو القائمة ⋮ ثم «تثبيت».'],
             ['fa-lightbulb', 'نصائح سريعة', '• اترك شاشة الجوال تعمل والتطبيق مفتوحاً أثناء المناوبة ليصلك التنبيه.<br>• إذا لم يظهر شيء، حدّث الصفحة وادخل من جديد.<br>• لتغيير السمة (ومنها السمة السكرية الفاخرة) أو اللغة أو الصوت: زر ☰.<br>• لمشاركة النظام مع زميل: من قسم «لمزيد من المعلومات» أسفل الصفحة الرئيسية.'],
-            ['fa-shield-halved', 'الأمان والخصوصية', 'الدخول يتم عبر خادم آمن، والصلاحيات تُفرض على مستوى قاعدة البيانات نفسها. لا تُحفظ بيانات الطلبات على الجهاز بعد الخروج. سجل الدخول والمتصلون يراهما المدير ومساعده فقط، وتُسجَّل الإجراءات الحساسة وبيانات الجهاز في سجل أمني يحمي المنصة من العبث وتسريب البيانات.']
+            ['fa-shield-halved', 'الأمان والخصوصية', 'الدخول يتم عبر خادم آمن، والصلاحيات تُفرض على مستوى قاعدة البيانات نفسها. لا تُحفظ بيانات الطلبات على الجهاز بعد الخروج. سجل الدخول والمتصلون يراهما المدير ومساعده فقط، وتُسجَّل الأنشطة على المنصة، ومنها الزيارات والإجراءات وبيانات الجهاز والشبكة، في سجل أمني لأغراض أمنية فقط، يحمي المنصة من العبث وتسريب البيانات، ولا يطّلع عليه إلا المخوَّلون.']
         ];
         const GUIDE_EN = [
             ['fa-box-archive', 'Yearly archive', 'At the end of each calendar year all orders move automatically to the “Archive” in the ☰ menu, and reports start the new year from zero. Nothing is deleted; any year can be exported to Excel. Visible to the Director, Assistant, supervisors and admin.'],
@@ -3889,7 +3890,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             ['fa-brands fa-android', 'Install on Android', '1) Open the link in <b>Chrome</b>.<br>2) Tap ⋮ menu.<br>3) Choose <b>Install app</b> or <b>Add to Home screen</b>.'],
             ['fa-desktop', 'On a computer', 'Open in Chrome/Edge and click the install icon in the address bar, or ⋮ then Install.'],
             ['fa-lightbulb', 'Quick tips', '• Keep the screen on and the app open during your shift.<br>• If nothing shows, refresh and sign in again.<br>• Theme, language and sound live in the ☰ menu.'],
-            ['fa-shield-halved', 'Security & privacy', 'Sign-in is verified by a secure server and permissions are enforced by the database itself. Request data is not kept on the device after sign-out. Only the Director and Assistant see sign-in logs. Sensitive actions and device details are kept in a security log that protects the platform from misuse and data leaks.']
+            ['fa-shield-halved', 'Security & privacy', 'Sign-in is verified by a secure server and permissions are enforced by the database itself. Request data is not kept on the device after sign-out. Only the Director and Assistant see sign-in logs. Platform activity, including visits, actions and device and network details, is recorded in a security log for security purposes only; it protects the platform from misuse and data leaks and is visible only to authorized staff.']
         ];
         function openGuideModal() {
             const data = currentLang === 'ar' ? GUIDE_AR : GUIDE_EN;
