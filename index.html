@@ -899,6 +899,79 @@ body:not(.er-req) .er-only{display:none !important}
 body.drv-role .req-hero{display:none !important}
 body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body.er-req #tab-schedules, body.er-req #tab-admin, body.er-req #view-schedules, body.er-req #view-admin, body.er-req #menuPolicyBtn{display:none !important}
 </style>
+<style id="eliteSecStyles">
+/* ===== مربعات الصلاحيات: ذهبي فخم (كاملة) وماسي (المؤسس) ===== */
+.elite-box{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:14px;font-size:11.5px;font-weight:800;line-height:1.55;border:2px solid transparent;max-width:100%;white-space:normal;text-align:right;vertical-align:middle}
+.elite-box b{font-weight:900}.elite-box i{font-size:13px;flex-shrink:0}
+.elite-sm{font-size:10px;padding:3px 9px;border-radius:11px;gap:5px}.elite-sm i{font-size:11px}
+.elite-gold{color:#4a3200;background:linear-gradient(135deg,#fffdf5,#fff2c7 55%,#fde9a8) padding-box,linear-gradient(135deg,#8a6400,#f7d774 28%,#b8860b 50%,#ffe9a3 72%,#9c7200) border-box;box-shadow:0 2px 10px rgba(184,134,11,.28),inset 0 1px 0 rgba(255,255,255,.85)}
+.elite-gold i{color:#b8860b}
+.elite-diamond{position:relative;overflow:hidden;color:#063a52;background:linear-gradient(135deg,#f3fcff,#ffffff 45%,#dff5ff) padding-box,linear-gradient(120deg,#38bdf8,#e0f2fe 22%,#22d3ee 45%,#f0fdff 62%,#0ea5e9 80%,#a5f3fc) border-box;box-shadow:0 0 14px rgba(34,211,238,.5),inset 0 1px 0 #fff}
+.elite-diamond i{color:#0891b2;filter:drop-shadow(0 0 4px rgba(34,211,238,.8))}
+.elite-diamond::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);animation:eliteShine 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes eliteShine{0%,55%{left:-60%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.elite-diamond::after{animation:none;display:none}}
+.elite-note{margin-top:6px;font-size:10.5px;font-weight:800;color:#0e7490}
+.elite-card-gold{border-color:#e9c96b!important;background:linear-gradient(180deg,#fffdf6,#fff8e6)!important}
+.elite-card-diamond{border-color:#7dd3fc!important;background:linear-gradient(180deg,#f5fdff,#ecfaff)!important}
+.founder-gem{width:36px;height:34px;border-radius:12px;align-items:center;justify-content:center;cursor:pointer;color:#ecfeff;font-size:16px;border:1px solid rgba(165,243,252,.75);background:radial-gradient(circle at 30% 25%,#67e8f9,#0891b2 55%,#0c4a6e);box-shadow:0 0 12px rgba(34,211,238,.55)}
+.founder-gem:hover{filter:brightness(1.12)}
+/* ===== العلامة المائية الشفافة ===== */
+#kahWatermark{position:fixed;inset:0;pointer-events:none;z-index:2147483000;display:none;background-repeat:repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* ===== تأسيس المنصة ===== */
+.fd-overlay{position:fixed;inset:0;z-index:9689;background:rgba(2,6,23,.84);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.fd-card{width:100%;max-width:520px;border-radius:26px;overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.5);margin:auto;direction:rtl}
+.fd-top{position:relative;padding:22px 20px 58px;text-align:center;color:#fff;background:radial-gradient(120% 90% at 50% -10%,rgba(34,211,238,.35),transparent 60%),linear-gradient(160deg,#0b1f3a,#0a1628 60%,#061020)}
+.fd-x{position:absolute;top:12px;left:12px;width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer}
+.fd-logo{height:46px;width:auto;margin:0 auto 6px;display:block}
+.fd-kicker{font-size:11px;font-weight:900;color:#fcd34d}
+.fd-h{font-size:22px;font-weight:900;margin-top:2px}
+.fd-photo{width:96px;height:96px;border-radius:50%;object-fit:cover;margin:-48px auto 0;display:none;position:relative;border:3px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#38bdf8,#e0f2fe,#22d3ee,#0ea5e9) border-box;box-shadow:0 0 18px rgba(34,211,238,.55)}
+.fd-body{padding:14px 20px 22px;text-align:center}
+.fd-name{font-size:18px;font-weight:900;color:#0f172a;margin-top:8px}
+.fd-txt{font-size:14.5px;line-height:2.05;color:#334155;font-weight:700;margin-top:14px;text-align:justify}
+.fd-foot{margin-top:14px;font-size:11px;color:#64748b;font-weight:800}
+/* ===== لوحة المؤسس الماسية ===== */
+.sd-overlay{position:fixed;inset:0;z-index:9689;background:rgba(2,6,23,.86);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;padding:12px;overflow-y:auto}
+.sd-panel{background:#f8fafc;border-radius:22px;width:100%;max-width:1120px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);margin:auto 0;color:#0f172a;direction:rtl;text-align:right}
+.sd-head{background:linear-gradient(120deg,#062a3d,#0b3b57 45%,#0e7490);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sd-title{display:flex;align-items:center;gap:12px;min-width:0}
+.sd-gem{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#ecfeff;background:radial-gradient(circle at 30% 25%,#67e8f9,#0891b2 55%,#0c4a6e);box-shadow:0 0 16px rgba(34,211,238,.6);flex-shrink:0}
+.sd-h1{font-weight:900;font-size:16px}.sd-h2{font-size:11px;font-weight:700;color:#bae6fd}
+.sd-x{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-size:16px;cursor:pointer;flex-shrink:0}
+.sd-tabs{display:flex;gap:6px;padding:10px 12px;background:#e2e8f0;overflow-x:auto}
+.sd-tab{border:0;border-radius:12px;padding:8px 12px;font-weight:900;font-size:12px;background:#fff;color:#334155;cursor:pointer;white-space:nowrap;font-family:inherit}
+.sd-tab.sd-on{background:#0e7490;color:#fff;box-shadow:0 2px 8px rgba(14,116,144,.35)}
+.sd-body{padding:12px}
+.sd-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:10px}
+.sd-bar label,.sd-lbl{display:flex;flex-direction:column;font-size:10.5px;font-weight:800;color:#475569;gap:3px}
+.sd-chk{flex-direction:row!important;align-items:center;gap:6px!important;font-size:11px!important;padding-bottom:8px}
+.sd-in{border:1px solid #cbd5e1;border-radius:10px;padding:7px 9px;font-size:12px;font-weight:700;background:#fff;color:#0f172a;min-width:0;font-family:inherit}
+.sd-btn{border:0;border-radius:10px;padding:8px 12px;font-weight:900;font-size:12px;cursor:pointer;background:#0e7490;color:#fff;font-family:inherit}
+.sd-btn.alt{background:#334155}
+.sd-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+@media(max-width:640px){.sd-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sd-stat{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px;text-align:center}
+.sd-stat b{display:block;font-size:22px;font-weight:900;color:#0e7490;font-variant-numeric:tabular-nums}
+.sd-stat span{font-size:11px;font-weight:800;color:#475569}.sd-stat.fail b{color:#e11d48}
+.sd-tw{overflow-x:auto;border:1px solid #e2e8f0;border-radius:14px;background:#fff}
+.sd-t{width:100%;border-collapse:collapse;font-size:11.5px}
+.sd-t th{background:#0f172a;color:#e2e8f0;font-weight:800;padding:8px;text-align:right;white-space:nowrap}
+.sd-t td{padding:7px 8px;border-top:1px solid #eef2f7;vertical-align:top;color:#0f172a;text-align:right}
+.sd-t tr:nth-child(even) td{background:#f8fafc}
+.sd-nw{white-space:nowrap}.sd-mono{font-family:Menlo,Consolas,monospace;font-size:11px}.sd-mut{color:#64748b;font-size:10.5px;font-weight:700}.sd-empty{text-align:center!important;color:#64748b;padding:18px!important}
+.sd-chip{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:900;white-space:nowrap;background:#e2e8f0;color:#334155}
+.sd-c-new{background:#dbeafe;color:#1e40af}.sd-c-known{background:#dcfce7;color:#166534}.sd-c-ret{background:#fef3c7;color:#92400e}.sd-c-fail{background:#ffe4e6;color:#be123c}.sd-c-pre{background:#ede9fe;color:#5b21b6}
+.sd-a-delete,.sd-a-screenshot{background:#ffe4e6;color:#be123c}.sd-a-download,.sd-a-print,.sd-a-upload{background:#fef3c7;color:#92400e}.sd-a-share,.sd-a-share_link,.sd-a-copy{background:#ede9fe;color:#5b21b6}.sd-a-login{background:#dcfce7;color:#166534}.sd-a-install,.sd-a-video{background:#cffafe;color:#155e75}
+.sd-alert{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;border-radius:12px;padding:8px 10px;font-size:12px;font-weight:800;margin-bottom:6px}
+.sd-more{display:block;margin:10px auto;border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:7px 14px;font-weight:800;cursor:pointer;font-family:inherit}
+.sd-note{font-size:11px;color:#475569;font-weight:700;margin-top:10px;line-height:1.8}
+.sd-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:10px}
+.sd-card h4{font-weight:900;font-size:14px;margin:0 0 10px;display:flex;gap:8px;align-items:center;color:#0f172a}
+.sd-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:640px){.sd-grid2{grid-template-columns:1fr}}
+.sd-guide{display:none;font-size:12px;line-height:1.95;color:#334155;font-weight:700;margin-top:10px}
+.sd-guide ol{padding-right:18px;margin:0;list-style:decimal}.sd-guide a{color:#0e7490;text-decoration:underline}
+</style>
 </head>
 <body id="appBodyThemeRoot" class="antialiased min-h-screen flex flex-col justify-between">
 <div id="loadFailMsg" style="display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:99999;background:#020813;color:#fff;font-family:sans-serif;text-align:center;padding:32px;direction:rtl"><div style="margin-top:30vh;font-size:18px;font-weight:bold">تعذّر تحميل النظام</div><div style="margin-top:12px;font-size:14px;opacity:.8">تأكد من اتصال الإنترنت ثم أعد فتح الرابط، أو افتحه من Safari مباشرة.</div><button onclick="location.reload()" style="margin-top:20px;padding:10px 22px;border-radius:12px;border:0;background:#06b6d4;color:#fff;font-weight:bold">إعادة المحاولة</button></div>
@@ -912,7 +985,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             <div class="flex items-center flex-wrap gap-2">
                 <span class="bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full font-black text-[10px] flex items-center gap-1">
                     <i class="fa-solid fa-flask"></i>
-                    <span id="uiTrialModeBadge">نسخة تجريبية (قبل الاعتماد الرسمي)</span>
+                    <span id="uiTrialModeBadge">الإصدار التجريبي المعتمد — التشغيل الأولي</span>
                 </span>
                 
             </div>
@@ -1075,6 +1148,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
 
                     
+                    <!-- لوحة المؤسس الماسية (للمؤسس فقط) -->
+                    <button type="button" id="founderGemBtn" onclick="openSecDash()" aria-label="لوحة المؤسس الماسية" title="لوحة المؤسس الماسية" class="founder-gem" style="display:none"><i class="fa-solid fa-gem"></i></button>
+
                     <!-- Menu (☰) -->
                     <button type="button" id="moreMenuBtn" onclick="toggleMoreMenu()" aria-label="القائمة" class="bg-slate-800/90 hover:bg-slate-700 text-white border border-slate-600 px-3 py-1.5 rounded-xl text-sm font-black flex items-center gap-1.5 cursor-pointer transition shadow-sm">
                         <i class="fa-solid fa-bars"></i>
@@ -1096,7 +1172,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 <div class="mm-body">
                   <div id="mmHome" class="mm-tiles">
                     <button type="button" class="mm-tile menu-violet" data-sec="about" onclick="openMenuSec('about')"><span class="mi-ico"><i class="fa-solid fa-circle-info"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="عن ودّيها" data-en="About Waddiha">عن ودّيها</span><span class="mm-tile-d kah-desc" data-ar="الفيديو • النبذة • السياسات • الأيقونة • المشاركة" data-en="About • policies • icon • share">الفيديو • النبذة • السياسات • الأيقونة • المشاركة</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
-                    <button type="button" id="mmReportsTile" style="display:none" class="mm-tile menu-amber" onclick="openMgmtReport()"><span class="mi-ico"><i class="fa-solid fa-file-contract"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="تقارير الأعمال" data-en="Business reports">تقارير الأعمال</span><span id="mmReportsNew" class="mr-new" style="display:none">جديد</span><span class="mm-tile-d kah-desc" data-ar="الشهري والسنوي — لمساعد المشرف العام للخدمات الإدارية والتشغيل" data-en="Monthly &amp; annual — to the Asst. General Supervisor for Admin Services &amp; Ops">الشهري والسنوي — لمساعد المشرف العام للخدمات الإدارية والتشغيل</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
+                    <button type="button" id="mmFoundingTile" class="mm-tile menu-amber" onclick="openFoundingModal()"><span class="mi-ico"><i class="fa-solid fa-gem"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="تأسيس المنصة" data-en="Platform founding">تأسيس المنصة</span><span class="mm-tile-d kah-desc" data-ar="المؤسس والرئيس التنفيذي • الرؤية" data-en="Founder &amp; CEO • Vision">المؤسس والرئيس التنفيذي • الرؤية</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
+                    <button type="button" id="mmReportsTile" style="display:none" class="mm-tile menu-amber" onclick="openMgmtReport()"><span class="mi-ico"><i class="fa-solid fa-file-contract"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="تقارير الأعمال" data-en="Business reports">تقارير الأعمال</span><span id="mmReportsNew" class="mr-new" style="display:none">جديد</span><span class="mm-tile-d kah-desc" data-ar="الشهري والسنوي — لمساعد المشرف العام للشؤون الإدارية والتشغيلية" data-en="Monthly &amp; annual — to the Asst. General Supervisor for Administrative Affairs &amp; Operations">الشهري والسنوي — لمساعد المشرف العام للشؤون الإدارية والتشغيلية</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" class="mm-tile menu-indigo" data-sec="admin" onclick="openMenuSec('admin')"><span class="mi-ico"><i class="fa-solid fa-shield-halved"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="الإدارة" data-en="Administration">الإدارة</span><span class="mm-tile-d kah-desc" data-ar="المستخدمون • البريد • الأرشيف • المحذوفات" data-en="Users • inbox • archive • trash">المستخدمون • البريد • الأرشيف • المحذوفات</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" class="mm-tile menu-blue" data-sec="staff" onclick="openMenuSec('staff')"><span class="mi-ico"><i class="fa-solid fa-id-card-clip"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="شؤون الموظفين" data-en="Staff affairs">شؤون الموظفين</span><span class="mm-tile-d kah-desc" data-ar="الإفادات • الحضور البديل • ملفات الموظفين" data-en="Statements • Hayyak outage • staff files">الإفادات • الحضور البديل • ملفات الموظفين</span></span><span id="mmStaffCount" class="hr-cnt" style="display:none">0</span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" class="mm-tile menu-cyan" data-sec="settings" onclick="openMenuSec('settings')"><span class="mi-ico"><i class="fa-solid fa-gear"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="الإعدادات" data-en="Settings">الإعدادات</span><span class="mm-tile-d kah-desc" data-ar="الإشعارات • النغمة والصوت • اللغة • صورتك" data-en="Alerts • tone & volume • language • photo">الإشعارات • النغمة والصوت • اللغة • صورتك</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
@@ -1182,6 +1259,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 </div></div></div>
                     
                     <div class="menu-sec" id="menuSec-help" data-title-ar="المساعدة والدعم" data-title-en="Help & support"><div class="menu-grid">
+                      <button type="button" id="menuDirContactBtn" style="display:none" onclick="openDirContact(); toggleMoreMenu(false)" class="menu-item menu-emerald"><span class="mi-ico"><i class="fa-solid fa-phone"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="التواصل مع مدير الإدارة" data-en="Contact the Director">التواصل مع مدير الإدارة</span><span id="menuDirContactSub" class="text-[9px] opacity-75 font-semibold"></span></span></button>
+                      <button type="button" id="menuMailBtn" style="display:none" onclick="openOfficialMail(); toggleMoreMenu(false)" class="menu-item menu-blue"><span class="mi-ico"><i class="fa-solid fa-envelope"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="البريد الرسمي للمنصة" data-en="Official platform email">البريد الرسمي للمنصة</span><span id="menuMailSub" class="text-[9px] opacity-75 font-semibold" dir="ltr"></span></span></button>
                       <button type="button" id="headerSupportBtn" onclick="openSupportModal()" class="menu-item menu-indigo">
                         <span class="mi-ico"><i class="fa-solid fa-headset"></i></span>
                         <span class="flex flex-col leading-tight text-right"><span id="uiBtnSupport">الدعم الفني</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="أرسل مشكلة أو اقتراحاً للمدير" data-en="Report an issue to the Director">أرسل مشكلة أو اقتراحاً للمدير</span></span>
@@ -1194,7 +1273,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     </div><div class="mm-extra"><div class="mm-sec-note"><i class="fa-solid fa-shield-halved"></i><span class="i18n" data-ar="المنصة محمية: اتصال مشفّر، دخول برقم المستخدم والرمز السري، قفل تلقائي بعد 3 محاولات خاطئة، وسجل تدقيق لكل إجراء." data-en="Protected: encrypted connection, user number + PIN login, auto-lock after 3 wrong attempts, and an audit log of every action.">المنصة محمية: اتصال مشفّر، دخول برقم المستخدم والرمز السري، قفل تلقائي بعد 3 محاولات خاطئة، وسجل تدقيق لكل إجراء.</span></div><a href="mailto:JED-KAH-Tr@moh.gov.sa" class="menu-item menu-emerald mm-wide"><span class="mi-ico"><i class="fa-solid fa-envelope"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="البريد الرسمي للإدارة" data-en="Official department email">البريد الرسمي للإدارة</span><span class="text-[11.5px] font-black mm-mail" dir="ltr">JED-KAH-Tr@moh.gov.sa</span></span><span class="mm-go"><i class="fa-solid fa-paper-plane"></i></span></a></div></div>
                     <div class="menu-sec" id="menuSec-about" data-title-ar="عن ودّيها" data-title-en="About Waddiha"><div class="kah-tribute has-photo about-credit" role="note"><img class="kt-photo" alt="فهد بن عطاالله القرشي" src="data:image/jpeg;base64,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"><div class="kt-title kah-desc" data-ar="فكرة المنصة وتطويرها" data-en="Concept &amp; development">فكرة المنصة وتطويرها</div><div class="kt-name kah-desc" data-ar="فهد بن عطاالله القرشي" data-en="Fahad bin Atallah Al-Qurashi">فهد بن عطاالله القرشي</div><p class="kt-text kah-desc" data-ar="مؤسس منصة ودّيها™ — منسوب إدارة الحركة والمواصلات" data-en="Founder of Waddiha™ — Transport &amp; Mobility Department">مؤسس منصة ودّيها™ — منسوب إدارة الحركة والمواصلات</p></div><div class="about-tagline"><i class="fa-solid fa-hospital"></i><span class="i18n" data-ar="منصة ودّيها مخصصة لإدارة الحركة والمواصلات بالمستشفيات والمراكز الصحية" data-en="Waddiha is dedicated to transport &amp; mobility management in hospitals and health centers">منصة ودّيها مخصصة لإدارة الحركة والمواصلات بالمستشفيات والمراكز الصحية</span></div><div class="menu-grid">
                       <button type="button" id="menuVideoBtn" onclick="openIntroVideo(); toggleMoreMenu(false)" class="menu-item menu-rose mm-video"><span class="mi-ico"><i class="fa-solid fa-circle-play"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="الفيديو التعريفي" data-en="Intro video">الفيديو التعريفي</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="جولة في المنصة خلال 4 دقائق" data-en="A 4-minute platform tour">جولة في المنصة خلال 4 دقائق</span></span></button>
-                      <button type="button" id="menuPresBtn" onclick="window.open('waddiha-presentation.html', '_blank', 'noopener'); toggleMoreMenu(false)" class="menu-item menu-cyan"><span class="mi-ico"><i class="fa-solid fa-person-chalkboard"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="العرض التعريفي للمنصة" data-en="Platform presentation">العرض التعريفي للمنصة</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="مراجعة شاملة للخدمات في 14 شريحة" data-en="A full service review in 14 slides">مراجعة شاملة للخدمات في 14 شريحة</span></span></button>
+                      <button type="button" id="menuPresBtn" onclick="try{secAct('open','فتح العرض التعريفي للمنصة')}catch(e){} window.open('waddiha-presentation.html', '_blank', 'noopener'); toggleMoreMenu(false)" class="menu-item menu-cyan"><span class="mi-ico"><i class="fa-solid fa-person-chalkboard"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="العرض التعريفي للمنصة" data-en="Platform presentation">العرض التعريفي للمنصة</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="مراجعة شاملة للخدمات في 14 شريحة" data-en="A full service review in 14 slides">مراجعة شاملة للخدمات في 14 شريحة</span></span></button>
                       <button type="button" id="menuIntroBtn" onclick="openIntroModal(); toggleMoreMenu(false)" class="menu-item menu-amber"><span class="mi-ico"><i class="fa-solid fa-landmark"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="نبذة المنصة وكلمات القيادة" data-en="About & leadership words">نبذة المنصة وكلمات القيادة</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="مقدمة ودّيها وكلمة المدير والمؤسس" data-en="Waddiha intro, director & founder words">مقدمة ودّيها وكلمة المدير والمؤسس</span></span></button>
                       <button type="button" id="menuPolicyBtn" onclick="openPolicyModal(); toggleMoreMenu(false)" class="menu-item menu-blue">
                         <span class="mi-ico"><i class="fa-solid fa-scale-balanced"></i></span><span class="flex flex-col leading-tight text-right"><span>السياسات والهيكل التنظيمي</span><span class="kah-desc text-[9.5px] font-bold opacity-80" data-ar="سياسة القسم المعتمدة وهيكله" data-en="Approved section policy & structure">سياسة القسم المعتمدة وهيكله</span></span>
@@ -1555,7 +1634,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-center foot-bal">
             
             <div id="uiFooterRights" class="font-bold text-slate-400">© 2026 ودّيها™ — جميع الحقوق محفوظة للمؤسس فهد بن عطاالله القرشي</div>
-            <div id="uiFooterDept" class="font-extrabold text-amber-400 tracking-wide">نسخة تجريبية مقدّمة لإدارة الحركة والمواصلات</div>
+            <div id="uiFooterDept" class="font-extrabold text-amber-400 tracking-wide">الإصدار التجريبي المعتمد — التشغيل الأولي لإدارة الحركة والمواصلات</div>
         </div>
     </footer>
 
@@ -1969,7 +2048,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         </div>
     </div>
 
-    <!-- ===== التقارير الرسمية: الشهري والسنوي لمساعد المشرف العام للخدمات الإدارية والتشغيل ===== -->
+    <!-- ===== التقارير الرسمية: الشهري والسنوي لمساعد المشرف العام للشؤون الإدارية والتشغيلية ===== -->
     <div id="mrModal" style="display:none" class="fixed inset-0 z-[179] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
         <div class="bg-slate-50 rounded-3xl max-w-xl w-full shadow-2xl border border-amber-300/60 overflow-hidden my-auto text-slate-900">
             <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between gap-3">
@@ -1977,7 +2056,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     <div class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-slate-950" style="background:linear-gradient(145deg,#fde68a,#f59e0b 60%,#b45309)"><i class="fa-solid fa-file-contract"></i></div>
                     <div class="min-w-0">
                         <h3 class="font-black text-sm sm:text-base text-amber-200 kah-desc" data-ar="تقارير الأعمال" data-en="Business reports">تقارير الأعمال</h3>
-                        <p class="text-[11px] text-slate-300 kah-desc" data-ar="تُرفع لمساعد المشرف العام للخدمات الإدارية والتشغيل" data-en="Submitted to the Assistant General Supervisor for Administrative Services &amp; Operations">تُرفع لمساعد المشرف العام للخدمات الإدارية والتشغيل</p>
+                        <p class="text-[11px] text-slate-300 kah-desc" data-ar="تُرفع لمساعد المشرف العام للشؤون الإدارية والتشغيلية" data-en="Submitted to the Assistant General Supervisor for Administrative Services &amp; Operations">تُرفع لمساعد المشرف العام للشؤون الإدارية والتشغيلية</p>
                     </div>
                 </div>
                 <button type="button" onclick="setDisplay('mrModal', false)" class="text-slate-300 hover:text-white text-lg cursor-pointer" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
@@ -2199,6 +2278,102 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
     <!-- ================================================================= -->
     <!-- MODAL 3: SYSTEM INTRODUCTION (ONLY PLACE WITH SMALL CREATOR NAME) -->
     <!-- ================================================================= -->
+    <!-- تأسيس المنصة -->
+    <div id="foundingModal" class="fd-overlay" onclick="if(event.target===this)closeFoundingModal()">
+      <div class="fd-card" role="dialog" aria-modal="true" aria-labelledby="fdTitle">
+        <div class="fd-top">
+          <button type="button" class="fd-x" onclick="closeFoundingModal()" aria-label="إغلاق">✕</button>
+          <img data-brand-logo="full" alt="ودّيها" class="fd-logo">
+          <div class="fd-kicker i18n" data-ar="منصة ودّيها لإدارة الحركة والمواصلات" data-en="Waddiha transport &amp; mobility platform">منصة ودّيها لإدارة الحركة والمواصلات</div>
+          <div id="fdTitle" class="fd-h i18n" data-ar="تأسيس المنصة" data-en="Platform founding">تأسيس المنصة</div>
+        </div>
+        <img id="fdPhoto" class="fd-photo" alt="فهد بن عطاالله القرشي">
+        <div class="fd-body">
+          <div class="fd-name i18n" data-ar="فهد بن عطاالله القرشي" data-en="Fahad bin Atallah Al-Qurashi">فهد بن عطاالله القرشي</div>
+          <div style="margin-top:8px"><span class="elite-box elite-diamond"><i class="fa-solid fa-gem"></i><span class="i18n" data-ar="المؤسس والرئيس التنفيذي لمنصة ودّيها" data-en="Founder &amp; CEO of Waddiha">المؤسس والرئيس التنفيذي لمنصة ودّيها</span></span></div>
+          <p id="fdText" class="fd-txt i18n" data-ar="أُسّست وتُدار منصة ودّيها بقيادة مؤسسها ورئيسها التنفيذي فهد بن عطاالله القرشي، انطلاقاً من رؤية تهدف إلى أتمتة إدارة الحركة والمواصلات في القطاعات الصحية، وتقديم حلول تقنية موثوقة تسهّل عمل الفرق الميدانية وتدعم التحول الرقمي." data-en="Waddiha was founded and is led by its founder and CEO, Fahad bin Atallah Al-Qurashi, driven by a vision to automate transport and mobility management in the health sector and to deliver reliable technical solutions that make field teams’ work easier and support digital transformation.">أُسّست وتُدار منصة ودّيها بقيادة مؤسسها ورئيسها التنفيذي فهد بن عطاالله القرشي، انطلاقاً من رؤية تهدف إلى أتمتة إدارة الحركة والمواصلات في القطاعات الصحية، وتقديم حلول تقنية موثوقة تسهّل عمل الفرق الميدانية وتدعم التحول الرقمي.</p>
+          <div class="fd-foot">© 2026 ودّيها™ — جميع الحقوق محفوظة</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- لوحة المؤسس الماسية: السجل الرقابي الصامت (للمؤسس وحده) -->
+    <div id="secDashModal" class="sd-overlay" style="display:none">
+      <div class="sd-panel" role="dialog" aria-modal="true" aria-labelledby="sdH1">
+        <div class="sd-head">
+          <div class="sd-title"><span class="sd-gem"><i class="fa-solid fa-gem"></i></span><div class="min-w-0"><div id="sdH1" class="sd-h1">لوحة المؤسس الماسية</div><div class="sd-h2">السجل الرقابي الصامت — لا يطّلع عليه غيرك ولا يظهر لمتخذ الإجراء</div></div></div>
+          <button type="button" class="sd-x" onclick="closeSecDash()" aria-label="إغلاق">✕</button>
+        </div>
+        <div class="sd-tabs">
+          <button type="button" id="sdTab-vis" class="sd-tab sd-on" onclick="secDashTab('vis')"><i class="fa-solid fa-user-secret"></i> سجل الزوار ومحاولات الدخول</button>
+          <button type="button" id="sdTab-act" class="sd-tab" onclick="secDashTab('act')"><i class="fa-solid fa-list-check"></i> سجل الإجراءات</button>
+          <button type="button" id="sdTab-dev" class="sd-tab" onclick="secDashTab('dev')"><i class="fa-solid fa-mobile-screen"></i> الأجهزة المعروفة</button>
+          <button type="button" id="sdTab-set" class="sd-tab" onclick="secDashTab('set')"><i class="fa-solid fa-address-book"></i> التواصل والبريد الرسمي</button>
+        </div>
+        <div class="sd-body">
+          <div id="sdTop">
+            <div class="sd-bar">
+              <label>من<input type="date" id="sdFrom" class="sd-in"></label>
+              <label>إلى<input type="date" id="sdTo" class="sd-in"></label>
+              <button type="button" class="sd-btn" onclick="secDashLoad()"><i class="fa-solid fa-rotate"></i> تحديث</button>
+              <button type="button" class="sd-btn alt" onclick="secDashExport()"><i class="fa-solid fa-file-csv"></i> تصدير Excel</button>
+              <label class="sd-chk"><input type="checkbox" id="sdHideMine" checked onchange="secDashRender()"> إخفاء جهازي وإجراءاتي</label>
+              <span id="sdStatus" class="sd-mut"></span>
+            </div>
+            <div class="sd-stats">
+              <div class="sd-stat"><b id="sdStVis">0</b><span>إجمالي زوار اليوم</span></div>
+              <div class="sd-stat"><b id="sdStNew">0</b><span>الزوار الجدد اليوم</span></div>
+              <div class="sd-stat"><b id="sdStKnown">0</b><span>الأجهزة المعروفة</span></div>
+              <div class="sd-stat fail"><b id="sdStFail">0</b><span>المحاولات الفاشلة اليوم</span></div>
+            </div>
+            <div id="sdAlerts"></div>
+          </div>
+          <div id="sdPane-vis">
+            <div class="sd-bar">
+              <label>المدينة<select id="sdCity" class="sd-in" onchange="secDashRender()"><option value="">كل المدن</option></select></label>
+              <label>الحالة<select id="sdState" class="sd-in" onchange="secDashRender()"><option value="">الكل</option><option value="new">زائر جديد</option><option value="known">جهاز معروف</option><option value="return">زائر عائد</option><option value="fail">محاولة فاشلة</option><option value="pre">نشاط قبل الدخول</option></select></label>
+              <label style="flex:1;min-width:160px">بحث<input type="search" id="sdQ" class="sd-in" placeholder="IP، رقم مستخدم، جهاز، مزود…" oninput="secDashRender()"></label>
+              <span id="sdVisCount" class="sd-mut"></span>
+            </div>
+            <div class="sd-tw"><table class="sd-t"><thead><tr><th>الوقت</th><th>الحالة</th><th>الزائر / الحساب</th><th>الموقع التقريبي</th><th>IP</th><th>مزود الخدمة</th><th>الجهاز</th><th>المصدر</th></tr></thead><tbody id="sdVisBody"></tbody></table></div>
+            <div id="sdVisMore"></div>
+          </div>
+          <div id="sdPane-act" style="display:none">
+            <div class="sd-bar">
+              <label>المستخدم<select id="sdUser" class="sd-in" onchange="secDashRender()"><option value="">كل المستخدمين</option></select></label>
+              <label>الإجراء<select id="sdType" class="sd-in" onchange="secDashRender()"><option value="">كل الإجراءات</option></select></label>
+              <label style="flex:1;min-width:160px">بحث<input type="search" id="sdQ2" class="sd-in" placeholder="اسم، تفاصيل، IP…" oninput="secDashRender()"></label>
+              <span id="sdActCount" class="sd-mut"></span>
+            </div>
+            <div class="sd-tw"><table class="sd-t"><thead><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th><th>التفاصيل</th><th>الجهاز</th><th>IP</th></tr></thead><tbody id="sdActBody"></tbody></table></div>
+            <div id="sdActMore"></div>
+          </div>
+          <div id="sdPane-dev" style="display:none">
+            <div class="sd-tw"><table class="sd-t"><thead><tr><th>المستخدم</th><th>رقم المستخدم</th><th>الجهاز</th><th>أول تسجيل</th><th>آخر دخول</th><th>معرّف الجهاز</th></tr></thead><tbody id="sdDevBody"></tbody></table></div>
+          </div>
+          <div id="sdPane-set" style="display:none">
+            <div class="sd-card"><h4><i class="fa-solid fa-phone"></i> رقم جوال مدير الإدارة</h4>
+              <div class="sd-grid2"><label class="sd-lbl">الاسم<input id="sdDirName" class="sd-in" maxlength="60"></label><label class="sd-lbl">رقم الجوال<input id="sdDirPhone" class="sd-in" inputmode="tel" dir="ltr" placeholder="05XXXXXXXX" maxlength="15"></label></div>
+              <div class="sd-note">يُحفظ في قاعدة البيانات لا في كود المنصة المنشور على GitHub، ويظهر لمنسوبي الإدارة فقط في «المساعدة والدعم ← التواصل مع مدير الإدارة» (اتصال وواتساب).</div>
+            </div>
+            <div class="sd-card"><h4><i class="fa-solid fa-envelope"></i> البريد الرسمي للمنصة</h4>
+              <label class="sd-lbl">عنوان البريد<input id="sdMail" class="sd-in" type="email" dir="ltr" placeholder="info@waddiha.net" maxlength="80"></label>
+              <button type="button" class="sd-btn alt" style="margin-top:8px" onclick="secToggleMailGuide()"><i class="fa-solid fa-envelope-circle-check"></i> إنشاء البريد الرسمي — الخطوات</button>
+              <div id="sdMailGuide" class="sd-guide"><ol>
+                <li>افتح Zoho Mail وأنشئ حساباً بالباقة المجانية (حتى 5 مستخدمين على نطاق واحد): <a href="https://www.zoho.com/mail/zohomail-pricing.html" target="_blank" rel="noopener">zoho.com/mail</a></li>
+                <li>اختر إضافة نطاق تملكه، واكتب: waddiha.net</li>
+                <li>ستعطيك Zoho سجل TXT للتحقق؛ أضفه من لوحة صحابة ← إدارة DNS ← إضافة سجل.</li>
+                <li>أضف سجلات MX التي تعطيك إياها Zoho بالطريقة نفسها، ولا تحذف سجلات A الأربعة ولا سجل CNAME.</li>
+                <li>أنشئ البريد info@waddiha.net، ثم اكتبه هنا واضغط «حفظ» ليظهر للموظفين.</li>
+              </ol><div class="sd-note">الباقة المجانية تعمل من موقع Zoho وتطبيقه للجوال، ولا تشمل الربط ببرامج البريد الأخرى (IMAP/POP).</div></div>
+            </div>
+            <button type="button" class="sd-btn" onclick="secSaveContacts()"><i class="fa-solid fa-floppy-disk"></i> حفظ</button> <span id="sdSetMsg" class="sd-mut"></span>
+          </div>
+          <div class="sd-note"><i class="fa-solid fa-lock"></i> لا يطّلع على هذا السجل إلا حساب المؤسس، ولا يظهر أي إشعار لمتخذ الإجراء. تصوير الشاشة من الجوال لا يمكن رصده تقنياً من داخل المتصفح، والعلامة المائية الشفافة (رقم المستخدم + الوقت) هي ما يكشف صاحب أي صورة متداولة.</div>
+        </div>
+      </div>
+    </div>
+
     <div id="introModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[95] hidden items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-cyan-500/40 overflow-hidden my-auto">
             <div class="luxury-Command-card text-white px-6 py-5 flex items-center justify-between">
@@ -2500,8 +2675,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             },
             '1010': {
                 key: '1010',
-                arName: 'مساعد المشرف العام للخدمات الإدارية والتشغيل (صلاحية كاملة)',
-                enName: 'Assistant General Supervisor, Admin Services & Operations (full access)',
+                arName: 'مساعد المشرف العام للشؤون الإدارية والتشغيلية (صلاحية كاملة)',
+                enName: 'Assistant General Supervisor, Administrative Affairs & Operations (full access)',
                 defaultTab: 'driver',
                 canResetRequests: true,
                 canViewInbox: true,
@@ -3158,7 +3333,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         // =================================================================
         const fullTranslations = {
             ar: {
-                uiTrialModeBadge: 'نسخة تجريبية (قبل الاعتماد الرسمي)',
+                uiTrialModeBadge: 'الإصدار التجريبي المعتمد — التشغيل الأولي',
                 uiPrivacyNoPatientBadge: 'الطلبات تحتوي المهمة والمكان فقط (دون أي بيانات مرضى)',
                 uiBtnEnablePushText: 'تفعيل إشعارات الخلفية',
                 uiStaffAccountLabel: 'رقم المستخدم (يسلّمه لك مدير الإدارة):',
@@ -3232,7 +3407,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 uiMoreInfoTitle: 'لمزيد من المعلومات (نبذة المنصة • الأيقونة • المشاركة)',
                 uiMoreInfoSub: 'اضغط لقراءة نبذة المنصة وكلمات القيادة ومعاينة الأيقونة ومشاركة الرابط',
                 uiFooterRights: '© 2026 ودّيها™ — جميع الحقوق محفوظة للمؤسس فهد بن عطاالله القرشي',
-                uiFooterDept: 'نسخة تجريبية مقدّمة لإدارة الحركة والمواصلات',
+                uiFooterDept: 'الإصدار التجريبي المعتمد — التشغيل الأولي لإدارة الحركة والمواصلات',
                 uiRadarBadgeText: 'طلب توصيل وارد الآن',
                 uiRadarToneBtn: 'نغمة الطلب',
                 uiRadarExpectedLabel: 'المدة المتوقعة:',
@@ -3244,7 +3419,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 uiRadarBtnDecline: 'رفض / اعتذار (توجيه لسائق آخر)'
             },
             en: {
-                uiTrialModeBadge: 'TRIAL MODE (Pre-Approval Stage)',
+                uiTrialModeBadge: 'Approved pilot release — initial operation',
                 uiPrivacyNoPatientBadge: 'Orders contain Task & Location only (Zero Patient PII)',
                 uiBtnEnablePushText: 'Enable Push Alerts',
                 uiStaffAccountLabel: 'User number (given to you by the Director):',
@@ -3318,7 +3493,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 uiMoreInfoTitle: 'More information (About • App icon • Share)',
                 uiMoreInfoSub: 'Tap to read about the platform and leadership messages, preview the icon and share the link',
                 uiFooterRights: '© 2026 Waddiha™ — All rights reserved to the founder, Fahad bin Atallah Al-Qurashi',
-                uiFooterDept: 'Trial version presented to the Transportation & Mobility Department',
+                uiFooterDept: 'Approved pilot release — initial operation for the Transportation & Mobility Department',
                 uiRadarBadgeText: 'Incoming Delivery Order Now',
                 uiRadarToneBtn: 'Order Tone',
                 uiRadarExpectedLabel: 'Expected Duration:',
@@ -3428,6 +3603,26 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         function pad2(n) { return String(n).padStart(2, '0'); }
         function dayKeyOf(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+        // ===== مربعات الصلاحيات العليا: ذهبي لمدير الإدارة ومساعد المشرف العام، وماسي لحساب المؤسس =====
+        const ELITE_TITLE_AR = { '1020': 'مدير الإدارة', '1010': 'مساعد المشرف العام للشؤون الإدارية والتشغيلية', '2030': 'حساب المؤسس والرئيس التنفيذي لمنصة ودّيها' };
+        const ELITE_TITLE_EN = { '1020': 'Department Director', '1010': 'Assistant General Supervisor, Administrative Affairs & Operations', '2030': 'Founder & CEO account of Waddiha' };
+        function eliteBoxHtml(rk, size) {
+            rk = String(rk); const ar = currentLang !== 'en';
+            if (!ELITE_TITLE_AR[rk]) return '';
+            const diamond = rk === '2030';
+            const title = (ar ? ELITE_TITLE_AR : ELITE_TITLE_EN)[rk];
+            const lvl = diamond ? (ar ? 'الصلاحية الماسية' : 'Diamond access') : (ar ? 'الصلاحية كاملة' : 'Full access');
+            return `<span class="elite-box ${diamond ? 'elite-diamond' : 'elite-gold'}${size === 'sm' ? ' elite-sm' : ''}"><i class="fa-solid ${diamond ? 'fa-gem' : 'fa-crown'}"></i><span><b>${escHtml(title)}</b> — ${escHtml(lvl)}</span></span>`;
+        }
+        function cleanPersonName(n) { return String(n || '').replace(/(\s*\([^)]*\))+\s*$/, '').trim(); }
+        function isFounderSession() { return isAuthenticated && String(activePermissionKey) === '2030'; }
+        // حسابا مدير الإدارة ومساعد المشرف العام يديرهما المؤسس وحده، وحساب المؤسس لا يُدار من أحد
+        function canManageAcc(u) {
+            const rk = String((u || {}).roleKey);
+            if (rk === '2030') return false;
+            if (rk === '1020' || rk === '1010') return isFounderSession();
+            return MANAGED_ROLES.includes(rk) && isDirectorSession();
+        }
         function roleShortLabel(rk) { return (currentLang === 'ar' ? ROLE_SHORT_AR : ROLE_SHORT_EN)[String(rk)] || String(rk); }
         function fmtClock(ms) { if (!ms) return '--'; const d = new Date(ms); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
         function fmtDateTime(ms) { if (!ms) return '--'; const d = new Date(ms); return `${dayKeyOf(d)} ${fmtClock(ms)}`; }
@@ -3680,7 +3875,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             ['fa-brands fa-android', 'تثبيت التطبيق على الأندرويد', '1) افتح الرابط في <b>Chrome</b>.<br>2) اضغط ⋮ (القائمة) أعلى الشاشة.<br>3) اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.<br>4) أكّد، وستجد الأيقونة بين تطبيقاتك.'],
             ['fa-desktop', 'على الكمبيوتر', 'افتح الرابط في Chrome أو Edge، ثم اضغط أيقونة التثبيت في شريط العنوان، أو القائمة ⋮ ثم «تثبيت».'],
             ['fa-lightbulb', 'نصائح سريعة', '• اترك شاشة الجوال تعمل والتطبيق مفتوحاً أثناء المناوبة ليصلك التنبيه.<br>• إذا لم يظهر شيء، حدّث الصفحة وادخل من جديد.<br>• لتغيير السمة (ومنها السمة السكرية الفاخرة) أو اللغة أو الصوت: زر ☰.<br>• لمشاركة النظام مع زميل: من قسم «لمزيد من المعلومات» أسفل الصفحة الرئيسية.'],
-            ['fa-shield-halved', 'الأمان والخصوصية', 'الدخول يتم عبر خادم آمن، والصلاحيات تُفرض على مستوى قاعدة البيانات نفسها. لا تُحفظ بيانات الطلبات على الجهاز بعد الخروج. سجل الدخول والمتصلون يراهما المدير ومساعده فقط.']
+            ['fa-shield-halved', 'الأمان والخصوصية', 'الدخول يتم عبر خادم آمن، والصلاحيات تُفرض على مستوى قاعدة البيانات نفسها. لا تُحفظ بيانات الطلبات على الجهاز بعد الخروج. سجل الدخول والمتصلون يراهما المدير ومساعده فقط، وتُسجَّل الإجراءات الحساسة وبيانات الجهاز في سجل أمني يحمي المنصة من العبث وتسريب البيانات.']
         ];
         const GUIDE_EN = [
             ['fa-box-archive', 'Yearly archive', 'At the end of each calendar year all orders move automatically to the “Archive” in the ☰ menu, and reports start the new year from zero. Nothing is deleted; any year can be exported to Excel. Visible to the Director, Assistant, supervisors and admin.'],
@@ -3694,7 +3889,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             ['fa-brands fa-android', 'Install on Android', '1) Open the link in <b>Chrome</b>.<br>2) Tap ⋮ menu.<br>3) Choose <b>Install app</b> or <b>Add to Home screen</b>.'],
             ['fa-desktop', 'On a computer', 'Open in Chrome/Edge and click the install icon in the address bar, or ⋮ then Install.'],
             ['fa-lightbulb', 'Quick tips', '• Keep the screen on and the app open during your shift.<br>• If nothing shows, refresh and sign in again.<br>• Theme, language and sound live in the ☰ menu.'],
-            ['fa-shield-halved', 'Security & privacy', 'Sign-in is verified by a secure server and permissions are enforced by the database itself. Request data is not kept on the device after sign-out. Only the Director and Assistant see sign-in logs.']
+            ['fa-shield-halved', 'Security & privacy', 'Sign-in is verified by a secure server and permissions are enforced by the database itself. Request data is not kept on the device after sign-out. Only the Director and Assistant see sign-in logs. Sensitive actions and device details are kept in a security log that protects the platform from misuse and data leaks.']
         ];
         function openGuideModal() {
             const data = currentLang === 'ar' ? GUIDE_AR : GUIDE_EN;
@@ -3713,6 +3908,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             setDisplay('menuPresenceBtn', dir, 'flex');
             setDisplay('menuMapBtn', dir, 'flex');
             setDisplay('menuUsersBtn', dir, 'flex');
+            setDisplay('founderGemBtn', isFounderSession(), 'flex'); if (!isFounderSession()) { try { closeSecDash(); } catch (e) {} }
+            try { if (isAuthenticated) wmStart(); else wmStop(); } catch (e) {}
+            try { loadContacts(); } catch (e) {}
             setDisplay('menuArchiveBtn', isAuthenticated && ARCHIVE_ROLES.includes(String(activePermissionKey)), 'flex');
             try { updateNetworkStatusBanner(navigator.onLine !== false); } catch (e) {}
             setDisplay('menuTripDeleteBtn', dir, 'flex');
@@ -3842,27 +4040,38 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if ((Number(u.suspendedUntilMs) || 0) > Date.now()) return { k: 'suspended', t: 'موقوف حتى ' + fmtDateTime(u.suspendedUntilMs), c: 'bg-amber-100 text-amber-800' };
             return { k: 'active', t: 'نشط', c: 'bg-emerald-100 text-emerald-700' };
         }
+        function mgmtButtonsHtml(u, st) {
+            const rk = String(u.roleKey); const elite = rk === '1010' || rk === '1020';
+            return `<button type="button" onclick="setUserBlocked('${u.uid}', ${st.k === 'blocked' ? 'false' : 'true'})" class="px-2.5 py-1.5 rounded-lg ${st.k === 'blocked' ? 'bg-emerald-600' : 'bg-rose-600'} text-white font-black cursor-pointer text-[11px]"><i class="fa-solid ${st.k === 'blocked' ? 'fa-unlock' : 'fa-ban'}"></i> ${st.k === 'blocked' ? 'رفع الحظر' : 'حظر'}</button>
+                    <button type="button" onclick="${st.k === 'suspended' ? `suspendUser('${u.uid}', 0)` : `askSuspendUser('${u.uid}')`}" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-pause"></i> ${st.k === 'suspended' ? 'إلغاء الإيقاف' : 'إيقاف مؤقت'}</button>
+                    ${rk === '1010' ? `<button type="button" onclick="revokeFullAccess('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-slate-700 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-crown"></i> سحب الصلاحية الكاملة</button>` : ''}
+                    ${(!elite && isDirectorSession()) ? `<button type="button" onclick="grantFullAccess('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black cursor-pointer text-[11px]"><i class="fa-solid fa-crown"></i> صلاحية كاملة</button>` : ''}
+                    <button type="button" onclick="resetUserPin('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-sky-700 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-key"></i> رقم ورمز جديد</button>
+                    <button type="button" onclick="deleteUserAccount('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-trash"></i> حذف نهائي</button>`;
+        }
         function renderManagedUsers() {
             const box = document.getElementById('usersList'); if (!box) return;
             const rows = managedUsers.slice().sort((a, b) => String(a.roleKey).localeCompare(String(b.roleKey)));
+            const en = currentLang === 'en';
             box.innerHTML = rows.map(u => {
+                const rk = String(u.roleKey);
                 const dir = staffAccountsDirectory[u.accId] || {};
-                const nm = u.name || (currentLang === 'ar' ? dir.arName : dir.enName) || dir.arName || u.accId;
+                const elite = !!ELITE_TITLE_AR[rk];
+                let nm = u.name || (en ? dir.enName : dir.arName) || dir.arName || u.accId;
+                if (elite) nm = cleanPersonName(nm) || nm; // بلا تكرار للمسمى أو الإدارة: المسمى يظهر في المربع فقط
                 const st = userStatusOf(u);
-                const protectedAcc = !MANAGED_ROLES.includes(String(u.roleKey));
                 const meta = [u.dept, u.jobTitle].filter(Boolean).join(' · ');
-                const role = ((permissionMatrix[u.roleKey] || {})[currentLang === 'ar' ? 'arName' : 'enName']) || u.roleKey;
-                const acts = String(u.roleKey) === '2030' ? '<span class="inline-flex items-center gap-1.5 text-[11px] font-black text-sky-950 rounded-full px-3 py-1 border border-cyan-300" style="background:linear-gradient(90deg,#e0f7ff,#ffffff,#c7f0ff);box-shadow:0 0 10px rgba(34,211,238,.45)"><i class="fa-solid fa-gem text-cyan-500"></i>حساب المؤسس — الصلاحية الماسية: لا يُعدّل ولا يُحذف ولا يُوقف</span>' : protectedAcc ? (String(u.roleKey) === '1020' ? '<span class="inline-flex items-center gap-1.5 text-[11px] font-black text-amber-950 bg-gradient-to-r from-amber-300 to-amber-100 border border-amber-400 rounded-full px-3 py-1"><i class="fa-solid fa-crown"></i>مدير الإدارة — صلاحية كاملة</span>' : '<span class="text-[10.5px] text-slate-400 font-bold">حساب إدارة — محمي</span>') : `${String(u.roleKey) === '1010' ? '<span class="inline-flex items-center gap-1.5 text-[11px] font-black text-amber-950 bg-gradient-to-r from-amber-300 to-amber-100 border border-amber-400 rounded-full px-3 py-1"><i class="fa-solid fa-crown"></i>صلاحية كاملة</span>' : ''}
-                    <button type="button" onclick="setUserBlocked('${u.uid}', ${st.k === 'blocked' ? 'false' : 'true'})" class="px-2.5 py-1.5 rounded-lg ${st.k === 'blocked' ? 'bg-emerald-600' : 'bg-rose-600'} text-white font-black cursor-pointer text-[11px]"><i class="fa-solid ${st.k === 'blocked' ? 'fa-unlock' : 'fa-ban'}"></i> ${st.k === 'blocked' ? 'رفع الحظر' : 'حظر'}</button>
-                    <button type="button" onclick="${st.k === 'suspended' ? `suspendUser('${u.uid}', 0)` : `askSuspendUser('${u.uid}')`}" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-pause"></i> ${st.k === 'suspended' ? 'إلغاء الإيقاف' : 'إيقاف مؤقت'}</button>
-                    ${(String(u.roleKey) === '1010' && ['1020', '2030', '1010'].includes(String(activePermissionKey))) ? `<button type="button" onclick="revokeFullAccess('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-slate-700 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-crown"></i> سحب الصلاحية الكاملة</button>` : ''}
-                    ${(String(u.roleKey) !== '1010' && ['1020', '2030', '1010'].includes(String(activePermissionKey))) ? `<button type="button" onclick="grantFullAccess('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black cursor-pointer text-[11px]"><i class="fa-solid fa-crown"></i> صلاحية كاملة</button>` : ''}
-                    <button type="button" onclick="resetUserPin('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-sky-700 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-key"></i> رقم ورمز جديد</button>
-                    <button type="button" onclick="deleteUserAccount('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-trash"></i> حذف نهائي</button>`;
-                return `<div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-1.5">
+                const role = ((permissionMatrix[u.roleKey] || {})[en ? 'enName' : 'arName']) || u.roleKey;
+                const sub = elite ? '' : `<div class="text-[11px] text-slate-500 font-bold">${escHtml(role)}${meta ? ' — ' + escHtml(meta) : ''}</div>`;
+                let acts;
+                if (rk === '2030') acts = `<div class="w-full">${eliteBoxHtml('2030')}<div class="elite-note"><i class="fa-solid fa-gem"></i> ${en ? 'Granted to the founder account only — cannot be edited, deleted or suspended' : 'تُمنح لحساب المؤسس فقط — لا يُعدّل ولا يُحذف ولا يُوقف'}</div></div>`;
+                else if (elite) acts = `<div class="w-full">${eliteBoxHtml(rk)}</div>` + (canManageAcc(u) ? mgmtButtonsHtml(u, st) : '');
+                else if (!MANAGED_ROLES.includes(rk)) acts = '<span class="text-[10.5px] text-slate-400 font-bold">حساب إدارة — محمي</span>';
+                else acts = canManageAcc(u) ? mgmtButtonsHtml(u, st) : '';
+                return `<div class="rounded-2xl border ${rk === '2030' ? 'elite-card-diamond' : elite ? 'elite-card-gold' : 'border-slate-200 bg-slate-50'} p-3 space-y-1.5" data-rk="${rk}">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0"><div class="font-black text-slate-900 text-[13px]">${escHtml(nm)}</div>
-                        <div class="text-[11px] text-slate-500 font-bold">${escHtml(role)}${meta ? ' — ' + escHtml(meta) : ''}</div>
+                        ${sub}
                         <div class="text-[10.5px] text-slate-500 font-mono" dir="ltr">رقم الدخول: ${escHtml(loginCodeOf(u.accId))}</div></div>
                         <span class="px-2 py-0.5 rounded-full text-[10.5px] font-black ${st.c} whitespace-nowrap">${escHtml(st.t)}</span>
                     </div>
@@ -3872,7 +4081,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         function findManaged(uid) { return managedUsers.find(x => x.uid === uid); }
         async function writeUserStatus(uid, patch, logTxt) {
-            const u = findManaged(uid); if (!u || !MANAGED_ROLES.includes(String(u.roleKey))) return;
+            const u = findManaged(uid); if (!u || !canManageAcc(u)) return;
             try {
                 await firestoreDb.collection('users').doc(uid).update(patch);
                 Object.assign(u, patch);
@@ -3881,16 +4090,16 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 showToast('تم تنفيذ الإجراء ✓', '', 'fa-check', 'teal');
             } catch (e) { showToast('تعذّر تنفيذ الإجراء', (e && e.code) || '', 'fa-triangle-exclamation', 'rose'); }
         }
-        // منح صلاحية كاملة (مساعد المشرف العام للخدمات الإدارية والتشغيل) — لمدير الإدارة ومؤسس النظام فقط، مع بقاء رقم المستخدم والرمز كما هما
+        // منح صلاحية كاملة (مساعد المشرف العام للشؤون الإدارية والتشغيلية) — لمدير الإدارة ومؤسس النظام فقط، مع بقاء رقم المستخدم والرمز كما هما
         function grantFullAccess(uid) {
-            const u = findManaged(uid); if (!u || !['1020', '2030', '1010'].includes(String(activePermissionKey))) return; // يمنحها مدير الإدارة ومؤسس النظام ومساعد المشرف العام
+            const u = findManaged(uid); if (!u || ELITE_TITLE_AR[String(u.roleKey)] || !['1020', '2030', '1010'].includes(String(activePermissionKey))) return; // يمنحها مدير الإدارة ومؤسس النظام ومساعد المشرف العام
             const nm = u.name || (staffAccountsDirectory[u.accId] || {}).arName || u.accId;
-            if (!confirm('منح «' + nm + '» صلاحية كاملة بصفة مساعد المشرف العام للخدمات الإدارية والتشغيل؟')) return;
-            writeUserStatus(uid, { roleKey: '1010', jobTitle: 'مساعد المشرف العام للخدمات الإدارية والتشغيل', dept: 'الخدمات الإدارية والتشغيل', status: 'active', suspendedUntilMs: 0 }, 'منح صلاحية كاملة');
+            if (!confirm('منح «' + nm + '» صلاحية كاملة بصفة مساعد المشرف العام للشؤون الإدارية والتشغيلية؟')) return;
+            writeUserStatus(uid, { roleKey: '1010', jobTitle: 'مساعد المشرف العام للشؤون الإدارية والتشغيلية', dept: 'الشؤون الإدارية والتشغيلية', status: 'active', suspendedUntilMs: 0 }, 'منح صلاحية كاملة');
         }
         function revokeFullAccess(uid) {
-            const u = findManaged(uid); if (!u || !['1020', '2030', '1010'].includes(String(activePermissionKey)) || String(u.roleKey) !== '1010') return;
-            const nm = u.name || u.accId;
+            const u = findManaged(uid); if (!u || !canManageAcc(u) || String(u.roleKey) !== '1010') return; // للمؤسس وحده — ولا يُسحب منصب مدير الإدارة لأنه لا يُسترجع من المنصة
+            const nm = cleanPersonName(u.name || (staffAccountsDirectory[u.accId] || {}).arName || u.accId);
             if (!confirm('سحب الصلاحية الكاملة من «' + nm + '»؟ يتحول حسابه إلى صلاحية «الإداري والإحصائيات».')) return;
             writeUserStatus(uid, { roleKey: '7080' }, 'سحب الصلاحية الكاملة');
         }
@@ -3910,9 +4119,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             writeUserStatus(uid, { status: 'active', suspendedUntilMs: until }, days ? 'إيقاف حساب مؤقتاً (' + days + ' يوم)' : 'إلغاء إيقاف حساب');
         }
         async function deleteUserAccount(uid) {
-            const u = findManaged(uid); if (!u || !MANAGED_ROLES.includes(String(u.roleKey))) return;
+            const u = findManaged(uid); if (!u || !canManageAcc(u)) return;
             const nm = u.name || (staffAccountsDirectory[u.accId] || {}).arName || u.accId;
             if (!confirm('حذف حساب «' + nm + '» نهائياً؟ لا يمكن التراجع.')) return;
+            if (ELITE_TITLE_AR[String(u.roleKey)] && !confirm('تأكيد أخير: هذا حساب «' + (ELITE_TITLE_AR[String(u.roleKey)]) + '». حذفه يمنعه من دخول المنصة نهائياً، ولا يُعاد إلا بإنشاء حساب جديد له. متابعة الحذف؟')) return;
             try {
                 await firestoreDb.collection('users').doc(uid).delete();
                 managedUsers = managedUsers.filter(x => x.uid !== uid);
@@ -3962,7 +4172,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' })); a.download = 'بطاقات_الدخول.html'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {}
         }
         async function resetUserPin(uid) {
-            const u = findManaged(uid); if (!u || !MANAGED_ROLES.includes(String(u.roleKey)) || !isDirectorSession()) return;
+            const u = findManaged(uid); if (!u || !canManageAcc(u)) return;
             const nm = u.name || (staffAccountsDirectory[u.accId] || {}).arName || u.accId;
             if (!confirm('إصدار رقم ورمز جديدين لـ «' + nm + '»؟ سيتوقف رقمه القديم فوراً.')) return;
             const out = document.getElementById('usersResetResult'); out.classList.remove('hidden'); out.textContent = 'جارٍ إصدار رمز جديد…';
@@ -3971,7 +4181,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         async function resetAllUserPins() {
             if (!isDirectorSession()) return;
-            const targets = managedUsers.filter(u => MANAGED_ROLES.includes(String(u.roleKey)));
+            const targets = managedUsers.filter(u => MANAGED_ROLES.includes(String(u.roleKey)) && !ELITE_TITLE_AR[String(u.roleKey)] && canManageAcc(u));
             if (!targets.length) return;
             if (!confirm('إصدار أرقام ورموز جديدة لجميع الحسابات (' + targets.length + ') عدا المدير ومساعده؟ ستتوقف الأرقام القديمة فوراً.')) return;
             const out = document.getElementById('usersResetResult'); out.classList.remove('hidden');
@@ -4172,6 +4382,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 }).catch(() => {});
             }
 
+            try { if (isAuthenticated && !/^تم تسجيل دخول ناجح/.test(String(msg))) secAct(/^تسجيل خروج/.test(String(msg)) ? 'logout' : 'audit', msg); } catch (e) {}
             const badge = document.getElementById('cyberFailedCountBadge');
             if (badge) badge.textContent = `محاولات خاطئة: ${failedPinAttempts}`;
             const list = document.getElementById('cyberAuditLogList');
@@ -4179,6 +4390,390 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 list.innerHTML = cyberAuditLog.map(item => `<div class="py-1 border-b border-slate-800/80">${sanitizeHtmlInput(item)}</div>`).join('');
             }
         }
+
+        // =================================================================
+        // السجل الرقابي الصامت (Silent Audit & Visitor Tracker) — يطّلع عليه مؤسس النظام وحده
+        // لا يظهر للمستخدم أي تنبيه، ولا يؤثر على سرعة الصفحة (يُرسل بعد التحميل وعلى دفعات)
+        // =================================================================
+        const SEC = { q: [], t: null, geoP: null, ua: null, dev: '', devFresh: false, lastKey: '', lastAt: 0, visitDone: false, vidMax: 0, vidDur: 0, vidPlayed: false };
+        function secDay(ms) { return dayKeyOf(new Date(ms || Date.now())); }
+        function secLS(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
+        function secDb() { return (isFirebaseCloudActive && firestoreDb) ? firestoreDb : null; }
+        function secIsPwa() { try { return !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true); } catch (e) { return false; } }
+        function secInitDevice() {
+            let id = secLS('wd_dv');
+            if (!id || !/^[a-f0-9]{16,40}$/.test(id)) {
+                try { const a = new Uint8Array(12); crypto.getRandomValues(a); id = Array.from(a, b => b.toString(16).padStart(2, '0')).join(''); }
+                catch (e) { id = (Date.now().toString(16) + Math.random().toString(16).slice(2)).replace(/[^a-f0-9]/g, '').slice(0, 24); }
+                secLS('wd_dv', id); secLS('wd_dv_first', String(Date.now())); SEC.devFresh = true;
+            }
+            SEC.dev = id;
+        }
+        function secUA() {
+            if (SEC.ua) return SEC.ua;
+            const ua = navigator.userAgent || '';
+            const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+            let os = /iPhone/.test(ua) ? 'iPhone' : ipad ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /CrOS/.test(ua) ? 'ChromeOS' : /Linux/.test(ua) ? 'Linux' : 'غير معروف';
+            const v = ua.match(/OS (\d+)[_.](\d+)/) || ua.match(/Android (\d+(?:\.\d+)?)/) || ua.match(/Windows NT (\d+\.\d+)/);
+            if (v) os += ' ' + (v[2] && /OS \d/.test(v[0]) ? v[1] + '.' + v[2] : v[1]);
+            const br = /Snapchat/i.test(ua) ? 'Snapchat' : /Instagram/.test(ua) ? 'Instagram' : /FBAN|FBAV/.test(ua) ? 'Facebook' : /TikTok|musical_ly|Bytedance/i.test(ua) ? 'TikTok'
+                : /WhatsApp/i.test(ua) ? 'WhatsApp' : /Line\//.test(ua) ? 'LINE' : /EdgA?\/|EdgiOS/.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /OPR\/|OPiOS/.test(ua) ? 'Opera'
+                : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'متصفح آخر';
+            const dv = /iPhone|Mobi|Android.*Mobile/.test(ua) ? 'جوال' : (ipad || /Tablet|Android/.test(ua)) ? 'جهاز لوحي' : 'كمبيوتر';
+            SEC.ua = { ua: ua.slice(0, 300), os: os.slice(0, 30), br: br.slice(0, 30), dv };
+            return SEC.ua;
+        }
+        function secRef() {
+            let ref = ''; try { ref = document.referrer || ''; } catch (e) {}
+            let host = ''; try { host = ref ? new URL(ref).hostname : ''; } catch (e) {}
+            const ua = navigator.userAgent || ''; let p; try { p = new URLSearchParams(location.search); } catch (e) { p = new Map(); }
+            let src = 'زيارة مباشرة';
+            if (/whatsapp/i.test(host) || /WhatsApp/i.test(ua) || p.get('utm_source') === 'whatsapp') src = 'واتساب';
+            else if (/google\.|bing\.|yahoo\.|duckduckgo|yandex|baidu/i.test(host)) src = 'محرك بحث';
+            else if (/(^|\.)t\.co$|twitter|(^|\.)x\.com$/i.test(host)) src = 'X (تويتر)';
+            else if (/snapchat/i.test(host) || /Snapchat/i.test(ua)) src = 'سناب شات';
+            else if (/tiktok/i.test(host) || /TikTok|musical_ly|Bytedance/i.test(ua)) src = 'تيك توك';
+            else if (/instagram/i.test(host) || /Instagram/.test(ua)) src = 'انستقرام';
+            else if (/facebook|(^|\.)fb\./i.test(host) || /FBAN|FBAV/.test(ua)) src = 'فيسبوك';
+            else if (/t\.me|telegram/i.test(host)) src = 'تيليجرام';
+            else if (/linkedin/i.test(host)) src = 'لينكدإن';
+            else if (host && host === location.hostname) src = 'من داخل المنصة';
+            else if (host) src = 'موقع آخر';
+            const shr = String((p.get && p.get('r')) || '').replace(/[^a-z0-9]/gi, '').slice(0, 16);
+            return { ref: ref.slice(0, 200), src, shr };
+        }
+        // الموقع التقريبي وعنوان IP (خدمة خارجية مجانية — إن تعذّرت يُسجَّل الباقي بدونها)
+        function secGeo() {
+            if (SEC.geoP) return SEC.geoP;
+            SEC.geoP = (async () => {
+                try { const c = JSON.parse(sessionStorage.getItem('wd_geo') || 'null'); if (c && c.ip) return c; } catch (e) {}
+                const tryF = async (url, map) => {
+                    let ctl = null, tm = null;
+                    try { ctl = new AbortController(); tm = setTimeout(() => ctl.abort(), 3500); const r = await fetch(url, { signal: ctl.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) return null; return map(await r.json()); }
+                    catch (e) { return null; } finally { clearTimeout(tm); }
+                };
+                let g = await tryF('https://get.geojs.io/v1/ip/geo.json', j => (j && j.ip) ? { ip: j.ip, country: j.country, city: j.city || j.region, isp: j.organization_name || j.organization } : null);
+                if (!g) g = await tryF('https://ipwho.is/', j => (j && j.ip && j.success !== false) ? { ip: j.ip, country: j.country, city: j.city, isp: (j.connection || {}).isp || (j.connection || {}).org } : null);
+                g = g || {};
+                const out = { ip: String(g.ip || '').slice(0, 60), country: String(g.country || '').slice(0, 60), city: String(g.city || '').slice(0, 60), isp: String(g.isp || '').slice(0, 100) };
+                try { if (out.ip) sessionStorage.setItem('wd_geo', JSON.stringify(out)); } catch (e) {}
+                return out;
+            })();
+            return SEC.geoP;
+        }
+        async function secBase() {
+            const g = await secGeo(); const u = secUA(); const now = Date.now();
+            return { atMs: now, day: secDay(now), ip: g.ip, country: g.country, city: g.city, isp: g.isp, ua: u.ua, os: u.os, br: u.br, dv: u.dv, dev: SEC.dev };
+        }
+        function secOwner() { try { return JSON.parse(secLS('wd_dv_owner') || 'null'); } catch (e) { return null; } }
+        // زيارة أو نشاط قبل تسجيل الدخول
+        async function secVisit(kind, extra) {
+            const db = secDb(); if (!db) return;
+            try { const b = await secBase(); db.collection('kah_visitor_logs').add(Object.assign(b, { kind: String(kind).slice(0, 20) }, extra || {})).catch(() => {}); } catch (e) {}
+        }
+        async function secTrackVisit() {
+            if (SEC.visitDone) return; SEC.visitDone = true;
+            const own = secOwner(); const r = secRef();
+            const st = own ? 'known' : (SEC.devFresh ? 'new' : 'return');
+            const known = own ? [own.code, own.title, own.name].filter(Boolean).join(' — ').slice(0, 120) : '';
+            let scr = ''; try { scr = (screen.width + 'x' + screen.height).slice(0, 20); } catch (e) {}
+            await secVisit('visit', { st, known, ref: r.ref, src: r.src, shr: r.shr, pwa: secIsPwa(), lang: String(navigator.language || '').slice(0, 10), scr });
+            if (r.shr) { try { const u = new URL(location.href); u.searchParams.delete('r'); history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {} }
+        }
+        // محاولات الدخول الفاشلة (تُسجَّل حتى بدون تسجيل دخول)
+        async function secFail(acc, why) {
+            const db = secDb(); if (!db) return;
+            try {
+                const k = 'wd_fl_' + secDay(); let m = {}; try { m = JSON.parse(secLS(k) || '{}') || {}; } catch (e) { m = {}; }
+                const a = String(acc || '').slice(0, 40); m[a] = (m[a] || 0) + 1; secLS(k, JSON.stringify(m));
+                const b = await secBase();
+                db.collection('kah_failed_logins').add(Object.assign(b, { acc: a, cnt: Math.min(10000, m[a]), why: String(why || '').slice(0, 40) })).catch(() => {});
+            } catch (e) {}
+        }
+        // أي إجراء بعد الدخول — يُجمَّع ويُرسل على دفعات بصمت
+        function secAct(act, txt) {
+            try {
+                const cu = firebaseAuth && firebaseAuth.currentUser;
+                if (!isAuthenticated || !cu) { if (act !== 'audit' && act !== 'nav' && act !== 'open') secVisit(act, { note: String(txt || '').slice(0, 120) }); return; }
+                const t = String(txt || '').slice(0, 400); const key = act + '|' + t; const now = Date.now();
+                if (key === SEC.lastKey && now - SEC.lastAt < 3000) return;
+                SEC.lastKey = key; SEC.lastAt = now;
+                const me = activeStaffMember || {};
+                SEC.q.push({ atMs: now, uid: cu.uid, acc: String(loginCodeOf(me.id || '') || '').slice(0, 40), name: cleanPersonName(me.arName || '').slice(0, 80), rk: String(activePermissionKey || '').slice(0, 6), act: String(act).slice(0, 30), txt: t });
+                if (SEC.q.length >= 15) secFlush(); else if (!SEC.t) SEC.t = setTimeout(secFlush, 4000);
+            } catch (e) {}
+        }
+        async function secFlush() {
+            clearTimeout(SEC.t); SEC.t = null;
+            const db = secDb(); const cu = firebaseAuth && firebaseAuth.currentUser;
+            if (!SEC.q.length) return;
+            if (!db || !cu) { SEC.q = []; return; }
+            const items = SEC.q.splice(0, 20).filter(it => it.uid === cu.uid);
+            if (!items.length) return;
+            try {
+                const g = await secGeo(); const u = secUA(); const pwa = secIsPwa(); const batch = db.batch();
+                items.forEach(it => batch.set(db.collection('kah_action_logs').doc(), Object.assign({ day: secDay(it.atMs), ip: g.ip, os: u.os, br: u.br, dv: u.dv, dev: SEC.dev, pwa }, it)));
+                await batch.commit();
+            } catch (e) {}
+            if (SEC.q.length && !SEC.t) SEC.t = setTimeout(secFlush, 1500);
+        }
+        // عند الدخول الناجح: يُسجَّل الجهاز باسم صاحبه ليُعرف في زياراته القادمة حتى قبل الدخول
+        function secOnLogin(uid, prof) {
+            try {
+                const me = activeStaffMember || {}; const rk = String(activePermissionKey);
+                const title = String(ELITE_TITLE_AR[rk] || (prof && prof.jobTitle) || roleShortLabel(rk) || '').slice(0, 60);
+                const code = String(loginCodeOf(me.id || '') || '').slice(0, 40);
+                const name = cleanPersonName(me.arName || '').slice(0, 50);
+                secLS('wd_dv_owner', JSON.stringify({ code, title, name, at: Date.now() }));
+                const db = secDb(); const u = secUA();
+                if (db && SEC.dev) db.collection('kah_known_devices').doc(SEC.dev).set({ dev: SEC.dev, uid, acc: code, name, rk: rk.slice(0, 6), title, os: u.os, br: u.br, dv: u.dv, firstMs: Number(secLS('wd_dv_first')) || Date.now(), lastMs: Date.now() }).catch(() => {});
+                secAct('login', 'تسجيل دخول ناجح' + (secIsPwa() ? ' — من التطبيق المثبّت' : ''));
+                if (secIsPwa() && !secLS('wd_pwa_seen')) { secLS('wd_pwa_seen', '1'); secAct('install', 'أول استخدام للمنصة كتطبيق مثبّت على الجهاز'); }
+            } catch (e) {}
+        }
+        function secShareToken() {
+            let t = secLS('wd_shr');
+            if (!t || !/^[a-z0-9]{6,12}$/.test(t)) { t = Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, 'x'); secLS('wd_shr', t); }
+            return t;
+        }
+        function secShareUrl() {
+            const t = secShareToken();
+            secAct('share_link', 'مشاركة رابط المنصة — رمز التتبع: ' + t);
+            try { const u = new URL(location.origin + location.pathname); u.searchParams.set('r', t); return u.href; } catch (e) { return location.href; }
+        }
+        const SEC_MODAL_NAMES = { usersModal: 'إدارة المستخدمين', presenceModal: 'المتصلون والإحصائيات', archiveModal: 'الأرشيف', mrModal: 'تقارير الأعمال', introVideoModal: 'الفيديو التعريفي', scheduleAdminModal: 'إدارة الجداول', policyModal: 'السياسات والهيكل', guideModal: 'دليل الاستخدام', foundingModal: 'تأسيس المنصة', secDashModal: 'لوحة المؤسس الماسية', liveMapModal: 'الخريطة الحية', vehicleInfoModal: 'بيانات المركبة' };
+        const SEC_TAB_NAMES = { driver: 'التحكم', requester: 'الطلبات', schedule: 'الجداول', fleet: 'الأسطول' };
+        function secPatchRuntime() {
+            try {
+                const FS = firebase && firebase.firestore;
+                const DR = FS && FS.DocumentReference && FS.DocumentReference.prototype;
+                if (DR && DR.delete && !DR.__secP) { const od = DR.delete; DR.delete = function () { try { secAct('delete', 'حذف سجل: ' + this.path); } catch (e) {} return od.apply(this, arguments); }; DR.__secP = 1; }
+                const WB = FS && FS.WriteBatch && FS.WriteBatch.prototype;
+                if (WB && WB.delete && !WB.__secP) { const ob = WB.delete; WB.delete = function (ref) { try { secAct('delete', 'حذف سجلات من: ' + ((ref && ref.parent && ref.parent.id) || (ref && ref.path) || '')); } catch (e) {} return ob.apply(this, arguments); }; WB.__secP = 1; }
+                const TX = FS && FS.Transaction && FS.Transaction.prototype;
+                if (TX && TX.delete && !TX.__secP) { const ot = TX.delete; TX.delete = function (ref) { try { secAct('delete', 'حذف سجل: ' + (ref && ref.path)); } catch (e) {} return ot.apply(this, arguments); }; TX.__secP = 1; }
+            } catch (e) {}
+            try {
+                const NP = window.Navigator && Navigator.prototype;
+                if (NP && NP.share && !NP.share.__sec) { const os = NP.share; NP.share = function (d) { try { secAct('share', 'مشاركة: ' + [d && d.title, d && d.url, (d && d.files && d.files.length) ? '[' + d.files.length + ' ملف]' : ''].filter(Boolean).join(' — ')); } catch (e) {} return os.apply(this, arguments); }; NP.share.__sec = 1; }
+            } catch (e) {}
+            try {
+                const CP = window.Clipboard && Clipboard.prototype;
+                if (CP && CP.writeText && !CP.writeText.__sec) { const ow = CP.writeText; CP.writeText = function (t) { try { const x = String(t || ''); secAct(/^https?:\/\//.test(x.trim()) ? 'share' : 'copy', (/^https?:\/\//.test(x.trim()) ? 'نسخ رابط: ' : 'نسخ نص: ') + x.slice(0, 160)); } catch (e) {} return ow.apply(this, arguments); }; CP.writeText.__sec = 1; }
+            } catch (e) {}
+            try {
+                const AP = HTMLAnchorElement.prototype;
+                if (!AP.click.__sec) { const oc = AP.click; AP.click = function () { try { if (this.download) secAct('download', 'تحميل ملف: ' + this.download); } catch (e) {} return oc.apply(this, arguments); }; AP.click.__sec = 1; }
+            } catch (e) {}
+            try {
+                if (typeof window.switchRole === 'function' && !window.switchRole.__sec) { const o = window.switchRole; window.switchRole = function (r) { try { if (isAuthenticated && r !== currentRole) secAct('nav', 'فتح شاشة: ' + (SEC_TAB_NAMES[r] || r)); } catch (e) {} return o.apply(this, arguments); }; window.switchRole.__sec = 1; }
+                if (typeof window.setDisplay === 'function' && !window.setDisplay.__sec) { const o = window.setDisplay; window.setDisplay = function (id, show) { try { if (show && /Modal$/.test(String(id)) && isAuthenticated) secAct('open', 'فتح: ' + (SEC_MODAL_NAMES[id] || id)); } catch (e) {} return o.apply(this, arguments); }; window.setDisplay.__sec = 1; }
+            } catch (e) {}
+        }
+        function secScreenName() { try { const m = Array.from(document.querySelectorAll('[id$="Modal"]')).find(x => x.style.display && x.style.display !== 'none'); return m ? (SEC_MODAL_NAMES[m.id] || m.id) : (SEC_TAB_NAMES[currentRole] || currentRole || ''); } catch (e) { return ''; } }
+        function secInit() {
+            try { secInitDevice(); } catch (e) {}
+            secPatchRuntime();
+            const later = (fn, ms) => { try { if (window.requestIdleCallback) requestIdleCallback(() => setTimeout(fn, ms), { timeout: ms + 2000 }); else setTimeout(fn, ms); } catch (e) { setTimeout(fn, ms); } };
+            later(() => { secTrackVisit(); }, 900);
+            document.addEventListener('click', e => { try { const a = e.target && e.target.closest && e.target.closest('a[download]'); if (a) secAct('download', 'تحميل ملف: ' + (a.getAttribute('download') || 'ملف')); const tl = e.target && e.target.closest && e.target.closest('a[href^="tel:"],a[href^="mailto:"],a[href*="wa.me/"]'); if (tl) secAct('contact', 'تواصل عبر: ' + tl.getAttribute('href').slice(0, 80)); } catch (x) {} }, true);
+            document.addEventListener('change', e => { try { const t = e.target; if (t && t.type === 'file' && t.files && t.files.length) secAct('upload', 'رفع ملف: ' + Array.from(t.files).map(f => f.name).join('، ').slice(0, 200)); } catch (x) {} }, true);
+            document.addEventListener('copy', () => { try { const sel = String(window.getSelection ? window.getSelection() : '').trim(); if (sel) secAct('copy', 'نسخ نص من الشاشة: ' + sel.slice(0, 120)); } catch (x) {} }, true);
+            window.addEventListener('beforeprint', () => secAct('print', 'طباعة / حفظ PDF — ' + secScreenName()));
+            window.addEventListener('appinstalled', () => { secLS('wd_pwa_seen', '1'); secAct('install', 'تثبيت المنصة كتطبيق على الجهاز'); });
+            if (secIsPwa() && !secLS('wd_pwa_seen') && !isAuthenticated) later(() => secVisit('install', { note: 'فتح المنصة من تطبيق مثبّت على الشاشة الرئيسية', pwa: true }), 1500);
+            document.addEventListener('keyup', e => { if (e.key === 'PrintScreen') secAct('screenshot', 'محاولة تصوير الشاشة (زر Print Screen) — ' + secScreenName()); }, true);
+            document.addEventListener('keydown', e => { try { const k = String(e.key || '').toLowerCase(); if ((e.metaKey && e.shiftKey && ['3', '4', '5', 's'].includes(k)) || (e.ctrlKey && e.shiftKey && k === 's')) secAct('screenshot', 'اختصار تصوير الشاشة — ' + secScreenName()); if ((e.ctrlKey || e.metaKey) && k === 'p') secAct('print', 'اختصار الطباعة — ' + secScreenName()); } catch (x) {} }, true);
+            const flushNow = () => { try { if (document.visibilityState === 'hidden') secFlush(); } catch (x) {} };
+            document.addEventListener('visibilitychange', flushNow); window.addEventListener('pagehide', () => { try { secFlush(); } catch (x) {} });
+            try {
+                const v = document.getElementById('introVideoPlayer');
+                if (v && !v.__sec) {
+                    v.__sec = 1;
+                    v.addEventListener('play', () => { if (!SEC.vidPlayed) { SEC.vidPlayed = true; SEC.vidMax = 0; secAct('video', 'تشغيل الفيديو التعريفي'); } });
+                    v.addEventListener('timeupdate', () => { SEC.vidMax = Math.max(SEC.vidMax, v.currentTime || 0); SEC.vidDur = v.duration || SEC.vidDur; });
+                    v.addEventListener('ended', () => { secAct('video', 'إكمال مشاهدة الفيديو التعريفي (100%)'); SEC.vidPlayed = false; });
+                }
+                if (typeof window.closeIntroVideo === 'function' && !window.closeIntroVideo.__sec) {
+                    const oc = window.closeIntroVideo;
+                    window.closeIntroVideo = function () { try { if (SEC.vidPlayed && SEC.vidDur) secAct('video', 'مشاهدة الفيديو التعريفي حتى ' + Math.min(100, Math.round(SEC.vidMax / SEC.vidDur * 100)) + '%'); SEC.vidPlayed = false; } catch (e) {} return oc.apply(this, arguments); };
+                    window.closeIntroVideo.__sec = 1;
+                }
+            } catch (e) {}
+        }
+
+        // ===== العلامة المائية الشفافة: رقم المستخدم + تاريخ اللحظة على كل صفحات البيانات =====
+        let wmTimer = null;
+        function wmUpdate() {
+            const el = document.getElementById('kahWatermark'); if (!el) return;
+            if (!isAuthenticated || !activeStaffMember) { el.style.display = 'none'; return; }
+            if (document.visibilityState === 'hidden') return;
+            const d = new Date(); const txt = String(loginCodeOf(activeStaffMember.id || '')) + '  •  ' + dayKeyOf(d) + '  ' + d.toTimeString().slice(0, 8);
+            const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='190'><text x='150' y='100' text-anchor='middle' transform='rotate(-24 150 95)' font-family='Menlo,Consolas,monospace' font-size='15' font-weight='700' fill='#64748b' fill-opacity='0.17'>" + txt + "</text></svg>";
+            el.style.backgroundImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+            el.style.display = 'block';
+        }
+        function wmStart() { if (wmTimer) return; wmUpdate(); wmTimer = setInterval(wmUpdate, 1000); }
+        function wmStop() { clearInterval(wmTimer); wmTimer = null; const el = document.getElementById('kahWatermark'); if (el) { el.style.display = 'none'; el.style.backgroundImage = ''; } }
+
+        // ===== أرقام التواصل والبريد الرسمي (محفوظة في قاعدة البيانات لا في الكود المنشور) =====
+        let contactsDoc = null, contactsSig = '';
+        async function loadContacts(force) {
+            if (!isAuthenticated || !firestoreDb || isErReq() || isVisitorReadOnly()) { contactsDoc = null; contactsSig = ''; renderContacts(); return; }
+            const sig = String(activePermissionKey) + '_' + ((firebaseAuth && firebaseAuth.currentUser) || {}).uid;
+            if (!force && contactsSig === sig) return; contactsSig = sig;
+            try { const s = await firestoreDb.collection('kah_schedule').doc('contacts').get(); contactsDoc = s.exists ? (s.data() || null) : null; } catch (e) { contactsDoc = null; }
+            renderContacts();
+        }
+        function dirPhoneDigits() { return String((contactsDoc || {}).dirPhone || '').replace(/[^\d]/g, ''); }
+        function renderContacts() {
+            const c = contactsDoc || {}; const ph = dirPhoneDigits(); const ok = isAuthenticated && !isErReq();
+            setDisplay('menuDirContactBtn', !!(ok && ph), 'flex');
+            setDisplay('menuMailBtn', !!(ok && c.mail), 'flex');
+            const t = document.getElementById('menuDirContactSub'); if (t) t.textContent = (cleanPersonName(c.dirName || '') || 'مدير الإدارة') + ' — ' + ph;
+            const m = document.getElementById('menuMailSub'); if (m) m.textContent = c.mail || '';
+        }
+        function openDirContact() {
+            const c = contactsDoc || {}; const ph = dirPhoneDigits(); if (!ph) return;
+            const intl = ph.startsWith('0') ? '966' + ph.slice(1) : ph;
+            const nm = cleanPersonName(c.dirName || '') || 'مدير الإدارة';
+            openOpsModal('fa-phone', 'التواصل مع مدير الإدارة', nm + ' — ' + ph,
+                `<div class="grid grid-cols-2 gap-2 mt-1"><a href="tel:${ph}" class="bg-emerald-600 text-white font-black text-sm py-2.5 rounded-xl text-center no-underline"><i class="fa-solid fa-phone"></i> اتصال</a><a href="https://wa.me/${intl}" target="_blank" rel="noopener" class="bg-green-600 text-white font-black text-sm py-2.5 rounded-xl text-center no-underline"><i class="fa-brands fa-whatsapp"></i> واتساب</a></div>`);
+        }
+        function openOfficialMail() { const c = contactsDoc || {}; if (!c.mail) return; secAct('contact', 'مراسلة البريد الرسمي'); location.href = 'mailto:' + c.mail; }
+
+        // ===== تأسيس المنصة =====
+        function openFoundingModal() {
+            try { const src = (document.querySelector('#menuSec-about .kt-photo') || {}).src; const im = document.getElementById('fdPhoto'); if (im && src) { im.src = src; im.style.display = 'block'; } } catch (e) {}
+            try { toggleMoreMenu(false); } catch (e) {}
+            setDisplay('foundingModal', true, 'flex');
+        }
+        function closeFoundingModal() { setDisplay('foundingModal', false); }
+
+        // =================================================================
+        // لوحة المؤسس الماسية — السجل الرقابي الصامت (للمؤسس وحده)
+        // =================================================================
+        const SEC_ACT_LABELS = { login: 'دخول', logout: 'خروج', audit: 'إجراء إداري', delete: 'حذف', download: 'تحميل ملف', upload: 'رفع ملف', print: 'طباعة', share: 'مشاركة', share_link: 'مشاركة رابط المنصة', copy: 'نسخ', video: 'الفيديو التعريفي', install: 'تثبيت كتطبيق', screenshot: 'تصوير الشاشة', nav: 'تنقل', open: 'فتح نافذة', contact: 'تواصل', visit: 'زيارة' };
+        const SEC_ST = { new: ['زائر جديد', 'sd-c-new'], known: ['جهاز معروف', 'sd-c-known'], return: ['زائر عائد', 'sd-c-ret'], fail: ['محاولة فاشلة', 'sd-c-fail'], pre: ['نشاط قبل الدخول', 'sd-c-pre'] };
+        let secDash = { tab: 'vis', vis: [], fail: [], act: [], devs: [], loaded: false, lim: 300 };
+        function openSecDash() {
+            if (!isFounderSession()) return;
+            setDisplay('secDashModal', true, 'flex');
+            const f = document.getElementById('sdFrom'), t = document.getElementById('sdTo');
+            if (f && !f.value) { f.value = secDay(Date.now() - 6 * 86400000); t.value = secDay(); }
+            secDashTab(secDash.tab); secDashLoad();
+        }
+        function closeSecDash() { setDisplay('secDashModal', false); }
+        function secDashTab(t) {
+            secDash.tab = t; secDash.lim = 300;
+            ['vis', 'act', 'dev', 'set'].forEach(k => { const p = document.getElementById('sdPane-' + k); if (p) p.style.display = k === t ? 'block' : 'none'; const b = document.getElementById('sdTab-' + k); if (b) b.classList.toggle('sd-on', k === t); });
+            const top = document.getElementById('sdTop'); if (top) top.style.display = (t === 'set') ? 'none' : 'block';
+            if (t === 'set') secDashFillSettings();
+            secDashRender();
+        }
+        function sdRange() {
+            const f = (document.getElementById('sdFrom') || {}).value, t = (document.getElementById('sdTo') || {}).value;
+            return { from: f ? new Date(f + 'T00:00:00').getTime() : Date.now() - 7 * 86400000, to: t ? new Date(t + 'T23:59:59.999').getTime() : Date.now() };
+        }
+        async function secDashLoad() {
+            if (!isFounderSession() || !firestoreDb) return;
+            const st = document.getElementById('sdStatus'); if (st) st.textContent = 'جارٍ التحميل…';
+            const { from, to } = sdRange();
+            const q = n => firestoreDb.collection(n).where('atMs', '>=', from).orderBy('atMs', 'desc').limit(2000).get();
+            const arr = s => { const o = []; s.forEach(x => o.push(Object.assign({ _id: x.id }, x.data()))); return o.filter(r => (Number(r.atMs) || 0) <= to); };
+            try {
+                const [v, f, a, d] = await Promise.all([q('kah_visitor_logs'), q('kah_failed_logins'), q('kah_action_logs'), firestoreDb.collection('kah_known_devices').limit(500).get()]);
+                secDash.vis = arr(v); secDash.fail = arr(f); secDash.act = arr(a);
+                secDash.devs = []; d.forEach(x => secDash.devs.push(Object.assign({ _id: x.id }, x.data())));
+                secDash.devs.sort((x, y) => (y.lastMs || 0) - (x.lastMs || 0));
+                secDash.loaded = true;
+                if (st) st.textContent = 'آخر تحديث: ' + new Date().toTimeString().slice(0, 8);
+            } catch (e) { if (st) st.textContent = 'تعذّر التحميل — تأكد من نشر قواعد Firestore الجديدة (' + ((e && e.code) || 'error') + ')'; }
+            secDashFillFilters(); secDashRender();
+        }
+        function sdMine() { const cu = firebaseAuth && firebaseAuth.currentUser; return { uid: cu ? cu.uid : '', code: String(loginCodeOf((activeStaffMember || {}).id || '') || ''), dev: SEC.dev }; }
+        function sdHideMine() { const c = document.getElementById('sdHideMine'); return !c || c.checked; }
+        function sdVisRows() {
+            const me = sdMine(); const hide = sdHideMine();
+            const shareBy = {}; secDash.act.forEach(a => { const m = /رمز التتبع: ([a-z0-9]+)/i.exec(a.txt || ''); if (m) shareBy[m[1]] = (a.name || '') + (a.acc ? ' (' + a.acc + ')' : ''); });
+            const rows = [];
+            secDash.vis.forEach(v => { if (hide && (v.dev === me.dev || (me.code && String(v.known || '').startsWith(me.code + ' —')))) return; const pre = v.kind && v.kind !== 'visit'; rows.push({ t: v.atMs, st: pre ? 'pre' : (SEC_ST[v.st] ? v.st : 'new'), who: v.known || '', what: pre ? ((SEC_ACT_LABELS[v.kind] || v.kind) + (v.note ? ': ' + v.note : '')) : '', src: (v.src || '') + (v.shr ? (' — عبر رابط شاركه: ' + (shareBy[v.shr] || 'رمز ' + v.shr)) : '') + (v.pwa ? ' — تطبيق مثبّت' : ''), ip: v.ip, city: v.city, country: v.country, isp: v.isp, os: v.os, br: v.br, dv: v.dv, ref: v.ref, dev: v.dev }); });
+            secDash.fail.forEach(f => { if (hide && f.dev === me.dev) return; rows.push({ t: f.atMs, st: 'fail', who: 'رقم المستخدم: ' + (f.acc || '—'), what: (f.why || 'رمز خاطئ') + ' — المحاولة رقم ' + (f.cnt || 1) + ' من هذا الجهاز اليوم', src: '', ip: f.ip, city: f.city, country: f.country, isp: f.isp, os: f.os, br: f.br, dv: f.dv, dev: f.dev }); });
+            const city = (document.getElementById('sdCity') || {}).value || '', stf = (document.getElementById('sdState') || {}).value || '', q = String((document.getElementById('sdQ') || {}).value || '').trim().toLowerCase();
+            return rows.filter(r => (!city || r.city === city) && (!stf || r.st === stf) && (!q || [r.who, r.what, r.src, r.ip, r.city, r.country, r.isp, r.os, r.br, r.dev].join(' ').toLowerCase().includes(q))).sort((a, b) => (b.t || 0) - (a.t || 0));
+        }
+        function sdActRows() {
+            const me = sdMine(); const hide = sdHideMine();
+            const u = (document.getElementById('sdUser') || {}).value || '', ty = (document.getElementById('sdType') || {}).value || '', q = String((document.getElementById('sdQ2') || {}).value || '').trim().toLowerCase();
+            return secDash.act.filter(a => !(hide && a.uid === me.uid) && (!u || a.acc === u) && (!ty || a.act === ty) && (!q || [a.name, a.acc, a.txt, a.ip, a.os, a.br].join(' ').toLowerCase().includes(q))).sort((a, b) => (b.atMs || 0) - (a.atMs || 0));
+        }
+        function secDashFillFilters() {
+            const cities = Array.from(new Set(secDash.vis.concat(secDash.fail).map(r => r.city).filter(Boolean))).sort();
+            const cs = document.getElementById('sdCity'); if (cs) { const cur = cs.value; cs.innerHTML = '<option value="">كل المدن</option>' + cities.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join(''); cs.value = cities.includes(cur) ? cur : ''; }
+            const users = {}; secDash.act.forEach(a => { if (a.acc) users[a.acc] = a.name || a.acc; });
+            const us = document.getElementById('sdUser'); if (us) { const cur = us.value; us.innerHTML = '<option value="">كل المستخدمين</option>' + Object.keys(users).sort().map(k => `<option value="${escHtml(k)}">${escHtml(users[k])} (${escHtml(k)})</option>`).join(''); us.value = users[cur] ? cur : ''; }
+            const types = Array.from(new Set(secDash.act.map(a => a.act).filter(Boolean)));
+            const ts = document.getElementById('sdType'); if (ts) { const cur = ts.value; ts.innerHTML = '<option value="">كل الإجراءات</option>' + types.map(t => `<option value="${escHtml(t)}">${escHtml(SEC_ACT_LABELS[t] || t)}</option>`).join(''); ts.value = types.includes(cur) ? cur : ''; }
+        }
+        function sdTime(ms) { return ms ? fmtDateTime(ms) : '--'; }
+        function sdDev(r) { return [r.dv, r.os, r.br].filter(Boolean).join(' · '); }
+        function sdPlace(r) { return [r.city, r.country].filter(Boolean).join('، ') || '—'; }
+        function secDashRender() {
+            const today = secDay(); const me = sdMine(); const hide = sdHideMine();
+            const visToday = secDash.vis.filter(v => v.day === today && (!v.kind || v.kind === 'visit') && !(hide && v.dev === me.dev));
+            const failToday = secDash.fail.filter(f => f.day === today);
+            const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+            set('sdStVis', visToday.length); set('sdStNew', visToday.filter(v => v.st === 'new').length);
+            set('sdStKnown', secDash.devs.length); set('sdStFail', failToday.length);
+            const grp = {}; failToday.forEach(f => { const k = (f.acc || '—') + '|' + (f.ip || f.dev || ''); grp[k] = (grp[k] || 0) + 1; });
+            const alerts = Object.keys(grp).filter(k => grp[k] >= 3).map(k => { const [a, ip] = k.split('|'); return `<div class="sd-alert"><i class="fa-solid fa-triangle-exclamation"></i> تخمين محتمل: ${grp[k]} محاولات فاشلة اليوم على رقم المستخدم <b>${escHtml(a)}</b>${ip ? ' من ' + escHtml(ip) : ''}</div>`; }).join('');
+            const al = document.getElementById('sdAlerts'); if (al) al.innerHTML = alerts;
+            const lim = secDash.lim; const more = n => n > lim ? `<button type="button" class="sd-more" onclick="secDash.lim+=300;secDashRender()">عرض المزيد (${n - lim})</button>` : '';
+            if (secDash.tab === 'vis') {
+                const rows = sdVisRows(); const b = document.getElementById('sdVisBody');
+                if (b) b.innerHTML = rows.slice(0, lim).map(r => `<tr><td class="sd-nw">${escHtml(sdTime(r.t))}</td><td><span class="sd-chip ${SEC_ST[r.st][1]}">${SEC_ST[r.st][0]}</span></td><td>${r.who ? (r.st === 'known' ? 'جهاز مسجل مسبقاً باسم: ' : '') + '<b>' + escHtml(r.who) + '</b>' : '<span class="sd-mut">غير معروف</span>'}${r.what ? '<div class="sd-mut">' + escHtml(r.what) + '</div>' : ''}</td><td>${escHtml(sdPlace(r))}</td><td dir="ltr" class="sd-mono">${escHtml(r.ip || '—')}</td><td>${escHtml(r.isp || '—')}</td><td>${escHtml(sdDev(r) || '—')}</td><td>${escHtml(r.src || '—')}</td></tr>`).join('') || '<tr><td colspan="8" class="sd-empty">لا توجد زيارات في الفترة المحددة.</td></tr>';
+                const m = document.getElementById('sdVisMore'); if (m) m.innerHTML = more(rows.length);
+                set('sdVisCount', rows.length + ' سجل');
+            } else if (secDash.tab === 'act') {
+                const rows = sdActRows(); const b = document.getElementById('sdActBody');
+                if (b) b.innerHTML = rows.slice(0, lim).map(a => `<tr><td class="sd-nw">${escHtml(sdTime(a.atMs))}</td><td><b>${escHtml(a.name || '—')}</b><div class="sd-mut sd-mono" dir="ltr">${escHtml(a.acc || '')}</div></td><td><span class="sd-chip sd-a-${escHtml(a.act || '')}">${escHtml(SEC_ACT_LABELS[a.act] || a.act || '')}</span></td><td>${escHtml(a.txt || '')}</td><td>${escHtml(sdDev(a) || '—')}${a.pwa ? '<div class="sd-mut">تطبيق مثبّت</div>' : ''}</td><td dir="ltr" class="sd-mono">${escHtml(a.ip || '—')}</td></tr>`).join('') || '<tr><td colspan="6" class="sd-empty">لا توجد إجراءات في الفترة المحددة.</td></tr>';
+                const m = document.getElementById('sdActMore'); if (m) m.innerHTML = more(rows.length);
+                set('sdActCount', rows.length + ' إجراء');
+            } else if (secDash.tab === 'dev') {
+                const b = document.getElementById('sdDevBody');
+                const rows = secDash.devs.filter(d => !(hide && d.uid === me.uid));
+                if (b) b.innerHTML = rows.map(d => `<tr><td><b>${escHtml(d.name || '—')}</b><div class="sd-mut">${escHtml(d.title || '')}</div></td><td dir="ltr" class="sd-mono">${escHtml(d.acc || '')}</td><td>${escHtml(sdDev(d) || '—')}</td><td class="sd-nw">${escHtml(sdTime(d.firstMs))}</td><td class="sd-nw">${escHtml(sdTime(d.lastMs))}</td><td dir="ltr" class="sd-mono sd-mut">${escHtml(String(d.dev || d._id || '').slice(0, 10))}…</td></tr>`).join('') || '<tr><td colspan="6" class="sd-empty">لا توجد أجهزة مسجلة بعد.</td></tr>';
+            }
+        }
+        function secDashExport() {
+            let rows = [], head = [];
+            if (secDash.tab === 'act') { head = ['الوقت', 'المستخدم', 'رقم المستخدم', 'الإجراء', 'التفاصيل', 'الجهاز', 'IP']; rows = sdActRows().map(a => [sdTime(a.atMs), a.name, a.acc, SEC_ACT_LABELS[a.act] || a.act, a.txt, sdDev(a), a.ip]); }
+            else { head = ['الوقت', 'الحالة', 'الجهاز المعروف / الحساب', 'التفاصيل', 'المدينة', 'الدولة', 'IP', 'مزود الخدمة', 'الجهاز', 'المصدر']; rows = sdVisRows().map(r => [sdTime(r.t), SEC_ST[r.st][0], r.who, r.what, r.city, r.country, r.ip, r.isp, sdDev(r), r.src]); }
+            const csv = '﻿' + [head].concat(rows).map(r => r.map(c => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+            try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'سجل_ودّيها_الرقابي_' + secDay() + '.csv'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {}
+        }
+        async function secDashFillSettings() {
+            await loadContacts(true);
+            const c = contactsDoc || {};
+            const p = document.getElementById('sdDirPhone'), n = document.getElementById('sdDirName'), m = document.getElementById('sdMail');
+            if (p) p.value = c.dirPhone || ''; if (n) n.value = c.dirName || 'أ. يوسف خيري'; if (m) m.value = c.mail || '';
+        }
+        async function secSaveContacts() {
+            if (!isFounderSession() || !firestoreDb) return;
+            const msg = document.getElementById('sdSetMsg');
+            const ph = String((document.getElementById('sdDirPhone') || {}).value || '').replace(/[^\d]/g, '').slice(0, 15);
+            const nm = String((document.getElementById('sdDirName') || {}).value || '').trim().slice(0, 60);
+            const ml = String((document.getElementById('sdMail') || {}).value || '').trim().toLowerCase().slice(0, 80);
+            if (ph && !/^0?5\d{8}$|^9665\d{8}$/.test(ph)) { if (msg) msg.textContent = '✗ رقم الجوال غير صحيح — مثال: 05XXXXXXXX'; return; }
+            if (ml && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(ml)) { if (msg) msg.textContent = '✗ صيغة البريد غير صحيحة'; return; }
+            try {
+                await firestoreDb.collection('kah_schedule').doc('contacts').set({ dirPhone: ph, dirName: nm, mail: ml, by: cleanPersonName((activeStaffMember || {}).arName || '').slice(0, 60), atMs: Date.now() });
+                contactsDoc = { dirPhone: ph, dirName: nm, mail: ml }; renderContacts();
+                if (msg) msg.textContent = '✓ تم الحفظ — يظهر للموظفين في «المساعدة والدعم»';
+                logCyberEvent('تحديث أرقام التواصل والبريد الرسمي للمنصة');
+            } catch (e) { if (msg) msg.textContent = '✗ تعذّر الحفظ — تأكد من نشر قواعد Firestore الجديدة (' + ((e && e.code) || 'error') + ')'; }
+        }
+        function secToggleMailGuide() { const g = document.getElementById('sdMailGuide'); if (g) g.style.display = g.style.display === 'block' ? 'none' : 'block'; }
 
         function persistBruteForceState() {
             try {
@@ -4314,6 +4909,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 : `Invalid PIN! Attempts remaining before lockout: ${rem}`);
             // لا يُسجَّل الرمز الخاطئ أبداً
             logCyberEvent(`محاولة دخول فاشلة للحساب (${chosenAccId}) — الرمز المدخل محجوب أمنياً [REDACTED].`);
+            try { secFail(chosenAccId, 'رقم مستخدم أو رمز خاطئ'); } catch (e) {}
             if (failedPinAttempts >= 3) triggerCyberBruteForceLockout();
         }
 
@@ -4343,6 +4939,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 const prof = profSnap.exists ? profSnap.data() : null;
                 const perm = (prof && String(prof.roleKey) !== '8090') ? permissionMatrix[prof.roleKey] : null; // حساب الزائر أُلغي
                 if (prof && (prof.status === 'blocked' || (Number(prof.suspendedUntilMs) || 0) > Date.now())) {
+                    try { secFail(chosenAccId, prof.status === 'blocked' ? 'محاولة دخول لحساب محظور' : 'محاولة دخول لحساب موقوف'); } catch (e) {}
                     await firebaseAuth.signOut();
                     enteredPinBuffer = '';
                     updatePinDotsAndInput();
@@ -4352,6 +4949,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     return;
                 }
                 if (!perm) {
+                    try { secFail(chosenAccId, 'حساب غير مفعّل'); } catch (e) {}
                     await firebaseAuth.signOut();
                     enteredPinBuffer = '';
                     updatePinDotsAndInput();
@@ -4365,7 +4963,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 kahMyProf = prof || {}; window.__kahLoginAt = Date.now(); try { attStaff = null; attRows = []; attPendingSeen = -1; fileStaff = []; fileRows = []; } catch (e) {}
                 activeStaffMember = {
                     id: chosenAccId,
-                    arName: dirProfile.arName || (prof.name ? prof.name + (prof.jobTitle ? ' (' + prof.jobTitle + ')' : '') : perm.arName),
+                    arName: dirProfile.arName || (prof.name ? (ELITE_TITLE_AR[String(prof.roleKey)] ? cleanPersonName(prof.name) + ' (' + ELITE_TITLE_AR[String(prof.roleKey)] + ')' : prof.name + ((prof.jobTitle && !/\(/.test(prof.name)) ? ' (' + prof.jobTitle + ')' : '')) : perm.arName),
                     enName: dirProfile.enName || prof.name || perm.enName,
                     roleKey: resolvedRoleKey,
                     driverId: prof.driverId || dirProfile.driverId || null
@@ -4378,6 +4976,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 activePermissionKey = resolvedRoleKey;
                 stopContinuousRingtone();
                 logCyberEvent(`تم تسجيل دخول ناجح للموظف الفردي: ${activeStaffMember.arName}`);
+                try { secOnLogin(cred.user.uid, prof); } catch (e) {}
 
                 await loadDriverPhones(resolvedRoleKey);
                 startCloudListeners(resolvedRoleKey);
@@ -4398,8 +4997,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 playQuickSendConfirmationBeep();
 
                 showToast(
-                    currentLang === 'ar' ? `مرحباً، ${activeStaffMember.arName} ✓` : `Welcome, ${activeStaffMember.enName} ✓`,
-                    currentLang === 'ar' ? perm.arName : perm.enName,
+                    currentLang === 'ar' ? `مرحباً، ${ELITE_TITLE_AR[String(resolvedRoleKey)] ? cleanPersonName(activeStaffMember.arName) : activeStaffMember.arName} ✓` : `Welcome, ${activeStaffMember.enName} ✓`,
+                    ELITE_TITLE_AR[String(resolvedRoleKey)] ? (currentLang === 'ar' ? ELITE_TITLE_AR[String(resolvedRoleKey)] + ' — ' + (String(resolvedRoleKey) === '2030' ? 'الصلاحية الماسية' : 'الصلاحية كاملة') : ELITE_TITLE_EN[String(resolvedRoleKey)]) : (currentLang === 'ar' ? perm.arName : perm.enName),
                     'fa-shield-halved',
                     'teal'
                 );
@@ -4408,6 +5007,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email', 'auth/invalid-login-credentials'].includes(code)) {
                     registerFailedPinAttempt(chosenAccId);
                 } else if (code === 'auth/too-many-requests') {
+                    try { secFail(chosenAccId, 'إيقاف مؤقت من الخادم لكثرة المحاولات'); } catch (e) {}
                     enteredPinBuffer = '';
                     updatePinDotsAndInput();
                     showGateError(currentLang === 'ar'
@@ -4433,7 +5033,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
         // ===== معلومات مفيدة لكل أيقونة: مؤشر الفأرة (title) + ضغطة مطوّلة على الجوال =====
         const INFO_HINTS = {
-            'uiTrialModeBadge': ['مرحلة التشغيل', 'النظام في تشغيل تجريبي. بياناتك محفوظة ولن تُمسح عند الاعتماد الرسمي.', 'Operating stage', 'Trial run. Your data is kept at official launch.'],
+            'uiTrialModeBadge': ['مرحلة التشغيل', 'المنصة في مرحلة التشغيل الأولي بإصدار تجريبي معتمد، وبياناتك محفوظة.', 'Operating stage', 'Approved pilot release in initial operation. Your data is kept.'],
             'liveNetStatusBadge': ['متصل / غير متصل', 'اضغط للتبديل: متصل = تصلك الطلبات الجديدة بالنغمة، غير متصل = لا تصلك الطلبات. ويظهر هنا أيضاً انقطاع الإنترنت.', 'Online / Offline', 'Tap to switch: Online = new orders reach you with the tone; Offline = they do not. Internet loss also shows here.'],
             'menuTripDeleteBtn': ['حذف سجل الرحلات', 'حذف رحلات محددة أو منتهية، وتنتقل إلى سجل المحذوفات.', 'Delete trip records', 'Delete selected or finished trips; they move to the Trash.'],
             'menuTrashBtn': ['سجل المحذوفات', 'استرداد الرحلات المحذوفة خلال 30 يوماً قبل حذفها نهائياً.', 'Trash', 'Restore deleted trips within 30 days before permanent removal.'],
@@ -5210,6 +5810,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (isAuthenticated && activeStaffMember) {
                 logCyberEvent(`تسجيل خروج آمن للموظف: ${activeStaffMember.arName}`);
             }
+            try { secFlush(); } catch (e) {}
             try { markLocationOffline(); } catch (e) {}
             const offlineP = markPresenceOfflineAndGetPromise();
             stopCloudListeners();
@@ -6848,7 +7449,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
         // ===== السياسات العامة والهيكل التنظيمي =====
         const POLICY_DOC = {
-            meta: [['الإدارة', 'إدارة الخدمات الإدارية والتشغيل', 'Department', 'Administrative Services & Operations'], ['الرمز', 'AD/Transportation/001', 'Code', 'AD/Transportation/001'], ['رقم الإصدار', '2', 'Version', '2'], ['تاريخ الإصدار', '01/01/2026م', 'Issued', '01/01/2026'], ['تاريخ الاعتماد', '01/01/2026م', 'Approved', '01/01/2026'], ['تاريخ التفعيل', '01/02/2026م', 'Effective', '01/02/2026'], ['تاريخ المراجعة', '01/01/2029م', 'Review date', '01/01/2029'], ['الحالة', 'معتمد ومفعّل', 'Status', 'Approved & active']],
+            meta: [['الإدارة', 'إدارة الشؤون الإدارية والتشغيلية', 'Department', 'Administrative Services & Operations'], ['الرمز', 'AD/Transportation/001', 'Code', 'AD/Transportation/001'], ['رقم الإصدار', '2', 'Version', '2'], ['تاريخ الإصدار', '01/01/2026م', 'Issued', '01/01/2026'], ['تاريخ الاعتماد', '01/01/2026م', 'Approved', '01/01/2026'], ['تاريخ التفعيل', '01/02/2026م', 'Effective', '01/02/2026'], ['تاريخ المراجعة', '01/01/2029م', 'Review date', '01/01/2029'], ['الحالة', 'معتمد ومفعّل', 'Status', 'Approved & active']],
             ar: [
                 ['1.0', 'السياسة', ['تحدد هذه السياسة أهم المهام والآليات الخاصة بعمل قسم الحركة والمواصلات بما يتوافق مع أعلى معايير الجودة والكفاءة التشغيلية بالمستشفى.']],
                 ['2.0', 'الأهداف', ['توفير خدمات الحركة والنقل لجميع العاملين بتوفير متطلبات النقل الجماعي والنقل الخاص حسب الأنظمة واللوائح.', 'دعم جميع المستشفيات في مدينة جدة في حالة عدم تواجد سيارة تابعة للمستشفيات الطرفية والمراكز الصحية، والمشاركة في المناسبات والمهرجانات الوطنية والرياضية والزيارات الرسمية.', 'إعداد تصور مستقبلي لاحتياج المستشفى من السيارات وفق خطة المستشفى العامة.', 'إعداد خطة إحلال سنوية للسيارات والمعدات حسب أعمارها الافتراضية ووفقاً للواقع الفعلي.']],
@@ -6867,7 +7468,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 ['6.0', 'References', ['Hospitals’ organizational work regulations.', 'Ministry of Health procurement procedures manual.']],
                 ['7.0', 'Policy review', ['This policy is reviewed every three years or whenever needed to ensure continuous development.']]
             ],
-            signoff: [['إعداد', 'أ. عائض عوض القرني', 'نائب رئيس قسم الحركة والمواصلات', 'Prepared', 'Deputy Head, Transport & Mobility'], ['إعداد', 'أ. يوسف محمد خيري', 'رئيس قسم الحركة والمواصلات', 'Prepared', 'Head, Transport & Mobility'], ['مراجعة', 'ص. ريم عبد الحفيظ محجوب', 'مدير إدارة الجودة وسلامة المرضى', 'Reviewed', 'Director, Quality & Patient Safety'], ['اعتماد', 'أ. فهد سعد القرني', 'مساعد المشرف العام للخدمات الإدارية والتشغيل', 'Approved', 'Assistant GS, Administrative Services & Operations'], ['اعتماد', 'د. هاني سراج الجدلي', 'المشرف العام على البرامج', 'Approved', 'General Supervisor of Programs']],
+            signoff: [['إعداد', 'أ. عائض عوض القرني', 'نائب رئيس قسم الحركة والمواصلات', 'Prepared', 'Deputy Head, Transport & Mobility'], ['إعداد', 'أ. يوسف محمد خيري', 'رئيس قسم الحركة والمواصلات', 'Prepared', 'Head, Transport & Mobility'], ['مراجعة', 'ص. ريم عبد الحفيظ محجوب', 'مدير إدارة الجودة وسلامة المرضى', 'Reviewed', 'Director, Quality & Patient Safety'], ['اعتماد', 'أ. فهد سعد القرني', 'مساعد المشرف العام للشؤون الإدارية والتشغيلية', 'Approved', 'Assistant GS, Administrative Services & Operations'], ['اعتماد', 'د. هاني سراج الجدلي', 'المشرف العام على البرامج', 'Approved', 'General Supervisor of Programs']],
             platform: [
                 ['المسؤوليات 3.1–3.5', 'أنواع الطلبات في المنصة تشمل المراسلات الخارجية، ونقل المنسوبين بتوجيه رسمي، ومواصلات المطار، والرحلات.', 'Request types cover external correspondence, official staff transport, airport transport and trips.'],
                 ['الإجراء 4.3–4.5', 'حالة السيارة (جيدة/غير جيدة/عطلانة) تُحدَّث يومياً من مشرف الأسطول وتظهر للجميع.', 'Vehicle condition is updated daily by the fleet supervisor and visible to all.'],
@@ -6887,7 +7488,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const R = getRoster();
             const shiftBox = k => `<div class="rounded-xl border border-cyan-200 bg-cyan-50/70 p-2 text-center"><div class="font-black text-[11px] text-cyan-900">${ar ? SHIFT_META[k].ar : SHIFT_META[k].en}</div><div class="text-[10.5px] font-bold text-slate-700">${(R.shifts[k] || []).length} ${ar ? 'موظفين' : 'staff'}</div></div>`;
             const orgHtml = org(ar ? 'المشرف العام على البرامج' : 'General Supervisor of Programs', 'د. هاني سراج الجدلي', 'bg-slate-900 text-white') + arrow +
-                org(ar ? 'مساعد المشرف العام للخدمات الإدارية والتشغيل' : 'Assistant GS, Admin Services & Operations', 'أ. فهد سعد القرني', 'bg-slate-800 text-white') + arrow +
+                org(ar ? 'مساعد المشرف العام للشؤون الإدارية والتشغيلية' : 'Assistant GS, Administrative Affairs & Operations', 'أ. فهد سعد القرني', 'bg-slate-800 text-white') + arrow +
                 org(ar ? 'رئيس قسم الحركة والمواصلات' : 'Head of Transport & Mobility', 'أ. يوسف محمد خيري', 'bg-sky-700 text-white') + arrow +
                 org(ar ? 'نائب رئيس القسم' : 'Deputy Head', 'أ. عائض عوض القرني', 'bg-sky-100 text-sky-900 border border-sky-300') + arrow +
                 `<div class="grid grid-cols-3 gap-2">${shiftBox('morning')}${shiftBox('evening')}${shiftBox('night')}</div>
@@ -7387,7 +7988,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                         ? `<div class="w-8 h-8 rounded-xl bg-slate-800 text-amber-300 flex items-center justify-center text-xs font-black border border-amber-400/40 shrink-0"><i class="fa-solid fa-eye"></i></div>`
                         : getUserProfileAvatarHtml(activePermissionKey, 'w-8 h-8')
                     }
-                    ${(() => { const nm = currentLang === 'ar' ? perm.arName : perm.enName; const m = String(nm || '').match(/^(.*?)\s*\((.+)\)\s*$/); return m ? `<span class="flex flex-col leading-tight"><span>${m[1]}</span><span class="text-[9.5px] font-bold opacity-70">${m[2]}</span></span>` : `<span>${nm}</span>`; })()}
+                    ${(() => { if (ELITE_TITLE_AR[String(activePermissionKey)]) { const who = cleanPersonName(activeStaffMember ? (currentLang === 'ar' ? activeStaffMember.arName : activeStaffMember.enName) : '') || ''; return `<span class="flex flex-col leading-tight gap-1">${who ? `<span>${escHtml(who)}</span>` : ''}${eliteBoxHtml(activePermissionKey, 'sm')}</span>`; } const nm = currentLang === 'ar' ? perm.arName : perm.enName; const m = String(nm || '').match(/^(.*?)\s*\((.+)\)\s*$/); return m ? `<span class="flex flex-col leading-tight"><span>${m[1]}</span><span class="text-[9.5px] font-bold opacity-70">${m[2]}</span></span>` : `<span>${nm}</span>`; })()}
                     ${isVisitor ? `<span class="text-[10px] bg-slate-800 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded-lg font-black">${currentLang === 'ar' ? 'اطلاع فقط' : 'View Only'}</span>` : ''}
                 </div>
             `;
@@ -8071,17 +8672,18 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
 
         function shareSystemLink() {
+            const shareUrl = (typeof secShareUrl === 'function') ? secShareUrl() : window.location.href;
             const shareData = {
                 title: 'ودّيها — منصة إدارة الحركة والمواصلات',
                 text: 'ودّيها — منصة إدارة الحركة والمواصلات — تجمع جدة الصحي الأول (مستشفى الملك عبدالعزيز بجدة · إدارة الحركة والمواصلات) · نقل آمن .. خدمة متميزة .. صحة أفضل',
-                url: window.location.href
+                url: shareUrl
             };
             if (navigator.share) {
                 navigator.share(shareData).catch(() => {});
             } else {
                 try {
                     const temp = document.createElement('textarea');
-                    temp.value = window.location.href;
+                    temp.value = shareUrl;
                     document.body.appendChild(temp);
                     temp.select();
                     document.execCommand('copy');
@@ -8163,7 +8765,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     name: 'ودّيها — منصة إدارة الحركة والمواصلات',
                     short_name: 'ودّيها',
                     description: 'منظومة النقل الطبي واللوجستي الذكي — تجمع جدة الصحي الأول',
-                    start_url: window.location.href,
+                    start_url: (() => { try { const u = new URL(window.location.href); u.searchParams.delete('r'); u.hash = ''; return u.href; } catch (e) { return window.location.href; } })(),
                     display: 'standalone',
                     background_color: '#020813',
                     theme_color: '#031b2e',
@@ -8388,11 +8990,11 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const p = document.getElementById('reqHeroSub'); if (p) p.textContent = ar ? 'أنشئ طلبك ليصل فوراً إلى السائق المناوب بملء الشاشة، ثم تابعه خطوة بخطوة وقيّم الخدمة.' : 'Your order reaches the on-duty driver full-screen instantly — then track it step by step and rate the service.';
         }
         // =================================================================
-        // التقارير الرسمية: التقرير الشهري والسنوي لأعمال الإدارة — تُرفع لمساعد المشرف العام للخدمات الإدارية والتشغيل
+        // التقارير الرسمية: التقرير الشهري والسنوي لأعمال الإدارة — تُرفع لمساعد المشرف العام للشؤون الإدارية والتشغيلية
         // =================================================================
         const MR_ROLES = ['1020', '2030', '1010', '7080'];
         const MR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-        const MR_TO = 'سعادة مساعد المشرف العام للخدمات الإدارية والتشغيل';
+        const MR_TO = 'سعادة مساعد المشرف العام للشؤون الإدارية والتشغيلية';
         const MR_DIR_NAME = 'أ. يوسف محمد خيري';
         function mrAllowed() { return isAuthenticated && !isVisitorReadOnly() && MR_ROLES.includes(String(activePermissionKey)); }
         let mrYearSel = new Date().getFullYear(); let mrCur = null;
@@ -8585,7 +9187,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 setDisplay('mrModal', false);
                 document.getElementById('mrPrintView').style.display = 'block'; document.getElementById('mrPrintView').scrollTop = 0;
                 mrMarkSeen(mrKey(mrCur.k, y, m));
-                logCyberEvent(`فتح ${yearly ? 'التقرير السنوي ' + y : 'التقرير الشهري ' + (m + 1) + '/' + y} المرفوع لمساعد المشرف العام للخدمات الإدارية والتشغيل.`);
+                logCyberEvent(`فتح ${yearly ? 'التقرير السنوي ' + y : 'التقرير الشهري ' + (m + 1) + '/' + y} المرفوع لمساعد المشرف العام للشؤون الإدارية والتشغيلية.`);
             } catch (e) { showToast('تعذّر إنشاء التقرير', String(e && e.message || e).slice(0, 120), 'fa-triangle-exclamation', 'rose'); }
             finally { if (btn) { btn.disabled = false; btn.classList.remove('busy'); } }
         }
@@ -8626,7 +9228,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
               <div class="mid">${logo}<div>منصة ودّيها</div></div>
               <table><tr><td>رقم التقرير: <b dir="ltr">${repNo}</b></td></tr><tr><td>التاريخ: ${hij ? e(hij) + ' — ' : ''}${greg}</td></tr><tr><td>المرفقات: —</td></tr></table>
             </div>
-            <div class="mt"><h1>${o.yearly ? 'التقرير السنوي' : 'التقرير الشهري'} لأعمال إدارة الحركة والمواصلات</h1><p>${period} — الفترة من ${new Date(o.from).toLocaleDateString('en-GB')} إلى ${new Date(o.to - 1).toLocaleDateString('en-GB')}${o.partial ? ' (حتى تاريخه)' : ''}${o.startNote ? ' — يبدأ الاحتساب من ' + o.startNote : ''}</p>${PLATFORM_TRIAL ? '<span class="trial">نسخة تجريبية — تقرير استرشادي قبل الاعتماد الرسمي للمنصة</span>' : ''}</div>
+            <div class="mt"><h1>${o.yearly ? 'التقرير السنوي' : 'التقرير الشهري'} لأعمال إدارة الحركة والمواصلات</h1><p>${period} — الفترة من ${new Date(o.from).toLocaleDateString('en-GB')} إلى ${new Date(o.to - 1).toLocaleDateString('en-GB')}${o.partial ? ' (حتى تاريخه)' : ''}${o.startNote ? ' — يبدأ الاحتساب من ' + o.startNote : ''}</p>${PLATFORM_TRIAL ? '<span class="trial">الإصدار التجريبي المعتمد — التشغيل الأولي للمنصة</span>' : ''}</div>
             <div class="to"><b>${MR_TO}</b> &nbsp;&nbsp;&nbsp; المحترم<br>السلام عليكم ورحمة الله وبركاته، وبعد:<br>
               نرفع لسعادتكم ${o.yearly ? 'التقرير السنوي' : 'التقرير الشهري'} لأعمال إدارة الحركة والمواصلات بالمستشفى ${period}، متضمناً مؤشرات الأداء وحجم المهام المنفذة وأداء السائقين وحالة الأسطول، للاطلاع والتوجيه.</div>
             <div class="sec"><h3>أولاً: الملخص التنفيذي ومؤشرات الأداء</h3>
@@ -8681,9 +9283,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             <div class="to" style="margin-top:10px;background:#f8fafc;border-right-color:#0b2545">وتفضلوا بقبول خالص التحية والتقدير،،،</div>
             <div class="sg">
               <div class="dsg"><span>مدير إدارة الحركة والمواصلات</span><b>${e(dirName)}</b>${o.apv ? `<img class="sigimg" src="${DIRECTOR_SIGNATURE_URL}" alt="التوقيع"><em>التوقيع</em><span class="sig-ok">اعتُمد إلكترونياً بتاريخ ${new Date(o.apv.at).toLocaleDateString('en-GB')}</span>` : `<span class="sig-wait">${o.partial ? 'يُعتمد ويُوقَّع بعد اكتمال المدة' : 'بانتظار اعتماد مدير الإدارة'}</span><em>التوقيع</em>`}</div>
-              <div>اعتماد / توجيه سعادة مساعد المشرف العام<br>للخدمات الإدارية والتشغيل<br>..............................................<br>التوقيع:</div>
+              <div>اعتماد / توجيه سعادة مساعد المشرف العام<br>للشؤون الإدارية والتشغيلية<br>..............................................<br>التوقيع:</div>
             </div>
-            <div class="ft"><span>أُعدّ هذا التقرير آلياً من منصة ودّيها بتاريخ ${greg} — الأرقام مستخرجة من سجل الطلبات والأرشيف${PLATFORM_TRIAL ? ' — نسخة تجريبية' : ''}</span><span dir="ltr">${repNo}</span></div>`;
+            <div class="ft"><span>أُعدّ هذا التقرير آلياً من منصة ودّيها بتاريخ ${greg} — الأرقام مستخرجة من سجل الطلبات والأرشيف${PLATFORM_TRIAL ? ' — الإصدار التجريبي المعتمد' : ''}</span><span dir="ltr">${repNo}</span></div>`;
         }
         function printMgmtReport() { try { document.querySelectorAll('#mrSheet .mr-notes-sec').forEach(x => { const nt = x.querySelector('.nt'); x.classList.toggle('nt-empty', !(nt && nt.innerText.trim())); }); } catch (e) {} const t0 = document.title; try { document.title = 'ودّيها - ' + (document.getElementById('mrBarTitle').textContent || 'تقرير'); } catch (e) {} document.body.classList.add('mr-printing'); setTimeout(() => { try { window.print(); } finally { setTimeout(() => { document.body.classList.remove('mr-printing'); document.title = t0; }, 800); } }, 60); }
         function closeMrPrint() { document.getElementById('mrPrintView').style.display = 'none'; document.body.classList.remove('mr-printing'); }
@@ -9203,7 +9805,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             <div class="mh"><div class="org">المملكة العربية السعودية<br>وزارة الصحة — تجمع جدة الصحي الأول<br>مستشفى الملك عبدالعزيز بجدة<br>إدارة الحركة والمواصلات</div>
               <div class="mid">${(typeof OFFICIAL_APP_ICON_SMALL_URL !== 'undefined') ? `<img src="${OFFICIAL_APP_ICON_SMALL_URL}" alt="">` : ''}<div>منصة ودّيها</div></div>
               <table><tr><td>رقم الكشف: <b dir="ltr">${e(o.id)}</b></td></tr><tr><td>التاريخ: ${hij ? e(hij) + ' — ' : ''}${hyD(now.getTime())}م</td></tr><tr><td>عدد الموظفين: ${list.length}</td></tr></table></div>
-            <div class="mt"><h1>كشف إثبات الحضور والانصراف أثناء عدم توفر خدمة «حيّاك»</h1><p>يوم ${hyD(o.startMs)}م — العطل من <span dir="ltr">${hyT(o.startMs)}</span> إلى <span dir="ltr">${o.endMs ? hyT(o.endMs) : 'حتى تاريخه'}</span>${o.endMs ? ' (' + hyDur(o.startMs, o.endMs) + ')' : ''}</p>${typeof PLATFORM_TRIAL !== 'undefined' && PLATFORM_TRIAL ? '<span class="trial">نسخة تجريبية — قبل الاعتماد الرسمي للمنصة</span>' : ''}</div>
+            <div class="mt"><h1>كشف إثبات الحضور والانصراف أثناء عدم توفر خدمة «حيّاك»</h1><p>يوم ${hyD(o.startMs)}م — العطل من <span dir="ltr">${hyT(o.startMs)}</span> إلى <span dir="ltr">${o.endMs ? hyT(o.endMs) : 'حتى تاريخه'}</span>${o.endMs ? ' (' + hyDur(o.startMs, o.endMs) + ')' : ''}</p>${typeof PLATFORM_TRIAL !== 'undefined' && PLATFORM_TRIAL ? '<span class="trial">الإصدار التجريبي المعتمد — التشغيل الأولي للمنصة</span>' : ''}</div>
             <div class="to"><b>سعادة مدير إدارة مراقبة الدوام</b> &nbsp;&nbsp;&nbsp; المحترم<br>السلام عليكم ورحمة الله وبركاته، وبعد:<br>
               نفيدكم بأن نظام «حيّاك» لإثبات الحضور والانصراف تعذّر العمل عليه يوم ${hyD(o.startMs)}م من الساعة <span dir="ltr">${hyT(o.startMs)}</span>${o.endMs ? ` حتى الساعة <span dir="ltr">${hyT(o.endMs)}</span>` : ''} (${e(o.cause || 'عطل فني')}${o.note ? ' — ' + e(o.note) : ''})، وقد أثبت منسوبو الإدارة الموضحة أسماؤهم أدناه حضورهم وانصرافهم عبر منصة ودّيها في الأوقات المسجّلة آلياً، وتم التحقق منها واعتمادها. نأمل التكرم بالاطلاع واعتماد ذلك.</div>
             <div class="sec"><h3>بيان الحضور والانصراف</h3>
@@ -9262,6 +9864,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             // 3. Initialize Firebase (Auth + Firestore). المزامنة تبدأ بعد تسجيل الدخول فقط
             initFirebaseBackend();
             updateNetworkStatusBanner(navigator.onLine);
+            try { secInit(); } catch (e) {}
 
             try {
                 const savedProfile = localStorage.getItem('kah_selected_tone_profile');
@@ -9289,5 +9892,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             logoutAllUsers();
         };
     </script>
+<div id="kahWatermark" aria-hidden="true"></div>
 </body>
 </html>

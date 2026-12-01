@@ -1,4 +1,17 @@
 <!doctype html>
+<!--
+  ودّيها™ (Waddiha) — منصة إدارة الحركة والمواصلات
+  © 2026 فهد بن عطاالله القرشي — مؤسس المنصة ومطورها. جميع الحقوق محفوظة.
+  يُمنع نسخ هذا الكود أو تعديله أو إعادة نشره أو استخدامه كلياً أو جزئياً دون إذن كتابي من المؤسس.
+  © 2026 Fahad bin Atallah Al-Qurashi — Founder & Developer. All rights reserved.
+  No copying, modification, redistribution or use, in whole or in part, without the founder's written permission.
+-->
+<!--
+  ودّيها™ (Waddiha) — منصة إدارة الحركة والمواصلات
+  © 2026 فهد بن عطاالله القرشي — جميع الحقوق محفوظة. المؤسس والمطوّر الوحيد للمنصة.
+  الاستخدام مرخّص مجاناً لمستشفى الملك عبدالعزيز بجدة فقط، دون حق النقل أو البيع أو إعادة النشر أو التعديل إلا بإذن كتابي من المؤسس.
+  أي إزالة لهذا الإشعار أو لإشارة المؤسس داخل المنصة مخالفة لشروط الترخيص.
+-->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -97,7 +110,9 @@ html,body{height:100%;background:var(--bg);color:var(--tx);font-family:'Tajawal'
 #bar{position:fixed;top:0;right:0;height:3px;background:linear-gradient(90deg,var(--gd),var(--cy));z-index:6;transition:width .4s}
 #rot{display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:7;font-size:13px;font-weight:700;color:var(--mut);background:rgba(11,23,48,.9);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
 @media (orientation:portrait) and (max-width:820px){#rot{display:block}}
-@media print{#ui,#bar,#rot{display:none}html,body{overflow:visible;background:#fff}#stage{position:static;display:block}#deck{transform:none!important;width:1280px;height:auto}.slide{position:relative;opacity:1;visibility:visible;page-break-after:always;height:720px;margin-bottom:0;border-radius:0}.slide *{opacity:1!important;transform:none!important;animation:none!important}@page{size:1280px 720px;margin:0}}
+#xclose{position:fixed;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:8;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:rgba(11,23,48,.88);color:var(--tx);font-size:19px;font-weight:900;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,sans-serif}
+#xclose:hover{background:#7f1d1d;border-color:#ef4444}
+@media print{#ui,#bar,#rot,#xclose{display:none}html,body{overflow:visible;background:#fff}#stage{position:static;display:block}#deck{transform:none!important;width:1280px;height:auto}.slide{position:relative;opacity:1;visibility:visible;page-break-after:always;height:720px;margin-bottom:0;border-radius:0}.slide *{opacity:1!important;transform:none!important;animation:none!important}@page{size:1280px 720px;margin:0}}
 </style>
 </head>
 <body>
@@ -112,7 +127,7 @@ html,body{height:100%;background:var(--bg);color:var(--tx);font-family:'Tajawal'
     <div class="cv-kicker a2">عرض تعريفي ومراجعة شاملة للمنصة</div>
     <h1 class="cv-title a3">من الطلب إلى التسليم الموثّق</h1>
     <p class="cv-sub a4">منصة رقمية لإدارة الحركة والمواصلات بالمستشفى — تعمل من الجوال مباشرة دون تثبيت تطبيق</p>
-    <div class="cv-meta a5"><span><i class="fa-solid fa-building-columns"></i> مقدّم إلى: إدارة الصحة الإلكترونية</span><span><i class="fa-solid fa-calendar"></i> ديسمبر 2026</span><span class="pill-gold"><i class="fa-solid fa-flask"></i> نسخة تجريبية قبل الاعتماد الرسمي</span></div>
+    <div class="cv-meta a5"><span><i class="fa-solid fa-building-columns"></i> مقدّم إلى: إدارة الصحة الإلكترونية</span><span><i class="fa-solid fa-calendar"></i> ديسمبر 2026</span><span class="pill-gold"><i class="fa-solid fa-flask"></i> الإصدار التجريبي المعتمد — التشغيل الأولي</span></div>
   </div>
 </section>
 
@@ -218,7 +233,7 @@ html,body{height:100%;background:var(--bg);color:var(--tx);font-family:'Tajawal'
     <div class="col fix"><div class="ch"><i class="fa-solid fa-screwdriver-wrench"></i> تحتاج تحسيناً</div>
       <ul><li>إشعارات تصل والمنصة مغلقة (خادم إشعارات)</li><li>تقوية الدخول: رمز أطول أو تحقق ثنائي</li><li>استضافة ونطاق رسميان</li><li>استكمال بيانات الأسطول نهاية السنة</li></ul></div>
     <div class="col wait"><div class="ch"><i class="fa-solid fa-hourglass-half"></i> تؤجَّل لما بعد الاعتماد</div>
-      <ul><li>شؤون الموظفين: الإفادات والملفات</li><li>بديل الحضور عند تعطّل «حيّاك»</li><li>— حتى موافقة الموارد البشرية والجهات المختصة</li></ul></div>
+      <ul><li>شؤون الموظفين: الإفادات والملفات</li><li>الحضور البديل عند عدم توفر «حيّاك»</li><li>— حتى موافقة الموارد البشرية والجهات المختصة</li></ul></div>
   </div>
 </section>
 
@@ -280,6 +295,8 @@ html,body{height:100%;background:var(--bg);color:var(--tx);font-family:'Tajawal'
 </section>
 
 </div></div>
+<button type="button" id="xclose" aria-label="إغلاق العرض" title="إغلاق العرض" onclick="closeDeck()">✕</button>
+<script>function closeDeck(){try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(e){}try{window.close()}catch(e){}setTimeout(function(){if(!window.closed){if(history.length>1)history.back();else location.href='./'}},250)}</script>
 <div id="ui">
   <button id="pv" aria-label="السابق"><i class="fa-solid fa-chevron-right"></i></button>
   <div id="cnt" dir="ltr">1 / 14</div>
