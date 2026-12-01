@@ -2490,8 +2490,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             },
             '2030': {
                 key: '2030',
-                arName: 'مؤسس النظام (فهد القرشي — صلاحية كاملة)',
-                enName: 'System Founder (Fahad Al-Qurashi — full access)',
+                arName: 'مؤسس النظام (فهد القرشي — الصلاحية الماسية)',
+                enName: 'System Founder (Fahad Al-Qurashi — diamond access)',
                 defaultTab: 'driver',
                 canResetRequests: true,
                 canViewInbox: true,
@@ -3852,10 +3852,11 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 const protectedAcc = !MANAGED_ROLES.includes(String(u.roleKey));
                 const meta = [u.dept, u.jobTitle].filter(Boolean).join(' · ');
                 const role = ((permissionMatrix[u.roleKey] || {})[currentLang === 'ar' ? 'arName' : 'enName']) || u.roleKey;
-                const acts = protectedAcc ? '<span class="text-[10.5px] text-slate-400 font-bold">حساب إدارة — محمي</span>' : `
+                const acts = String(u.roleKey) === '2030' ? '<span class="inline-flex items-center gap-1.5 text-[11px] font-black text-sky-950 rounded-full px-3 py-1 border border-cyan-300" style="background:linear-gradient(90deg,#e0f7ff,#ffffff,#c7f0ff);box-shadow:0 0 10px rgba(34,211,238,.45)"><i class="fa-solid fa-gem text-cyan-500"></i>حساب المؤسس — الصلاحية الماسية: لا يُعدّل ولا يُحذف ولا يُوقف</span>' : protectedAcc ? (String(u.roleKey) === '1020' ? '<span class="inline-flex items-center gap-1.5 text-[11px] font-black text-amber-950 bg-gradient-to-r from-amber-300 to-amber-100 border border-amber-400 rounded-full px-3 py-1"><i class="fa-solid fa-crown"></i>مدير الإدارة — صلاحية كاملة</span>' : '<span class="text-[10.5px] text-slate-400 font-bold">حساب إدارة — محمي</span>') : `${String(u.roleKey) === '1010' ? '<span class="inline-flex items-center gap-1.5 text-[11px] font-black text-amber-950 bg-gradient-to-r from-amber-300 to-amber-100 border border-amber-400 rounded-full px-3 py-1"><i class="fa-solid fa-crown"></i>صلاحية كاملة</span>' : ''}
                     <button type="button" onclick="setUserBlocked('${u.uid}', ${st.k === 'blocked' ? 'false' : 'true'})" class="px-2.5 py-1.5 rounded-lg ${st.k === 'blocked' ? 'bg-emerald-600' : 'bg-rose-600'} text-white font-black cursor-pointer text-[11px]"><i class="fa-solid ${st.k === 'blocked' ? 'fa-unlock' : 'fa-ban'}"></i> ${st.k === 'blocked' ? 'رفع الحظر' : 'حظر'}</button>
                     <button type="button" onclick="${st.k === 'suspended' ? `suspendUser('${u.uid}', 0)` : `askSuspendUser('${u.uid}')`}" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-pause"></i> ${st.k === 'suspended' ? 'إلغاء الإيقاف' : 'إيقاف مؤقت'}</button>
-                    ${(String(u.roleKey) !== '1010' && ['1020', '2030'].includes(String(activePermissionKey))) ? `<button type="button" onclick="grantFullAccess('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black cursor-pointer text-[11px]"><i class="fa-solid fa-crown"></i> صلاحية كاملة</button>` : ''}
+                    ${(String(u.roleKey) === '1010' && ['1020', '2030', '1010'].includes(String(activePermissionKey))) ? `<button type="button" onclick="revokeFullAccess('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-slate-700 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-crown"></i> سحب الصلاحية الكاملة</button>` : ''}
+                    ${(String(u.roleKey) !== '1010' && ['1020', '2030', '1010'].includes(String(activePermissionKey))) ? `<button type="button" onclick="grantFullAccess('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black cursor-pointer text-[11px]"><i class="fa-solid fa-crown"></i> صلاحية كاملة</button>` : ''}
                     <button type="button" onclick="resetUserPin('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-sky-700 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-key"></i> رقم ورمز جديد</button>
                     <button type="button" onclick="deleteUserAccount('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-trash"></i> حذف نهائي</button>`;
                 return `<div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-1.5">
@@ -3882,10 +3883,16 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         // منح صلاحية كاملة (مساعد المشرف العام للخدمات الإدارية والتشغيل) — لمدير الإدارة ومؤسس النظام فقط، مع بقاء رقم المستخدم والرمز كما هما
         function grantFullAccess(uid) {
-            const u = findManaged(uid); if (!u || !['1020', '2030'].includes(String(activePermissionKey))) return;
+            const u = findManaged(uid); if (!u || !['1020', '2030', '1010'].includes(String(activePermissionKey))) return; // يمنحها مدير الإدارة ومؤسس النظام ومساعد المشرف العام
             const nm = u.name || (staffAccountsDirectory[u.accId] || {}).arName || u.accId;
             if (!confirm('منح «' + nm + '» صلاحية كاملة بصفة مساعد المشرف العام للخدمات الإدارية والتشغيل؟')) return;
             writeUserStatus(uid, { roleKey: '1010', jobTitle: 'مساعد المشرف العام للخدمات الإدارية والتشغيل', dept: 'الخدمات الإدارية والتشغيل', status: 'active', suspendedUntilMs: 0 }, 'منح صلاحية كاملة');
+        }
+        function revokeFullAccess(uid) {
+            const u = findManaged(uid); if (!u || !['1020', '2030', '1010'].includes(String(activePermissionKey)) || String(u.roleKey) !== '1010') return;
+            const nm = u.name || u.accId;
+            if (!confirm('سحب الصلاحية الكاملة من «' + nm + '»؟ يتحول حسابه إلى صلاحية «الإداري والإحصائيات».')) return;
+            writeUserStatus(uid, { roleKey: '7080' }, 'سحب الصلاحية الكاملة');
         }
         function setUserBlocked(uid, block) {
             const u = findManaged(uid); if (!u) return;
