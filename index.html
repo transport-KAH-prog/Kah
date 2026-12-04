@@ -1278,6 +1278,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                       <button type="button" id="menuPolicyBtn" onclick="openPolicyModal(); toggleMoreMenu(false)" class="menu-item menu-blue">
                         <span class="mi-ico"><i class="fa-solid fa-scale-balanced"></i></span><span class="flex flex-col leading-tight text-right"><span>السياسات والهيكل التنظيمي</span><span class="kah-desc text-[9.5px] font-bold opacity-80" data-ar="سياسة القسم المعتمدة وهيكله" data-en="Approved section policy & structure">سياسة القسم المعتمدة وهيكله</span></span>
                     </button>
+                      <button type="button" id="menuPlatformPolicyBtn" onclick="openPlatformGovernanceModal(); toggleMoreMenu(false)" class="menu-item menu-amber"><span class="mi-ico"><i class="fa-solid fa-sitemap"></i></span><span class="flex flex-col leading-tight text-right"><span>السياسة العامة والهيكل التنظيمي لمنصة ودّيها</span><span class="kah-desc text-[9px] opacity-75 font-semibold">نموذج العمل • الحوكمة • الصلاحيات • سير التشغيل</span></span></button>
                       <button type="button" id="menuIconBtn" onclick="openAppIconPreviewModal(); toggleMoreMenu(false)" class="menu-item menu-cyan"><span class="mi-ico"><i class="fa-solid fa-mobile-screen-button"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="أيقونة التطبيق" data-en="App icon">أيقونة التطبيق</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="معاينة الأيقونة والشعار وتحميلها" data-en="Preview & download the icon">معاينة الأيقونة والشعار وتحميلها</span></span></button>
                       <button type="button" id="menuShareBtn" onclick="shareSystemLink(); toggleMoreMenu(false)" class="menu-item menu-sky"><span class="mi-ico"><i class="fa-solid fa-share-nodes"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="مشاركة المنصة" data-en="Share Waddiha">مشاركة المنصة</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="نسخ ومشاركة رابط المنصة" data-en="Copy & share the link">نسخ ومشاركة رابط المنصة</span></span></button>
                     </div></div>
@@ -1897,6 +1898,38 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         </div>
     </div>
 
+    <div id="platformGovernanceModal" style="display:none" class="fixed inset-0 z-[180] bg-slate-950/85 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
+      <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-amber-300 overflow-hidden my-auto text-slate-900">
+        <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-amber-400/20 border border-amber-200/40 flex items-center justify-center text-amber-200"><i class="fa-solid fa-sitemap text-xl"></i></div><div><h3 class="font-black text-sm sm:text-base">السياسة العامة والهيكل التنظيمي لمنصة ودّيها</h3><p class="text-[10.5px] text-amber-100">WAD-POL-001 • النسخة المقترحة 1.0</p></div></div>
+          <button type="button" onclick="setDisplay('platformGovernanceModal', false)" class="text-white/80 hover:text-white text-xl cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="p-4 sm:p-5 max-h-[82vh] overflow-y-auto space-y-3" dir="rtl">
+          <div class="rounded-2xl border border-amber-300 bg-gradient-to-l from-amber-50 to-white p-3.5">
+            <div class="flex flex-wrap items-center gap-2 mb-2"><span class="rounded-full bg-amber-200 text-amber-950 px-3 py-1 text-[10px] font-black">وثيقة تنظيمية مقترحة</span><span class="text-[10px] text-slate-500 font-bold">خاصة بمنصة ودّيها ومؤلفها</span></div>
+            <p class="text-[12px] leading-7 font-bold text-slate-700">تضع هذه الوثيقة إطارًا تنظيميًا وتشغيليًا مقترحًا لمنصة «ودّيها» بوصفها منتجًا رقميًا لإدارة الحركة والمواصلات والخدمات اللوجستية المساندة في المنشآت الصحية. وهي تصور خاص بالمؤسس وقابل للتطوير والتفاوض، ولا تمثل قرار اعتماد أو تفويضًا صادرًا عن مستشفى أو تجمع صحي أو جهة حكومية.</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3"><div class="rounded-xl bg-white border border-slate-200 p-2"><div class="text-[9px] text-slate-500 font-bold">المرجع</div><div class="text-[11px] font-black">WAD-POL-001</div></div><div class="rounded-xl bg-white border border-slate-200 p-2"><div class="text-[9px] text-slate-500 font-bold">الإصدار</div><div class="text-[11px] font-black">1.0 مقترح</div></div><div class="rounded-xl bg-white border border-slate-200 p-2"><div class="text-[9px] text-slate-500 font-bold">مالك المنتج</div><div class="text-[11px] font-black">مؤسس ودّيها</div></div><div class="rounded-xl bg-white border border-slate-200 p-2"><div class="text-[9px] text-slate-500 font-bold">نطاق الوثيقة</div><div class="text-[11px] font-black">المنصة كمنتج</div></div></div>
+          </div>
+          <details open class="rounded-2xl border border-slate-200 overflow-hidden"><summary class="cursor-pointer bg-slate-50 px-3.5 py-3 text-[13px] font-black text-slate-900">1. الغاية والنطاق والمبادئ الحاكمة</summary><div class="p-3 text-[11.5px] leading-7 font-semibold text-slate-700 space-y-1"><p>• توحيد دورة طلبات الحركة والنقل والمهام اللوجستية من الإنشاء إلى التوجيه والإسناد والتنفيذ والتسليم والإغلاق.</p><p>• تمكين المنشآت الصحية من إدارة الطلبات والمركبات والسائقين والمناوبات والوثائق والتقارير من واجهة تشغيلية موحدة.</p><p>• توزيع الوصول بحسب الدور الوظيفي، وتطبيق أقل قدر لازم من الصلاحيات، وإثبات الإجراءات المهمة بسجلات زمنية.</p><p>• تبقى المنصة أداة تشغيلية مساندة؛ ولا تُستخدم للتشخيص أو العلاج أو اتخاذ القرار السريري، ولا يُقصد بها أن تكون سجلًا طبيًا.</p></div></details>
+          <details class="rounded-2xl border border-slate-200 overflow-hidden"><summary class="cursor-pointer bg-slate-50 px-3.5 py-3 text-[13px] font-black text-slate-900">2. نموذج العمل والتشغيل التجاري</summary><div class="p-3 text-[11.5px] leading-7 font-semibold text-slate-700 space-y-1"><p><b>المنتج الأساسي:</b> منصة ويب تقدمية لإدارة طلبات الحركة والمواصلات والمهام المساندة، مع لوحة متابعة، تطبيق/واجهة للسائق، إثبات تسليم إلكتروني، إدارة الأسطول والمناوبات والتقارير.</p><p><b>طريقة التعاقد:</b> ترخيص استخدام محدد المدة والنطاق، أو اشتراك تشغيلي دوري، أو اتفاق مشروع مؤسسي؛ بحسب نوع الجهة وحجم التشغيل ومتطلبات الاستضافة والدعم.</p><p><b>مصادر المقابل المالي المقترحة:</b> تهيئة وتشغيل أولي، اشتراك استخدام، تدريب، دعم بمستوى خدمة محدد، تكاملات فنية، وترقيات أو تطويرات خاصة وفق نطاق عمل مستقل.</p><p><b>عزل الجهات:</b> كل ترخيص لجهة مستقلة يحتاج بيئة مستقلة أو بنية متعددة المستأجرين مثبتة ومراجعة؛ لا يفترض نموذج العمل الحالي عزلًا تلقائيًا لعدة جهات داخل قاعدة بيانات واحدة.</p><p><b>الترخيص المجاني:</b> يمكن منحه استثنائيًا لجهة محددة مثل مستشفى الملك عبدالعزيز بجدة بموجب وثيقة مستقلة ومحددة، ولا ينشئ حقًا مجانيًا عامًا لبقية الجهات أو تنازلًا عن الملكية الفكرية.</p></div></details>
+          <details class="rounded-2xl border border-slate-200 overflow-hidden"><summary class="cursor-pointer bg-slate-50 px-3.5 py-3 text-[13px] font-black text-slate-900">3. الهيكل التنظيمي المقترح للمنصة والجهة المستفيدة</summary><div class="p-3 space-y-2">
+            <div class="mx-auto max-w-md rounded-2xl bg-slate-900 text-white text-center p-3"><div class="text-[10px] text-amber-200 font-bold">حوكمة المنتج والملكية الفكرية</div><div class="text-[13px] font-black">مؤسس منصة ودّيها / مالك المنتج</div><div class="text-[10px] text-slate-300 mt-1">الحقوق • الترخيص • خارطة التطوير • إصدارات المنتج</div></div>
+            <div class="text-center text-slate-400 font-black">▼</div>
+            <div class="mx-auto max-w-md rounded-2xl border border-cyan-300 bg-cyan-50 text-center p-3"><div class="text-[10px] text-cyan-800 font-bold">حوكمة الاستخدام لدى العميل</div><div class="text-[13px] font-black text-slate-900">الراعي التنفيذي / ممثل الجهة المتعاقدة</div><div class="text-[10px] text-slate-600 mt-1">اعتماد النطاق • تسمية المسؤولين • إقرار الإجراءات الداخلية</div></div>
+            <div class="text-center text-slate-400 font-black">▼</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="rounded-xl border border-slate-200 bg-white p-3"><b class="text-[11.5px]">الإدارة المحلية للمنشأة</b><p class="text-[10.5px] leading-6 text-slate-600 mt-1">مدير الجهة ومساعده: إدارة الحسابات المحلية والجداول والإعدادات والاعتمادات ضمن التفويض.</p></div><div class="rounded-xl border border-slate-200 bg-white p-3"><b class="text-[11.5px]">الإشراف التشغيلي</b><p class="text-[10.5px] leading-6 text-slate-600 mt-1">المناوبون ومشرفو السائقين والأسطول: استقبال الطلبات، الإسناد، متابعة المركبات والسائقين والتصعيد.</p></div><div class="rounded-xl border border-slate-200 bg-white p-3"><b class="text-[11.5px]">التنفيذ الميداني</b><p class="text-[10.5px] leading-6 text-slate-600 mt-1">السائقون: استلام المهمة وتحديث مراحلها ومشاركة الموقع وإثبات التسليم.</p></div><div class="rounded-xl border border-slate-200 bg-white p-3"><b class="text-[11.5px]">الجهات الطالبة والمستعرضون</b><p class="text-[10.5px] leading-6 text-slate-600 mt-1">الأقسام الطالبة: إنشاء الطلبات ومتابعتها؛ والمستعرض: اطلاع محدود وفق الصلاحية.</p></div></div>
+            <div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[10.5px] leading-6 text-amber-950 font-bold">تنبيه صلاحيات: رمز المؤسس 2030 في النسخة الحالية هو صلاحية مالك المنتج، ولا يُمنح للعميل لمجرد شراء الترخيص. عند التوسع لجهة أخرى تُحدد حسابات ممثليها وأدوارها في نطاق التهيئة والعقد، مع فصل إدارة المنتج عن الإدارة اليومية للجهة.</div>
+          </div></details>
+          <details class="rounded-2xl border border-slate-200 overflow-hidden"><summary class="cursor-pointer bg-slate-50 px-3.5 py-3 text-[13px] font-black text-slate-900">4. مصفوفة الأدوار في النسخة التشغيلية الحالية</summary><div class="p-3 overflow-x-auto"><table class="w-full text-[10.5px] text-right border-collapse"><thead><tr class="bg-slate-100"><th class="p-2">الدور</th><th class="p-2">المهام بحسب الواجهة الحالية</th></tr></thead><tbody>
+            <tr class="border-b"><td class="p-2 font-black">2030 — المؤسس</td><td class="p-2">حوكمة المنتج وصلاحيات المؤسس العليا.</td></tr><tr class="border-b"><td class="p-2 font-black">1020 / 1010</td><td class="p-2">مدير الإدارة ومساعد المشرف العام؛ إدارة التشغيل وفق الصلاحيات.</td></tr><tr class="border-b"><td class="p-2 font-black">3040 / 9010</td><td class="p-2">المدير المناوب / طالب الخدمة الخارجي؛ إنشاء الطلب ومتابعته بحسب نوع الحساب.</td></tr><tr class="border-b"><td class="p-2 font-black">5060</td><td class="p-2">مشرف وحدة السائقين.</td></tr><tr class="border-b"><td class="p-2 font-black">6070</td><td class="p-2">مشرف أسطول السيارات.</td></tr><tr class="border-b"><td class="p-2 font-black">7080</td><td class="p-2">الإداري والإحصائيات والتقارير المصرح بها.</td></tr><tr class="border-b"><td class="p-2 font-black">4050</td><td class="p-2">السائق المناوب وتنفيذ المهمات المسندة إليه.</td></tr><tr><td class="p-2 font-black">8090</td><td class="p-2">زائر / مستعرض بصلاحيات اطلاع محدودة.</td></tr></tbody></table><p class="text-[10px] text-slate-500 font-bold mt-2">هذه المصفوفة تصف الأدوار كما تظهر في نموذج المنصة الحالي؛ ويجب مواءمتها مع الهيكل الفعلي لكل منشأة قبل التعاقد أو التوسع.</p></div></details>
+          <details class="rounded-2xl border border-slate-200 overflow-hidden"><summary class="cursor-pointer bg-slate-50 px-3.5 py-3 text-[13px] font-black text-slate-900">5. دورة التشغيل ومسؤوليات التنفيذ</summary><div class="p-3 space-y-2 text-[11px] font-bold text-slate-700"><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="rounded-xl bg-sky-50 p-2.5">01 — إنشاء الطلب وتحديد الجهة والوجهة ونوع المهمة والأولوية.</div><div class="rounded-xl bg-sky-50 p-2.5">02 — مراجعة الطلب وتوجيهه إلى مسار التشغيل المعني.</div><div class="rounded-xl bg-sky-50 p-2.5">03 — إشعار السائق والمناوب وإسناد المهمة وتحديد المركبة.</div><div class="rounded-xl bg-sky-50 p-2.5">04 — تحديث حالات الانطلاق والوصول والتحرك ومشاركة الموقع عند الإذن.</div><div class="rounded-xl bg-sky-50 p-2.5">05 — إثبات التسليم إلكترونيًا وربطه بالطلب.</div><div class="rounded-xl bg-emerald-50 p-2.5">06 — إغلاق الطلب وحفظ السجل وتحليل مؤشرات الأداء.</div></div><p class="leading-6">تتولى الجهة المستفيدة تحديد أولويات العمل وساعات المناوبة ومسارات التصعيد وتسمية المعتمدين، بينما يلتزم مطور المنتج بما يرد في الترخيص أو اتفاق الدعم والتطوير المكتوب.</p></div></details>
+          <details class="rounded-2xl border border-slate-200 overflow-hidden"><summary class="cursor-pointer bg-slate-50 px-3.5 py-3 text-[13px] font-black text-slate-900">6. البيانات والأمن والملكية الفكرية</summary><div class="p-3 text-[11.5px] leading-7 font-semibold text-slate-700 space-y-1"><p>• يحتفظ مؤلف المنصة بحقوق المصنف البرمجي والشفرة والتصميم والبنية والهوية، ولا ينقل الترخيص حق الملكية.</p><p>• تحدد الاتفاقية مع كل جهة صلاحيات الوصول والمسؤوليات عن البيانات التشغيلية، ومدد الاحتفاظ بها، والتصدير أو الإتلاف عند انتهاء العلاقة.</p><p>• تُستخدم المصادقة وتوزيع الأدوار وسجلات التدقيق للحد من الوصول غير المصرح به؛ وتراجع صلاحيات المستخدمين دوريًا.</p><p>• لا تُدخل بيانات مرضى أو تفاصيل سريرية في حقول الطلبات التشغيلية إلا بمسوغ نظامي ونطاق معتمد منفصل؛ والأصل أن يقتصر الاستخدام على البيانات اللوجستية اللازمة.</p><p>• يحدد العقد متطلبات الاستضافة وموقع معالجة البيانات والنسخ الاحتياطي والاستجابة للحوادث والدعم وفق البيئة المختارة، ولا يفترض هذا النص وحده تحقق اعتماد أو شهادة أمنية.</p></div></details>
+          <details class="rounded-2xl border border-slate-200 overflow-hidden"><summary class="cursor-pointer bg-slate-50 px-3.5 py-3 text-[13px] font-black text-slate-900">7. مؤشرات الأداء ومراجعة السياسة</summary><div class="p-3 text-[11.5px] leading-7 font-semibold text-slate-700"><p>تقاس كفاءة التشغيل بمؤشرات منها زمن قبول الطلب، زمن الوصول، زمن التنفيذ الكلي، نسبة إتمام الطلبات، معدل اكتمال إثبات التسليم، أداء الأسطول والسائقين، وحجم الطلبات بحسب نوعها والفترة.</p><p>تراجع الوثيقة سنويًا أو عند تغيير جوهري في نموذج العمل أو البنية أو المتطلبات التنظيمية. وتصدر أي نسخة جديدة برقم إصدار وتاريخ وتُحفظ النسخ السابقة لأغراض التتبع.</p></div></details>
+          <div class="rounded-xl border border-slate-300 bg-slate-50 p-3 text-[10.5px] leading-6 font-bold text-slate-600">صفة الوثيقة: مقترح تنظيمي خاص بمؤسس منصة ودّيها. لا يُنسب إلى أي جهة صحية أو حكومية ولا يُستخدم بوصفه سياسة معتمدة لديها إلا بعد مراجعتها وإقرارها رسميًا من أصحاب الصلاحية.</div>
+        </div>
+      </div>
+    </div>
+
     <div id="archiveModal" style="display:none" class="fixed inset-0 z-[179] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
         <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto text-slate-900">
             <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between">
@@ -2308,7 +2341,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
           <button type="button" id="sdTab-vis" class="sd-tab sd-on" onclick="secDashTab('vis')"><i class="fa-solid fa-user-secret"></i> سجل الزوار ومحاولات الدخول</button>
           <button type="button" id="sdTab-act" class="sd-tab" onclick="secDashTab('act')"><i class="fa-solid fa-list-check"></i> سجل الإجراءات</button>
           <button type="button" id="sdTab-dev" class="sd-tab" onclick="secDashTab('dev')"><i class="fa-solid fa-mobile-screen"></i> الأجهزة المعروفة</button>
-          <button type="button" id="sdTab-set" class="sd-tab" onclick="secDashTab('set')"><i class="fa-solid fa-address-book"></i> التواصل والبريد الرسمي</button>
+          <button type="button" id="sdTab-contracts" class="sd-tab" onclick="secDashTab('contracts')"><i class="fa-solid fa-file-signature"></i> عقودي التشغيلية</button>
         </div>
         <div class="sd-body">
           <div id="sdTop">
@@ -2351,24 +2384,88 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
           <div id="sdPane-dev" style="display:none">
             <div class="sd-tw"><table class="sd-t"><thead><tr><th>المستخدم</th><th>رقم المستخدم</th><th>الجهاز</th><th>أول تسجيل</th><th>آخر دخول</th><th>معرّف الجهاز</th></tr></thead><tbody id="sdDevBody"></tbody></table></div>
           </div>
-          <div id="sdPane-set" style="display:none">
-            <div class="sd-card"><h4><i class="fa-solid fa-building-circle-check"></i> للتواصل الرسمي مع إدارة الحركة والمواصلات</h4>
-              <div class="sd-grid2"><label class="sd-lbl">الاسم (اختياري)<input id="sdDirName" class="sd-in" maxlength="60" placeholder="اختياري"></label><label class="sd-lbl">رقم الجوال (اختياري)<input id="sdDirPhone" class="sd-in" inputmode="tel" dir="ltr" placeholder="05XXXXXXXX" maxlength="15"></label></div>
-              <label class="sd-lbl" style="margin-top:8px">البريد الرسمي للإدارة<input id="sdDeptMail" class="sd-in" type="email" dir="ltr" placeholder="JED-KAH-Tr@moh.gov.sa" maxlength="80"></label>
-              <div class="sd-note">يظهر في «المساعدة والدعم ← التواصل الرسمي مع إدارة الحركة والمواصلات». الاسم ورقم الجوال يُحفظان في قاعدة البيانات لا في كود المنصة، ويظهران لجميع مستخدمي المنصة، فاتركهما فارغين إن لم ترغب في عرضهما.</div>
+          <div id="sdPane-contracts" style="display:none">
+            <div class="sd-card" style="background:linear-gradient(135deg,#0b2638,#124b63 58%,#b18a43);color:#fff;border:1px solid #d6b56d;padding:16px">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <span style="display:inline-flex;width:42px;height:42px;align-items:center;justify-content:center;border-radius:13px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);font-size:19px"><i class="fa-solid fa-file-contract"></i></span>
+                <div style="flex:1;min-width:180px"><div style="font-size:16px;font-weight:1000">عقودي التشغيلية</div><div style="font-size:10.5px;font-weight:800;color:#e7d8b6">مساحة خاصة بالمؤسس لحفظ وإدارة التراخيص والاتفاقيات التشغيلية</div></div>
+              </div>
+              <div style="font-size:11px;line-height:1.9;font-weight:700;color:#f8fafc;margin-top:12px">أنشئ سجلًا لكل تعاقد مع مستشفى أو مختبر أو منشأة أو جهة أخرى، واحتفظ بنسخة نصية من نطاق الترخيص ومدته ومقابله وحالته. لا تُعد المسودات عقدًا نافذًا قبل مراجعتها واعتمادها وتوقيعها من أصحاب الصلاحية.</div>
             </div>
-            <div class="sd-card"><h4><i class="fa-solid fa-envelope"></i> البريد الرسمي للمنصة</h4>
-              <label class="sd-lbl">عنوان البريد<input id="sdMail" class="sd-in" type="email" dir="ltr" placeholder="info@waddiha.net" maxlength="80"></label>
-              <button type="button" class="sd-btn alt" style="margin-top:8px" onclick="secToggleMailGuide()"><i class="fa-solid fa-envelope-circle-check"></i> إنشاء البريد الرسمي — الخطوات</button>
-              <div id="sdMailGuide" class="sd-guide"><ol>
-                <li>افتح Zoho Mail وأنشئ حساباً بالباقة المجانية (حتى 5 مستخدمين على نطاق واحد): <a href="https://www.zoho.com/mail/zohomail-pricing.html" target="_blank" rel="noopener">zoho.com/mail</a></li>
-                <li>اختر إضافة نطاق تملكه، واكتب: waddiha.net</li>
-                <li>ستعطيك Zoho سجل TXT للتحقق؛ أضفه من لوحة صحابة ← إدارة DNS ← إضافة سجل.</li>
-                <li>أضف سجلات MX التي تعطيك إياها Zoho بالطريقة نفسها، ولا تحذف سجلات A الأربعة ولا سجل CNAME.</li>
-                <li>أنشئ البريد info@waddiha.net، ثم اكتبه هنا واضغط «حفظ» ليظهر للموظفين.</li>
-              </ol><div class="sd-note">الباقة المجانية تعمل من موقع Zoho وتطبيقه للجوال، ولا تشمل الربط ببرامج البريد الأخرى (IMAP/POP).</div></div>
+
+            <div class="sd-card">
+              <h4><i class="fa-solid fa-shield-halved" style="color:#b18a43"></i> إطار الملكية الفكرية والترخيص</h4>
+              <div style="border:1px solid #ead9b4;background:linear-gradient(135deg,#fffaf0,#fff);border-radius:14px;padding:12px;color:#334155;font-size:11.5px;line-height:1.95;font-weight:800">
+                منصة «ودّيها» مصنف برمجي أصلي أسسه وصممه وطوره المؤلف <b>فهد بن عطالله القرشي</b>. ويظل حق الملكية الفكرية والشفرة المصدرية والتصميم والبنية والهوية البرمجية للمؤلف، ولا ينتقل أي منها إلى الجهة المستفيدة لمجرد منحها حق الاستخدام. ويكون كل ترخيص محدد الجهة والغرض والنطاق والمدة، ولا يمنح حق البيع أو إعادة النشر أو التنازل أو الترخيص من الباطن أو التعديل إلا بموافقة كتابية مستقلة.
+              </div>
+              <div class="sd-note">المسودات هنا أدوات تنظيمية أولية وليست استشارة قانونية. راجع بيانات الجهة والمفوض بالتوقيع والالتزامات والأنظمة ذات الصلة قبل اعتماد أي اتفاق.</div>
             </div>
-            <button type="button" class="sd-btn" onclick="secSaveContacts()"><i class="fa-solid fa-floppy-disk"></i> حفظ</button> <span id="sdSetMsg" class="sd-mut"></span>
+
+            <div class="sd-card" style="border-color:#d6b56d;background:linear-gradient(180deg,#fffdf7,#fff)">
+              <h4><i class="fa-solid fa-tags" style="color:#b18a43"></i> باقات الأسعار المقترحة — مرجع تفاوض داخلي</h4>
+              <div class="sd-note" style="margin-top:0">الأرقام التالية أسعار بيع مقترحة لمنصة ودّيها وليست أسعارًا منشورة أو عروضًا ملزمة. صُممت على أساس أن ودّيها نظام متخصص لدورة طلبات النقل والتشغيل الصحي، لا مجرد جهاز تتبع GPS. جميع الأسعار بالريال السعودي وقبل ضريبة القيمة المضافة، وتخضع لتحديد النطاق النهائي.</div>
+              <div class="sd-grid2" style="margin-top:10px">
+                <div style="border:1px solid #dbeafe;border-radius:15px;padding:12px;background:linear-gradient(145deg,#eff6ff,#fff)"><div style="font-size:12px;font-weight:1000;color:#1e3a8a">الأساسية — Essential</div><div style="font-size:23px;font-weight:1000;color:#0f172a;margin:5px 0">590 <small style="font-size:10px">ر.س / شهر</small></div><div style="font-size:10.5px;line-height:1.8;color:#475569;font-weight:800">منشأة واحدة • حتى 15 مركبة • حتى 50 مستخدمًا • الطلبات والإسناد والسائق وإثبات التسليم والتقارير الأساسية.</div><div style="font-size:10px;color:#64748b;font-weight:900;margin-top:6px">تهيئة مقترحة: 1,500 ر.س • سنويًا: 5,900 ر.س</div><div style="font-size:10px;color:#1d4ed8;font-weight:900;margin-top:4px">هدف الإغلاق: 520 • حد تفاوضي داخلي: 450</div><button type="button" class="sd-btn" style="width:100%;margin-top:8px;background:#1d4ed8" onclick="secContractApplyPackage('essential')">تطبيق الباقة على العقد</button></div>
+                <div style="border:1px solid #a5f3fc;border-radius:15px;padding:12px;background:linear-gradient(145deg,#ecfeff,#fff)"><div style="font-size:12px;font-weight:1000;color:#155e75">الاحترافية — Professional</div><div style="font-size:23px;font-weight:1000;color:#0f172a;margin:5px 0">1,190 <small style="font-size:10px">ر.س / شهر</small></div><div style="font-size:10.5px;line-height:1.8;color:#475569;font-weight:800">حتى موقعين • حتى 50 مركبة • حتى 150 مستخدمًا • إدارة الأسطول والمناوبات والوثائق والتقارير المتقدمة وسجل التدقيق.</div><div style="font-size:10px;color:#64748b;font-weight:900;margin-top:6px">تهيئة مقترحة: 4,500 ر.س • سنويًا: 11,900 ر.س</div><div style="font-size:10px;color:#0e7490;font-weight:900;margin-top:4px">هدف الإغلاق: 990 • حد تفاوضي داخلي: 850</div><button type="button" class="sd-btn" style="width:100%;margin-top:8px;background:#0e7490" onclick="secContractApplyPackage('professional')">تطبيق الباقة على العقد</button></div>
+                <div style="border:1px solid #ddd6fe;border-radius:15px;padding:12px;background:linear-gradient(145deg,#f5f3ff,#fff)"><div style="font-size:12px;font-weight:1000;color:#5b21b6">المؤسسية — Enterprise</div><div style="font-size:23px;font-weight:1000;color:#0f172a;margin:5px 0">2,490 <small style="font-size:10px">ر.س / شهر</small></div><div style="font-size:10.5px;line-height:1.8;color:#475569;font-weight:800">حتى 3 مواقع • حتى 150 مركبة • حتى 500 مستخدم • لوحات متابعة موسعة وإدارة مركزية وتدريب ودعم أولوية.</div><div style="font-size:10px;color:#64748b;font-weight:900;margin-top:6px">تهيئة مقترحة: 9,500 ر.س • سنويًا: 24,900 ر.س</div><div style="font-size:10px;color:#6d28d9;font-weight:900;margin-top:4px">هدف الإغلاق: 2,190 • حد تفاوضي داخلي: 1,790</div><button type="button" class="sd-btn" style="width:100%;margin-top:8px;background:#6d28d9" onclick="secContractApplyPackage('enterprise')">تطبيق الباقة على العقد</button></div>
+                <div style="border:1px solid #e7e5e4;border-radius:15px;padding:12px;background:linear-gradient(145deg,#f5f5f4,#fff)"><div style="font-size:12px;font-weight:1000;color:#44403c">شبكة مستشفيات — Network</div><div style="font-size:21px;font-weight:1000;color:#0f172a;margin:5px 0">من 48,000 <small style="font-size:10px">ر.س / سنة</small></div><div style="font-size:10.5px;line-height:1.8;color:#475569;font-weight:800">عدة منشآت أو تجمع صحي • تحديد السعة والمستخدمين والتكاملات والاستضافة الخاصة وفق دراسة نطاق ومخاطر وتشغيل.</div><div style="font-size:10px;color:#64748b;font-weight:900;margin-top:6px">تهيئة مبدئية: من 12,000 ر.س</div><div style="font-size:10px;color:#57534e;font-weight:900;margin-top:4px">لا يُعتمد سعر نهائي قبل ورشة تحليل ونطاق عمل.</div><button type="button" class="sd-btn" style="width:100%;margin-top:8px;background:#44403c" onclick="secContractApplyPackage('network')">تطبيق عرض مبدئي</button></div>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 mt-3"><div style="font-weight:1000;font-size:11.5px;color:#0f172a;margin-bottom:6px">كيف تتفاوض عندما لا يكون لديك مفاوض؟</div><ol style="padding-right:18px;font-size:10.5px;line-height:1.95;color:#475569;font-weight:800"><li>ابدأ بالسعر المعلن للحزمة، ولا تعرض الحد الأدنى الداخلي على العميل.</li><li>اسأل أولًا عن عدد المواقع والمركبات والمستخدمين، وعدد الطلبات الشهري، والتكاملات، ومستوى الدعم المطلوب.</li><li>إذا طلب العميل تخفيضًا، اربط التخفيض بمقابل: سداد سنوي مقدم، مدة أطول، نطاق أقل، أو إطلاق مرحلي.</li><li>لا تمنح خصمًا على الاشتراك ورسوم التهيئة والدعم جميعها في آن واحد. افصل كل بند في العرض المالي.</li><li>اجعل عرضك صالحًا 15 يومًا، ولا تبدأ التهيئة قبل توقيع العقد وتحديد مسؤول الجهة وجدول التنفيذ.</li></ol><div style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:9px;margin-top:8px;font-size:10.5px;line-height:1.9;color:#334155"><b>عبارة افتتاح تفاوض مقترحة:</b> «قبل تقديم السعر النهائي، نحدد نطاق التشغيل وعدد المواقع والمركبات والمستخدمين واحتياج التكامل والدعم. بعدها نقدم عرضًا واضحًا يفصل رسوم التهيئة عن الاشتراك، ويحدد ما يشمله الترخيص وما لا يشمله».</div><div style="font-size:10px;color:#64748b;font-weight:800;margin-top:8px">ملاحظة: الحد التفاوضي الداخلي للاستخدام الشخصي ولا يوضع في العرض المرسل للعميل. يمكن منح مستشفى الملك عبدالعزيز بجدة ترخيصًا مجانيًا استثنائيًا بعقد مستقل؛ ولا يُتخذ هذا الاستثناء مرجعًا لتسعير الجهات الأخرى.</div></div>
+              <div class="rounded-xl border border-rose-200 bg-rose-50 p-2.5 mt-2 text-[10.5px] leading-6 font-black text-rose-900">شرط قبل بيع التراخيص لجهات متعددة: يجب أن يكون لكل جهة مشروع Firebase وقاعدة بيانات مستقلة أو يُنفّذ عزل متعدد المستأجرين على مستوى البيانات والصلاحيات ويُختبر أمنيًا. لا تشغّل جهات قانونية مستقلة على قاعدة مشتركة اعتمادًا على إخفاء الواجهة فقط. كذلك تُسعّر أجهزة GPS والشرائح والخرائط المدفوعة والرسائل والتكاملات والاستضافة الخاصة والتطوير المخصص خارج الاشتراك ما لم تُذكر صراحة في العرض.</div>
+              <div class="text-[9.5px] text-slate-500 font-bold leading-6 mt-2">مراجع استرشادية منشورة لسوق حلول إدارة الأساطيل في السعودية: <a href="https://masaratco.tech/en/products/product-cc0d7b27-003f-4eda-bb75-c39a02a199b4" target="_blank" rel="noopener" style="color:#0369a1;text-decoration:underline">Masarat Fleet</a> (399 و899 ر.س شهريًا حسب السعة)، <a href="https://app.athrya.net/en" target="_blank" rel="noopener" style="color:#0369a1;text-decoration:underline">Asateel</a> (299 و799 ر.س شهريًا وخطة مؤسسية سنوية)، و<a href="https://nml.sa/en/pricing/" target="_blank" rel="noopener" style="color:#0369a1;text-decoration:underline">NML</a> (240 ر.س للمركبة سنويًا للمنصة الأساسية). هذه حلول مقارنة مرجعية وليست منتجات مطابقة لودّيها؛ الأسعار المنشورة قد تتغير ويجب التحقق منها عند إعداد كل عرض. الأسعار المقترحة أعلاه لكل بيئة تشغيل/جهة واحدة، ولا تعني أن النسخة الحالية متعددة المستأجرين أو تعزل تلقائيًا بيانات جهات مستقلة.</div>
+            </div>
+
+            <div class="sd-card">
+              <h4><i class="fa-solid fa-layer-group" style="color:#b18a43"></i> قوالب ترخيص واتفاقيات جاهزة</h4>
+              <div class="sd-grid2">
+                <button type="button" class="sd-btn" style="text-align:right;line-height:1.8;background:linear-gradient(135deg,#0e7490,#155e75)" onclick="secContractChooseTemplate('kah_free')"><i class="fa-solid fa-hospital"></i> ترخيص مجاني — مستشفى الملك عبدالعزيز بجدة <span style="display:block;font-size:10px;color:#dff6fa">ترخيص استخدام مؤسسي محدود دون مقابل مالي</span></button>
+                <button type="button" class="sd-btn" style="text-align:right;line-height:1.8;background:linear-gradient(135deg,#334155,#475569)" onclick="secContractChooseTemplate('entity_license')"><i class="fa-solid fa-building"></i> ترخيص جهة أخرى <span style="display:block;font-size:10px;color:#e2e8f0">مستشفى أو مختبر أو منشأة وفق شروط مستقلة</span></button>
+                <button type="button" class="sd-btn" style="text-align:right;line-height:1.8;background:linear-gradient(135deg,#8a6427,#b18a43)" onclick="secContractChooseTemplate('service_agreement')"><i class="fa-solid fa-handshake"></i> اتفاق تعاون / خدمات تشغيلية <span style="display:block;font-size:10px;color:#fff2d6">نطاق الخدمة والمسؤوليات والمقابل ومستوى الخدمة</span></button>
+              </div>
+            </div>
+
+            <div class="sd-card" id="sdContractFormCard">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+                <h4 style="margin:0"><i class="fa-solid fa-pen-to-square" style="color:#0e7490"></i> إنشاء سجل تعاقد / تحريره</h4>
+                <button type="button" class="sd-btn alt" onclick="secContractResetForm()"><i class="fa-solid fa-plus"></i> سجل جديد</button>
+              </div>
+              <input type="hidden" id="sdContractId">
+              <div class="sd-grid2">
+                <label class="sd-lbl">نوع القالب<select id="sdContractTemplate" class="sd-in" onchange="secContractGenerateText()"><option value="kah_free">ترخيص مجاني لمستشفى الملك عبدالعزيز بجدة</option><option value="entity_license">ترخيص استخدام لجهة أخرى</option><option value="service_agreement">اتفاق تعاون / خدمات تشغيلية</option></select></label>
+                <label class="sd-lbl">اسم الجهة المتعاقدة<input id="sdContractParty" class="sd-in" maxlength="160" placeholder="اسم المستشفى أو المختبر أو الجهة"></label>
+                <label class="sd-lbl">تصنيف الجهة<select id="sdContractPartyType" class="sd-in"><option value="hospital">مستشفى / منشأة صحية</option><option value="lab">مختبر</option><option value="company">شركة</option><option value="government">جهة حكومية</option><option value="other">جهة أخرى</option></select></label>
+                <label class="sd-lbl">رقم العقد / المرجع (اختياري)<input id="sdContractNo" class="sd-in" maxlength="80" placeholder="رقم العقد أو خطاب الموافقة"></label>
+                <label class="sd-lbl">الخدمة أو نطاق الاستخدام<input id="sdContractPurpose" class="sd-in" maxlength="1200" placeholder="مثال: استخدام ودّيها لإدارة الحركة والنقل"></label>
+                <label class="sd-lbl">المقابل المالي<input id="sdContractFee" class="sd-in" maxlength="80" placeholder="مجاني / 0 ريال / حسب الاتفاق"></label>
+                <label class="sd-lbl">بداية المدة<input id="sdContractStart" class="sd-in" type="date"></label>
+                <label class="sd-lbl">نهاية المدة<input id="sdContractEnd" class="sd-in" type="date"></label>
+                <label class="sd-lbl">حالة السجل<select id="sdContractStatus" class="sd-in"><option value="draft">مسودة</option><option value="active">ساري</option><option value="paused">معلق</option><option value="ended">منتهٍ</option></select></label>
+              </div>
+              <label class="sd-lbl" style="margin-top:10px">نص المسودة — قابل للتحرير<textarea id="sdContractText" class="sd-in" rows="13" maxlength="14000" style="width:100%;line-height:1.9;white-space:pre-wrap"></textarea></label>
+              <label class="sd-lbl" style="margin-top:8px">ملاحظات داخلية للمؤسس فقط<textarea id="sdContractNotes" class="sd-in" rows="2" maxlength="1200" style="width:100%" placeholder="ملاحظات أو متطلبات أو متابعة"></textarea></label>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">
+                <button type="button" class="sd-btn" onclick="secContractGenerateText()"><i class="fa-solid fa-wand-magic-sparkles"></i> توليد نص القالب</button>
+                <button type="button" class="sd-btn alt" onclick="secContractCopyText()"><i class="fa-regular fa-copy"></i> نسخ المسودة</button>
+                <button type="button" class="sd-btn alt" onclick="secContractPrintText()"><i class="fa-solid fa-print"></i> طباعة المسودة</button>
+                <button type="button" class="sd-btn" style="background:#166534" onclick="secContractSave()"><i class="fa-solid fa-floppy-disk"></i> حفظ السجل</button>
+              </div>
+              <div id="sdContractMsg" class="sd-note" role="status" aria-live="polite"></div>
+            </div>
+
+            <div class="sd-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <h4 style="margin:0"><i class="fa-solid fa-folder-open" style="color:#b18a43"></i> سجلات العقود التشغيلية</h4>
+                <button type="button" class="sd-btn alt" onclick="secContractsLoad(true)"><i class="fa-solid fa-rotate"></i> تحديث</button>
+              </div>
+              <div id="sdContractsStatus" class="sd-note">جارٍ تحميل السجلات…</div>
+              <div id="sdContractsList" style="display:grid;gap:8px;margin-top:10px"></div>
+            </div>
+
+            <div class="sd-card" style="border-color:#e6d8bd;background:#fffdf8">
+              <h4><i class="fa-solid fa-circle-info" style="color:#9a6a24"></i> صلاحية تعديل أو إيقاف الميزة</h4>
+              <div style="font-size:11.5px;line-height:1.95;color:#475569;font-weight:800">ميزة «عقودي التشغيلية» أداة تنظيمية داخل لوحة المؤسس، وليست التزامًا بتوفير الميزة أو دعمها إلى أجل غير محدد. يحتفظ مؤسس المنصة بحق تعديلها أو تعليقها أو إيقاف إتاحتها أو إزالتها كليًا أو جزئيًا بحسب ما يراه مناسبًا. ولا يترتب على ذلك بذاته إلغاء عقد مستقل سبق توقيعه أو إسقاط حق نشأ بموجبه؛ وتخضع آثار أي إنهاء أو تعليق لترخيص أو اتفاق نافذ لشروطه المكتوبة والأنظمة ذات العلاقة.</div>
+            </div>
+          </div>
           </div>
         </div>
       </div>
@@ -3604,8 +3701,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function pad2(n) { return String(n).padStart(2, '0'); }
         function dayKeyOf(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
         // ===== مربعات الصلاحيات العليا: ذهبي لمدير الإدارة ومساعد المشرف العام، وماسي لحساب المؤسس =====
-        const ELITE_TITLE_AR = { '1020': 'مدير الإدارة', '1010': 'مساعد المشرف العام للشؤون الإدارية والتشغيلية', '2030': 'حساب المؤسس والرئيس التنفيذي لمنصة ودّيها' };
-        const ELITE_TITLE_EN = { '1020': 'Department Director', '1010': 'Assistant General Supervisor, Administrative Affairs & Operations', '2030': 'Founder & CEO account of Waddiha' };
+        const ELITE_TITLE_AR = { '1020': 'مدير الإدارة', '1010': 'مساعد المشرف العام للشؤون الإدارية والتشغيلية', '2030': 'حساب المؤسس' };
+        const ELITE_TITLE_EN = { '1020': 'Department Director', '1010': 'Assistant General Supervisor, Administrative Affairs & Operations', '2030': 'Founder Account' };
         function eliteBoxHtml(rk, size) {
             rk = String(rk); const ar = currentLang !== 'en';
             if (!ELITE_TITLE_AR[rk]) return '';
@@ -3647,7 +3744,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function writePresence(ref, online) {
             if (!ref || !activeStaffMember) return Promise.resolve();
             return ref.set({
-                accId: activeStaffMember.id,
+                accId: (kahMyProf && kahMyProf.accId) || activeStaffMember.id,
                 name: activeStaffMember.arName,
                 roleKey: String(activePermissionKey),
                 lastSeenMs: Date.now(),
@@ -3664,7 +3761,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             presenceLoginAtMs = now;
             try {
                 await firestoreDb.collection('kah_logins').add({
-                    accId: activeStaffMember.id,
+                    accId: (kahMyProf && kahMyProf.accId) || activeStaffMember.id,
                     name: activeStaffMember.arName,
                     roleKey: String(activePermissionKey),
                     atMs: now,
@@ -4032,7 +4129,21 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             try {
                 const snap = await firestoreDb.collection('users').get();
                 managedUsers = snap.docs.map(d => Object.assign({ uid: d.id }, d.data()));
+                // ترحيل آمن لحسابات السائقين القديمة: يضيف المعرّف الثابت من سجل الحساب المعروف فقط.
+                const repairs = managedUsers.filter(u => String(u.roleKey) === '4050').map(async u => {
+                    const byAccount = (staffAccountsDirectory[u.accId] || {}).driverId;
+                    const nameMatches = (driversRoster || []).filter(d => normName(d.name) === normName(u.name) || normName(d.enName) === normName(u.name));
+                    const expected = byAccount || (nameMatches.length === 1 ? nameMatches[0].id : null);
+                    if (!/^d(?:[1-9]|10)$/.test(String(expected || '')) || u.driverId === expected) return false;
+                    try {
+                        await firestoreDb.collection('users').doc(u.uid).update({ driverId: expected });
+                        u.driverId = expected;
+                        return true;
+                    } catch (e) { return false; }
+                });
+                const repaired = (await Promise.all(repairs)).filter(Boolean).length;
                 renderManagedUsers();
+                if (repaired) showToast('تم ربط حسابات السائقين القديمة', `اكتمل ربط ${repaired} حساب بسجل السائقين.`, 'fa-link', 'teal');
             } catch (e) { box.innerHTML = '<div class="text-center text-rose-600 font-bold py-4">تعذّر تحميل المستخدمين. تأكد من نشر القواعد الجديدة.</div>'; }
         }
         function userStatusOf(u) {
@@ -4045,7 +4156,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             return `<button type="button" onclick="setUserBlocked('${u.uid}', ${st.k === 'blocked' ? 'false' : 'true'})" class="px-2.5 py-1.5 rounded-lg ${st.k === 'blocked' ? 'bg-emerald-600' : 'bg-rose-600'} text-white font-black cursor-pointer text-[11px]"><i class="fa-solid ${st.k === 'blocked' ? 'fa-unlock' : 'fa-ban'}"></i> ${st.k === 'blocked' ? 'رفع الحظر' : 'حظر'}</button>
                     <button type="button" onclick="${st.k === 'suspended' ? `suspendUser('${u.uid}', 0)` : `askSuspendUser('${u.uid}')`}" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-pause"></i> ${st.k === 'suspended' ? 'إلغاء الإيقاف' : 'إيقاف مؤقت'}</button>
                     ${rk === '1010' ? `<button type="button" onclick="revokeFullAccess('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-slate-700 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-crown"></i> سحب الصلاحية الكاملة</button>` : ''}
-                    ${(!elite && isDirectorSession()) ? `<button type="button" onclick="grantFullAccess('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black cursor-pointer text-[11px]"><i class="fa-solid fa-crown"></i> صلاحية كاملة</button>` : ''}
+                    ${(!elite && isFounderSession()) ? `<button type="button" onclick="grantFullAccess('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black cursor-pointer text-[11px]"><i class="fa-solid fa-crown"></i> صلاحية كاملة</button>` : ''}
                     <button type="button" onclick="resetUserPin('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-sky-700 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-key"></i> رقم ورمز جديد</button>
                     <button type="button" onclick="deleteUserAccount('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-trash"></i> حذف نهائي</button>`;
         }
@@ -4064,7 +4175,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 const role = ((permissionMatrix[u.roleKey] || {})[en ? 'enName' : 'arName']) || u.roleKey;
                 const sub = elite ? '' : `<div class="text-[11px] text-slate-500 font-bold">${escHtml(role)}${meta ? ' — ' + escHtml(meta) : ''}</div>`;
                 let acts;
-                if (rk === '2030') acts = `<div class="w-full">${eliteBoxHtml('2030')}<div class="elite-note"><i class="fa-solid fa-gem"></i> ${en ? 'Granted to the founder account only — cannot be edited, deleted or suspended' : 'تُمنح لحساب المؤسس فقط — لا يُعدّل ولا يُحذف ولا يُوقف'}</div></div>`;
+                if (rk === '2030') acts = `<div class="w-full">${eliteBoxHtml('2030')}</div>`;
                 else if (elite) acts = `<div class="w-full">${eliteBoxHtml(rk)}</div>` + (canManageAcc(u) ? mgmtButtonsHtml(u, st) : '');
                 else if (!MANAGED_ROLES.includes(rk)) acts = '<span class="text-[10.5px] text-slate-400 font-bold">حساب إدارة — محمي</span>';
                 else acts = canManageAcc(u) ? mgmtButtonsHtml(u, st) : '';
@@ -4092,13 +4203,13 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         // منح صلاحية كاملة (مساعد المشرف العام للشؤون الإدارية والتشغيلية) — لمدير الإدارة ومؤسس النظام فقط، مع بقاء رقم المستخدم والرمز كما هما
         function grantFullAccess(uid) {
-            const u = findManaged(uid); if (!u || ELITE_TITLE_AR[String(u.roleKey)] || !['1020', '2030', '1010'].includes(String(activePermissionKey))) return; // يمنحها مدير الإدارة ومؤسس النظام ومساعد المشرف العام
+            const u = findManaged(uid); if (!u || ELITE_TITLE_AR[String(u.roleKey)] || !isFounderSession()) return; // منح صلاحية 1010 للمؤسس وحده
             const nm = u.name || (staffAccountsDirectory[u.accId] || {}).arName || u.accId;
             if (!confirm('منح «' + nm + '» صلاحية كاملة بصفة مساعد المشرف العام للشؤون الإدارية والتشغيلية؟')) return;
             writeUserStatus(uid, { roleKey: '1010', jobTitle: 'مساعد المشرف العام للشؤون الإدارية والتشغيلية', dept: 'الشؤون الإدارية والتشغيلية', status: 'active', suspendedUntilMs: 0 }, 'منح صلاحية كاملة');
         }
         function revokeFullAccess(uid) {
-            const u = findManaged(uid); if (!u || !canManageAcc(u) || String(u.roleKey) !== '1010') return; // للمؤسس وحده — ولا يُسحب منصب مدير الإدارة لأنه لا يُسترجع من المنصة
+            const u = findManaged(uid); if (!u || !isFounderSession() || String(u.roleKey) !== '1010') return; // للمؤسس وحده — ولا يُسحب منصب مدير الإدارة لأنه لا يُسترجع من المنصة
             const nm = cleanPersonName(u.name || (staffAccountsDirectory[u.accId] || {}).arName || u.accId);
             if (!confirm('سحب الصلاحية الكاملة من «' + nm + '»؟ يتحول حسابه إلى صلاحية «الإداري والإحصائيات».')) return;
             writeUserStatus(uid, { roleKey: '7080' }, 'سحب الصلاحية الكاملة');
@@ -4216,11 +4327,13 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (name.length < 3 || !dept || !job2) { out.textContent = isDeptAcc ? '✗ اكتب اسم القسم والإدارة التي يتبع لها.' : '✗ أكمل الاسم والإدارة والمسمى الوظيفي.'; return; }
             if (!/^\d{4}$/.test(pin)) { out.textContent = '✗ الرمز السري يجب أن يكون 4 أرقام.'; return; }
             if (!MANAGED_ROLES.includes(role)) { out.textContent = '✗ صلاحية غير صالحة.'; return; }
+            const driverMatch = role === '4050' ? driversRoster.find(d => normName(d.name) === normName(name) || normName(d.enName) === normName(name)) : null;
+            if (role === '4050' && !driverMatch) { out.textContent = '✗ حساب السائق يجب أن يطابق اسماً موجوداً في سجل السائقين حتى تُربط الطلبات بحسابه.'; return; }
             const btn = document.getElementById('nuCreateBtn'); btn.disabled = true; out.textContent = 'جارٍ الإنشاء…';
             try {
                 const secAuth = getProvisionAuth();
                 const { cred, code } = await provisionAuthAccount(secAuth, pin);
-                const doc = { accId: 'u' + code, roleKey: role, driverId: null, name: name, dept: dept, jobTitle: job2, status: 'active', suspendedUntilMs: 0 };
+                const doc = { accId: 'u' + code, roleKey: role, driverId: driverMatch ? driverMatch.id : null, name: name, dept: dept, jobTitle: job2, status: 'active', suspendedUntilMs: 0 };
                 await firestoreDb.collection('users').doc(cred.user.uid).set(doc);
                 await secAuth.signOut();
                 logCyberEvent('إنشاء مستخدم جديد: ' + name + ' — ' + ((permissionMatrix[role] || {}).arName || role));
@@ -4374,10 +4487,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             try {
                 localStorage.setItem('kah_persistent_audit_log_v10', JSON.stringify(cyberAuditLog));
             } catch (e) {}
-            if (isFirebaseCloudActive && firestoreDb && firebaseAuth && firebaseAuth.currentUser) {
+            if (isFirebaseCloudActive && firestoreDb && firebaseAuth && firebaseAuth.currentUser && activeStaffMember) {
                 firestoreDb.collection('kah_audit_logs').add({
                     entry: String(entry).slice(0, 500),
-                    actorId: activeStaffMember ? activeStaffMember.id : 'anonymous',
+                    actorId: String((kahMyProf && kahMyProf.accId) || activeStaffMember.id),
                     createdAtMs: Date.now()
                 }).catch(() => {});
             }
@@ -4541,7 +4654,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             secAct('share_link', 'مشاركة رابط المنصة — رمز التتبع: ' + t);
             try { const u = new URL(location.origin + location.pathname); u.searchParams.set('r', t); return u.href; } catch (e) { return location.href; }
         }
-        const SEC_MODAL_NAMES = { usersModal: 'إدارة المستخدمين', presenceModal: 'المتصلون والإحصائيات', archiveModal: 'الأرشيف', mrModal: 'تقارير الأعمال', introVideoModal: 'الفيديو التعريفي', scheduleAdminModal: 'إدارة الجداول', policyModal: 'السياسات والهيكل', guideModal: 'دليل الاستخدام', foundingModal: 'تأسيس المنصة', secDashModal: 'لوحة المؤسس الماسية', liveMapModal: 'الخريطة الحية', vehicleInfoModal: 'بيانات المركبة' };
+        const SEC_MODAL_NAMES = { usersModal: 'إدارة المستخدمين', presenceModal: 'المتصلون والإحصائيات', archiveModal: 'الأرشيف', mrModal: 'تقارير الأعمال', introVideoModal: 'الفيديو التعريفي', scheduleAdminModal: 'إدارة الجداول', policyModal: 'السياسات والهيكل', guideModal: 'دليل الاستخدام', foundingModal: 'تأسيس المنصة', platformGovernanceModal: 'السياسة العامة والهيكل التنظيمي لمنصة ودّيها', secDashModal: 'لوحة المؤسس الماسية', liveMapModal: 'الخريطة الحية', vehicleInfoModal: 'بيانات المركبة' };
         const SEC_TAB_NAMES = { driver: 'التحكم', requester: 'الطلبات', schedule: 'الجداول', fleet: 'الأسطول' };
         function secPatchRuntime() {
             try {
@@ -4673,9 +4786,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function closeSecDash() { setDisplay('secDashModal', false); }
         function secDashTab(t) {
             secDash.tab = t; secDash.lim = 300;
-            ['vis', 'act', 'dev', 'set'].forEach(k => { const p = document.getElementById('sdPane-' + k); if (p) p.style.display = k === t ? 'block' : 'none'; const b = document.getElementById('sdTab-' + k); if (b) b.classList.toggle('sd-on', k === t); });
-            const top = document.getElementById('sdTop'); if (top) top.style.display = (t === 'set') ? 'none' : 'block';
-            if (t === 'set') secDashFillSettings();
+            ['vis', 'act', 'dev', 'contracts'].forEach(k => { const p = document.getElementById('sdPane-' + k); if (p) p.style.display = k === t ? 'block' : 'none'; const b = document.getElementById('sdTab-' + k); if (b) b.classList.toggle('sd-on', k === t); });
+            const top = document.getElementById('sdTop'); if (top) top.style.display = (t === 'contracts') ? 'none' : 'block';
+            if (t === 'contracts') secContractsLoad();
             secDashRender();
         }
         function sdRange() {
@@ -4759,30 +4872,236 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const csv = '﻿' + [head].concat(rows).map(r => r.map(c => '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
             try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'سجل_ودّيها_الرقابي_' + secDay() + '.csv'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {}
         }
-        async function secDashFillSettings() {
-            await loadContacts(true);
-            const c = contactsDoc || {};
-            const p = document.getElementById('sdDirPhone'), n = document.getElementById('sdDirName'), m = document.getElementById('sdMail'), dmI = document.getElementById('sdDeptMail');
-            if (p) p.value = c.dirPhone || ''; if (n) n.value = c.dirName || ''; if (m) m.value = c.mail || PLATFORM_MAIL_DEFAULT; if (dmI) dmI.value = deptMail();
+        // =================================================================
+        // عقودي التشغيلية — سجلات خاصة بحساب المؤسس فقط
+        // =================================================================
+        let secContracts = { items: [], loaded: false, loading: false, template: 'kah_free' };
+        const SEC_CONTRACT_TEMPLATES = {
+            kah_free: 'ترخيص مجاني محدود لمستشفى الملك عبدالعزيز بجدة',
+            entity_license: 'ترخيص استخدام لجهة أخرى',
+            service_agreement: 'اتفاق تعاون / خدمات تشغيلية'
+        };
+        function secContractEl(id) { return document.getElementById(id); }
+        function secContractVal(id) { return String((secContractEl(id) || {}).value || '').trim(); }
+        function secContractSet(id, value) { const e = secContractEl(id); if (e) e.value = value == null ? '' : String(value); }
+        function secContractPartyTypeLabel(v) { return ({hospital:'مستشفى / منشأة صحية',lab:'مختبر',company:'شركة',government:'جهة حكومية',other:'جهة أخرى'})[v] || 'جهة أخرى'; }
+        function secContractStatusLabel(v) { return ({draft:'مسودة',active:'ساري',paused:'معلق',ended:'منتهٍ'})[v] || 'مسودة'; }
+        function secContractDefaultParty(key) { return key === 'kah_free' ? 'مستشفى الملك عبدالعزيز بجدة' : ''; }
+        function secContractChooseTemplate(key) {
+            if (!isFounderSession()) return;
+            if (!SEC_CONTRACT_TEMPLATES[key]) key = 'kah_free';
+            secContractResetForm(); secContractSet('sdContractTemplate', key);
+            secContractSet('sdContractParty', secContractDefaultParty(key));
+            secContractSet('sdContractPartyType', key === 'kah_free' ? 'hospital' : 'other');
+            secContractSet('sdContractFee', key === 'kah_free' ? 'مجاني — 0 ريال' : 'يحدد في الاتفاق');
+            secContracts.template = key;
+            secContractGenerateText();
+            try { secContractEl('sdContractFormCard').scrollIntoView({behavior:'smooth',block:'start'}); } catch (e) {}
         }
-        async function secSaveContacts() {
-            if (!isFounderSession() || !firestoreDb) return;
-            const msg = document.getElementById('sdSetMsg');
-            const ph = String((document.getElementById('sdDirPhone') || {}).value || '').replace(/[^\d]/g, '').slice(0, 15);
-            const nm = String((document.getElementById('sdDirName') || {}).value || '').trim().slice(0, 60);
-            const ml = String((document.getElementById('sdMail') || {}).value || '').trim().toLowerCase().slice(0, 80);
-            const dml = String((document.getElementById('sdDeptMail') || {}).value || '').trim().slice(0, 80);
-            if (dml && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(dml)) { if (msg) msg.textContent = '✗ صيغة البريد الرسمي للإدارة غير صحيحة'; return; }
-            if (ph && !/^0?5\d{8}$|^9665\d{8}$/.test(ph)) { if (msg) msg.textContent = '✗ رقم الجوال غير صحيح — مثال: 05XXXXXXXX'; return; }
-            if (ml && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(ml)) { if (msg) msg.textContent = '✗ صيغة البريد غير صحيحة'; return; }
+        const SEC_PRICING_PACKAGES = {
+            essential: { name: 'الأساسية', monthly: 590, target: 520, floor: 450, setup: 1500, annual: 5900, scope: 'حزمة الأساسية: منشأة واحدة، حتى 15 مركبة، حتى 50 مستخدمًا، استقبال الطلبات والإسناد وواجهة السائق وإثبات التسليم والتقارير الأساسية. رسوم التهيئة الأولية مستقلة عن الاشتراك.' },
+            professional: { name: 'الاحترافية', monthly: 1190, target: 990, floor: 850, setup: 4500, annual: 11900, scope: 'حزمة الاحترافية: حتى موقعين، حتى 50 مركبة، حتى 150 مستخدم، إدارة الأسطول والمناوبات والوثائق والتقارير المتقدمة وسجل التدقيق. رسوم التهيئة الأولية مستقلة عن الاشتراك.' },
+            enterprise: { name: 'المؤسسية', monthly: 2490, target: 2190, floor: 1790, setup: 9500, annual: 24900, scope: 'حزمة المؤسسية: حتى 3 مواقع، حتى 150 مركبة، حتى 500 مستخدم، متابعة مركزية ولوحات موسعة وتدريب ودعم أولوية. رسوم التهيئة الأولية مستقلة عن الاشتراك.' },
+            network: { name: 'شبكة مستشفيات', monthly: 4000, target: null, floor: null, setup: 12000, annual: 48000, scope: 'عرض شبكة مستشفيات استرشادي يبدأ من 48,000 ريال سنويًا، وتحدد السعة وعدد المنشآت والمستخدمين والتكاملات والاستضافة والدعم في عرض فني ومالي مستقل بعد تحليل النطاق.' }
+        };
+        function secContractApplyPackage(key) {
+            if (!isFounderSession()) return;
+            const p = SEC_PRICING_PACKAGES[key]; if (!p) return;
+            if (secContractVal('sdContractTemplate') === 'kah_free') {
+                secContractSet('sdContractTemplate', 'entity_license');
+                secContractSet('sdContractPartyType', 'hospital');
+            }
+            secContractSet('sdContractFee', key === 'network' ? 'من 48,000 ر.س/سنة + تهيئة من 12,000 ر.س' : p.monthly.toLocaleString('en-US') + ' ر.س/شهر + تهيئة ' + p.setup.toLocaleString('en-US') + ' ر.س');
+            secContractSet('sdContractPurpose', p.scope);
+            secContractGenerateText();
+            const msg = secContractEl('sdContractMsg'); if (msg) msg.textContent = 'تم تطبيق باقة ' + p.name + ' على مسودة العقد. راجع اسم الجهة والنطاق والمدة والمقابل قبل الحفظ.';
+            try { secContractEl('sdContractFormCard').scrollIntoView({behavior:'smooth',block:'start'}); } catch (e) {}
+        }
+        function secContractGenerateText() {
+            if (!isFounderSession()) return;
+            const key = secContractVal('sdContractTemplate') || 'kah_free';
+            const party = secContractVal('sdContractParty') || (key === 'kah_free' ? 'مستشفى الملك عبدالعزيز بجدة' : '[اسم الجهة]');
+            const purpose = secContractVal('sdContractPurpose') || '[وصف الخدمة أو نطاق الاستخدام]';
+            const no = secContractVal('sdContractNo') || '[رقم العقد / المرجع إن وجد]';
+            const start = secContractVal('sdContractStart') || '[تاريخ البداية]';
+            const end = secContractVal('sdContractEnd') || '[تاريخ النهاية]';
+            const fee = secContractVal('sdContractFee') || (key === 'kah_free' ? 'مجاني — 0 ريال' : '[المقابل المالي وآلية السداد]');
+            let lines = [];
+            if (key === 'kah_free') {
+                lines = [
+                    'مسودة ترخيص استخدام مجاني ومحدود لمنصة «ودّيها»',
+                    'رقم المرجع: ' + no,
+                    'أولاً — أطراف الترخيص:',
+                    'المرخِّص: فهد بن عطالله القرشي، مؤسس ومصمم ومطور منصة «ودّيها» وصاحب الحقوق في مصنفها البرمجي الأصلي، ويشار إليه بـ«المؤلف» أو «المرخِّص».',
+                    'المرخَّص له: ' + party + '، ويشار إليه بـ«الجهة».',
+                    'ثانياً — موضوع الترخيص ونطاقه:',
+                    'يمنح المؤلف الجهة ترخيص استخدام مجانيًا، غير حصري، محدودًا، وغير قابل للتحويل أو الترخيص من الباطن، لاستخدام منصة «ودّيها» في نطاق أعمال الحركة والمواصلات والخدمات اللوجستية داخل ' + party + '، وللغرض التالي: ' + purpose + '.',
+                    'ثالثاً — المقابل والمدة:',
+                    'مقابل الترخيص: ' + fee + '. تبدأ المدة في ' + start + ' وتنتهي في ' + end + '، ولا يمتد الترخيص تلقائيًا إلا بموافقة مكتوبة من الطرفين.',
+                    'رابعاً — الملكية الفكرية:',
+                    'تبقى جميع حقوق الملكية الفكرية وحقوق المؤلف والشفرة المصدرية والتصميم والبنية والواجهات والعلامة والمواد البرمجية الخاصة بمنصة «ودّيها» للمؤلف. ولا ينشأ عن هذا الترخيص بيع للمصنف أو تنازل عنه أو نقل ملكية أو تسليم للشفرة المصدرية، ولا يجوز للجهة نسخ المنصة أو تعديلها أو إعادة نشرها أو بيعها أو إتاحتها لطرف آخر أو إنشاء أعمال مشتقة منها إلا بموافقة كتابية مستقلة من المؤلف.',
+                    'خامساً — حدود الاستخدام والسرية:',
+                    'تقتصر الاستفادة على الجهة وموظفيها المخولين وفي حدود الغرض المتفق عليه. وتلتزم الجهة بالمحافظة على سرية بيانات الدخول والمعلومات غير العامة، وباستخدام المنصة وفق سياساتها والأنظمة ذات الصلة، وعدم إدخال بيانات لا يلزم تداولها لأداء الخدمة.',
+                    'سادساً — المساندة والتطوير:',
+                    'لا يشمل الترخيص بذاته التزامًا بتطوير خصائص إضافية أو توفير دعم فني مستمر أو تكاملات خاصة؛ وتحدد أي خدمات إضافية ومددها ومقابلها في اتفاق مكتوب مستقل.',
+                    'سابعاً — تعليق الميزة أو إنهاء الترخيص:',
+                    'يقر الطرفان بأن هذا الترخيص المجاني ميزة ترخيصية خاصة ومحدودة، وليس تنازلًا دائمًا أو حقًا غير قابل للإنهاء. ويحتفظ المؤلف بحق عدم تجديد الترخيص أو إنهائه أو تعليق إتاحته بإشعار كتابي مسبق إلى الجهة، ويجوز التعليق الفوري عند الإخلال الجوهري أو إساءة الاستخدام أو وجود خطر أمني أو نظامي، مع مراعاة الأحكام الآمرة وأي التزامات مكتوبة نافذة. كما يحتفظ المؤلف بحق تعديل أو تعليق أو إزالة أداة «عقودي التشغيلية» داخل المنصة؛ ولا يعد إيقاف الأداة وحده إشعارًا بإنهاء هذا الترخيص ما لم يرد إشعار مستقل بذلك.',
+                    'ثامناً — الاعتماد:',
+                    'لا تصبح هذه المسودة نافذة أو ملزمة إلا بعد مراجعتها واستكمال بياناتها واعتمادها وتوقيعها من ممثلي الطرفين ذوي الصلاحية.',
+                    'توقيع المؤلف / المرخِّص: ____________________    التاريخ: __________',
+                    'توقيع ممثل الجهة / المرخَّص له: ____________________    الصفة: __________    التاريخ: __________'
+                ];
+            } else if (key === 'entity_license') {
+                lines = [
+                    'مسودة ترخيص استخدام محدود لمنصة «ودّيها»',
+                    'رقم المرجع: ' + no,
+                    'المرخِّص: فهد بن عطالله القرشي، مؤسس ومصمم ومطور منصة «ودّيها» وصاحب الحقوق في مصنفها البرمجي الأصلي.',
+                    'المرخَّص له: ' + party + '.',
+                    'موضوع الترخيص: منح الجهة حق استخدام محدود وغير حصري وغير قابل للتحويل أو الترخيص من الباطن لمنصة «ودّيها» لغرض: ' + purpose + '.',
+                    'المقابل المالي: ' + fee + '. وتحدد الفواتير والضرائب وآلية السداد — إن وجدت — في ملحق مالي معتمد.',
+                    'المدة: من ' + start + ' إلى ' + end + '، ولا تجدد إلا بموافقة مكتوبة.',
+                    'الملكية الفكرية: تبقى حقوق المؤلف والشفرة المصدرية والتصميم والبنية والواجهات والعلامة والمواد الأصلية للمؤلف، ولا يعد هذا الترخيص بيعًا أو تنازلًا أو نقلًا للملكية أو إذنًا بتسليم الشفرة المصدرية أو إعادة البيع أو النشر أو النسخ أو التعديل أو الترخيص من الباطن.',
+                    'التزامات الجهة: استخدام المنصة ضمن النطاق المحدد، وحماية بيانات الدخول والمعلومات، وقصر الوصول على المستخدمين المخولين، وعدم إساءة الاستخدام أو محاولة تجاوز الضوابط التقنية.',
+                    'التعليق والإنهاء: يحدد هذا العقد حالات الإخلال والإشعار والمعالجة والإنهاء وآثاره. ويحتفظ المؤلف بحق عدم تجديد الترخيص أو إنهائه أو تعليق إتاحته وفق آلية الإشعار والإنهاء المتفق عليها في العقد، وبحق تعديل أو إيقاف أداة «عقودي التشغيلية» بصفتها أداة داخلية لإدارة السجلات، دون أن يؤدي إيقاف الأداة وحده إلى إلغاء عقد مستقل نافذ.',
+                    'لا تصبح هذه المسودة ملزمة إلا بعد مراجعتها واعتمادها وتوقيعها من أصحاب الصلاحية لدى الطرفين.',
+                    'توقيع المؤلف: ____________________    توقيع ممثل الجهة: ____________________    التاريخ: __________'
+                ];
+            } else {
+                lines = [
+                    'مسودة اتفاق تعاون / خدمات تشغيلية',
+                    'رقم المرجع: ' + no,
+                    'الطرف الأول: فهد بن عطالله القرشي، مؤسس ومطور منصة «ودّيها» وصاحب الحقوق الفكرية في مصنفها البرمجي.',
+                    'الطرف الثاني: ' + party + '.',
+                    'نطاق التعاون أو الخدمة: ' + purpose + '.',
+                    'مدة الاتفاق: من ' + start + ' إلى ' + end + '.',
+                    'المقابل وآلية السداد: ' + fee + '.',
+                    'التزامات الطرف الأول: إتاحة نطاق الخدمة المتفق عليه وفق الإمكانات والضوابط المكتوبة، وتوضيح أي حدود أو متطلبات فنية لازمة.',
+                    'التزامات الطرف الثاني: توفير ممثل معتمد ونقاط اتصال صحيحة، وتحديد المستخدمين المخولين، والالتزام بإجراءات الأمن والخصوصية والأنظمة ذات العلاقة، وعدم استخدام الخدمة خارج النطاق المحدد.',
+                    'الملكية الفكرية: لا ينقل هذا الاتفاق ملكية منصة «ودّيها» أو شفرتها أو تصميمها أو بنيتها أو علامتها إلى الطرف الثاني. ويقتصر أي حق استخدام على ما يرد صراحة في هذا الاتفاق، ولا يجوز النسخ أو التعديل أو إعادة النشر أو النقل أو الترخيص من الباطن إلا بموافقة كتابية مستقلة.',
+                    'البيانات والسرية: يحدد الطرفان نوع البيانات الضرورية وآلية تبادلها وحفظها وصلاحيات الوصول ومدة الاحتفاظ بها، مع استبعاد أي بيانات لا تلزم لأداء الخدمة.',
+                    'مستوى الخدمة والدعم: يحدد في ملحق مستقل أوقات الاستجابة وقنوات البلاغات والصيانة والتحديثات والمسؤوليات، ولا يفترض التزام دعم مستمر ما لم ينص عليه صراحة.',
+                    'التعليق والإنهاء: تحدد حالات الإخلال والإشعار ومدة المعالجة وآثار الإنهاء كتابة. ويحتفظ المؤلف بحق تعديل أو تعليق أو إزالة ميزة «عقودي التشغيلية» كأداة داخلية في المنصة، دون أن يمس ذلك تلقائيًا باتفاق مستقل نافذ أو حقوق مكتسبة بموجبه. ولا يجوز إنهاء أي خدمة أو ترخيص مستقل إلا وفق آلية الإنهاء والإشعار المحددة في الاتفاق المعتمد.',
+                    'لا تصبح هذه المسودة نافذة إلا بعد مراجعتها واعتمادها وتوقيعها من أصحاب الصلاحية لدى الطرفين.',
+                    'توقيع الطرف الأول: ____________________    توقيع الطرف الثاني: ____________________    التاريخ: __________'
+                ];
+            }
+            secContractSet('sdContractText', lines.join('\n\n'));
+        }
+        function secContractResetForm() {
+            if (!isFounderSession()) return;
+            ['sdContractId','sdContractNo','sdContractPurpose','sdContractStart','sdContractEnd','sdContractNotes'].forEach(id => secContractSet(id, ''));
+            secContractSet('sdContractTemplate','kah_free'); secContractSet('sdContractParty', 'مستشفى الملك عبدالعزيز بجدة');
+            secContractSet('sdContractPartyType','hospital'); secContractSet('sdContractFee','مجاني — 0 ريال'); secContractSet('sdContractStatus','draft');
+            secContractSet('sdContractText','');
+            const m = secContractEl('sdContractMsg'); if (m) m.textContent = 'نموذج جديد — اختر القالب وأكمل بيانات الجهة والمدة.';
+            secContractGenerateText();
+        }
+        async function secContractsLoad(force) {
+            if (!isFounderSession()) return;
+            if (secContracts.loading || (secContracts.loaded && !force)) { secContractRenderList(); return; }
+            const status = secContractEl('sdContractsStatus');
+            if (!firestoreDb) { if (status) status.textContent = 'تعذر الاتصال بقاعدة البيانات. سجلات العقود لا تحفظ محليًا حتى لا تُفقد أو تختلط بين الأجهزة.'; return; }
+            secContracts.loading = true; if (status) status.textContent = 'جارٍ تحميل السجلات الخاصة بالمؤسس…';
             try {
-                await firestoreDb.collection('kah_schedule').doc('contacts').set({ dirPhone: ph, dirName: nm, mail: ml, deptMail: dml, by: cleanPersonName((activeStaffMember || {}).arName || '').slice(0, 60), atMs: Date.now() });
-                contactsDoc = { dirPhone: ph, dirName: nm, mail: ml, deptMail: dml }; renderContacts();
-                if (msg) msg.textContent = '✓ تم الحفظ — يظهر للموظفين في «المساعدة والدعم»';
-                logCyberEvent('تحديث أرقام التواصل والبريد الرسمي للمنصة');
-            } catch (e) { if (msg) msg.textContent = '✗ تعذّر الحفظ — تأكد من نشر قواعد Firestore الجديدة (' + ((e && e.code) || 'error') + ')'; }
+                const snap = await firestoreDb.collection('kah_operational_contracts').limit(200).get();
+                secContracts.items = []; snap.forEach(d => secContracts.items.push(Object.assign({ _id:d.id }, d.data())));
+                secContracts.items.sort((a,b) => (Number(b.updatedAtMs)||0) - (Number(a.updatedAtMs)||0));
+                secContracts.loaded = true;
+                if (status) status.textContent = secContracts.items.length + ' سجل محفوظ — لا يطلع عليه إلا حساب المؤسس.';
+                secContractRenderList();
+            } catch (e) {
+                if (status) status.textContent = 'تعذر تحميل العقود (' + ((e && e.code) || 'error') + '). تأكد من نشر قاعدة Firestore المرفقة.';
+            } finally { secContracts.loading = false; }
         }
-        function secToggleMailGuide() { const g = document.getElementById('sdMailGuide'); if (g) g.style.display = g.style.display === 'block' ? 'none' : 'block'; }
+        function secContractRenderList() {
+            const box = secContractEl('sdContractsList'); if (!box) return;
+            if (!isFounderSession()) { box.innerHTML = ''; return; }
+            if (!secContracts.items.length) { box.innerHTML = '<div class="sd-empty" style="padding:16px;text-align:center">لا توجد سجلات بعد. اختر قالبًا وأنشئ أول سجل تعاقد.</div>'; return; }
+            box.innerHTML = secContracts.items.map(c => {
+                const id = String(c._id || c.id || '');
+                const period = [c.startDate || '—', c.endDate || '—'].join(' إلى ');
+                const badge = c.status === 'active' ? '#166534' : c.status === 'ended' ? '#64748b' : c.status === 'paused' ? '#b45309' : '#0e7490';
+                return '<div style="border:1px solid #e2e8f0;border-radius:14px;background:#fff;padding:12px;display:grid;gap:7px">'
+                    + '<div style="display:flex;justify-content:space-between;align-items:start;gap:8px;flex-wrap:wrap"><div style="font-weight:1000;color:#0f172a;font-size:13px">' + escHtml(c.partyName || 'جهة غير محددة') + '</div><span style="border-radius:20px;padding:3px 9px;color:#fff;background:' + badge + ';font-size:10px;font-weight:900">' + escHtml(secContractStatusLabel(c.status)) + '</span></div>'
+                    + '<div style="font-size:10.5px;color:#64748b;font-weight:800">' + escHtml(SEC_CONTRACT_TEMPLATES[c.templateKey] || 'اتفاق تشغيلي') + ' • ' + escHtml(secContractPartyTypeLabel(c.partyType)) + '</div>'
+                    + '<div style="font-size:11px;color:#334155;font-weight:800;line-height:1.8">' + escHtml(c.purpose || 'لم يحدد نطاق الاستخدام') + '</div>'
+                    + '<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:10.5px;color:#64748b;font-weight:800"><span>المدة: ' + escHtml(period) + '</span><span>المقابل: ' + escHtml(c.fee || '—') + '</span><span>المرجع: ' + escHtml(c.contractNo || '—') + '</span></div>'
+                    + '<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="sd-btn" onclick="secContractEdit(\'' + escHtml(id) + '\')"><i class="fa-solid fa-pen"></i> فتح / تعديل</button><button type="button" class="sd-btn alt" onclick="secContractCopyRecord(\'' + escHtml(id) + '\')"><i class="fa-regular fa-copy"></i> نسخ النص</button><button type="button" class="sd-btn" style="background:#991b1b" onclick="secContractDelete(\'' + escHtml(id) + '\')"><i class="fa-solid fa-trash"></i> حذف</button></div>'
+                    + '</div>';
+            }).join('');
+        }
+        function secContractEdit(id) {
+            if (!isFounderSession()) return;
+            const c = secContracts.items.find(x => String(x._id || x.id) === String(id)); if (!c) return;
+            secContractSet('sdContractId', c._id || c.id); secContractSet('sdContractTemplate', c.templateKey || 'kah_free');
+            secContractSet('sdContractParty', c.partyName); secContractSet('sdContractPartyType', c.partyType || 'other'); secContractSet('sdContractNo', c.contractNo);
+            secContractSet('sdContractPurpose', c.purpose); secContractSet('sdContractFee', c.fee); secContractSet('sdContractStart', c.startDate); secContractSet('sdContractEnd', c.endDate);
+            secContractSet('sdContractStatus', c.status || 'draft'); secContractSet('sdContractText', c.agreementText); secContractSet('sdContractNotes', c.notes);
+            const m = secContractEl('sdContractMsg'); if (m) m.textContent = 'تحرير سجل محفوظ: ' + (c.partyName || '');
+            try { secContractEl('sdContractFormCard').scrollIntoView({behavior:'smooth',block:'start'}); } catch (e) {}
+        }
+        async function secContractSave() {
+            if (!isFounderSession() || !firestoreDb) return;
+            const msg = secContractEl('sdContractMsg');
+            const partyName = secContractVal('sdContractParty'); const purpose = secContractVal('sdContractPurpose'); const agreementText = secContractVal('sdContractText');
+            if (partyName.length < 2) { if (msg) msg.textContent = 'أدخل اسم الجهة المتعاقدة.'; return; }
+            if (!purpose) { if (msg) msg.textContent = 'حدد الخدمة أو نطاق الاستخدام.'; return; }
+            if (agreementText.length < 100) { if (msg) msg.textContent = 'أنشئ نص المسودة وراجعه قبل الحفظ.'; return; }
+            const cu = firebaseAuth && firebaseAuth.currentUser; if (!cu) { if (msg) msg.textContent = 'يجب تسجيل الدخول بحساب المؤسس.'; return; }
+            const now = Date.now(); const editingId = secContractVal('sdContractId');
+            const old = editingId ? secContracts.items.find(x => String(x._id || x.id) === editingId) : null;
+            const ref = editingId ? firestoreDb.collection('kah_operational_contracts').doc(editingId) : firestoreDb.collection('kah_operational_contracts').doc();
+            const data = {
+                id: ref.id, partyName: partyName.slice(0,160), partyType: secContractVal('sdContractPartyType') || 'other',
+                templateKey: secContractVal('sdContractTemplate') || 'kah_free', contractNo: secContractVal('sdContractNo').slice(0,80),
+                purpose: purpose.slice(0,1200), fee: secContractVal('sdContractFee').slice(0,80), startDate: secContractVal('sdContractStart').slice(0,20),
+                endDate: secContractVal('sdContractEnd').slice(0,20), status: secContractVal('sdContractStatus') || 'draft',
+                agreementText: agreementText.slice(0,14000), notes: secContractVal('sdContractNotes').slice(0,1200),
+                createdAtMs: old ? Number(old.createdAtMs) : now, updatedAtMs: now,
+                createdByUid: old ? old.createdByUid : cu.uid,
+                createdByName: old ? old.createdByName : cleanPersonName((activeStaffMember || {}).arName || 'مؤسس المنصة').slice(0,80)
+            };
+            if (!['hospital','lab','company','government','other'].includes(data.partyType) || !Object.keys(SEC_CONTRACT_TEMPLATES).includes(data.templateKey) || !['draft','active','paused','ended'].includes(data.status)) { if (msg) msg.textContent = 'راجع اختيارات نوع الجهة أو القالب أو الحالة.'; return; }
+            if (data.startDate && data.endDate && data.endDate < data.startDate) { if (msg) msg.textContent = 'تاريخ نهاية الترخيص يسبق تاريخ بدايته.'; return; }
+            try {
+                await ref.set(data);
+                const saved = Object.assign({ _id: ref.id }, data); const ix = secContracts.items.findIndex(x => String(x._id || x.id) === ref.id);
+                if (ix >= 0) secContracts.items[ix] = saved; else secContracts.items.unshift(saved);
+                secContracts.items.sort((a,b) => (Number(b.updatedAtMs)||0) - (Number(a.updatedAtMs)||0));
+                secContracts.loaded = true; secContractRenderList(); if (msg) msg.textContent = 'تم حفظ السجل بنجاح في قاعدة البيانات الخاصة بالمؤسس.';
+                try { secAct('audit', 'حفظ / تحديث سجل تعاقد تشغيلي: ' + partyName.slice(0,100)); } catch (e) {}
+            } catch (e) { if (msg) msg.textContent = 'تعذر الحفظ (' + ((e && e.code) || 'error') + '). انشر قواعد Firestore المرفقة ثم أعد المحاولة.'; }
+        }
+        async function secContractDelete(id) {
+            if (!isFounderSession() || !firestoreDb) return;
+            const c = secContracts.items.find(x => String(x._id || x.id) === String(id)); if (!c) return;
+            if (!confirm('تأكيد حذف سجل التعاقد مع «' + (c.partyName || '') + '»؟ لا يمكن التراجع عن الحذف.')) return;
+            try { await firestoreDb.collection('kah_operational_contracts').doc(String(id)).delete(); secContracts.items = secContracts.items.filter(x => String(x._id || x.id) !== String(id)); secContractRenderList(); const m=secContractEl('sdContractsStatus'); if(m)m.textContent='تم حذف السجل.'; secAct('delete','حذف سجل تعاقد تشغيلي: '+String(c.partyName||'').slice(0,100)); }
+            catch (e) { const m=secContractEl('sdContractsStatus'); if(m)m.textContent='تعذر حذف السجل ('+((e&&e.code)||'error')+').'; }
+        }
+        async function secContractCopyText() {
+            if (!isFounderSession()) return;
+            const value = secContractVal('sdContractText'); if (!value) return;
+            try { await navigator.clipboard.writeText(value); const m=secContractEl('sdContractMsg'); if(m)m.textContent='تم نسخ المسودة.'; }
+            catch (e) { const t=secContractEl('sdContractText'); if(t){t.focus();t.select();try{document.execCommand('copy');}catch(x){}} const m=secContractEl('sdContractMsg'); if(m)m.textContent='حدد النص وانسخه يدويًا إذا لم يكتمل النسخ التلقائي.'; }
+        }
+        function secContractPrintText() {
+            if (!isFounderSession()) return;
+            const text = secContractVal('sdContractText'); if (!text) return;
+            const party = secContractVal('sdContractParty') || 'مسودة تعاقدية';
+            const w = window.open('', '_blank');
+            if (!w) { const m=secContractEl('sdContractMsg'); if(m)m.textContent='اسمح بفتح نافذة الطباعة ثم أعد المحاولة.'; return; }
+            const safe = escHtml(text).replace(/\n/g, '<br>');
+            w.document.open();
+            w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>مسودة تعاقد — '+escHtml(party)+'</title><style>body{font-family:Tahoma,Arial,sans-serif;color:#172033;margin:0;padding:34px;direction:rtl}header{border-bottom:3px solid #b18a43;padding:0 0 14px;margin-bottom:22px}h1{font-size:22px;margin:0 0 6px;color:#12384a}small{color:#64748b;font-weight:bold}article{font-size:14px;line-height:2.1;white-space:normal}footer{margin-top:34px;border-top:1px solid #cbd5e1;padding-top:12px;color:#64748b;font-size:10px}@media print{body{padding:18mm}}</style></head><body><header><h1>منصة «ودّيها»</h1><small>مسودة تعاقدية — '+escHtml(party)+'</small></header><article>'+safe+'</article><footer>مسودة أولية للمراجعة والاعتماد والتوقيع من أصحاب الصلاحية — لا تعد نافذة بذاتها قبل استكمال إجراءات اعتمادها.</footer><script>window.onload=function(){window.focus();window.print();};<\/script></body></html>');
+            w.document.close();
+        }
+        async function secContractCopyRecord(id) {
+            if (!isFounderSession()) return;
+            const c = secContracts.items.find(x => String(x._id || x.id) === String(id)); if (!c) return;
+            try { await navigator.clipboard.writeText(String(c.agreementText || '')); const m=secContractEl('sdContractsStatus'); if(m)m.textContent='تم نسخ نص العقد: '+(c.partyName||''); }
+            catch (e) { secContractEdit(id); secContractCopyText(); }
+        }
 
         function persistBruteForceState() {
             try {
@@ -5206,7 +5525,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             "بكب / ثلاجة": "Pickup / refrigerated",
             "مع سائق من الإدارة": "With a department driver",
             "بدون سائق (يستلمها موظف الجهة)": "Without driver (unit employee drives)",
-            'حظر': 'Block', 'الأرشيف': 'Archive', 'حذف سجل الرحلات': 'Delete trip records', 'تصلك الطلبات فوراً': 'Receiving orders', 'اضغط للإيقاف': 'Tap to stop', 'سجل المحذوفات': 'Trash', 'طلبات السنوات السابقة تُنقل إليه تلقائياً': "Previous years' orders move here automatically", 'تُنقل طلبات كل سنة ميلادية إليه تلقائياً بعد نهايتها، وتبدأ التقارير السنة الجديدة من الصفر': 'Each calendar year’s orders move here automatically after it ends; reports start the new year from zero', 'بوابة إسناد المهمات': 'Task Assignment Portal', 'لتقديم طلبات إسناد مهمة وللسائق المسندة إليه': 'To submit task assignment requests, and for the assigned driver', 'طالب خدمة / مدير مناوب (بوابة الطلبات)': 'Requester / duty manager (Requests portal)', 'أدخل رقم المستخدم والرمز السري للبدء': 'Enter your user number and PIN to start', 'السياسة العامة المعتمدة لقسم الحركة والمواصلات، والهيكل التنظيمي، وكيف تطبّقها المنصة.': 'The approved general policy of the Transport & Mobility Section, its org structure, and how the platform applies it.', 'عرض السياسات': 'View policy', 'جدول الموظفين بالقسم': 'Section staff roster', 'جدول إسناد المهمات': 'Task assignment schedule', 'جدول المهمات': 'Task schedule', 'تحميل الجدول كصورة / مشاركة في واتساب': 'Download schedule image / share on WhatsApp', 'جدول الموظفين بالقسم (أيام العمل والراحة) وجدول المهمات (المناوب المكلف بإيصال العينات والمستلزمات)': 'Section staff roster (work/off days) and task assignment schedule (on-duty staff for samples & supplies)', 'السياسات والهيكل التنظيمي': 'Policy & org structure', 'السياسات العامة والهيكل التنظيمي': 'General policy & org structure', 'قسم الحركة والمواصلات — AD/Transportation/001': 'Transport & Mobility Section — AD/Transportation/001', 'سياسة القسم المعتمدة وهيكله': 'Approved section policy & structure', 'الجهة والتقرير الفني': 'Unit & technical report', 'بيانات المركبة': 'Vehicle data', 'مراسلات خارجية رسمية': 'Official external correspondence', 'نقل فنيي عينات الدم': 'Blood-sample technicians transport', 'مواصلات للمطار (ساكنو سكن المستشفى)': 'Airport transport (hospital housing residents)', 'رحلة / برنامج لمنسوبي المستشفى': 'Staff trip / program', 'رقم أمر المهمة (إن وُجد)': 'Mission order number (if any)', 'الحركة والمواصلات': 'Transport & Mobility', 'مركز الفضيلة': 'Al-Fadeela Center', 'الأمن': 'Security', 'نبذة المنصة • السياسات • الأيقونة • المشاركة': 'About • Policy • Icon • Share', 'إدارة الجداول والإجازات': 'Manage schedules & leaves', 'للمدير ومساعده — تظهر التعديلات لجميع المستخدمين': 'Director & Assistant only — changes apply to everyone', 'جداول المناوبات المعتمدة — تتجدد تلقائياً': 'Approved duty schedules — auto-renewing', 'إصدار أرقام ورموز جديدة لجميع الحسابات': 'Issue new numbers & PINs for all accounts', 'نسخ الكل': 'Copy all', 'تنزيل البطاقات للطباعة': 'Download printable cards', 'رقم ورمز جديد': 'New number & PIN', 'نسخ البيانات': 'Copy details', 'رفع الحظر': 'Unblock', 'إيقاف مؤقت': 'Suspend', 'إلغاء الإيقاف': 'End suspension', 'حذف نهائي': 'Delete permanently',
+            'حظر': 'Block', 'الأرشيف': 'Archive', 'حذف سجل الرحلات': 'Delete trip records', 'تصلك الطلبات فوراً': 'Receiving orders', 'اضغط للإيقاف': 'Tap to stop', 'سجل المحذوفات': 'Trash', 'طلبات السنوات السابقة تُنقل إليه تلقائياً': "Previous years' orders move here automatically", 'تُنقل طلبات كل سنة ميلادية إليه تلقائياً بعد نهايتها، وتبدأ التقارير السنة الجديدة من الصفر': 'Each calendar year’s orders move here automatically after it ends; reports start the new year from zero', 'بوابة إسناد المهمات': 'Task Assignment Portal', 'لتقديم طلبات إسناد مهمة وللسائق المسندة إليه': 'To submit task assignment requests, and for the assigned driver', 'طالب خدمة / مدير مناوب (بوابة الطلبات)': 'Requester / duty manager (Requests portal)', 'أدخل رقم المستخدم والرمز السري للبدء': 'Enter your user number and PIN to start', 'السياسة العامة المعتمدة لقسم الحركة والمواصلات، والهيكل التنظيمي، وكيف تطبّقها المنصة.': 'The approved general policy of the Transport & Mobility Section, its org structure, and how the platform applies it.', 'عرض السياسات': 'View policy', 'جدول الموظفين بالقسم': 'Section staff roster', 'جدول إسناد المهمات': 'Task assignment schedule', 'جدول المهمات': 'Task schedule', 'تحميل الجدول كصورة / مشاركة في واتساب': 'Download schedule image / share on WhatsApp', 'جدول الموظفين بالقسم (أيام العمل والراحة) وجدول المهمات (المناوب المكلف بإيصال العينات والمستلزمات)': 'Section staff roster (work/off days) and task assignment schedule (on-duty staff for samples & supplies)', 'السياسات والهيكل التنظيمي': 'Department policy & structure', 'السياسة العامة والهيكل التنظيمي لمنصة ودّيها': 'Waddiha platform policy & organization model', 'السياسات العامة والهيكل التنظيمي': 'General policy & org structure', 'قسم الحركة والمواصلات — AD/Transportation/001': 'Transport & Mobility Section — AD/Transportation/001', 'سياسة القسم المعتمدة وهيكله': 'Approved section policy & structure', 'الجهة والتقرير الفني': 'Unit & technical report', 'بيانات المركبة': 'Vehicle data', 'مراسلات خارجية رسمية': 'Official external correspondence', 'نقل فنيي عينات الدم': 'Blood-sample technicians transport', 'مواصلات للمطار (ساكنو سكن المستشفى)': 'Airport transport (hospital housing residents)', 'رحلة / برنامج لمنسوبي المستشفى': 'Staff trip / program', 'رقم أمر المهمة (إن وُجد)': 'Mission order number (if any)', 'الحركة والمواصلات': 'Transport & Mobility', 'مركز الفضيلة': 'Al-Fadeela Center', 'الأمن': 'Security', 'نبذة المنصة • السياسات • الأيقونة • المشاركة': 'About • Policy • Icon • Share', 'إدارة الجداول والإجازات': 'Manage schedules & leaves', 'للمدير ومساعده — تظهر التعديلات لجميع المستخدمين': 'Director & Assistant only — changes apply to everyone', 'جداول المناوبات المعتمدة — تتجدد تلقائياً': 'Approved duty schedules — auto-renewing', 'إصدار أرقام ورموز جديدة لجميع الحسابات': 'Issue new numbers & PINs for all accounts', 'نسخ الكل': 'Copy all', 'تنزيل البطاقات للطباعة': 'Download printable cards', 'رقم ورمز جديد': 'New number & PIN', 'نسخ البيانات': 'Copy details', 'رفع الحظر': 'Unblock', 'إيقاف مؤقت': 'Suspend', 'إلغاء الإيقاف': 'End suspension', 'حذف نهائي': 'Delete permanently',
             'حساب إدارة — محمي': 'Management account — protected', 'نشط': 'Active', 'محظور': 'Blocked', 'مدة الإيقاف:': 'Suspension period:',
             'يوم': 'Day', '3 أيام': '3 days', 'أسبوع': 'Week', 'إلغاء': 'Cancel',
             'لا يوجد مستخدمون.': 'No users.', 'جارٍ التحميل…': 'Loading…',
@@ -5980,6 +6299,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 etaMinutes,
                 etaUrgent,
                 driver: availDriver ? availDriver.name : 'خالد الزهراني',
+                driverId: '',
+                driverUid: '',
                 vehicleLine: availDriver ? availDriver.vehicleLine : 'سطر 1: هونداي فان (ح ق س 4949)',
                 requestedAt24: getFormatted24hTimestamp(),
                 createdAtMs: Date.now(),
@@ -5987,6 +6308,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 createdByUid: (() => { try { const u = firebaseAuth && firebaseAuth.currentUser; return u ? u.uid : ''; } catch (e) { return ''; } })(),
                 extGrp: isErReq() ? myExtGrp() : (senderType === 'الطوارئ - المدير المناوب' ? 'ER' : 'INT'),
                 acceptedByActor: '',
+                acceptedByUid: '',
                 lockVersion: 1,
                 ratingStars: 0
             };
@@ -6153,6 +6475,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const ar = currentLang === 'ar';
             if (isVisitorReadOnly() || String(activePermissionKey) === '4050') return '';
             const resolvedHtml = escResolvedHtml(req);
+            const canReport = req.createdByUid === hrUid() || req.driverUid === hrUid() || ['1020', '2030', '1010', '5060'].includes(String(activePermissionKey));
+            if (!canReport) return resolvedHtml;
             const st = escState(req); if (!st) return resolvedHtml;
             if (!st.due) return resolvedHtml + `<div class="esc-hint"><i class="fa-regular fa-clock ml-1"></i>${st.type === 'no_show'
                 ? (ar ? `إذا لم يصل السائق حتى الساعة <b dir="ltr">${escHHMM(st.atMs)}</b> تظهر لك هنا خانة لإثبات عدم وصوله وإبلاغ المسؤولين.` : `If the driver hasn't arrived by <b>${escHHMM(st.atMs)}</b>, a box will appear here to report it.`)
@@ -6177,7 +6501,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const note = sanitizeHtmlInput(((document.getElementById('escNote-' + reqId) || {}).value || '').trim()).slice(0, 200);
             const me = activeStaffMember ? activeStaffMember.arName : 'طالب الخدمة';
             const rt = escRoute(req, type);
-            const e = { id: generateCollisionFreeId('ES'), type, byName: me, atMs: Date.now(), at24: getFormatted24hTimestamp(), note, tier1: rt.tier1, dutyName: rt.dutyName || '', resolved: false, resolvedBy: '', resolvedAtMs: 0 };
+            const e = { id: generateCollisionFreeId('ES'), type, byName: me, byUid: hrUid(), atMs: Date.now(), at24: getFormatted24hTimestamp(), note, tier1: rt.tier1, dutyName: rt.dutyName || '', resolved: false, resolvedBy: '', resolvedByUid: '', resolvedAtMs: 0 };
             req.escalations = (req.escalations || []).concat([e]);
             saveStateToLocal();
             const cat = type === 'no_show' ? 'إفادة عدم وصول السائق' : 'إفادة عدم قبول الطلب خلال 30 دقيقة';
@@ -6192,9 +6516,11 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function resolveEscalation(reqId, escId) {
             if (isVisitorReadOnly()) return;
             const req = requests.find(r => r.id === reqId); if (!req) return;
-            const e = (req.escalations || []).find(x => x.id === escId); if (!e || e.resolved || !escCanResolve(e)) return;
-            e.resolved = true; e.resolvedBy = activeStaffMember ? activeStaffMember.arName : ''; e.resolvedAtMs = Date.now();
-            req.escalations = req.escalations.slice();
+            const rows = (req.escalations || []).slice(); const at = rows.findIndex(x => x.id === escId);
+            if (at < 0 || rows[at].resolved || !escCanResolve(rows[at])) return;
+            const e = rows.splice(at, 1)[0]; e.resolved = true;
+            e.resolvedBy = activeStaffMember ? activeStaffMember.arName : ''; e.resolvedByUid = hrUid(); e.resolvedAtMs = Date.now();
+            rows.push(e); req.escalations = rows; // يضع الإفادة المعالجة في آخر القائمة حتى تتحقق قاعدة Firestore دون إعادة تحرير السجلات السابقة
             saveStateToLocal();
             logCyberEvent(`معالجة إفادة (${e.type === 'no_show' ? 'عدم وصول السائق' : 'عدم قبول الطلب'}) للطلب #${req.id} بواسطة ${e.resolvedBy}.`);
             showToast(currentLang === 'ar' ? 'تم إغلاق الإفادة ✓' : 'Report closed ✓', '', 'fa-circle-check', 'teal');
@@ -6881,80 +7207,81 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         async function acceptOrderFromRadar() {
             const req = requests.find(r => r.id === radarActiveReqId);
             if (!req) return;
-            stopContinuousRingtone();
-
-            // Fix #8: Race-Condition / Concurrency Protection (Prevents 2 drivers accepting the same order simultaneously)
             if (req.status !== 'pending' && req.status !== 'declined_needs_supervisor') {
+                stopContinuousRingtone();
                 document.getElementById('incomingOrderCenterModal').classList.add('hidden');
                 document.getElementById('incomingOrderCenterModal').classList.remove('flex');
-                showToast(
-                    currentLang === 'ar' ? `⚠️ تم استلام الطلب مسبقاً!` : `⚠️ Order Already Accepted!`,
-                    currentLang === 'ar' ? `قام (${req.acceptedByActor || req.driver}) بقبول الطلب #${req.id} للتو.` : `Order #${req.id} was already accepted by ${req.driver}.`,
-                    'fa-triangle-exclamation',
-                    'amber'
-                );
-                renderAll();
+                showToast(currentLang === 'ar' ? 'سبق قبول هذا الطلب' : 'This order has already been accepted', '', 'fa-lock', 'amber');
+                renderAll(); return;
+            }
+            const chosenDriver = document.getElementById('radarDriverSelect').value || '';
+            const chosenVehicle = document.getElementById('radarVehicleSelect').value || '';
+            const driverRec = (driversRoster || []).find(d => d.name === chosenDriver || d.enName === chosenDriver);
+            const driverId = driverRec && driverRec.id;
+            const actorUid = hrUid();
+            const actorName = activeStaffMember ? activeStaffMember.arName : '';
+            const rk = String(activePermissionKey || '');
+            if (!driverId || !actorUid) {
+                showToast(currentLang === 'ar' ? 'تعذر التحقق من حساب السائق' : 'Unable to verify driver account', '', 'fa-triangle-exclamation', 'rose');
                 return;
             }
-
-            const chosenDriver = document.getElementById('radarDriverSelect').value || 'خالد الزهراني';
-            const chosenVehicle = document.getElementById('radarVehicleSelect').value || 'سطر 1: هونداي فان (ح ق س 4949)';
-            const actorName = activeStaffMember ? activeStaffMember.arName : chosenDriver;
-
-            // If Firebase Firestore is active, use an Atomic Transaction (db.runTransaction)
+            if (rk === '4050' && (!activeStaffMember || activeStaffMember.driverId !== driverId)) {
+                showToast(currentLang === 'ar' ? 'لا يمكنك قبول الطلب باسم سائق آخر' : 'You cannot accept for another driver', '', 'fa-triangle-exclamation', 'rose');
+                return;
+            }
+            stopContinuousRingtone();
+            let driverUid = '';
             if (isFirebaseCloudActive && firestoreDb) {
                 try {
-                    const docRef = firestoreDb.collection('kah_requests').doc(req.id);
-                    await firestoreDb.runTransaction(async (transaction) => {
-                        const sfDoc = await transaction.get(docRef);
-                        if (sfDoc.exists) {
-                            const currentData = sfDoc.data();
-                            if (currentData.status !== 'pending' && currentData.status !== 'declined_needs_supervisor') {
-                                throw new Error('ORDER_ALREADY_TAKEN');
-                            }
-                            transaction.update(docRef, {
-                                status: 'en_route_er',
-                                driver: chosenDriver,
-                                vehicleLine: chosenVehicle,
-                                acceptedByActor: actorName,
-                                lockVersion: (currentData.lockVersion || 1) + 1
-                            });
-                        }
-                    });
-                } catch (txErr) {
-                    if (txErr && txErr.message === 'ORDER_ALREADY_TAKEN') {
-                        document.getElementById('incomingOrderCenterModal').classList.add('hidden');
-                        document.getElementById('incomingOrderCenterModal').classList.remove('flex');
-                        showToast(
-                            currentLang === 'ar' ? '⚠️ سبقك سائق آخر لقبول هذا الطلب!' : '⚠️ Another driver just accepted this order!',
-                            currentLang === 'ar' ? 'تم منع التضارب تلقائياً عبر قفل المعاملات اللحظي.' : 'Concurrency lock prevented duplicate acceptance.',
-                            'fa-lock',
-                            'amber'
-                        );
-                        return;
+                    if (rk === '4050') {
+                        driverUid = actorUid;
+                    } else {
+                        if (!['1020', '2030', '1010', '5060'].includes(rk)) throw new Error('NOT_AUTHORIZED');
+                        const snap = await firestoreDb.collection('users')
+                            .where('roleKey', '==', '4050').where('driverId', '==', driverId).where('status', '==', 'active').limit(2).get();
+                        if (snap.size !== 1) throw new Error('DRIVER_ACCOUNT_NOT_UNIQUE');
+                        driverUid = snap.docs[0].id;
                     }
+                    const docRef = firestoreDb.collection('kah_requests').doc(req.id);
+                    const acceptedAtMs = Date.now();
+                    const nextVersion = (Number(req.lockVersion) || 1) + 1;
+                    await firestoreDb.runTransaction(async transaction => {
+                        const snap = await transaction.get(docRef);
+                        if (!snap.exists) throw new Error('ORDER_NOT_FOUND');
+                        const current = snap.data() || {};
+                        if (!['pending', 'declined_needs_supervisor'].includes(current.status)) throw new Error('ORDER_ALREADY_TAKEN');
+                        transaction.update(docRef, {
+                            status: 'en_route_er', driver: driverRec.name, driverId, driverUid,
+                            vehicleLine: chosenVehicle, acceptedByActor: actorName, acceptedByUid: actorUid,
+                            acceptedAtMs, lockVersion: (Number(current.lockVersion) || 1) + 1
+                        });
+                    });
+                    Object.assign(req, { status: 'en_route_er', driver: driverRec.name, driverId, driverUid,
+                        vehicleLine: chosenVehicle, acceptedByActor: actorName, acceptedByUid: actorUid,
+                        acceptedAtMs, lockVersion: nextVersion });
+                    cloudSyncedJson[req.id] = stableJson(req);
+                } catch (txErr) {
+                    const msg = txErr && txErr.message;
+                    const ar = currentLang === 'ar';
+                    const textMsg = msg === 'ORDER_ALREADY_TAKEN' ? (ar ? 'سبقك مستخدم آخر لقبول الطلب.' : 'Another user accepted this order first.')
+                        : msg === 'DRIVER_ACCOUNT_NOT_UNIQUE' ? (ar ? 'لا يوجد حساب نشط واحد فقط مرتبط بهذا السائق. راجع حسابات السائقين.' : 'This driver does not have exactly one active linked account.')
+                        : msg === 'NOT_AUTHORIZED' ? (ar ? 'صلاحيتك لا تسمح بإسناد الطلب.' : 'Your role cannot assign this order.')
+                        : (ar ? 'فشل حفظ قبول الطلب في قاعدة البيانات؛ لم يتم تغيير حالة الطلب.' : 'Order acceptance was not saved; its status was not changed.');
+                    showToast(textMsg, (txErr && txErr.code) || '', 'fa-triangle-exclamation', 'rose');
+                    return;
                 }
+            } else {
+                // Local preview only. A server-linked driver UID is assigned only after Firebase verification.
+                Object.assign(req, { status: 'en_route_er', driver: driverRec.name, driverId, driverUid: '',
+                    vehicleLine: chosenVehicle, acceptedByActor: actorName, acceptedByUid: actorUid,
+                    acceptedAtMs: Date.now(), lockVersion: (Number(req.lockVersion) || 1) + 1 });
             }
-
-            req.driver = chosenDriver;
-            req.vehicleLine = chosenVehicle;
-            req.status = 'en_route_er';
-            req.acceptedByActor = actorName;
-            req.acceptedAtMs = Date.now();
-            req.lockVersion = (req.lockVersion || 1) + 1;
-
             document.getElementById('incomingOrderCenterModal').classList.add('hidden');
             document.getElementById('incomingOrderCenterModal').classList.remove('flex');
             saveStateToLocal();
             logCyberEvent(`قبول الطلب (#${req.id}) بواسطة (${actorName}) — السائق: ${req.driver}.`);
             playQuickSendConfirmationBeep();
-
-            showToast(
-                currentLang === 'ar' ? `✅ تم قبول الطلب #${req.id} وتوقفت النغمة` : `✅ Order #${req.id} Accepted`,
-                `${req.driver} • ${req.vehicleLine}`,
-                'fa-circle-check',
-                'teal'
-            );
+            showToast(currentLang === 'ar' ? `تم قبول الطلب #${req.id}` : `Order #${req.id} accepted`, `${req.driver} • ${req.vehicleLine}`, 'fa-circle-check', 'teal');
             renderAll();
         }
 
@@ -6976,7 +7303,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 err.classList.remove('hidden'); return;
             }
             const actor = activeStaffMember ? activeStaffMember.arName : '';
-            req.declines = (req.declines || []).concat([{ by: actor, reason: reason.slice(0, 200), atMs: Date.now() }]);
+            req.declines = (req.declines || []).concat([{ by: actor, byUid: hrUid(), reason: reason.slice(0, 200), atMs: Date.now() }]);
             dismissedRadarIds[req.id] = true;
             saveStateToLocal();
             closeRadarModal();
@@ -6997,7 +7324,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             stars = Math.round(Number(stars));
             if (!(stars >= 1 && stars <= 5)) return;
             const req = requests.find(r => r.id === reqId);
-            if (!req || req.status !== 'delivered' || req.ratingStars > 0) return;
+            if (!req || req.status !== 'delivered' || req.ratingStars > 0 || req.createdByUid !== hrUid()) return;
             req.ratingStars = stars;
             saveStateToLocal();
             playQuickSendConfirmationBeep();
@@ -7015,7 +7342,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             stars = Math.round(Number(stars));
             if (!(stars >= 1 && stars <= 5)) return;
             const req = requests.find(r => r.id === reqId);
-            if (!req || req.status !== 'delivered' || req.requesterRatingStars > 0) return;
+            if (!req || req.status !== 'delivered' || req.requesterRatingStars > 0 || req.driverUid !== hrUid()) return;
             req.requesterRatingStars = stars;
             saveStateToLocal();
             playQuickSendConfirmationBeep();
@@ -7513,6 +7840,11 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         function policyTab(t) {
             ['doc', 'org', 'app'].forEach(k => { const p = document.getElementById('polPane-' + k); const b = document.getElementById('polTab-' + k); if (p) p.classList.toggle('hidden', k !== t); if (b) b.className = 'flex-1 px-3 py-2 rounded-xl text-xs font-black cursor-pointer ' + (k === t ? 'bg-sky-700 text-white' : 'bg-slate-100 text-slate-700'); });
+        }
+        function openPlatformGovernanceModal() {
+            if (isErReq()) return;
+            try { secAct('open', 'فتح السياسة العامة والهيكل التنظيمي المقترح لمنصة ودّيها'); } catch (e) {}
+            setDisplay('platformGovernanceModal', true, 'flex');
         }
 
         // ===== جداول المناوبات الديناميكية + الإجازات (تتجدد تلقائياً) =====
@@ -8479,13 +8811,13 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (!force && ((now - locLastPush.t < 20000 && moved < 40) || now - locLastPush.t < 5000)) return;
             locLastPush = { t: now, lat, lng };
             const rk = locRole();
-            const doc = { uid, accId: (activeStaffMember && activeStaffMember.id) || '', name: hrPlainName(activeStaffMember && activeStaffMember.arName) || '', roleKey: rk,
+            const doc = { uid, accId: (kahMyProf && kahMyProf.accId) || (activeStaffMember && activeStaffMember.id) || '', name: hrPlainName(activeStaffMember && activeStaffMember.arName) || '', roleKey: rk,
                 lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, acc: Math.round(acc || 0), atMs: now, online: rk === '4050' ? !!acceptingOrders : true };
             firestoreDb.collection('kah_locations').doc(uid).set(doc).catch(() => {});
             if (rk === '4050') { // يظهر موقع السائق لطالب الخدمة على طلبه النشط فقط
                 try {
-                    const me = hrPlainName(activeStaffMember && activeStaffMember.arName);
-                    (requests || []).filter(r => r && ['accepted', 'en_route_er', 'arrived_pickup', 'en_route_dest', 'in_transit'].includes(r.status) && r.driver && samePerson(hrPlainName(r.driver), me))
+                    const myDriverId = activeStaffMember && activeStaffMember.driverId;
+                    (requests || []).filter(r => r && myDriverId && r.driverId === myDriverId && r.driverUid === uid && ['en_route_er', 'arrived_pickup', 'en_route_dest', 'in_transit'].includes(r.status))
                         .forEach(r => { firestoreDb.collection('kah_requests').doc(r.id).update({ drvLoc: { lat: doc.lat, lng: doc.lng, atMs: now } }).catch(() => {}); });
                 } catch (e) {}
             }
@@ -8955,17 +9287,36 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         });
 
         // لا تُحفظ الطلبات في المتصفح (حماية بيانات المرضى على الأجهزة المشتركة). الحفظ الوحيد في Firestore.
+        const requestWriteQueues = Object.create(null);
         function saveStateToLocal(newPendingId = null) {
             if (!(isFirebaseCloudActive && firestoreDb && firebaseAuth && firebaseAuth.currentUser)) return;
-            // نكتب فقط الطلبات التي تغيّرت فعلاً منذ آخر مزامنة (توفير حصة Spark ومنع الكتابة فوق نسخة أحدث)
             requests.slice(0, 100).forEach(r => {
                 if (!r || !r.id) return;
-                const j = stableJson(r);
-                if (cloudSyncedJson[r.id] === j) return;
-                cloudSyncedJson[r.id] = j;
-                firestoreDb.collection('kah_requests').doc(r.id).set(r, { merge: true }).catch(err => {
-                    delete cloudSyncedJson[r.id];
-                    reportCloudError(currentLang === 'ar' ? `الطلب #${r.id}` : `Order #${r.id}`, err);
+                const id = String(r.id), nextJson = stableJson(r), prevJson = cloudSyncedJson[id];
+                if (prevJson === nextJson) return;
+                let write;
+                try {
+                    if (!prevJson) {
+                        write = () => firestoreDb.collection('kah_requests').doc(id).set(r);
+                    } else {
+                        const before = JSON.parse(prevJson), patch = {};
+                        const keys = new Set([...Object.keys(before || {}), ...Object.keys(r || {})]);
+                        keys.forEach(k => {
+                            const a = Object.prototype.hasOwnProperty.call(before || {}, k) ? before[k] : undefined;
+                            const b = Object.prototype.hasOwnProperty.call(r || {}, k) ? r[k] : undefined;
+                            if (stableJson(a) !== stableJson(b) && b !== undefined) patch[k] = b;
+                        });
+                        if (!Object.keys(patch).length) return;
+                        write = () => firestoreDb.collection('kah_requests').doc(id).update(patch);
+                    }
+                } catch (e) {
+                    write = () => firestoreDb.collection('kah_requests').doc(id).set(r, { merge: true });
+                }
+                cloudSyncedJson[id] = nextJson;
+                const prior = requestWriteQueues[id] || Promise.resolve();
+                requestWriteQueues[id] = prior.then(write).catch(err => {
+                    delete cloudSyncedJson[id];
+                    reportCloudError(currentLang === 'ar' ? `الطلب #${id}` : `Order #${id}`, err);
                 });
             });
         }
@@ -9531,7 +9882,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 try { const ex = await firestoreDb.collection('kah_requests').doc(id).get(); if (ex && ex.exists) continue; } catch (e) { continue; }
                 const avail = driversRoster.find(d => d.available) || driversRoster[0];
                 const req = { id, title: sanitizeHtmlInput('🔁 ' + (t.title || 'رحلة مجدولة') + ' — ' + t.time), pickup: t.pickup || 'إدارة الحركة والمواصلات', dutyManagerName: '', optionalNote: t.note || '', missionOrderNo: '', assignKind: 'رحلة مجدولة', destination: t.destination || '—', status: 'pending', etaMinutes: 15, etaUrgent: false,
-                    driver: avail ? avail.name : '', vehicleLine: avail ? avail.vehicleLine : '', requestedAt24: getFormatted24hTimestamp(), createdAtMs: Date.now(), createdByActor: 'رحلة مجدولة — ' + (t.by || ''), createdByUid: opsUid(), acceptedByActor: '', lockVersion: 1, ratingStars: 0, recurringId: t.id };
+                    driver: avail ? avail.name : '', driverId: '', driverUid: '', vehicleLine: avail ? avail.vehicleLine : '', requestedAt24: getFormatted24hTimestamp(), createdAtMs: Date.now(), createdByActor: 'رحلة مجدولة — ' + (t.by || ''), createdByUid: opsUid(), extGrp: 'INT', acceptedByActor: '', acceptedByUid: '', lockVersion: 1, ratingStars: 0, recurringId: t.id };
                 requests.unshift(req); saveStateToLocal(id);
                 logCyberEvent(`إنشاء رحلة مجدولة تلقائياً (#${id}) — ${t.title} ${t.time}.`);
                 renderAll();
