@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <!--
-  Waddiha enhancement: Live Operational Quality Dashboard
   ودّيها™ (Waddiha) — منصة إدارة الحركة والمواصلات
   © 2026 فهد بن عطاالله القرشي — جميع الحقوق محفوظة. المؤسس والمطوّر الوحيد للمنصة.
   الاستخدام مرخّص مجاناً لمستشفى الملك عبدالعزيز بجدة فقط، دون حق النقل أو البيع أو إعادة النشر أو التعديل إلا بإذن كتابي من المؤسس.
@@ -899,6 +898,82 @@ body:not(.er-req) .er-only{display:none !important}
 .mm-sec-note{display:flex;gap:8px;align-items:flex-start;font-size:11px;font-weight:800;line-height:1.7;color:#a7f3d0;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.25);border-radius:14px;padding:9px 11px;margin-bottom:8px}.mm-sec-note i{color:#34d399;margin-top:3px}
 body.drv-role .req-hero{display:none !important}
 body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body.er-req #tab-schedules, body.er-req #tab-admin, body.er-req #view-schedules, body.er-req #view-admin, body.er-req #menuPolicyBtn{display:none !important}
+        /* ===== WADDIHA signature map treatment ===== */
+        #driverLeafletMap, #requesterLeafletMap, #liveMapBox {
+            background: radial-gradient(circle at 20% 15%, #e8f7fb 0, #dbe9f1 45%, #cbd9e3 100%);
+            isolation: isolate;
+        }
+        #driverLeafletMap.leaflet-container,
+        #requesterLeafletMap.leaflet-container,
+        #liveMapBox.leaflet-container {
+            background: #dbe7ef;
+            color: #0f2740;
+            font-family: 'Cairo', sans-serif;
+        }
+        .leaflet-container a { color: #0369a1; }
+        .leaflet-control-zoom {
+            border: 1px solid rgba(8, 47, 73, .18) !important;
+            border-radius: 13px !important;
+            overflow: hidden;
+            box-shadow: 0 8px 22px rgba(2, 22, 38, .22) !important;
+        }
+        .leaflet-control-zoom a {
+            width: 34px !important;
+            height: 34px !important;
+            line-height: 32px !important;
+            color: #d8f6ff !important;
+            background: linear-gradient(145deg, #062b43, #0b526b) !important;
+            border: 0 !important;
+            font-weight: 900 !important;
+        }
+        .leaflet-control-zoom a:hover { background: linear-gradient(145deg, #0c4a6e, #087e9e) !important; }
+        .leaflet-control-scale-line {
+            border: 1px solid rgba(8, 47, 73, .45) !important;
+            border-top: 0 !important;
+            border-radius: 0 0 6px 6px;
+            background: rgba(255,255,255,.88) !important;
+            color: #082f49 !important;
+            font: 700 9px 'Cairo', sans-serif !important;
+            text-shadow: none !important;
+            padding: 1px 5px !important;
+        }
+        .leaflet-control-attribution {
+            max-width: min(78vw, 470px);
+            border-radius: 8px 0 0 0;
+            padding: 2px 6px !important;
+            background: rgba(255,255,255,.86) !important;
+            color: #334155 !important;
+            font: 600 8px/1.5 'Cairo', sans-serif !important;
+            backdrop-filter: blur(7px);
+        }
+        .leaflet-control-attribution a { color: #075985 !important; }
+        .leaflet-popup-content-wrapper {
+            border: 1px solid rgba(14, 116, 144, .18);
+            border-radius: 15px !important;
+            box-shadow: 0 12px 32px rgba(2, 22, 38, .20) !important;
+            font-family: 'Cairo', sans-serif;
+        }
+        .leaflet-popup-content { margin: 11px 14px !important; line-height: 1.65; }
+        .leaflet-popup-tip { box-shadow: 0 6px 12px rgba(2, 22, 38, .10); }
+        .waddiha-place-pin {
+            border: 3px solid #fff !important;
+            box-shadow: 0 7px 18px rgba(2, 22, 38, .38), 0 0 0 5px rgba(14, 165, 233, .13) !important;
+            transform: translateZ(0);
+        }
+        .waddiha-map-route {
+            stroke-dasharray: 9 11;
+            animation: waddihaRouteFlow 22s linear infinite;
+            filter: drop-shadow(0 2px 2px rgba(2, 22, 38, .25));
+        }
+        @keyframes waddihaRouteFlow { to { stroke-dashoffset: -220; } }
+        .waddiha-map-tiles { transition: opacity .18s ease; }
+        @media (max-width: 640px) {
+            .leaflet-control-attribution { font-size: 7px !important; max-width: 72vw; }
+            .leaflet-control-zoom a { width: 32px !important; height: 32px !important; line-height: 30px !important; }
+        }
+
+    
+
 </style>
 <style id="eliteSecStyles">
 /* ===== مربعات الصلاحيات: ذهبي فخم (كاملة) وماسي (المؤسس) ===== */
@@ -907,12 +982,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 .elite-sm{font-size:10px;padding:3px 9px;border-radius:11px;gap:5px}.elite-sm i{font-size:11px}
 .elite-gold{color:#4a3200;background:linear-gradient(135deg,#fffdf5,#fff2c7 55%,#fde9a8) padding-box,linear-gradient(135deg,#8a6400,#f7d774 28%,#b8860b 50%,#ffe9a3 72%,#9c7200) border-box;box-shadow:0 2px 10px rgba(184,134,11,.28),inset 0 1px 0 rgba(255,255,255,.85)}
 .elite-gold i{color:#b8860b}
-.elite-silver{color:#263746;background:linear-gradient(135deg,#ffffff,#eef2f6 48%,#d8e0e8) padding-box,linear-gradient(135deg,#64748b,#f8fafc 25%,#94a3b8 52%,#e2e8f0 72%,#475569) border-box;box-shadow:0 2px 10px rgba(100,116,139,.22),inset 0 1px 0 #fff}
-.elite-silver i{color:#64748b}
-.elite-card-silver{border-color:#cbd5e1!important;background:linear-gradient(180deg,#fff,#f1f5f9)!important}
-.org-node{border:1px solid #cbd5e1;border-radius:14px;padding:10px;text-align:center;background:#fff;box-shadow:0 3px 12px rgba(15,23,42,.05);min-width:0}
-.org-node b{display:block;font-size:12px;font-weight:900;color:#0f172a}.org-node small{display:block;font-size:10px;line-height:1.7;color:#64748b;margin-top:3px}
-.org-node.diamond{background:linear-gradient(135deg,#ecfeff,#fff,#e0f2fe);border-color:#67e8f9}.org-node.gold{background:linear-gradient(135deg,#fffbeb,#fff,#fef3c7);border-color:#fcd34d}.org-node.silver{background:linear-gradient(135deg,#f8fafc,#fff,#e2e8f0);border-color:#cbd5e1}.org-node.bronze{background:linear-gradient(135deg,#fff7ed,#fff,#ffedd5);border-color:#fdba74}
 .elite-diamond{position:relative;overflow:hidden;color:#063a52;background:linear-gradient(135deg,#f3fcff,#ffffff 45%,#dff5ff) padding-box,linear-gradient(120deg,#38bdf8,#e0f2fe 22%,#22d3ee 45%,#f0fdff 62%,#0ea5e9 80%,#a5f3fc) border-box;box-shadow:0 0 14px rgba(34,211,238,.5),inset 0 1px 0 #fff}
 .elite-diamond i{color:#0891b2;filter:drop-shadow(0 0 4px rgba(34,211,238,.8))}
 .elite-diamond::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);animation:eliteShine 3.6s ease-in-out infinite;pointer-events:none}
@@ -922,7 +991,38 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 .elite-card-gold{border-color:#e9c96b!important;background:linear-gradient(180deg,#fffdf6,#fff8e6)!important}
 .elite-card-diamond{border-color:#7dd3fc!important;background:linear-gradient(180deg,#f5fdff,#ecfaff)!important}
 .founder-gem{width:36px;height:34px;border-radius:12px;align-items:center;justify-content:center;cursor:pointer;color:#ecfeff;font-size:16px;border:1px solid rgba(165,243,252,.75);background:radial-gradient(circle at 30% 25%,#67e8f9,#0891b2 55%,#0c4a6e);box-shadow:0 0 12px rgba(34,211,238,.55)}
+
 .founder-gem:hover{filter:brightness(1.12)}
+/* ===== استوديو النغمات — ودّيها ===== */
+.wtd-tone-header{width:36px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;cursor:pointer;color:#fef3c7;font-size:15px;border:1px solid rgba(245,210,125,.75);background:radial-gradient(circle at 28% 22%,#f8e4a4,#a8792c 58%,#4b3517);box-shadow:0 0 13px rgba(218,180,100,.28);transition:transform .18s ease,filter .18s ease}
+.wtd-tone-header:hover{filter:brightness(1.14);transform:translateY(-1px)}
+.wtd-tone-overlay{position:fixed;inset:0;z-index:9805;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(1,8,18,.82);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);overflow-y:auto}
+.wtd-tone-panel{width:100%;max-width:510px;margin:auto;overflow:hidden;border:1px solid rgba(125,211,252,.35);border-radius:26px;color:#eaf7ff;background:radial-gradient(120% 90% at 50% 0%,rgba(14,116,144,.24),transparent 55%),linear-gradient(155deg,#0b1c30,#071321 65%,#101c31);box-shadow:0 28px 90px rgba(0,0,0,.55);direction:rtl}
+.wtd-tone-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 18px;border-bottom:1px solid rgba(148,163,184,.17)}
+.wtd-tone-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.wtd-tone-brand-icon{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:14px;color:#ffefbd;font-size:18px;background:linear-gradient(145deg,#d6b56b,#79521e);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 5px 16px rgba(174,129,52,.25)}
+.wtd-tone-title{font-size:15px;font-weight:950;color:#fff}.wtd-tone-sub{font-size:10.5px;font-weight:700;color:#9db4c9;margin-top:2px}
+.wtd-tone-close{width:35px;height:35px;border:1px solid rgba(255,255,255,.14);border-radius:11px;background:rgba(255,255,255,.06);color:#dbeafe;font-size:17px;cursor:pointer}
+.wtd-tone-content{padding:16px 17px 18px}
+.wtd-tone-section-title{font-size:11px;font-weight:900;color:#9dc9dc;margin:0 0 9px}
+.wtd-tone-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.wtd-tone-preset{min-width:0;min-height:76px;padding:11px 12px;border:1px solid rgba(148,163,184,.2);border-radius:16px;text-align:right;color:#d9e8f5;background:linear-gradient(145deg,rgba(30,50,72,.88),rgba(12,27,45,.92));cursor:pointer;transition:all .18s ease;font-family:inherit}
+.wtd-tone-preset:hover{border-color:rgba(125,211,252,.5);transform:translateY(-1px)}
+.wtd-tone-preset.active{border-color:#e5c47b;background:linear-gradient(145deg,rgba(102,76,35,.55),rgba(26,42,55,.96));box-shadow:0 0 0 1px rgba(229,196,123,.18),0 8px 22px rgba(0,0,0,.2)}
+.wtd-tone-preset b{display:block;font-size:12px;font-weight:950;color:#fff}.wtd-tone-preset small{display:block;margin-top:4px;font-size:10px;font-weight:700;color:#9db4c9}
+.wtd-tone-preset i{float:left;font-size:15px;color:#e7c77f;margin-top:2px}
+.wtd-tone-custom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:12px;border:1px dashed rgba(229,196,123,.5);border-radius:16px;background:rgba(88,65,29,.13)}
+.wtd-tone-custom.active{border-style:solid;background:linear-gradient(145deg,rgba(102,76,35,.42),rgba(26,42,55,.8));box-shadow:0 0 0 1px rgba(229,196,123,.14)}
+.wtd-tone-custom b{display:block;font-size:12px;color:#fff}.wtd-tone-custom small{display:block;margin-top:4px;font-size:10px;line-height:1.7;color:#b4c7d7}
+.wtd-tone-upload{flex-shrink:0;padding:9px 12px;border:1px solid rgba(229,196,123,.55);border-radius:11px;background:linear-gradient(135deg,#c9a45f,#8d672b);color:#111827;font-size:10.5px;font-weight:950;cursor:pointer}
+.wtd-tone-volume{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding:11px 12px;border:1px solid rgba(148,163,184,.16);border-radius:15px;background:rgba(2,8,18,.45)}
+.wtd-tone-volume-label{font-size:11px;font-weight:900;color:#d6e8f4}
+.wtd-tone-vol-btn{padding:7px 10px;border:1px solid rgba(148,163,184,.18);border-radius:9px;background:#15283b;color:#bdd0df;font-size:10px;font-weight:900;cursor:pointer}
+.wtd-tone-vol-btn.active{background:#e8c879;border-color:#e8c879;color:#19202b}
+.wtd-tone-preview{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:13px;padding:12px;border:0;border-radius:13px;background:linear-gradient(100deg,#0e7490,#0f766e);color:white;font-size:12px;font-weight:950;cursor:pointer;box-shadow:0 8px 22px rgba(8,145,178,.2)}
+.wtd-tone-foot{margin-top:10px;color:#8199ad;font-size:9.5px;line-height:1.8;font-weight:700}
+@media(max-width:420px){.wtd-tone-content{padding:13px}.wtd-tone-grid{gap:7px}.wtd-tone-preset{padding:10px;min-height:72px}.wtd-tone-custom{align-items:flex-start}}
+
 /* ===== العلامة المائية الشفافة ===== */
 #kahWatermark{position:fixed;inset:0;pointer-events:none;z-index:2147483000;display:none;background-repeat:repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 /* ===== تأسيس المنصة ===== */
@@ -1010,6 +1110,38 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
     <input type="file" id="userPhotoInputFile" accept="image/*" class="hidden" onchange="onUserPhotoSelectedFromDevice(event)">
     <input type="file" id="generalDeviceFileInput" accept="image/*" class="hidden" onchange="onGeneralDeviceFileSelected(event)">
     <audio id="persistentRingtoneAudio" preload="auto" class="hidden"></audio>
+    <input type="file" id="wtdCustomRingtoneFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg" class="hidden" onchange="handleCustomRingtoneUpload(event)">
+    <div id="wtdRingtoneStudio" class="wtd-tone-overlay" role="dialog" aria-modal="true" aria-labelledby="wtdToneStudioTitle" onclick="if(event.target===this)closeRingtoneStudio()">
+      <div class="wtd-tone-panel">
+        <div class="wtd-tone-head">
+          <div class="wtd-tone-brand"><span class="wtd-tone-brand-icon"><i class="fa-solid fa-wave-square"></i></span><div><div id="wtdToneStudioTitle" class="wtd-tone-title">استوديو نغمات ودّيها</div><div class="wtd-tone-sub">اختَر الرنين الذي يليق بتجربتك</div></div></div>
+          <button type="button" class="wtd-tone-close" onclick="closeRingtoneStudio()" aria-label="إغلاق">×</button>
+        </div>
+        <div class="wtd-tone-content">
+          <div class="wtd-tone-section-title">النغمات المصممة للمنصة</div>
+          <div class="wtd-tone-grid">
+            <button type="button" class="wtd-tone-preset" data-tone-profile="tone_1" onclick="selectStudioTone('tone_1')"><i class="fa-solid fa-crown"></i><b>الرنين الملكي</b><small>تصاعد ناعم وفخم</small></button>
+            <button type="button" class="wtd-tone-preset" data-tone-profile="tone_2" onclick="selectStudioTone('tone_2')"><i class="fa-solid fa-bell"></i><b>الجرس الذهبي</b><small>واضح ودافئ</small></button>
+            <button type="button" class="wtd-tone-preset" data-tone-profile="tone_3" onclick="selectStudioTone('tone_3')"><i class="fa-solid fa-cloud-moon"></i><b>وتر هادئ</b><small>نغمة ممتدة وناعمة</small></button>
+            <button type="button" class="wtd-tone-preset" data-tone-profile="tone_4" onclick="selectStudioTone('tone_4')"><i class="fa-solid fa-wave-square"></i><b>نبض رقمي</b><small>إيقاع عصري ومميز</small></button>
+          </div>
+          <div id="wtdCustomToneChoice" class="wtd-tone-custom">
+            <div><b><i class="fa-solid fa-headphones ml-1" style="color:#e8c879"></i> نغمتك الخاصة — Where Are You Now / Faded</b><small id="wtdCustomToneStatus">ارفع ملف الصوت المتاح لديك (MP3 أو M4A) ليُستخدم كرنين للطلبات على هذا الجهاز</small></div>
+            <button type="button" class="wtd-tone-upload" onclick="document.getElementById('wtdCustomRingtoneFile').click()"><i class="fa-solid fa-upload ml-1"></i>اختيار ملف</button>
+          </div>
+          <div class="wtd-tone-volume">
+            <span class="wtd-tone-volume-label">مستوى الصوت</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" class="wtd-tone-vol-btn" data-tone-volume="low" onclick="setRingtoneVolumeLevel('low')">منخفض</button>
+              <button type="button" class="wtd-tone-vol-btn" data-tone-volume="medium" onclick="setRingtoneVolumeLevel('medium')">معتدل</button>
+              <button type="button" class="wtd-tone-vol-btn" data-tone-volume="high" onclick="setRingtoneVolumeLevel('high')">عالٍ</button>
+            </div>
+          </div>
+          <button type="button" class="wtd-tone-preview" onclick="testIncomingToneSample()"><i class="fa-solid fa-play"></i> معاينة النغمة المختارة</button>
+          <div class="wtd-tone-foot">يُحفظ اختيارك على هذا الجهاز. ملفك الصوتي يبقى محليًا في متصفحك، ويُشغّل منه مقطع قصير عند وصول الطلب. لا يتم رفع الملف إلى خادم المنصة.</div>
+        </div>
+      </div>
+    </div>
 
     <!-- ================================================================= -->
     <!-- 1. FULL-SCREEN CYBERSECURITY LOCK GATE                            -->
@@ -1158,6 +1290,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     <!-- لوحة المؤسس الماسية (للمؤسس فقط) -->
                     <button type="button" id="founderGemBtn" onclick="openSecDash()" aria-label="لوحة المؤسس الماسية" title="لوحة المؤسس الماسية" class="founder-gem" style="display:none"><i class="fa-solid fa-gem"></i></button>
 
+                    <!-- استوديو النغمات -->
+                    <button type="button" id="headerToneStudioBtn" onclick="openRingtoneStudio()" aria-label="النغمات" title="استوديو النغمات" class="wtd-tone-header"><i class="fa-solid fa-music"></i></button>
+
                     <!-- Menu (☰) -->
                     <button type="button" id="moreMenuBtn" onclick="toggleMoreMenu()" aria-label="القائمة" class="bg-slate-800/90 hover:bg-slate-700 text-white border border-slate-600 px-3 py-1.5 rounded-xl text-sm font-black flex items-center gap-1.5 cursor-pointer transition shadow-sm">
                         <i class="fa-solid fa-bars"></i>
@@ -1240,6 +1375,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                             <i class="fa-solid fa-music mr-0.5"></i>
                             <span id="uiTone2Label">نغمة 2</span>
                         </button>
+                        <button type="button" onclick="setRingtoneProfile('tone_3')" id="btnTone3" class="px-2.5 py-1 rounded-md text-[10.5px] font-black transition cursor-pointer text-slate-300 hover:text-white">✧ <span>وتر هادئ</span></button>
+                        <button type="button" onclick="setRingtoneProfile('tone_4')" id="btnTone4" class="px-2.5 py-1 rounded-md text-[10.5px] font-black transition cursor-pointer text-slate-300 hover:text-white">♫ <span>نبض رقمي</span></button>
                     </div>
 
                     <!-- Volume Level Selector: High / Medium / Low -->
@@ -1454,9 +1591,12 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 </div>
                 <div id="requesterMapColumnWrapper" class="lg:col-span-5">
                     <div class="premium-card rounded-3xl overflow-hidden border border-slate-200">
-                        <div class="p-3.5 luxury-Command-card text-white flex items-center justify-between">
-                            <span id="uiErMapHeader" class="font-black text-xs sm:text-sm">الخريطة والملاحة (موقعك الحالي)</span>
-                            <button type="button" onclick="syncCurrentMobileGps('er')" class="bg-rose-600 hover:bg-rose-500 text-white text-[10.5px] font-black px-2.5 py-1 rounded-xl cursor-pointer">تحديث موقعي</button>
+                        <div class="p-3.5 luxury-Command-card text-white flex items-center justify-between gap-2">
+                            <span id="uiErMapHeader" class="font-black text-xs sm:text-sm min-w-0">الخريطة والملاحة (موقعك الحالي)</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="switchMapTileLayer()" class="bg-slate-800/90 hover:bg-slate-700 text-cyan-200 border border-slate-500/60 text-[10px] font-black px-2 py-1.5 rounded-xl cursor-pointer" title="تبديل طبقة الخريطة"><i class="fa-solid fa-layer-group"></i> <span id="erMapLayerBtnLabel">قمر صناعي</span></button>
+                                <button type="button" onclick="syncCurrentMobileGps('er')" class="bg-rose-600 hover:bg-rose-500 text-white text-[10.5px] font-black px-2.5 py-1.5 rounded-xl cursor-pointer">تحديث موقعي</button>
+                            </div>
                         </div>
                         <div class="relative h-80 sm:h-96 w-full bg-slate-100">
                             <div id="requesterLeafletMap" class="w-full h-full"></div>
@@ -1532,42 +1672,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 </div>
             </div>
 
-            <!-- لوحة الجودة التشغيلية المباشرة -->
-            <section id="liveOpsQualityPanel" class="premium-card rounded-3xl overflow-hidden">
-                <div class="luxury-Command-card text-white p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                    <div>
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <h3 class="font-black text-sm sm:text-base"><i class="fa-solid fa-gauge-high text-amber-300 ml-1"></i><span id="liveOpsTitle">لوحة الجودة التشغيلية — اليوم</span></h3>
-                            <span class="text-[9px] font-black px-2 py-1 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-emerald-200">LIVE</span>
-                        </div>
-                        <p class="text-[10.5px] text-slate-300 mt-1" id="liveOpsSubtitle">مؤشرات الاستجابة والوصول والإنجاز — دون بيانات مرضى</p>
-                    </div>
-                    <div class="flex flex-wrap gap-2 no-print">
-                        <button type="button" onclick="exportLiveOpsCsv()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[10.5px] font-black cursor-pointer"><i class="fa-solid fa-file-csv ml-1"></i><span id="liveOpsExportText">تصدير CSV</span></button>
-                        <button type="button" onclick="renderLiveOpsQuality()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-[10.5px] font-black cursor-pointer"><i class="fa-solid fa-rotate ml-1"></i><span id="liveOpsRefreshText">تحديث</span></button>
-                    </div>
-                </div>
-                <div class="p-3 sm:p-4 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex gap-1.5 flex-wrap" role="group" aria-label="الفترة الزمنية">
-                            <button type="button" id="liveOpsRange-today" onclick="setLiveOpsRange('today')" class="px-3 py-1.5 rounded-full text-[10.5px] font-black border">اليوم</button>
-                            <button type="button" id="liveOpsRange-week" onclick="setLiveOpsRange('week')" class="px-3 py-1.5 rounded-full text-[10.5px] font-black border">آخر 7 أيام</button>
-                            <button type="button" id="liveOpsRange-month" onclick="setLiveOpsRange('month')" class="px-3 py-1.5 rounded-full text-[10.5px] font-black border">هذا الشهر</button>
-                        </div>
-                        <span id="liveOpsUpdatedAt" class="text-[9.5px] font-bold text-slate-400"></span>
-                    </div>
-                    <div id="liveOpsMetrics" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-7 gap-2"></div>
-                    <div class="rounded-2xl border border-rose-200 bg-rose-50/70 overflow-hidden">
-                        <div class="px-3 py-2.5 flex items-center justify-between gap-2 border-b border-rose-100">
-                            <div class="font-black text-[11.5px] text-rose-900"><i class="fa-solid fa-triangle-exclamation ml-1"></i><span id="liveOpsLateTitle">طلبات تجاوزت الحد التشغيلي وتحتاج متابعة</span></div>
-                            <span id="liveOpsLateCount" class="text-[10px] font-black rounded-full bg-rose-600 text-white px-2 py-0.5">0</span>
-                        </div>
-                        <div id="liveOpsLateList" class="p-2.5 space-y-2"></div>
-                    </div>
-                    <p id="liveOpsFootnote" class="text-[9.5px] leading-5 font-bold text-slate-400">تعتمد القراءة المباشرة على آخر 100 طلب متزامن؛ التقارير الشهرية والسنوية تبقى المرجع الشامل للأرشيف.</p>
-                </div>
-            </section>
-
             <!-- Permanent Archive & Export Reports Bar (Fix #15: Excel CSV & Official PDF Export) -->
             <div class="premium-card rounded-3xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
@@ -1639,18 +1743,13 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 </div>
             </div>
 
-            <input id="vehicleTechFileInput" type="file" accept="application/pdf,image/png,image/jpeg" class="hidden">
-            <!-- Official Vehicles Fleet Table with Clear Saudi License Plates -->
+            <!-- Official 16 Vehicles Fleet Table with Clear Saudi License Plates -->
             <div id="fleetRequestsBox" class="mb-5"></div>
             <div id="fleetManagementSection" class="premium-card rounded-3xl overflow-hidden">
                 <div class="p-4 sm:p-5 luxury-Command-card text-white flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h3 id="uiFleetTableTitle" class="text-sm sm:text-base font-black text-amber-300">🚗 إدارة أسطول المركبات</h3>
-                        <p id="uiFleetTableSub" class="text-xs text-slate-300 mt-0.5">سجل مركزي للمركبات • التقارير الفنية • الوثائق • خطط الإحلال</p>
-                    </div>
-                    <div id="fleetAdminActions" class="flex flex-wrap gap-2">
-                      <button type="button" onclick="openAddFleetVehicle()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black shadow cursor-pointer"><i class="fa-solid fa-plus ml-1"></i>إضافة مركبة للأسطول</button>
-                      <button type="button" onclick="exportFleetReplacementReport()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[11px] font-black cursor-pointer"><i class="fa-solid fa-file-pdf ml-1"></i>تقرير الإحلال الفني</button>
+                        <h3 id="uiFleetTableTitle" class="text-sm sm:text-base font-black text-amber-300">🚗 كشف أسطول السيارات الرسمي (16 مركبة — إشراف: أ. علي القرني)</h3>
+                        <p id="uiFleetTableSub" class="text-xs text-slate-300 mt-0.5">لوحات المركبات الرسمية واضحة ومعتمدة لتأمين حركة نقل العينات والمستلزمات</p>
                     </div>
                 </div>
                 <div id="fleetSummaryBox"></div>
@@ -1666,7 +1765,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                                 <th id="thVehiclePlate" class="py-3 px-4">رقم اللوحة الرسمي (واضح)</th>
                                 <th class="py-3 px-4">الجهة والتقرير الفني</th>
                                 <th id="thVehicleStatus" class="py-3 px-4">حالة المركبة</th>
-                                <th class="py-3 px-4">إجراءات</th>
                             </tr>
                         </thead>
                         <tbody id="fleetTableBody" class="divide-y divide-slate-100"></tbody>
@@ -1716,6 +1814,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     <button type="button" onclick="setRingtoneProfile('tone_2')" id="radarBtnTone2" class="px-2.5 py-1 rounded-lg text-[10.5px] font-black cursor-pointer transition bg-slate-800 text-slate-300">
                         🎵 نغمة 2
                     </button>
+                    <button type="button" onclick="setRingtoneProfile('tone_3')" id="radarBtnTone3" class="px-2.5 py-1 rounded-lg text-[10px] font-black cursor-pointer transition bg-slate-800 text-slate-300">✧ هادئة</button>
+                    <button type="button" onclick="setRingtoneProfile('tone_4')" id="radarBtnTone4" class="px-2.5 py-1 rounded-lg text-[10px] font-black cursor-pointer transition bg-slate-800 text-slate-300">♫ رقمية</button>
                 </div>
                 <div class="flex items-center gap-1">
                     <button type="button" onclick="setRingtoneVolumeLevel('high')" id="radarBtnVolHigh" class="px-2 py-1 rounded-lg text-[10px] font-black cursor-pointer transition bg-amber-400 text-slate-950">
@@ -1870,7 +1970,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     <div class="w-10 h-10 rounded-xl bg-indigo-500/25 border border-indigo-300/40 flex items-center justify-center text-indigo-200"><i class="fa-solid fa-users-gear"></i></div>
                     <div>
                         <h3 class="font-black text-sm sm:text-base">إدارة المستخدمين</h3>
-                        <p class="text-[11px] text-slate-300">إدارة الحسابات والصلاحيات • ترتيب هرمي يبدأ بالمؤسس الماسي</p>
+                        <p class="text-[11px] text-slate-300">إنشاء حساب، حظر، إيقاف مؤقت، أو حذف نهائي</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeUsersModal()" class="text-slate-300 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
@@ -1883,8 +1983,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     <input id="nuJob" type="text" maxlength="60" placeholder="المسمى الوظيفي" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-bold">
                     <select id="nuRole" onchange="nuRoleChanged(this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-bold">
                         <option value="9010">حساب قسم من خارج الإدارة (طالب خدمة)</option>
-                        <option value="1020" hidden>مدير الإدارة — الصلاحية الفضية</option>
-                        <option value="1010">مساعد المشرف العام — الصلاحية الذهبية</option>
+                        <option value="1010">مساعد المشرف العام — صلاحية كاملة</option>
                         <option value="3040">المدير المناوب — قسم الطوارئ</option>
                         <option value="4050">سائق</option>
                         <option value="5060">مشرف وحدة السائقين</option>
@@ -1922,32 +2021,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         </div>
     </div>
 
-    <div id="addFleetVehicleModal" class="fixed inset-0 z-[190] bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-3 no-print">
-      <div class="bg-white rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden" dir="rtl">
-        <div class="luxury-Command-card text-white p-4 flex items-center justify-between"><div><b class="font-black">إضافة مركبة إلى الأسطول</b><p class="text-[10px] text-slate-300 mt-1">تُضاف كسجل مستقل مع إمكانية إرفاق التقرير الفني</p></div><button type="button" onclick="closeAddFleetVehicle()" class="text-white text-xl"><i class="fa-solid fa-xmark"></i></button></div>
-        <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label class="text-xs font-black text-slate-700">اسم المركبة<input id="newFleetName" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5" placeholder="مثال: تويوتا هايس"></label>
-          <label class="text-xs font-black text-slate-700">النوع / الفئة<input id="newFleetType" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5" placeholder="فان / إسعاف / نقل"></label>
-          <label class="text-xs font-black text-slate-700">سنة الصنع<input id="newFleetModel" type="number" min="1980" max="2100" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5" placeholder="2024"></label>
-          <label class="text-xs font-black text-slate-700">رقم اللوحة<input id="newFleetPlate" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5" placeholder="أ ب ج 1234"></label>
-          <label class="text-xs font-black text-slate-700 sm:col-span-2">الجهة المستخدمة<input id="newFleetDept" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5" value="إدارة الحركة والمواصلات"></label>
-          <div class="sm:col-span-2 flex flex-wrap gap-2 justify-end pt-2"><button type="button" onclick="closeAddFleetVehicle()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-black text-xs">إلغاء</button><button type="button" onclick="saveNewFleetVehicle()" class="px-5 py-2 rounded-xl bg-emerald-600 text-white font-black text-xs"><i class="fa-solid fa-plus ml-1"></i>حفظ المركبة</button></div>
-        </div>
-      </div>
-    </div>
-    <div id="editFleetVehicleModal" style="display:none" class="fixed inset-0 z-[191] bg-slate-950/85 backdrop-blur-sm items-center justify-center p-3 no-print">
-      <div class="bg-white rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden" dir="rtl">
-        <div class="luxury-Command-card text-white p-4 flex items-center justify-between"><div><b class="font-black">تعديل بيانات المركبة</b><p class="text-[10px] text-slate-300 mt-1">تحديث السجل المركزي مع حفظ أثر التعديل</p></div><button type="button" onclick="closeEditFleetVehicle()" class="text-white text-xl" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button></div>
-        <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label class="text-xs font-black text-slate-700">اسم المركبة<input id="editFleetName" maxlength="60" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5"></label>
-          <label class="text-xs font-black text-slate-700">النوع / الفئة<input id="editFleetType" maxlength="60" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5"></label>
-          <label class="text-xs font-black text-slate-700">سنة الصنع<input id="editFleetModel" type="number" min="1980" max="2100" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5"></label>
-          <label class="text-xs font-black text-slate-700">رقم اللوحة<input id="editFleetPlate" maxlength="30" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5"></label>
-          <label class="text-xs font-black text-slate-700 sm:col-span-2">الجهة المستخدمة<input id="editFleetDept" maxlength="80" class="w-full mt-1 border border-slate-300 rounded-xl p-2.5" value="إدارة الحركة والمواصلات"></label>
-          <div class="sm:col-span-2 flex flex-wrap gap-2 justify-end pt-2"><button type="button" onclick="closeEditFleetVehicle()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-black text-xs">إلغاء</button><button type="button" id="editFleetSaveBtn" onclick="saveEditedFleetVehicle()" class="px-5 py-2 rounded-xl bg-indigo-700 text-white font-black text-xs"><i class="fa-solid fa-floppy-disk ml-1"></i>حفظ التعديلات</button></div>
-        </div>
-      </div>
-    </div>
     <div id="vehicleInfoModal" style="display:none" class="fixed inset-0 z-[179] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
         <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden my-auto text-slate-900">
             <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between">
@@ -1977,32 +2050,17 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
     <div id="platformGovernanceModal" style="display:none" class="fixed inset-0 z-[180] bg-slate-950/85 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
       <div class="bg-white rounded-3xl max-w-3xl w-full shadow-2xl border border-amber-300 overflow-hidden my-auto text-slate-900">
         <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between">
-          <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-amber-400/20 border border-amber-200/40 flex items-center justify-center text-amber-200"><i class="fa-solid fa-sitemap text-xl"></i></div><div><h3 class="font-black text-sm sm:text-base">السياسة العامة والهيكل التنظيمي لمنصة ودّيها</h3><p class="text-[10.5px] text-amber-100">WAD-POL-001 • النسخة المقترحة 1.1 • 05-12-2026</p></div></div>
+          <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-2xl bg-amber-400/20 border border-amber-200/40 flex items-center justify-center text-amber-200"><i class="fa-solid fa-sitemap text-xl"></i></div><div><h3 class="font-black text-sm sm:text-base">السياسة العامة والهيكل التنظيمي لمنصة ودّيها</h3><p class="text-[10.5px] text-amber-100">WAD-POL-001 • النسخة المقترحة 1.0</p></div></div>
           <button type="button" onclick="setDisplay('platformGovernanceModal', false)" class="text-white/80 hover:text-white text-xl cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="p-4 sm:p-5 max-h-[82vh] overflow-y-auto space-y-3" dir="rtl">
           <div class="rounded-2xl border border-amber-300 bg-gradient-to-l from-amber-50 to-white p-3.5">
             <div class="flex flex-wrap items-center gap-2 mb-2"><span class="rounded-full bg-amber-200 text-amber-950 px-3 py-1 text-[10px] font-black">وثيقة تنظيمية مقترحة</span><span class="text-[10px] text-slate-500 font-bold">خاصة بمنصة ودّيها ومؤلفها</span></div>
             <p class="text-[12px] leading-7 font-bold text-slate-700">تضع هذه الوثيقة إطارًا تنظيميًا وتشغيليًا مقترحًا لمنصة «ودّيها» بوصفها منتجًا رقميًا لإدارة الحركة والمواصلات والخدمات اللوجستية المساندة في المنشآت الصحية. وهي تصور خاص بالمؤسس وقابل للتطوير والتفاوض، ولا تمثل قرار اعتماد أو تفويضًا صادرًا عن مستشفى أو تجمع صحي أو جهة حكومية.</p>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3"><div class="rounded-xl bg-white border border-slate-200 p-2"><div class="text-[9px] text-slate-500 font-bold">المرجع</div><div class="text-[11px] font-black">WAD-POL-001</div></div><div class="rounded-xl bg-white border border-slate-200 p-2"><div class="text-[9px] text-slate-500 font-bold">الإصدار</div><div class="text-[11px] font-black">1.1 مقترح</div></div><div class="rounded-xl bg-white border border-slate-200 p-2"><div class="text-[9px] text-slate-500 font-bold">مالك المنتج</div><div class="text-[11px] font-black">مؤسس ودّيها</div></div><div class="rounded-xl bg-white border border-slate-200 p-2"><div class="text-[9px] text-slate-500 font-bold">نطاق الوثيقة</div><div class="text-[11px] font-black">المنصة كمنتج</div></div></div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3"><div class="rounded-xl bg-white border border-slate-200 p-2"><div class="text-[9px] text-slate-500 font-bold">المرجع</div><div class="text-[11px] font-black">WAD-POL-001</div></div><div class="rounded-xl bg-white border border-slate-200 p-2"><div class="text-[9px] text-slate-500 font-bold">الإصدار</div><div class="text-[11px] font-black">1.0 مقترح</div></div><div class="rounded-xl bg-white border border-slate-200 p-2"><div class="text-[9px] text-slate-500 font-bold">مالك المنتج</div><div class="text-[11px] font-black">مؤسس ودّيها</div></div><div class="rounded-xl bg-white border border-slate-200 p-2"><div class="text-[9px] text-slate-500 font-bold">نطاق الوثيقة</div><div class="text-[11px] font-black">المنصة كمنتج</div></div></div>
           </div>
           <details open class="rounded-2xl border border-slate-200 overflow-hidden"><summary class="cursor-pointer bg-slate-50 px-3.5 py-3 text-[13px] font-black text-slate-900">1. الغاية والنطاق والمبادئ الحاكمة</summary><div class="p-3 text-[11.5px] leading-7 font-semibold text-slate-700 space-y-1"><p>• توحيد دورة طلبات الحركة والنقل والمهام اللوجستية من الإنشاء إلى التوجيه والإسناد والتنفيذ والتسليم والإغلاق.</p><p>• تمكين المنشآت الصحية من إدارة الطلبات والمركبات والسائقين والمناوبات والوثائق والتقارير من واجهة تشغيلية موحدة.</p><p>• توزيع الوصول بحسب الدور الوظيفي، وتطبيق أقل قدر لازم من الصلاحيات، وإثبات الإجراءات المهمة بسجلات زمنية.</p><p>• تبقى المنصة أداة تشغيلية مساندة؛ ولا تُستخدم للتشخيص أو العلاج أو اتخاذ القرار السريري، ولا يُقصد بها أن تكون سجلًا طبيًا.</p></div></details>
           <details class="rounded-2xl border border-slate-200 overflow-hidden"><summary class="cursor-pointer bg-slate-50 px-3.5 py-3 text-[13px] font-black text-slate-900">2. نموذج العمل والتشغيل التجاري</summary><div class="p-3 text-[11.5px] leading-7 font-semibold text-slate-700 space-y-1"><p><b>المنتج الأساسي:</b> منصة ويب تقدمية لإدارة طلبات الحركة والمواصلات والمهام المساندة، مع لوحة متابعة، تطبيق/واجهة للسائق، إثبات تسليم إلكتروني، إدارة الأسطول والمناوبات والتقارير.</p><p><b>طريقة التعاقد:</b> ترخيص استخدام محدد المدة والنطاق، أو اشتراك تشغيلي دوري، أو اتفاق مشروع مؤسسي؛ بحسب نوع الجهة وحجم التشغيل ومتطلبات الاستضافة والدعم.</p><p><b>مصادر المقابل المالي المقترحة:</b> تهيئة وتشغيل أولي، اشتراك استخدام، تدريب، دعم بمستوى خدمة محدد، تكاملات فنية، وترقيات أو تطويرات خاصة وفق نطاق عمل مستقل.</p><p><b>عزل الجهات:</b> كل ترخيص لجهة مستقلة يحتاج بيئة مستقلة أو بنية متعددة المستأجرين مثبتة ومراجعة؛ لا يفترض نموذج العمل الحالي عزلًا تلقائيًا لعدة جهات داخل قاعدة بيانات واحدة.</p><p><b>الترخيص المجاني:</b> يمكن منحه استثنائيًا لجهة محددة مثل مستشفى الملك عبدالعزيز بجدة بموجب وثيقة مستقلة ومحددة، ولا ينشئ حقًا مجانيًا عامًا لبقية الجهات أو تنازلًا عن الملكية الفكرية.</p></div></details>
-          <details open class="rounded-2xl border border-cyan-200 overflow-hidden"><summary class="cursor-pointer bg-cyan-50 px-3.5 py-3 text-[13px] font-black text-slate-900">3.1 الرسم التنظيمي للمنصة — تسلسل الصلاحيات</summary><div class="p-3 space-y-2">
-            <div class="org-node diamond max-w-sm mx-auto"><b>💎 المؤسس ومالك المنصة — الصلاحية الماسية</b><small>فهد بن عطاالله القرشي • أعلى مستوى • جميع صلاحيات المنتج والحسابات والإعدادات والأسطول</small></div><div class="text-center font-black text-slate-400">│</div>
-            <div class="org-node gold max-w-sm mx-auto"><b>🥇 مساعد المشرف العام — الصلاحية الذهبية</b><small>إدارة التشغيل اليومية • متابعة الأداء • الإشراف على الوحدات • صلاحيات تنفيذية واسعة دون إدارة حساب المؤسس</small></div><div class="text-center font-black text-slate-400">│</div>
-            <div class="org-node silver max-w-sm mx-auto"><b>🥈 مدير إدارة الحركة والمواصلات — الصلاحية الفضية</b><small>إدارة الموارد والمناوبات والطلبات والمركبات والتقارير ضمن نطاق الإدارة</small></div><div class="text-center font-black text-slate-400">│</div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><div class="org-node bronze"><b>🥉 مشرف وحدة السائقين</b><small>توزيع السائقين • الحضور • الجاهزية</small></div><div class="org-node bronze"><b>🥉 مشرف الأسطول</b><small>المركبات • الصيانة • الوثائق • الإحلال</small></div><div class="org-node bronze"><b>🥉 مشرف التشغيل والتقارير</b><small>الطلبات • الجودة • الإحصاءات • الأرشفة</small></div></div>
-            <div class="text-center font-black text-slate-400">│</div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><div class="org-node"><b>المناوبون / منسقو الطلبات</b><small>الاستقبال والإسناد والتصعيد</small></div><div class="org-node"><b>السائقون</b><small>التنفيذ وتحديث الحالات وإثبات التسليم</small></div><div class="org-node"><b>الأقسام الطالبة / المستعرضون</b><small>إنشاء الطلبات والمتابعة والاطلاع المحدود</small></div></div>
-            <p class="text-[10px] leading-6 text-slate-500 font-bold">ترتيب العرض في إدارة المستخدمين: المؤسس أولًا، ثم المساعد، ثم المدير، ثم مشرفو الوحدات، ثم بقية المستخدمين. صلاحية المؤسس وحدها تدير حسابي المدير والمساعد وتغيّر أدوارهما أو تحذفهما.</p>
-          </div></details>
-          <details open class="rounded-2xl border border-emerald-200 overflow-hidden"><summary class="cursor-pointer bg-emerald-50 px-3.5 py-3 text-[13px] font-black text-slate-900">3.2 الهيكل التنظيمي الموصى به لإدارة الحركة والمواصلات</summary><div class="p-3 space-y-2">
-            <div class="org-node max-w-sm mx-auto bg-slate-900"><b style="color:#fff">مدير إدارة الحركة والمواصلات</b><small style="color:#cbd5e1">المسؤول الأول عن التخطيط والموارد والامتثال ورفع التقارير</small></div><div class="text-center font-black text-slate-400">│</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="org-node"><b>مساعد مدير الإدارة / مشرف عام</b><small>التنسيق اليومي • توزيع المهام • متابعة مؤشرات الأداء</small></div><div class="org-node"><b>مكتب التنسيق والجودة</b><small>التقارير • قياس الأداء • سجل المخاطر • التحسين المستمر</small></div></div><div class="text-center font-black text-slate-400">│</div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="org-node bronze"><b>وحدة تشغيل الحركة والطلبات</b><small>مركز التحكم • المناوبون • استقبال الطلبات • الإسناد • التصعيد</small></div><div class="org-node bronze"><b>وحدة الأسطول والصيانة</b><small>سجل المركبات • الصيانة الوقائية • الفحص الدوري • الحوادث • الإحلال</small></div><div class="org-node bronze"><b>وحدة السائقين والمناوبات</b><small>الجداول • الحضور • التغطية • التدريب • تقييم الأداء</small></div><div class="org-node bronze"><b>وحدة الوثائق والعهد</b><small>الاستمارات • التأمين • التقارير الفنية • أوامر الحركة • الأرشفة</small></div></div>
-            <div class="text-center font-black text-slate-400">│</div><div class="org-node"><b>السائقون ومشغلو المركبات</b><small>تنفيذ المهام • فحص ما قبل التشغيل • الإبلاغ عن الأعطال • المحافظة على المركبات</small></div>
-            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-[10.5px] leading-6 font-bold text-emerald-950">ملاحظة تنظيمية: هذا هيكل توصية تشغيلية قابل للمواءمة مع الهيكل المعتمد في التجمع الصحي، ولا ينشئ مسميات وظيفية أو صلاحيات إدارية رسمية بذاته.</div>
-          </div></details>
           <details class="rounded-2xl border border-slate-200 overflow-hidden"><summary class="cursor-pointer bg-slate-50 px-3.5 py-3 text-[13px] font-black text-slate-900">3. الهيكل التنظيمي المقترح للمنصة والجهة المستفيدة</summary><div class="p-3 space-y-2">
             <div class="mx-auto max-w-md rounded-2xl bg-slate-900 text-white text-center p-3"><div class="text-[10px] text-amber-200 font-bold">حوكمة المنتج والملكية الفكرية</div><div class="text-[13px] font-black">مؤسس منصة ودّيها / مالك المنتج</div><div class="text-[10px] text-slate-300 mt-1">الحقوق • الترخيص • خارطة التطوير • إصدارات المنتج</div></div>
             <div class="text-center text-slate-400 font-black">▼</div>
@@ -2012,11 +2070,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             <div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[10.5px] leading-6 text-amber-950 font-bold">تنبيه صلاحيات: رمز المؤسس 2030 في النسخة الحالية هو صلاحية مالك المنتج، ولا يُمنح للعميل لمجرد شراء الترخيص. عند التوسع لجهة أخرى تُحدد حسابات ممثليها وأدوارها في نطاق التهيئة والعقد، مع فصل إدارة المنتج عن الإدارة اليومية للجهة.</div>
           </div></details>
           <details class="rounded-2xl border border-slate-200 overflow-hidden"><summary class="cursor-pointer bg-slate-50 px-3.5 py-3 text-[13px] font-black text-slate-900">4. مصفوفة الأدوار في النسخة التشغيلية الحالية</summary><div class="p-3 overflow-x-auto"><table class="w-full text-[10.5px] text-right border-collapse"><thead><tr class="bg-slate-100"><th class="p-2">الدور</th><th class="p-2">المهام بحسب الواجهة الحالية</th></tr></thead><tbody>
-            <tr class="border-b bg-cyan-50"><td class="p-2 font-black">2030 — المؤسس الماسي (أول الهرم)</td><td class="p-2">مالك المنتج وأعلى صلاحية: إنشاء وتعديل وحذف جميع الحسابات بما فيها المساعد والمدير، وتغيير الأدوار، وإدارة الإعدادات والأسطول والبيانات والتقارير.</td></tr><tr class="border-b"><td class="p-2 font-black">1010 — المساعد الذهبي</td><td class="p-2">إشراف إداري وتشغيلي واسع وإدارة حسابات المستويات الأدنى، دون إنشاء/تعديل/حذف حساب المؤسس أو إعادة تعيين دور المدير.</td></tr><tr class="border-b"><td class="p-2 font-black">1020 — مدير الإدارة الفضي</td><td class="p-2">الإدارة اليومية للطلبات والمناوبات والموارد والأسطول والتقارير وإدارة حسابات التشغيل والمشرفين، دون إدارة حساب المؤسس أو المساعد.</td></tr><tr class="border-b"><td class="p-2 font-black">3040 / 9010</td><td class="p-2">المدير المناوب / طالب الخدمة الخارجي؛ إنشاء الطلب ومتابعته بحسب نوع الحساب.</td></tr><tr class="border-b"><td class="p-2 font-black">5060</td><td class="p-2">مشرف وحدة السائقين.</td></tr><tr class="border-b"><td class="p-2 font-black">6070</td><td class="p-2">مشرف أسطول السيارات.</td></tr><tr class="border-b"><td class="p-2 font-black">7080</td><td class="p-2">الإداري والإحصائيات والتقارير المصرح بها.</td></tr><tr class="border-b"><td class="p-2 font-black">4050</td><td class="p-2">السائق المناوب وتنفيذ المهمات المسندة إليه.</td></tr><tr><td class="p-2 font-black">8090</td><td class="p-2">زائر / مستعرض بصلاحيات اطلاع محدودة.</td></tr></tbody></table><p class="text-[10px] text-slate-500 font-bold mt-2">هذه المصفوفة تصف الأدوار كما تظهر في نموذج المنصة الحالي؛ ويجب مواءمتها مع الهيكل الفعلي لكل منشأة قبل التعاقد أو التوسع.</p></div></details>
+            <tr class="border-b"><td class="p-2 font-black">2030 — المؤسس</td><td class="p-2">حوكمة المنتج وصلاحيات المؤسس العليا.</td></tr><tr class="border-b"><td class="p-2 font-black">1020 / 1010</td><td class="p-2">مدير الإدارة ومساعد المشرف العام؛ إدارة التشغيل وفق الصلاحيات.</td></tr><tr class="border-b"><td class="p-2 font-black">3040 / 9010</td><td class="p-2">المدير المناوب / طالب الخدمة الخارجي؛ إنشاء الطلب ومتابعته بحسب نوع الحساب.</td></tr><tr class="border-b"><td class="p-2 font-black">5060</td><td class="p-2">مشرف وحدة السائقين.</td></tr><tr class="border-b"><td class="p-2 font-black">6070</td><td class="p-2">مشرف أسطول السيارات.</td></tr><tr class="border-b"><td class="p-2 font-black">7080</td><td class="p-2">الإداري والإحصائيات والتقارير المصرح بها.</td></tr><tr class="border-b"><td class="p-2 font-black">4050</td><td class="p-2">السائق المناوب وتنفيذ المهمات المسندة إليه.</td></tr><tr><td class="p-2 font-black">8090</td><td class="p-2">زائر / مستعرض بصلاحيات اطلاع محدودة.</td></tr></tbody></table><p class="text-[10px] text-slate-500 font-bold mt-2">هذه المصفوفة تصف الأدوار كما تظهر في نموذج المنصة الحالي؛ ويجب مواءمتها مع الهيكل الفعلي لكل منشأة قبل التعاقد أو التوسع.</p></div></details>
           <details class="rounded-2xl border border-slate-200 overflow-hidden"><summary class="cursor-pointer bg-slate-50 px-3.5 py-3 text-[13px] font-black text-slate-900">5. دورة التشغيل ومسؤوليات التنفيذ</summary><div class="p-3 space-y-2 text-[11px] font-bold text-slate-700"><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="rounded-xl bg-sky-50 p-2.5">01 — إنشاء الطلب وتحديد الجهة والوجهة ونوع المهمة والأولوية.</div><div class="rounded-xl bg-sky-50 p-2.5">02 — مراجعة الطلب وتوجيهه إلى مسار التشغيل المعني.</div><div class="rounded-xl bg-sky-50 p-2.5">03 — إشعار السائق والمناوب وإسناد المهمة وتحديد المركبة.</div><div class="rounded-xl bg-sky-50 p-2.5">04 — تحديث حالات الانطلاق والوصول والتحرك ومشاركة الموقع عند الإذن.</div><div class="rounded-xl bg-sky-50 p-2.5">05 — إثبات التسليم إلكترونيًا وربطه بالطلب.</div><div class="rounded-xl bg-emerald-50 p-2.5">06 — إغلاق الطلب وحفظ السجل وتحليل مؤشرات الأداء.</div></div><p class="leading-6">تتولى الجهة المستفيدة تحديد أولويات العمل وساعات المناوبة ومسارات التصعيد وتسمية المعتمدين، بينما يلتزم مطور المنتج بما يرد في الترخيص أو اتفاق الدعم والتطوير المكتوب.</p></div></details>
           <details class="rounded-2xl border border-slate-200 overflow-hidden"><summary class="cursor-pointer bg-slate-50 px-3.5 py-3 text-[13px] font-black text-slate-900">6. البيانات والأمن والملكية الفكرية</summary><div class="p-3 text-[11.5px] leading-7 font-semibold text-slate-700 space-y-1"><p>• يحتفظ مؤلف المنصة بحقوق المصنف البرمجي والشفرة والتصميم والبنية والهوية، ولا ينقل الترخيص حق الملكية.</p><p>• تحدد الاتفاقية مع كل جهة صلاحيات الوصول والمسؤوليات عن البيانات التشغيلية، ومدد الاحتفاظ بها، والتصدير أو الإتلاف عند انتهاء العلاقة.</p><p>• تُستخدم المصادقة وتوزيع الأدوار وسجلات التدقيق للحد من الوصول غير المصرح به؛ وتراجع صلاحيات المستخدمين دوريًا.</p><p>• لا تُدخل بيانات مرضى أو تفاصيل سريرية في حقول الطلبات التشغيلية إلا بمسوغ نظامي ونطاق معتمد منفصل؛ والأصل أن يقتصر الاستخدام على البيانات اللوجستية اللازمة.</p><p>• يحدد العقد متطلبات الاستضافة وموقع معالجة البيانات والنسخ الاحتياطي والاستجابة للحوادث والدعم وفق البيئة المختارة، ولا يفترض هذا النص وحده تحقق اعتماد أو شهادة أمنية.</p></div></details>
           <details class="rounded-2xl border border-slate-200 overflow-hidden"><summary class="cursor-pointer bg-slate-50 px-3.5 py-3 text-[13px] font-black text-slate-900">7. مؤشرات الأداء ومراجعة السياسة</summary><div class="p-3 text-[11.5px] leading-7 font-semibold text-slate-700"><p>تقاس كفاءة التشغيل بمؤشرات منها زمن قبول الطلب، زمن الوصول، زمن التنفيذ الكلي، نسبة إتمام الطلبات، معدل اكتمال إثبات التسليم، أداء الأسطول والسائقين، وحجم الطلبات بحسب نوعها والفترة.</p><p>تراجع الوثيقة سنويًا أو عند تغيير جوهري في نموذج العمل أو البنية أو المتطلبات التنظيمية. وتصدر أي نسخة جديدة برقم إصدار وتاريخ وتُحفظ النسخ السابقة لأغراض التتبع.</p></div></details>
-          <details class="rounded-2xl border border-amber-200 overflow-hidden"><summary class="cursor-pointer bg-amber-50 px-3.5 py-3 text-[13px] font-black text-slate-900">8. إجراءات تقييم وإحلال المركبات التي أكملت 10 سنوات</summary><div class="p-3 text-[11px] leading-7 font-semibold text-slate-700 space-y-1"><p><b>قاعدة مهمة:</b> بلوغ المركبة 10 سنوات يطلق التقييم الفني، ولا يعني تلقائيًا وجوب التكهين أو منع التشغيل. إذا أثبت التقرير الفني جودة المركبة، تستمر في الخدمة ويعاد تقييمها سنويًا.</p><p><b>مسار العمل داخل ودّيها:</b> يصدر تنبيه للمركبة عند بلوغ 10 سنوات؛ يُطلب تقرير فني موثق؛ يُستكمل ملف المركبة بتاريخ الشراء والتكلفة وسجل الصيانة وقطع الغيار والأعطال والحوادث والحالة الراهنة؛ ثم تُرفع توصية مسببّة للمسؤول المختص تتضمن سلامة المركبة، وكلفة الإصلاح والصيانة، وتكرار الأعطال، وملاءمتها للاحتياج، ومقارنة الاستمرار بالإحلال أو الاستئجار.</p><p><b>التصرف والإحلال:</b> إذا ثبت خلل يمس السلامة وكانت تكلفة الإصلاح مرتفعة مقارنة بالاستبدال، تُرفع توصية بالتصرف الآمن وفق الإجراء النظامي. ويُستكمل قرار الإحلال أو البيع من خلال صاحب الصلاحية واللجان المختصة والمالية والمشتريات وإدارة الأصول، مع توثيق الاعتماد وتوفر الميزانية وإجراءات الطرح والتصرف في الأصل، وعدم إسقاط المركبة من العهدة قبل اكتمال المستندات.</p><p><b>التأصيل النظامي:</b> البند (الحادي عشر) من ضوابط شراء واستئجار الجهات الحكومية للمركبات، المعتمدة بقرار مجلس الوزراء رقم (545) وتاريخ 28/7/1446هـ؛ والمادة (الرابعة والسبعون بعد المائة) من اللائحة التنفيذية لنظام المنافسات والمشتريات الحكومية بشأن ضوابط استبدال الأجهزة والمعدات والسلع، بحسب انطباقها وتصنيف الأصل والتعليمات النافذة لدى الجهة.</p><p class="text-[10px] text-slate-500">تظل هذه خطوات إرشادية داخل المنصة؛ ويصدر القرار الفعلي من صاحب الصلاحية في الجهة المالكة للمركبة وبعد التحقق من الأنظمة والتعليمات المعمول بها وقت الإجراء.</p></div></details>
           <div class="rounded-xl border border-slate-300 bg-slate-50 p-3 text-[10.5px] leading-6 font-bold text-slate-600">صفة الوثيقة: مقترح تنظيمي خاص بمؤسس منصة ودّيها. لا يُنسب إلى أي جهة صحية أو حكومية ولا يُستخدم بوصفه سياسة معتمدة لديها إلا بعد مراجعتها وإقرارها رسميًا من أصحاب الصلاحية.</div>
         </div>
       </div>
@@ -3217,6 +3274,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         let selectedVolumeLevel = 'high';       // 'high' | 'medium' | 'low'
         let cachedToneBlobs = {};
         let sharedWebAudioCtx = null;
+        let customRingtoneBlob = null;
+        let customRingtoneObjectUrl = null;
+        let customRingtoneName = '';
+        let customRingtoneStopTimer = null;
 
         const VOLUME_GAIN_MAP = {
             high: 1.0,
@@ -3266,12 +3327,24 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         // 2) نغمات فاخرة: أجراس بأطياف متعددة + صدى ناعم (44.1kHz / 16-bit)
         function renderLuxuryToneSamples(profile, sr) {
             const tone2 = (profile === 'tone_2');
-            const dur = tone2 ? 2.8 : 2.6;
+            const tone3 = (profile === 'tone_3');
+            const tone4 = (profile === 'tone_4');
+            const dur = tone2 ? 2.8 : (tone3 ? 3.2 : (tone4 ? 2.4 : 2.6));
             const n = Math.floor(sr * dur);
             const dry = new Float32Array(n);
             // نسب أطياف الجرس: [النسبة، الشدة، معامل الخمود]
             const bell = [[1, 1, 1], [2.0, 0.42, 0.8], [2.76, 0.22, 0.55], [4.07, 0.12, 0.35], [5.4, 0.07, 0.25]];
-            const notes = tone2
+            const notes = tone3 ? [
+                    { f: 523.25, t: 0.00, len: 1.8, amp: 0.62, decay: 1.7 },
+                    { f: 659.25, t: 0.28, len: 1.8, amp: 0.58, decay: 1.6 },
+                    { f: 783.99, t: 0.56, len: 2.2, amp: 0.52, decay: 1.3 },
+                    { f: 1046.50, t: 0.92, len: 2.0, amp: 0.35, decay: 1.1 }
+                ] : (tone4 ? [
+                    { f: 880.00, t: 0.00, len: 0.55, amp: 0.65, decay: 4.0 },
+                    { f: 1174.66, t: 0.18, len: 0.55, amp: 0.62, decay: 4.0 },
+                    { f: 1567.98, t: 0.38, len: 0.75, amp: 0.58, decay: 3.4 },
+                    { f: 1174.66, t: 0.82, len: 1.0, amp: 0.45, decay: 2.2 }
+                ] : (tone2
                 ? [
                     // «الجرس الذهبي»: ثلاث ضربات ثابتة ثم تسوية دافئة
                     { f: 880.00,  t: 0.00, len: 1.1, amp: 0.80, decay: 3.2 },
@@ -3292,7 +3365,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     { f: 1318.51, t: 0.66, len: 1.9, amp: 0.65, decay: 1.4 },
                     { f: 1661.22, t: 0.66, len: 1.9, amp: 0.42, decay: 1.4 },
                     { f: 1318.51, t: 1.50, len: 1.0, amp: 0.40, decay: 2.2 }
-                ];
+                ]));
             const TWO_PI = 2 * Math.PI;
             notes.forEach(nt => {
                 const startI = Math.floor(nt.t * sr);
@@ -3328,13 +3401,14 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
         // العينات تُنشأ مرة واحدة لكل نغمة، والمستوى يُطبَّق من مشغّل الصوت نفسه
         function getLuxuryToneSamples(profile) {
-            const key = 'pcm_' + ((profile === 'tone_2') ? 'tone_2' : 'tone_1');
-            if (!cachedToneBlobs[key]) cachedToneBlobs[key] = renderLuxuryToneSamples(profile === 'tone_2' ? 'tone_2' : 'tone_1', 44100);
+            const norm = ['tone_1','tone_2','tone_3','tone_4'].includes(profile) ? profile : 'tone_1';
+            const key = 'pcm_' + norm;
+            if (!cachedToneBlobs[key]) cachedToneBlobs[key] = renderLuxuryToneSamples(norm, 44100);
             return cachedToneBlobs[key];
         }
 
         function buildDispatchToneWavUrl(profile, volLevel) {
-            const norm = (profile === 'tone_2') ? 'tone_2' : 'tone_1';
+            const norm = ['tone_1','tone_2','tone_3','tone_4'].includes(profile) ? profile : 'tone_1';
             const cacheKey = 'url_' + norm;
             if (cachedToneBlobs[cacheKey]) return cachedToneBlobs[cacheKey];
             try {
@@ -3381,15 +3455,28 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function playIncomingOrderAlertTone() {
             try {
                 const volMult = getActiveVolumeMultiplier();
+                if (customRingtoneStopTimer) { clearTimeout(customRingtoneStopTimer); customRingtoneStopTimer = null; }
                 if (navigator.vibrate) {
-                    try {
-                        navigator.vibrate(selectedRingtoneProfile === 'tone_1' ? [220, 90, 280] : [140, 70, 140, 70, 260]);
-                    } catch (e) {}
+                    try { navigator.vibrate(selectedRingtoneProfile === 'tone_1' ? [220, 90, 280] : [140, 70, 140, 70, 260]); } catch (e) {}
+                }
+                const audioEl = document.getElementById('persistentRingtoneAudio');
+                if (selectedRingtoneProfile === 'custom' && customRingtoneObjectUrl && audioEl) {
+                    if (audioEl.src !== customRingtoneObjectUrl) audioEl.src = customRingtoneObjectUrl;
+                    audioEl.loop = false;
+                    audioEl.volume = volMult;
+                    audioEl.currentTime = 0;
+                    const customPlay = audioEl.play();
+                    if (customPlay && customPlay.catch) customPlay.catch(() => {});
+                    // تشغيل مقطع مختصر فقط حتى تبقى نغمة التنبيه عملية أثناء المناوبة
+                    customRingtoneStopTimer = setTimeout(() => {
+                        try { audioEl.pause(); audioEl.currentTime = 0; } catch (e) {}
+                    }, 12000);
+                    return;
                 }
                 const wavUrl = buildDispatchToneWavUrl(selectedRingtoneProfile, selectedVolumeLevel);
-                const audioEl = document.getElementById('persistentRingtoneAudio');
-                if (wavUrl && audioEl) {
+                if (audioEl && wavUrl) {
                     if (audioEl.src !== wavUrl) audioEl.src = wavUrl;
+                    audioEl.loop = false;
                     audioEl.volume = volMult;
                     audioEl.currentTime = 0;
                     const pr = audioEl.play();
@@ -3401,27 +3488,14 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
 
         function updateAudioControlsUI() {
-            const b1 = document.getElementById('btnTone1');
-            const b2 = document.getElementById('btnTone2');
-            if (b1 && b2) {
-                b1.className = selectedRingtoneProfile === 'tone_1'
-                    ? 'px-2.5 py-1 rounded-md text-[10.5px] font-black transition cursor-pointer bg-cyan-500 text-slate-950 shadow'
-                    : 'px-2.5 py-1 rounded-md text-[10.5px] font-black transition cursor-pointer text-slate-300 hover:text-white';
-                b2.className = selectedRingtoneProfile === 'tone_2'
-                    ? 'px-2.5 py-1 rounded-md text-[10.5px] font-black transition cursor-pointer bg-emerald-400 text-slate-950 shadow'
-                    : 'px-2.5 py-1 rounded-md text-[10.5px] font-black transition cursor-pointer text-slate-300 hover:text-white';
-            }
-
-            const r1 = document.getElementById('radarBtnTone1');
-            const r2 = document.getElementById('radarBtnTone2');
-            if (r1 && r2) {
-                r1.className = selectedRingtoneProfile === 'tone_1'
-                    ? 'px-2.5 py-1 rounded-lg text-[10.5px] font-black cursor-pointer transition bg-cyan-500 text-slate-950 shadow'
-                    : 'px-2.5 py-1 rounded-lg text-[10.5px] font-black cursor-pointer transition bg-slate-800 text-slate-300';
-                r2.className = selectedRingtoneProfile === 'tone_2'
-                    ? 'px-2.5 py-1 rounded-lg text-[10.5px] font-black cursor-pointer transition bg-emerald-400 text-slate-950 shadow'
-                    : 'px-2.5 py-1 rounded-lg text-[10.5px] font-black cursor-pointer transition bg-slate-800 text-slate-300';
-            }
+            ['tone_1','tone_2','tone_3','tone_4'].forEach((profile, i) => {
+                const color = ['bg-cyan-500','bg-emerald-400','bg-violet-400','bg-fuchsia-400'][i];
+                const ids = ['btnTone1','btnTone2','btnTone3','btnTone4','radarBtnTone1','radarBtnTone2','radarBtnTone3','radarBtnTone4'];
+                const el = document.getElementById(ids[i]);
+                const radar = document.getElementById(ids[i+4]);
+                if (el) el.className = 'px-2.5 py-1 rounded-md text-[10.5px] font-black transition cursor-pointer ' + (selectedRingtoneProfile === profile ? color+' text-slate-950 shadow' : 'text-slate-300 hover:text-white');
+                if (radar) radar.className = 'px-2.5 py-1 rounded-lg text-[10px] font-black cursor-pointer transition ' + (selectedRingtoneProfile === profile ? color+' text-slate-950 shadow' : 'bg-slate-800 text-slate-300');
+            });
 
             const vHigh = document.getElementById('btnVolHigh');
             const vMed = document.getElementById('btnVolMedium');
@@ -3452,22 +3526,129 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     ? 'px-2 py-1 rounded-lg text-[10px] font-black cursor-pointer transition bg-amber-400 text-slate-950 shadow'
                     : 'px-2 py-1 rounded-lg text-[10px] font-black cursor-pointer transition bg-slate-800 text-slate-300';
             }
+            document.querySelectorAll('[data-tone-profile]').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-tone-profile') === selectedRingtoneProfile));
+            document.querySelectorAll('[data-tone-volume]').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-tone-volume') === selectedVolumeLevel));
+            const customChoice = document.getElementById('wtdCustomToneChoice');
+            if (customChoice) customChoice.classList.toggle('active', selectedRingtoneProfile === 'custom');
+            const customStatus = document.getElementById('wtdCustomToneStatus');
+            if (customStatus && customRingtoneName) customStatus.textContent = 'الملف المحفوظ: ' + customRingtoneName + ' — سيُشغّل منه مقطع قصير عند وصول الطلب.';
         }
 
         function setRingtoneProfile(profile) {
-            selectedRingtoneProfile = profile === 'tone_2' ? 'tone_2' : 'tone_1';
+            selectedRingtoneProfile = profile === 'custom' && customRingtoneObjectUrl ? 'custom' : (['tone_1','tone_2','tone_3','tone_4'].includes(profile) ? profile : 'tone_1');
             try { localStorage.setItem('kah_selected_tone_profile', selectedRingtoneProfile); } catch (e) {}
             updateAudioControlsUI();
             playIncomingOrderAlertTone();
 
-            const toneAr = selectedRingtoneProfile === 'tone_1' ? 'نغمة 1' : 'نغمة 2';
-            const toneEn = selectedRingtoneProfile === 'tone_1' ? 'Tone 1' : 'Tone 2';
+            const toneNames = {tone_1:'الرنين الملكي',tone_2:'الجرس الذهبي',tone_3:'وتر هادئ',tone_4:'نبض رقمي',custom:customRingtoneName || 'نغمتك الخاصة'};
+            const toneAr = toneNames[selectedRingtoneProfile] || toneNames.tone_1;
+            const toneEn = toneAr;
             showToast(
                 currentLang === 'ar' ? `🔔 تم اختيار: ${toneAr}` : `🔔 Selected: ${toneEn}`,
                 currentLang === 'ar' ? 'تم اعتماد النغمة بجودة عالية لكافة التنبيهات الواردة.' : 'High-definition tone activated for incoming alerts.',
                 'fa-music',
                 'teal'
             );
+        }
+
+        function openRingtoneStudio() {
+            const panel = document.getElementById('wtdRingtoneStudio');
+            if (!panel) return;
+            updateAudioControlsUI();
+            panel.style.display = 'flex';
+            panel.setAttribute('aria-hidden', 'false');
+        }
+        function closeRingtoneStudio() {
+            const panel = document.getElementById('wtdRingtoneStudio');
+            if (!panel) return;
+            panel.style.display = 'none';
+            panel.setAttribute('aria-hidden', 'true');
+        }
+        function selectStudioTone(profile) {
+            setRingtoneProfile(profile);
+            updateAudioControlsUI();
+        }
+        function openCustomRingtoneDatabase() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+                const request = indexedDB.open('waddiha_ringtone_store', 1);
+                request.onupgradeneeded = () => {
+                    const db = request.result;
+                    if (!db.objectStoreNames.contains('audio')) db.createObjectStore('audio');
+                };
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error || new Error('Database open failed'));
+            });
+        }
+        async function storeCustomRingtone(file) {
+            const db = await openCustomRingtoneDatabase();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('audio', 'readwrite');
+                tx.objectStore('audio').put({ blob: file, name: file.name, type: file.type || 'audio/mpeg' }, 'custom');
+                tx.oncomplete = () => { db.close(); resolve(true); };
+                tx.onerror = () => { db.close(); reject(tx.error || new Error('Audio save failed')); };
+                tx.onabort = () => { db.close(); reject(tx.error || new Error('Audio save aborted')); };
+            });
+        }
+        async function readStoredCustomRingtone() {
+            const db = await openCustomRingtoneDatabase();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('audio', 'readonly');
+                const req = tx.objectStore('audio').get('custom');
+                req.onsuccess = () => { const value = req.result || null; db.close(); resolve(value); };
+                req.onerror = () => { db.close(); reject(req.error || new Error('Audio read failed')); };
+            });
+        }
+        function applyCustomRingtone(blob, name) {
+            if (customRingtoneObjectUrl) { try { URL.revokeObjectURL(customRingtoneObjectUrl); } catch (e) {} }
+            customRingtoneBlob = blob;
+            customRingtoneObjectUrl = URL.createObjectURL(blob);
+            customRingtoneName = name || 'نغمتك الخاصة';
+        }
+        async function restoreCustomRingtone() {
+            try {
+                const saved = await readStoredCustomRingtone();
+                if (saved && saved.blob) {
+                    applyCustomRingtone(saved.blob, saved.name);
+                    const status = document.getElementById('wtdCustomToneStatus');
+                    if (status) status.textContent = 'الملف المحفوظ: ' + customRingtoneName + ' — سيُشغّل منه مقطع قصير عند وصول الطلب.';
+                    if (localStorage.getItem('kah_selected_tone_profile') === 'custom') selectedRingtoneProfile = 'custom';
+                } else if (selectedRingtoneProfile === 'custom') {
+                    selectedRingtoneProfile = 'tone_1';
+                    try { localStorage.setItem('kah_selected_tone_profile', 'tone_1'); } catch (e) {}
+                }
+                updateAudioControlsUI();
+            } catch (e) {
+                // المتصفح أو وضع التصفح الخاص قد يمنع التخزين الدائم؛ لا يؤثر ذلك على النغمات الأربع المدمجة.
+            }
+        }
+        async function handleCustomRingtoneUpload(event) {
+            const file = event && event.target && event.target.files ? event.target.files[0] : null;
+            if (!file) return;
+            const extOk = /\.(mp3|m4a|wav|aac|ogg|oga|opus)$/i.test(file.name || '');
+            if (!(file.type || '').startsWith('audio/') && !extOk) {
+                showToast('ملف غير مدعوم', 'اختر ملفًا صوتيًا بصيغة MP3 أو M4A أو WAV.', 'fa-triangle-exclamation', 'amber');
+                event.target.value = '';
+                return;
+            }
+            if (file.size > 15 * 1024 * 1024) {
+                showToast('حجم الملف كبير', 'اختر مقطعًا صوتيًا لا يتجاوز 15 ميجابايت.', 'fa-triangle-exclamation', 'amber');
+                event.target.value = '';
+                return;
+            }
+            try {
+                await storeCustomRingtone(file);
+                applyCustomRingtone(file, file.name);
+                selectedRingtoneProfile = 'custom';
+                try { localStorage.setItem('kah_selected_tone_profile', 'custom'); } catch (e) {}
+                updateAudioControlsUI();
+                playIncomingOrderAlertTone();
+                showToast('تم اعتماد نغمتك الخاصة', 'حُفظ الملف على هذا الجهاز وسيُستخدم للتنبيه بمقطع قصير.', 'fa-music', 'teal');
+            } catch (e) {
+                // لا نترك الملف نشطًا مؤقتًا إذا تعذّر حفظه، حتى لا يفقده المستخدم عند إعادة التحميل.
+                showToast('تعذّر حفظ الملف', 'قد لا يسمح المتصفح بالتخزين المحلي. استخدم إحدى النغمات الأربع المدمجة.', 'fa-triangle-exclamation', 'amber');
+            }
+            event.target.value = '';
         }
 
         function setRingtoneVolumeLevel(level) {
@@ -3488,8 +3669,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
         function testIncomingToneSample() {
             playIncomingOrderAlertTone();
-            const toneAr = selectedRingtoneProfile === 'tone_1' ? 'نغمة 1' : 'نغمة 2';
-            const toneEn = selectedRingtoneProfile === 'tone_1' ? 'Tone 1' : 'Tone 2';
+            const toneNames = {tone_1:'الرنين الملكي',tone_2:'الجرس الذهبي',tone_3:'وتر هادئ',tone_4:'نبض رقمي',custom:customRingtoneName || 'نغمتك الخاصة'};
+            const toneAr = toneNames[selectedRingtoneProfile] || toneNames.tone_1;
+            const toneEn = toneAr;
             const volAr = selectedVolumeLevel === 'high' ? 'صوت عالي' : selectedVolumeLevel === 'medium' ? 'صوت معتدل' : 'صوت منخفض';
             showToast(
                 currentLang === 'ar' ? `🔔 معاينة: ${toneAr} (${volAr})` : `🔔 Previewing ${toneEn} (${selectedVolumeLevel})`,
@@ -3503,7 +3685,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             stopContinuousRingtone();
             isRingingContinuously = true;
             playIncomingOrderAlertTone();
-            const loopDelay = selectedRingtoneProfile === 'tone_2' ? 3000 : 2800;
+            const loopDelay = selectedRingtoneProfile === 'custom' ? 13000 : (selectedRingtoneProfile === 'tone_2' ? 3000 : (selectedRingtoneProfile === 'tone_3' ? 3400 : (selectedRingtoneProfile === 'tone_4' ? 2600 : 2800)));
             continuousRingInterval = setInterval(() => {
                 if (!isRingingContinuously) { stopContinuousRingtone(); return; }
                 playIncomingOrderAlertTone();
@@ -3513,6 +3695,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function stopContinuousRingtone() {
             isRingingContinuously = false;
             if (continuousRingInterval) { clearInterval(continuousRingInterval); continuousRingInterval = null; }
+            if (customRingtoneStopTimer) { clearTimeout(customRingtoneStopTimer); customRingtoneStopTimer = null; }
             const audioEl = document.getElementById('persistentRingtoneAudio');
             if (audioEl) { try { audioEl.pause(); audioEl.currentTime = 0; } catch (e) {} }
         }
@@ -3798,10 +3981,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function eliteBoxHtml(rk, size) {
             rk = String(rk); const ar = currentLang !== 'en';
             if (!ELITE_TITLE_AR[rk]) return '';
-            const diamond = rk === '2030', silver = rk === '1020';
+            const diamond = rk === '2030';
             const title = (ar ? ELITE_TITLE_AR : ELITE_TITLE_EN)[rk];
-            const lvl = diamond ? (ar ? 'الصلاحية الماسية' : 'Diamond access') : silver ? (ar ? 'الصلاحية الفضية' : 'Silver access') : (ar ? 'الصلاحية الذهبية' : 'Gold access');
-            return `<span class="elite-box ${diamond ? 'elite-diamond' : silver ? 'elite-silver' : 'elite-gold'}${size === 'sm' ? ' elite-sm' : ''}"><i class="fa-solid ${diamond ? 'fa-gem' : silver ? 'fa-shield-halved' : 'fa-crown'}"></i><span><b>${escHtml(title)}</b> — ${escHtml(lvl)}</span></span>`;
+            const lvl = diamond ? (ar ? 'الصلاحية الماسية' : 'Diamond access') : (ar ? 'الصلاحية كاملة' : 'Full access');
+            return `<span class="elite-box ${diamond ? 'elite-diamond' : 'elite-gold'}${size === 'sm' ? ' elite-sm' : ''}"><i class="fa-solid ${diamond ? 'fa-gem' : 'fa-crown'}"></i><span><b>${escHtml(title)}</b> — ${escHtml(lvl)}</span></span>`;
         }
         function cleanPersonName(n) { return String(n || '').replace(/(\s*\([^)]*\))+\s*$/, '').trim(); }
         function isFounderSession() { return isAuthenticated && String(activePermissionKey) === '2030'; }
@@ -4167,11 +4350,11 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         async function setFleetHealth(line, status) {
             if (!canEditFleetHealth()) return;
             const rec = { line: Number(line), status, byName: activeStaffMember ? activeStaffMember.arName : '', atMs: Date.now() };
-            fleetHealth[String(line)] = Object.assign({}, fleetHealth[String(line)] || {}, rec);
+            fleetHealth[String(line)] = rec;
             renderAll();
             if (!isFirebaseCloudActive || !firestoreDb) return;
             try {
-                await firestoreDb.collection('kah_fleet').doc('v' + line).set(rec, { merge: true });
+                await firestoreDb.collection('kah_fleet').doc('v' + line).set(rec);
                 const lbl = (FLEET_HEALTH_OPTS.find(o => o[0] === status) || [0, status])[1];
                 logCyberEvent(`تحديث حالة السيارة (سطر ${line}): ${lbl}.`);
             } catch (e) { reportCloudError(currentLang === 'ar' ? 'حالة السيارة' : 'Vehicle condition', e); }
@@ -4182,12 +4365,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 const m = {};
                 snap.forEach(d => { const x = d.data() || {}; if (x.line != null) m[String(x.line)] = x; });
                 fleetHealth = m;
-                // سجل المركبات والملفات الفنية يُحفظان في نفس مستندات الأسطول مع دمج الحالة الفنية.
-                (snap.docs || []).forEach(d => { const x = d.data() || {}, line = Number(x.line); if (!line) return;
-                    if (x.deleted === true) fleetVehicles = fleetVehicles.filter(v => Number(v.line) !== line);
-                    else if (x.vehicleData) { const at = fleetVehicles.findIndex(v => Number(v.line) === line); if (at >= 0) fleetVehicles[at] = Object.assign({}, fleetVehicles[at], x.vehicleData); else fleetVehicles.push(x.vehicleData); }
-                });
-                fleetVehicles.sort((a,b)=>Number(a.line)-Number(b.line));
                 if (isAuthenticated) renderAll();
             }, err => reportCloudError(currentLang === 'ar' ? 'حالة السيارات' : 'Fleet condition', err)));
         }
@@ -4202,8 +4379,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         // ===== إدارة المستخدمين (للمدير ومساعده) =====
         let managedUsers = [];
         const MANAGED_ROLES = ['3040', '4050', '5060', '6070', '7080', '8090', '9010', '1010'];
-        function canAssignUserRole(role) { const rk = String(role || ''); if (!isDirectorSession() || !permissionMatrix[rk] || rk === '2030') return false; if (isFounderSession()) return true; return !['1010', '1020'].includes(rk) && MANAGED_ROLES.includes(rk); }
-        function syncUserRoleOptions() { const sel = document.getElementById('nuRole'); if (!sel) return; let director = sel.querySelector('option[value="1020"]'); if (!director && sel.querySelector('option[value="1010"]')) { director = document.createElement('option'); director.value = '1020'; director.textContent = 'مدير الإدارة — الصلاحية الفضية'; sel.insertBefore(director, sel.querySelector('option[value="1010"]')); } Array.from(sel.options).forEach(o => { if (o.value === '1010' || o.value === '1020') o.hidden = !isFounderSession(); }); if (!canAssignUserRole(sel.value)) sel.value = '9010'; }
         function getProvisionAuth() {
             let sec = null;
             try { sec = (firebase.apps || []).find(a => a && a.name === 'kahProvision') || null; } catch (e) {}
@@ -4215,11 +4390,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function toggleNewUserForm() {
             const f = document.getElementById('newUserForm'); if (!f) return;
             f.classList.toggle('hidden');
-            if (!f.classList.contains('hidden')) { syncUserRoleOptions(); document.getElementById('nuPin').value = randomPin4(); const r = document.getElementById('nuResult'); r.classList.add('hidden'); r.textContent = ''; }
+            if (!f.classList.contains('hidden')) { document.getElementById('nuPin').value = randomPin4(); const r = document.getElementById('nuResult'); r.classList.add('hidden'); r.textContent = ''; }
         }
         function openUsersModal() {
             if (!isDirectorSession()) return;
-            syncUserRoleOptions();
             setDisplay('usersModal', true, 'flex');
             loadManagedUsers();
         }
@@ -4258,32 +4432,29 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     <button type="button" onclick="${st.k === 'suspended' ? `suspendUser('${u.uid}', 0)` : `askSuspendUser('${u.uid}')`}" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-pause"></i> ${st.k === 'suspended' ? 'إلغاء الإيقاف' : 'إيقاف مؤقت'}</button>
                     ${rk === '1010' ? `<button type="button" onclick="revokeFullAccess('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-slate-700 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-crown"></i> سحب الصلاحية الكاملة</button>` : ''}
                     ${(!elite && isFounderSession()) ? `<button type="button" onclick="grantFullAccess('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black cursor-pointer text-[11px]"><i class="fa-solid fa-crown"></i> صلاحية كاملة</button>` : ''}
-                    <button type="button" onclick="changeUserRole('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-700 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-user-gear"></i> تغيير الدور / المسمى</button>
                     <button type="button" onclick="resetUserPin('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-sky-700 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-key"></i> رقم ورمز جديد</button>
                     <button type="button" onclick="deleteUserAccount('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-trash"></i> حذف نهائي</button>`;
         }
         function renderManagedUsers() {
             const box = document.getElementById('usersList'); if (!box) return;
-            const roleOrder = {'2030':0,'1010':1,'1020':2,'5060':3,'6070':4,'7080':5,'4050':6,'3040':7,'9010':8,'8090':9};
-            const rows = managedUsers.slice().sort((a, b) => (roleOrder[String(a.roleKey)] ?? 99) - (roleOrder[String(b.roleKey)] ?? 99) || String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
+            const rows = managedUsers.slice().sort((a, b) => String(a.roleKey).localeCompare(String(b.roleKey)));
             const en = currentLang === 'en';
             box.innerHTML = rows.map(u => {
                 const rk = String(u.roleKey);
                 const dir = staffAccountsDirectory[u.accId] || {};
                 const elite = !!ELITE_TITLE_AR[rk];
-                const bronze = ['5060','6070','7080'].includes(rk);
                 let nm = u.name || (en ? dir.enName : dir.arName) || dir.arName || u.accId;
                 if (elite) nm = cleanPersonName(nm) || nm; // بلا تكرار للمسمى أو الإدارة: المسمى يظهر في المربع فقط
                 const st = userStatusOf(u);
                 const meta = [u.dept, u.jobTitle].filter(Boolean).join(' · ');
                 const role = ((permissionMatrix[u.roleKey] || {})[en ? 'enName' : 'arName']) || u.roleKey;
-                const sub = elite ? '' : bronze ? `<div class="flex flex-wrap items-center gap-1 text-[11px] text-slate-600 font-bold"><span class="inline-flex items-center gap-1 rounded-full bg-orange-100 text-orange-900 border border-orange-200 px-2 py-0.5">🥉 ${escHtml(role)}</span>${meta ? '<span>' + escHtml(meta) + '</span>' : ''}</div>` : `<div class="text-[11px] text-slate-500 font-bold">${escHtml(role)}${meta ? ' — ' + escHtml(meta) : ''}</div>`;
+                const sub = elite ? '' : `<div class="text-[11px] text-slate-500 font-bold">${escHtml(role)}${meta ? ' — ' + escHtml(meta) : ''}</div>`;
                 let acts;
                 if (rk === '2030') acts = `<div class="w-full">${eliteBoxHtml('2030')}</div>`;
                 else if (elite) acts = `<div class="w-full">${eliteBoxHtml(rk)}</div>` + (canManageAcc(u) ? mgmtButtonsHtml(u, st) : '');
                 else if (!MANAGED_ROLES.includes(rk)) acts = '<span class="text-[10.5px] text-slate-400 font-bold">حساب إدارة — محمي</span>';
                 else acts = canManageAcc(u) ? mgmtButtonsHtml(u, st) : '';
-                return `<div class="rounded-2xl border ${rk === '2030' ? 'elite-card-diamond' : rk === '1020' ? 'elite-card-silver' : rk === '1010' ? 'elite-card-gold' : bronze ? 'border-orange-200 bg-orange-50/40' : 'border-slate-200 bg-slate-50'} p-3 space-y-1.5" data-rk="${rk}">
+                return `<div class="rounded-2xl border ${rk === '2030' ? 'elite-card-diamond' : elite ? 'elite-card-gold' : 'border-slate-200 bg-slate-50'} p-3 space-y-1.5" data-rk="${rk}">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0"><div class="font-black text-slate-900 text-[13px]">${escHtml(nm)}</div>
                         ${sub}
@@ -4295,17 +4466,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             }).join('') || '<div class="text-center text-slate-500 font-bold py-4">لا يوجد مستخدمون.</div>';
         }
         function findManaged(uid) { return managedUsers.find(x => x.uid === uid); }
-        async function changeUserRole(uid) {
-            const u = findManaged(uid); if (!u || !canManageAcc(u) || !firestoreDb) return;
-            const allowed = Object.keys(permissionMatrix).filter(k => canAssignUserRole(k));
-            const current = String(u.roleKey);
-            const ask = prompt('تغيير دور المستخدم\nالأدوار المتاحة: ' + allowed.map(k => k + ' — ' + permissionMatrix[k].arName).join('\n') + '\nأدخل رمز الدور الجديد:', current);
-            if (ask == null) return;
-            const next = String(ask).trim(); if (!allowed.includes(next)) { showToast('رمز الدور غير صحيح', 'اختر أحد الأدوار المعروضة.', 'fa-triangle-exclamation', 'amber'); return; }
-            if ((current === '1010' || current === '1020') && !isFounderSession()) return;
-            try { await firestoreDb.collection('users').doc(uid).update({ roleKey: next, jobTitle: permissionMatrix[next].arName, roleChangedAtMs: Date.now(), roleChangedBy: activeStaffMember ? activeStaffMember.arName : 'المؤسس' }); logCyberEvent('تغيير دور المستخدم ' + (u.name || u.accId) + ' إلى ' + permissionMatrix[next].arName); showToast('تم تحديث الدور والصلاحية', '', 'fa-user-gear', 'teal'); await loadManagedUsers(); }
-            catch (e) { reportCloudError('تغيير دور المستخدم', e); }
-        }
         async function writeUserStatus(uid, patch, logTxt) {
             const u = findManaged(uid); if (!u || !canManageAcc(u)) return;
             try {
@@ -4441,7 +4601,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const job2 = isDeptAcc ? (job || 'حساب قسم') : job;
             if (name.length < 3 || !dept || !job2) { out.textContent = isDeptAcc ? '✗ اكتب اسم القسم والإدارة التي يتبع لها.' : '✗ أكمل الاسم والإدارة والمسمى الوظيفي.'; return; }
             if (!/^\d{4}$/.test(pin)) { out.textContent = '✗ الرمز السري يجب أن يكون 4 أرقام.'; return; }
-            if (!canAssignUserRole(role)) { out.textContent = '✗ لا تملك صلاحية إنشاء حساب بهذا المستوى. أدوار المؤسس والمساعد والمدير العليا يحددها المؤسس فقط.'; return; }
+            if (!MANAGED_ROLES.includes(role)) { out.textContent = '✗ صلاحية غير صالحة.'; return; }
             const driverMatch = role === '4050' ? driversRoster.find(d => normName(d.name) === normName(name) || normName(d.enName) === normName(name)) : null;
             if (role === '4050' && !driverMatch) { out.textContent = '✗ حساب السائق يجب أن يطابق اسماً موجوداً في سجل السائقين حتى تُربط الطلبات بحسابه.'; return; }
             const btn = document.getElementById('nuCreateBtn'); btn.disabled = true; out.textContent = 'جارٍ الإنشاء…';
@@ -7501,120 +7661,11 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         };
         function vehicleAge(v) { return Math.max(0, new Date().getFullYear() - (Number(v.model) || new Date().getFullYear())); }
         function canSeeVin() { return ['1020', '2030', '1010', '5060', '6070'].includes(String(activePermissionKey)); }
-        function canManageFleetRegistry() { return isAuthenticated && ['2030','1020','1010','6070'].includes(String(activePermissionKey)); }
-        function fleetRegistryDoc(line) { return firestoreDb ? firestoreDb.collection('kah_fleet').doc('v' + line) : null; }
-        function openAddFleetVehicle() {
-            if (!canManageFleetRegistry()) { showToast('لا تملك صلاحية إضافة مركبة', '', 'fa-lock', 'amber'); return; }
-            ['newFleetName','newFleetType','newFleetModel','newFleetPlate','newFleetDept'].forEach(id=>{ const el=document.getElementById(id); if(el && id!=='newFleetDept') el.value=''; });
-            setDisplay('addFleetVehicleModal', true, 'flex');
-        }
-        function closeAddFleetVehicle() { setDisplay('addFleetVehicleModal', false); }
-        async function saveNewFleetVehicle() {
-            if (!canManageFleetRegistry()) return;
-            const name=(document.getElementById('newFleetName').value||'').trim(), type=(document.getElementById('newFleetType').value||'').trim(), model=String(document.getElementById('newFleetModel').value||'').trim(), plate=(document.getElementById('newFleetPlate').value||'').trim(), dept=(document.getElementById('newFleetDept').value||'إدارة الحركة والمواصلات').trim();
-            const year=Number(model), currentYear=new Date().getFullYear();
-            if(!name||!type||!/^\d{4}$/.test(model)||year<1980||year>currentYear+1||!plate){ showToast('أكمل بيانات المركبة بشكل صحيح', 'الاسم والنوع وسنة الصنع واللوحة مطلوبة.', 'fa-circle-exclamation', 'amber'); return; }
-            const line=Math.max(0,...fleetVehicles.map(v=>Number(v.line)||0),...Object.keys(fleetHealth||{}).map(Number).filter(Number.isFinite))+1, vehicle={line,name,type,model,plate,available:true,dept,createdAtMs:Date.now(),createdBy:activeStaffMember?activeStaffMember.arName:'المؤسس'};
-            try { if(isFirebaseCloudActive&&firestoreDb) await fleetRegistryDoc(line).set({line,vehicleData:vehicle,deleted:false,byName:vehicle.createdBy,atMs:Date.now()},{merge:true});
-                fleetVehicles.push(vehicle); fleetVehicles.sort((a,b)=>a.line-b.line); logCyberEvent('إضافة مركبة للأسطول: '+name+' — '+plate); closeAddFleetVehicle(); renderAll(); showToast('تمت إضافة المركبة', 'رقم السطر: '+line, 'fa-car-side', 'teal');
-            } catch(e) { reportCloudError('إضافة مركبة للأسطول',e); }
-        }
-        let editingFleetVehicleLine = null;
-        function openEditFleetVehicle(line) {
-            if (!canManageFleetRegistry()) { showToast('لا تملك صلاحية تعديل سجل المركبة', '', 'fa-lock', 'amber'); return; }
-            const v = fleetVehicles.find(x => Number(x.line) === Number(line)); if (!v) return;
-            editingFleetVehicleLine = Number(line);
-            const values = { editFleetName: v.name, editFleetType: v.type, editFleetModel: v.model, editFleetPlate: v.plate, editFleetDept: v.dept || (VEHICLE_INFO[line] || {}).dept || 'إدارة الحركة والمواصلات' };
-            Object.entries(values).forEach(([id, value]) => { const el = document.getElementById(id); if (el) el.value = value == null ? '' : value; });
-            setDisplay('editFleetVehicleModal', true, 'flex');
-        }
-        function closeEditFleetVehicle() { editingFleetVehicleLine = null; setDisplay('editFleetVehicleModal', false); }
-        async function saveEditedFleetVehicle() {
-            if (!canManageFleetRegistry() || !editingFleetVehicleLine) return;
-            const line = editingFleetVehicleLine;
-            const v = fleetVehicles.find(x => Number(x.line) === line); if (!v) return;
-            const get = id => String((document.getElementById(id) || {}).value || '').trim();
-            const name = get('editFleetName'), type = get('editFleetType'), model = get('editFleetModel'), plate = get('editFleetPlate'), dept = get('editFleetDept');
-            const year = Number(model), currentYear = new Date().getFullYear();
-            if (!name || !type || !/^\d{4}$/.test(model) || year < 1980 || year > currentYear + 1 || !plate || !dept) {
-                showToast('تحقق من بيانات المركبة', 'الاسم والنوع وسنة الصنع واللوحة والجهة حقول مطلوبة.', 'fa-circle-exclamation', 'amber'); return;
-            }
-            const updated = Object.assign({}, v, { name, type, model, plate, dept, updatedAtMs: Date.now(), updatedBy: activeStaffMember ? activeStaffMember.arName : 'المؤسس' });
-            const btn = document.getElementById('editFleetSaveBtn'); if (btn) btn.disabled = true;
-            try {
-                if (isFirebaseCloudActive && firestoreDb) await fleetRegistryDoc(line).set({ line, vehicleData: updated, deleted: false, updatedAtMs: Date.now(), updatedBy: updated.updatedBy }, { merge: true });
-                const at = fleetVehicles.findIndex(x => Number(x.line) === line); if (at >= 0) fleetVehicles[at] = updated;
-                if (VEHICLE_INFO[line]) VEHICLE_INFO[line].dept = dept;
-                logCyberEvent('تعديل بيانات مركبة الأسطول: سطر ' + line + ' — ' + name + ' / ' + plate);
-                closeEditFleetVehicle(); renderAll(); showToast('تم تحديث بيانات المركبة', 'حُفظ التعديل في سجل المركبة.', 'fa-car-side', 'teal');
-            } catch (e) { reportCloudError('تعديل بيانات المركبة', e); }
-            finally { if (btn) btn.disabled = false; }
-        }
-
-        async function deleteFleetVehicle(line) {
-            if(!canManageFleetRegistry()) return;
-            const v=fleetVehicles.find(x=>Number(x.line)===Number(line)); if(!v) return;
-            const assigned=(driversRoster||[]).some(d=>String(d.vehicleLine||'').includes('سطر '+line+':'));
-            if(assigned&&!confirm('هذه المركبة مرتبطة بسائق. هل تريد حذفها رغم ذلك؟')) return;
-            if(!confirm('تأكيد حذف المركبة '+v.name+' — '+v.plate+'؟ سيتم الاحتفاظ بسجل حذفها للمراجعة.')) return;
-            try { if(isFirebaseCloudActive&&firestoreDb) await fleetRegistryDoc(line).set({line,deleted:true,deletedAtMs:Date.now(),deletedBy:activeStaffMember?activeStaffMember.arName:'المؤسس'},{merge:true});
-                fleetVehicles=fleetVehicles.filter(x=>Number(x.line)!==Number(line)); logCyberEvent('حذف مركبة من الأسطول: '+v.name+' — '+v.plate); renderAll(); showToast('تم حذف المركبة من القائمة', '', 'fa-trash', 'teal');
-            } catch(e) { reportCloudError('حذف مركبة من الأسطول',e); }
-        }
-        function uploadVehicleTechnicalReport(line) {
-            if(!canManageFleetRegistry()) { showToast('صلاحية رفع التقرير الفني للمشرفين', '', 'fa-lock', 'amber'); return; }
-            const v=fleetVehicles.find(x=>Number(x.line)===Number(line)); if(!v) return;
-            const inp=document.getElementById('vehicleTechFileInput'); if(!inp) return;
-            inp.onchange=async function(){ const f=inp.files&&inp.files[0]; if(!f) return;
-                if(!/^(application\/pdf|image\/(png|jpeg))$/.test(f.type)){ showToast('صيغة غير مدعومة','ارفع PDF أو صورة JPG/PNG.','fa-file-circle-xmark','amber'); inp.value=''; return; }
-                if(f.size>650*1024){ showToast('حجم الملف كبير','الحد الحالي 650 كيلوبايت لضمان حفظ آمن داخل سجل المركبة.','fa-file-arrow-up','amber'); inp.value=''; return; }
-                const reader=new FileReader(); reader.onload=async()=>{ try { const dataUrl=String(reader.result||''); const patch={line,reportDataUrl:dataUrl,reportName:f.name,reportMime:f.type,reportAtMs:Date.now(),reportBy:activeStaffMember?activeStaffMember.arName:'المؤسس'};
-                    if(isFirebaseCloudActive&&firestoreDb) await fleetRegistryDoc(line).set(patch,{merge:true});
-                    fleetHealth[String(line)]=Object.assign({},fleetHealth[String(line)]||{},patch); renderAll(); showToast('تم حفظ التقرير الفني للمركبة',f.name,'fa-file-circle-check','teal'); logCyberEvent('رفع تقرير فني للمركبة سطر '+line+': '+f.name);
-                }catch(e){reportCloudError('حفظ التقرير الفني',e);} }; reader.readAsDataURL(f);
-            }; inp.value=''; inp.click();
-        }
-        function downloadVehicleTechnicalReport(line) { const r=fleetHealth[String(line)]||{}; if(!r.reportDataUrl){showToast('لا يوجد تقرير فني مرفق','','fa-file-circle-exclamation','amber');return;} const a=document.createElement('a');a.href=r.reportDataUrl;a.download=r.reportName||('vehicle-'+line+'-technical-report');document.body.appendChild(a);a.click();a.remove(); }
-        function vehicleReplacementRecommendation(v) { const age=vehicleAge(v), ar=currentLang==='ar'; if(age<10)return ''; return ar ? `توصية فنية وإدارية: نظرًا لتجاوز المركبة عمرًا تشغيليًا قدره ${age} سنوات، يُوصى بإدراجها ضمن دراسة الإحلال والاستبدال، بعد إجراء فحص فني شامل وتقييم السلامة والاعتمادية وتكاليف الصيانة وتكرار الأعطال ومدى ملاءمتها للاستخدام. لا يُعد تجاوز 10 سنوات وحده حكمًا آليًا بالتكهين أو حظرًا للسير؛ ويُرفع محضر فني مسبب إلى المسؤول المختص لاستكمال الموافقات والإجراءات المالية والمشتريات والتصرف بالمركبة وفق الضوابط المعتمدة لدى الجهة والأنظمة ذات العلاقة.` : `Technical and administrative recommendation: At ${age} years of age, include this vehicle in a replacement assessment after a comprehensive technical inspection and review of safety, reliability, maintenance cost, breakdown frequency and operational suitability. Age over 10 years alone is not an automatic scrapping order or prohibition from use. Submit a substantiated technical report to the competent official for approvals, procurement and disposal under the entity's approved controls.`; }
-        function exportFleetReplacementReport() {
-            const ar=currentLang==='ar', old=fleetVehicles.filter(v=>vehicleAge(v)>=10).sort((a,b)=>vehicleAge(b)-vehicleAge(a));
-            const esc=(v)=>escHtml(v==null?'':v);
-            const rows=old.map(v=>{ const r=fleetHealth[String(v.line)]||{}, info=VEHICLE_INFO[v.line]||{}; return `<tr><td>${v.line}</td><td>${esc(v.name)} ${esc(v.type)}</td><td>${esc(v.model)}</td><td>${esc(v.plate)}</td><td>${vehicleAge(v)} ${ar?'سنة':'years'}</td><td>${esc((FLEET_HEALTH_OPTS.find(x=>x[0]===r.status)||[])[1]||info.note||'غير محدد')}</td><td>${esc(vehicleReplacementRecommendation(v))}</td><td>${r.reportName?esc(r.reportName):'—'}</td></tr>`; }).join('');
-            const title=ar?'تقرير تقييم وإحلال المركبات':'Fleet Replacement Assessment';
-            const procedure=ar?[
-              'حصر المركبات التي بلغت 10 سنوات فأكثر بوصفها أولوية للفحص والتقييم، وليس قرارًا آليًا بالتكهين.',
-              'طلب فحص فني دوري ساري، وإرفاق تقرير ورشة متخصص يوضح السلامة والعيوب الجوهرية وتكرار الأعطال.',
-              'إعداد ملف مستقل لكل مركبة يتضمن الاستمارة، تاريخ الشراء والتكلفة، سجل الصيانة وقطع الغيار، الحوادث، الحالة الراهنة، وتقدير القيمة.',
-              'تشكيل لجنة/فريق فني مختص لمعاينة المركبة وإعداد تقرير مسبب يوازن تكلفة استمرار التشغيل والصيانة مقابل الاستبدال أو الاستئجار.',
-              'رفع التوصية إلى صاحب الصلاحية والجهات المختصة بالمالية والمشتريات والأصول؛ واستكمال الاعتمادات والميزانية وإجراءات المنافسة أو الاستئجار بحسب الحالة.',
-              'إذا تقرر الاستبدال أو البيع، تُستكمل إجراءات التصرف بالأصل وفق اللائحة التنفيذية لنظام المنافسات والمشتريات الحكومية وقواعد المستودعات الحكومية وضوابط الجهة، ولا يتم إسقاط المركبة من العهدة قبل اكتمال الموافقات والتوثيق.'
-            ]:[
-              'Flag vehicles aged 10 years or more for priority inspection and assessment; age alone is not an automatic scrapping decision.',
-              'Obtain a valid periodic technical inspection and a specialist workshop report covering safety, material defects and recurring failures.',
-              'Maintain a separate file for each vehicle: registration, purchase date and cost, maintenance and parts records, incidents, current condition and estimated value.',
-              'Form a competent technical committee/team to inspect the vehicle and compare continued operation and maintenance costs with replacement or leasing.',
-              'Submit a reasoned recommendation to the authorized official and finance, procurement and asset teams; obtain approvals, budget and procurement/lease clearances.',
-              'If replacement or disposal is approved, complete disposal under the Government Tenders and Procurement Law executive regulation, government warehouse rules and entity controls; do not remove the asset from custody before approvals and records are complete.'
-            ];
-            const html=`<!doctype html><html lang="${ar?'ar':'en'}" dir="${ar?'rtl':'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>body{font-family:Tahoma,Arial,sans-serif;color:#0f172a;margin:28px;line-height:1.8}h1{font-size:22px;margin:0}h2{font-size:15px;margin:22px 0 8px;color:#075985}.head{border-bottom:3px solid #0e7490;padding-bottom:14px;margin-bottom:18px}.meta{color:#475569;font-size:12px}.notice{background:#fffbeb;border:1px solid #fcd34d;padding:12px;border-radius:10px;font-weight:bold;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:11px}th,td{border:1px solid #cbd5e1;padding:7px;vertical-align:top}th{background:#e2e8f0}.proc li{margin:7px 0}.refs{font-size:11px;color:#334155}.sign{display:flex;gap:30px;margin-top:36px}.sign div{flex:1;border-top:1px solid #64748b;padding-top:8px;text-align:center;font-size:12px}@media print{body{margin:12mm}.no-print{display:none}}</style></head><body><header class="head"><div class="meta">${ar?'منصة ودّيها • إدارة الحركة والمواصلات':'Waddiha • Transportation & Mobility'}</div><h1>${title}</h1><div class="meta">${ar?'تاريخ الإصدار: ':'Report date: '}${new Date().toLocaleDateString(ar?'ar-SA':'en-US')} • ${ar?'عدد المركبات محل التقييم: ':'Vehicles assessed: '}${old.length}</div></header><div class="notice">${ar?'تنبيه نظامي: لا يظهر في الضوابط المشار إليها حكم عام يجعل عمر 10 سنوات وحده سببًا آليًا للتكهين أو منع التشغيل. العمر مؤشر لإطلاق تقييم فني وإداري، ويُبنى قرار الإحلال على حالة المركبة والتكلفة والاحتياج والاعتمادات.':'Compliance note: the cited controls do not make age 10 alone an automatic scrapping or operating ban. It is an assessment trigger; replacement depends on condition, cost, need and approvals.'}</div><h2>${ar?'أولًا: المركبات المستهدفة':'1. Vehicles in scope'}</h2><table><thead><tr>${(ar?['السطر','المركبة','الموديل','اللوحة','العمر','الحالة الفنية','التوصية للمسؤول','التقرير المرفق']:['Line','Vehicle','Year','Plate','Age','Condition','Recommendation','Attached report']).map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="8">${ar?'لا توجد مركبات تجاوزت 10 سنوات حاليًا.':'No vehicles aged 10+ years.'}</td></tr>`}</tbody></table><h2>${ar?'ثانيًا: التوصية والإجراءات المقترحة':'2. Recommendation and proposed procedure'}</h2><ol class="proc">${procedure.map(x=>`<li>${x}</li>`).join('')}</ol><h2>${ar?'ثالثًا: الأساس النظامي والاسترشادي':'3. Regulatory references'}</h2><ul class="refs">${(ar?[
-              'ضوابط شراء واستئجار الجهات الحكومية للمركبات — البند (خامسًا): فحص المركبات وحفظ ملف مستقل لكل مركبة وسجلات الصيانة وقطع الغيار وتنظيم استخدامها والالتزام بالصيانة الدورية.',
-              'ضوابط شراء واستئجار الجهات الحكومية للمركبات — البند (الحادي عشر): تقييم المركبة فنيًا بعد 10 سنوات، واستمرار المركبة إذا أثبت التقرير جودتها مع إعادة التقييم سنويًا، وجواز التصرف بها عند تحقق الشروط ووفق الإجراءات النظامية.',
-              'اللائحة التنفيذية لنظام المنافسات والمشتريات الحكومية — المادة (الرابعة والسبعون بعد المائة): ضوابط الاستبدال، ومن ضمنها انتهاء العمر الافتراضي أو ارتفاع تكلفة الصيانة ووجود مصلحة مالية، مع تقرير لجنة فنية واشتراطات الاعتماد والميزانية.',
-              'تنظيم الفحص الفني الدوري للمركبات ولائحته التنفيذية: الالتزام بالفحص الفني وفق المتطلبات الفنية السارية.'
-            ]:[
-              'Government Vehicle Purchase and Leasing Controls — Clause Five: inspect vehicles and maintain a separate file for each vehicle, including maintenance and spare-parts records.',
-              'Government Vehicle Purchase and Leasing Controls — Clause Eleven: technically assess a vehicle after 10 years; retain it if the technical report confirms its quality, with annual reassessment; disposal remains subject to applicable procedures.',
-              'Executive Regulation of the Government Tenders and Procurement Law — Article 174: replacement controls, technical committee report, value-for-money rationale, approval and budget conditions, subject to asset classification and current entity instructions.',
-              'Periodic Technical Inspection Regulation and its Executive Regulation: vehicles remain subject to applicable technical inspection requirements.'
-            ]).map(x=>`<li>${x}</li>`).join('')}</ul><div class="sign"><div>${ar?'إعداد: إدارة الحركة والمواصلات':'Prepared by: Transportation & Mobility'}</div><div>${ar?'اعتماد صاحب الصلاحية':'Authorized approval'}</div></div><p class="meta">${ar?'هذا التقرير توصية إدارية وفنية أولية، ولا يعد قرار شراء أو استبدال أو تكهين أو بيع. يلزم التحقق من النسخة النظامية النافذة وسياسات التجمع والجهة المالكة للأصل قبل التنفيذ.':'This is a preliminary technical and administrative recommendation, not an authorization to purchase, replace, scrap or sell. Verify current rules and the owning entity’s policies before action.'}</p><script>window.onload=()=>setTimeout(()=>window.print(),350);<\/script></body></html>`;
-            const w=window.open('','_blank'); if(!w){showToast(ar?'اسمح بالنوافذ المنبثقة لطباعة التقرير':'Allow pop-ups to print the report','','fa-print','amber');return;} w.document.open();w.document.write(html);w.document.close();logCyberEvent('إنشاء تقرير تقييم وإحلال المركبات وتوجيهه للمسؤول.');
-        }
-        function fleetVehicleActions(v) { const ar=currentLang==='ar', can=canManageFleetRegistry(), rec=fleetHealth[String(v.line)]||{}; return `<div class="flex flex-wrap gap-1.5 min-w-[150px]"><button type="button" title="${ar?'عرض ملف المركبة':'View vehicle file'}" aria-label="عرض ملف المركبة" onclick="openVehicleInfo(${v.line})" class="px-2 py-1.5 rounded-lg bg-slate-800 text-white text-[10px] font-black"><i class="fa-solid fa-folder-open"></i></button>${can?`<button type="button" title="${ar?'تعديل بيانات المركبة':'Edit vehicle'}" aria-label="تعديل بيانات المركبة" onclick="openEditFleetVehicle(${v.line})" class="px-2 py-1.5 rounded-lg bg-indigo-700 text-white text-[10px] font-black"><i class="fa-solid fa-pen-to-square"></i></button><button type="button" title="${ar?'إرفاق التقرير الفني':'Upload technical report'}" aria-label="إرفاق التقرير الفني" onclick="uploadVehicleTechnicalReport(${v.line})" class="px-2 py-1.5 rounded-lg bg-sky-700 text-white text-[10px] font-black"><i class="fa-solid fa-file-arrow-up"></i></button>`:''}${rec.reportDataUrl&&can?`<button type="button" title="${ar?'تحميل التقرير الفني':'Download technical report'}" aria-label="تحميل التقرير الفني" onclick="downloadVehicleTechnicalReport(${v.line})" class="px-2 py-1.5 rounded-lg bg-emerald-700 text-white text-[10px] font-black"><i class="fa-solid fa-download"></i></button>`:''}${can?`<button type="button" title="${ar?'حذف المركبة من الأسطول':'Remove vehicle from fleet'}" aria-label="حذف المركبة من الأسطول" onclick="deleteFleetVehicle(${v.line})" class="px-2 py-1.5 rounded-lg bg-rose-700 text-white text-[10px] font-black"><i class="fa-solid fa-trash"></i></button>`:''}<span class="text-[9px] text-slate-400 self-center">${rec.reportName?escHtml(rec.reportName):''}</span></div>`; }
         function vehicleInfoCell(v) {
             const info = VEHICLE_INFO[v.line] || {}; const age = vehicleAge(v); const ar = currentLang === 'ar';
             return `<div class="flex flex-wrap gap-1 items-center">
-                <span class="px-2 py-0.5 rounded-lg text-[10.5px] font-black ${info.dept === 'الحركة والمواصلات' ? 'bg-cyan-50 text-cyan-800' : 'bg-violet-100 text-violet-800'}">${escHtml(info.dept || v.dept || '')}</span>
-                <span class="px-2 py-0.5 rounded-lg text-[10.5px] font-black ${age >= 10 ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'}">${age} ${ar ? 'سنة' : 'yrs'}${age >= 10 ? (ar ? ' • تستلزم تقييم إحلال' : ' • assess replacement') : ''}</span>
+                <span class="px-2 py-0.5 rounded-lg text-[10.5px] font-black ${info.dept === 'الحركة والمواصلات' ? 'bg-cyan-50 text-cyan-800' : 'bg-violet-100 text-violet-800'}">${escHtml(info.dept || '')}</span>
+                <span class="px-2 py-0.5 rounded-lg text-[10.5px] font-black ${age >= 10 ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'}">${age} ${ar ? 'سنة' : 'yrs'}${age >= 10 ? (ar ? ' • ضمن خطة الإحلال' : ' • replacement plan') : ''}</span>
                 ${info.scrap ? `<span class="px-2 py-0.5 rounded-lg text-[10.5px] font-black bg-rose-100 text-rose-800">${ar ? 'توصية بالتكهين' : 'Scrap recommended'}</span>` : ''}
                 ${info.flag ? `<span class="px-2 py-0.5 rounded-lg text-[10.5px] font-black bg-orange-100 text-orange-800">⚠️ ${ar ? 'بيان يحتاج تحقق' : 'Needs verification'}</span>` : ''}
                 <button type="button" onclick="openVehicleInfo(${v.line})" class="px-2 py-0.5 rounded-lg text-[10.5px] font-black bg-slate-900 text-white cursor-pointer"><i class="fa-solid fa-file-lines"></i> ${ar ? 'التفاصيل' : 'Details'}</button>
@@ -7630,11 +7681,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 row(ar ? 'رقم اللوحة' : 'Plate', escHtml(v.plate)) + row(ar ? 'الجهة المستخدمة' : 'Used by', escHtml(info.dept || '')) +
                 row(ar ? 'رقم الشاسيه' : 'VIN', canSeeVin() ? `<span dir="ltr" class="font-mono">${escHtml(info.vin || '—')}</span>` : (ar ? 'للمدير والمشرفين فقط' : 'Supervisors only')) +
                 row(ar ? 'الحالة الفنية (تقرير الورشة)' : 'Technical condition (workshop)', escHtml(info.note || '—')) +
-                row(ar ? 'التوصية' : 'Recommendation', escHtml(vehicleReplacementRecommendation(v) || info.rec || '—')) +
-                ((st.reportDataUrl) ? row(ar ? 'التقرير الفني المرفق' : 'Attached technical report', `<button type=\"button\" onclick=\"downloadVehicleTechnicalReport(${line})\" class=\"text-sky-700 underline font-black\">${escHtml(st.reportName || 'تحميل التقرير')}</button>`) : '') +
+                row(ar ? 'التوصية' : 'Recommendation', escHtml(info.rec || '—')) +
                 row(ar ? 'آخر تحديث للحالة' : 'Last status update', st.atMs ? escHtml((st.byName || '') + ' — ' + fmtDateTime(st.atMs)) : (ar ? 'من تقرير الورشة' : 'From workshop report')) +
                 (info.flag ? `<div class="mt-2 p-2 rounded-xl bg-orange-50 border border-orange-200 text-orange-900 font-bold">⚠️ ${escHtml(info.flag)}</div>` : '') +
-                (vehicleAge(v) >= 10 ? `<div class="mt-2 p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-bold">${ar ? 'تجاوز العمر التشغيلي الاسترشادي 10 سنوات: يلزم تقييم فني موثق ودراسة الإحلال، ولا يعني العمر وحده التكهين التلقائي.' : '10+ years — technical assessment required; if sound, continue service with annual reassessment.'}</div>` : '');
+                (vehicleAge(v) >= 10 ? `<div class="mt-2 p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-bold">${ar ? 'مضى عليها أكثر من 10 سنوات — تُدرج في خطة الإحلال السنوية (السياسة، بند 2.4).' : 'Over 10 years old — include in the annual replacement plan (policy 2.4).'}</div>` : '');
             document.getElementById('vehicleInfoTitle').textContent = (ar ? 'بيانات المركبة — سطر ' : 'Vehicle data — line ') + line;
             setDisplay('vehicleInfoModal', true, 'flex');
         }
@@ -8784,167 +8834,13 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             renderAll();
         }
 
-        // ===== لوحة الجودة التشغيلية المباشرة =====
-        let liveOpsRange = 'today';
-        function liveOpsRangeStart() {
-            const n = new Date();
-            if (liveOpsRange === 'week') return Date.now() - 7 * 86400000;
-            if (liveOpsRange === 'month') return new Date(n.getFullYear(), n.getMonth(), 1).getTime();
-            return new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
-        }
-        function liveOpsRangeRows() {
-            const from = liveOpsRangeStart(), now = Date.now();
-            return (requests || []).filter(r => Number(r.createdAtMs) >= from && Number(r.createdAtMs) <= now)
-                .slice().sort((a, b) => (Number(b.createdAtMs) || 0) - (Number(a.createdAtMs) || 0));
-        }
-        function liveOpsAverage(values) {
-            const clean = (values || []).filter(v => Number.isFinite(v) && v >= 0 && v <= 2880);
-            return clean.length ? clean.reduce((a, b) => a + b, 0) / clean.length : null;
-        }
-        function liveOpsMinutes(value) {
-            if (value == null || !Number.isFinite(value)) return '—';
-            const mins = Math.max(0, Math.round(value));
-            if (mins < 60) return mins + (currentLang === 'ar' ? ' د' : ' min');
-            const h = Math.floor(mins / 60), m = mins % 60;
-            return h + (currentLang === 'ar' ? ' س' : ' h') + (m ? ' ' + m + (currentLang === 'ar' ? ' د' : ' min') : '');
-        }
-        function liveOpsArrivalTarget(req) {
-            // نفس حدّ الوصول المستخدم في إحصاءات التقارير التشغيلية المعتمدة
-            return req && req.etaUrgent ? 30 : Math.max(30, Number(req && req.etaMinutes) || 30);
-        }
-        function liveOpsMetric(label, value, sub, icon, tone) {
-            const tones = {
-                cyan:'text-cyan-600', emerald:'text-emerald-600', amber:'text-amber-600',
-                indigo:'text-indigo-600', sky:'text-sky-600', teal:'text-teal-600', rose:'text-rose-600'
-            };
-            return `<div class="rounded-2xl border border-slate-200 bg-white p-3 min-w-0 shadow-sm">
-                <div class="flex items-center justify-between gap-1"><span class="text-[9.5px] font-extrabold text-slate-500">${label}</span><i class="fa-solid ${icon} ${tones[tone] || 'text-slate-500'} text-sm"></i></div>
-                <div class="text-xl sm:text-2xl font-black text-slate-900 mt-1 tabular-nums">${value}</div>
-                <div class="text-[9px] font-bold text-slate-400 mt-1">${sub}</div>
-            </div>`;
-        }
-        function setLiveOpsRange(range) {
-            if (!['today', 'week', 'month'].includes(range)) return;
-            liveOpsRange = range;
-            renderLiveOpsQuality();
-        }
-        function renderLiveOpsQuality() {
-            const panel = document.getElementById('liveOpsQualityPanel');
-            if (!panel) return;
-            const ar = currentLang === 'ar', rows = liveOpsRangeRows(), now = Date.now();
-            const done = rows.filter(r => r.status === 'delivered');
-            const active = rows.filter(r => r.status !== 'delivered');
-            const accepted = rows.filter(r => Number(r.acceptedAtMs) > 0 && Number(r.createdAtMs) > 0)
-                .map(r => (Number(r.acceptedAtMs) - Number(r.createdAtMs)) / 60000);
-            const arrivals = rows.filter(r => Number(r.arrivedPickupAtMs) > 0 && Number(r.createdAtMs) > 0);
-            const arrivalMins = arrivals.map(r => (Number(r.arrivedPickupAtMs) - Number(r.createdAtMs)) / 60000);
-            const onTime = arrivals.filter(r => (Number(r.arrivedPickupAtMs) - Number(r.createdAtMs)) / 60000 <= liveOpsArrivalTarget(r)).length;
-            const finishes = done.filter(r => Number(r.deliveredAtMs) > 0 && Number(r.createdAtMs) > 0)
-                .map(r => (Number(r.deliveredAtMs) - Number(r.createdAtMs)) / 60000);
-            const percent = arrivals.length ? Math.round(onTime / arrivals.length * 100) + '%' : '—';
-            const pctSub = arrivals.length ? (onTime + ' / ' + arrivals.length + (ar ? ' وصول' : ' arrivals')) : (ar ? 'لا توجد حالات وصول مكتملة' : 'No completed arrivals');
-            const metrics = [
-                liveOpsMetric(ar ? 'الطلبات خلال الفترة' : 'Requests in period', rows.length, ar ? 'من الطلبات المتزامنة' : 'Synced requests', 'fa-clipboard-list', 'cyan'),
-                liveOpsMetric(ar ? 'تم التسليم' : 'Delivered', done.length, ar ? 'طلبات مكتملة' : 'Completed requests', 'fa-circle-check', 'emerald'),
-                liveOpsMetric(ar ? 'قيد التنفيذ' : 'In progress', active.length, ar ? 'لم تُغلق بعد' : 'Not closed yet', 'fa-truck-fast', 'amber'),
-                liveOpsMetric(ar ? 'متوسط زمن القبول' : 'Avg. acceptance', liveOpsMinutes(liveOpsAverage(accepted)), ar ? 'من إنشاء الطلب حتى قبوله' : 'Creation to acceptance', 'fa-bell', 'indigo'),
-                liveOpsMetric(ar ? 'متوسط زمن الوصول' : 'Avg. arrival', liveOpsMinutes(liveOpsAverage(arrivalMins)), ar ? 'من الإنشاء حتى الوصول' : 'Creation to arrival', 'fa-location-dot', 'sky'),
-                liveOpsMetric(ar ? 'متوسط زمن الإنجاز' : 'Avg. completion', liveOpsMinutes(liveOpsAverage(finishes)), ar ? 'من الإنشاء حتى التسليم' : 'Creation to delivery', 'fa-flag-checkered', 'teal'),
-                liveOpsMetric(ar ? 'الوصول ضمن المستهدف' : 'On-target arrivals', percent, pctSub, 'fa-bullseye', 'rose')
-            ];
-            const metricsBox = document.getElementById('liveOpsMetrics');
-            if (metricsBox) metricsBox.innerHTML = metrics.join('');
-            ['today', 'week', 'month'].forEach(k => {
-                const b = document.getElementById('liveOpsRange-' + k);
-                if (!b) return;
-                const selected = liveOpsRange === k;
-                b.className = 'px-3 py-1.5 rounded-full text-[10.5px] font-black border cursor-pointer ' +
-                    (selected ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100');
-                b.textContent = k === 'today' ? (ar ? 'اليوم' : 'Today') : k === 'week' ? (ar ? 'آخر 7 أيام' : 'Last 7 days') : (ar ? 'هذا الشهر' : 'This month');
-            });
-            const labels = { today: ar ? 'اليوم' : 'Today', week: ar ? 'آخر 7 أيام' : 'Last 7 days', month: ar ? 'هذا الشهر' : 'This month' };
-            const title = document.getElementById('liveOpsTitle');
-            if (title) title.textContent = ar ? 'لوحة الجودة التشغيلية — ' + labels[liveOpsRange] : 'Operational Quality — ' + labels[liveOpsRange];
-            const subtitle = document.getElementById('liveOpsSubtitle');
-            if (subtitle) subtitle.textContent = ar ? 'مؤشرات الاستجابة والوصول والإنجاز — دون بيانات مرضى' : 'Response, arrival and completion indicators — no patient data';
-            const exportText = document.getElementById('liveOpsExportText'); if (exportText) exportText.textContent = ar ? 'تصدير CSV' : 'Export CSV';
-            const refreshText = document.getElementById('liveOpsRefreshText'); if (refreshText) refreshText.textContent = ar ? 'تحديث' : 'Refresh';
-            const lateTitle = document.getElementById('liveOpsLateTitle'); if (lateTitle) lateTitle.textContent = ar ? 'طلبات تجاوزت الحد التشغيلي وتحتاج متابعة' : 'Requests beyond the operational threshold';
-            const updated = document.getElementById('liveOpsUpdatedAt');
-            if (updated) updated.textContent = (ar ? 'آخر تحديث: ' : 'Updated: ') + now.toLocaleTimeString(ar ? 'ar-SA' : 'en-US', { hour: '2-digit', minute: '2-digit' });
-            const overdue = (requests || []).map(r => {
-                const state = (typeof escState === 'function') ? escState(r) : null;
-                return state && state.due ? { r, state, escalation: (typeof escOpen === 'function') ? escOpen(r, state.type) : null } : null;
-            }).filter(Boolean).sort((a, b) => (Number(a.r.createdAtMs) || 0) - (Number(b.r.createdAtMs) || 0));
-            const lateCount = document.getElementById('liveOpsLateCount'); if (lateCount) lateCount.textContent = String(overdue.length);
-            const lateBox = document.getElementById('liveOpsLateList');
-            if (lateBox) {
-                if (!overdue.length) {
-                    lateBox.innerHTML = `<div class="text-center py-4 text-[10.5px] font-black text-emerald-700"><i class="fa-solid fa-circle-check ml-1"></i>${ar ? 'لا توجد طلبات متجاوزة للحد التشغيلي حالياً.' : 'No requests currently exceed the operational threshold.'}</div>`;
-                } else {
-                    lateBox.innerHTML = overdue.slice(0, 8).map(x => {
-                        const r = x.r, age = (now - (Number(r.createdAtMs) || now)) / 60000;
-                        const stage = x.state.type === 'no_accept' ? (ar ? 'تأخر قبول الطلب' : 'Acceptance overdue') : (ar ? 'تأخر وصول السائق' : 'Arrival overdue');
-                        const follow = x.escalation ? (ar ? 'تم إرسال التصعيد' : 'Escalation sent') : (ar ? 'يتطلب المتابعة' : 'Follow-up required');
-                        return `<div class="rounded-xl bg-white border border-rose-100 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><b class="font-mono text-[10.5px] text-slate-800">#${escHtml(r.id || '')}</b><span class="text-[9px] font-black rounded-full bg-rose-100 text-rose-800 px-2 py-0.5">${stage}</span></div>
-                            <div class="text-[10.5px] font-black text-slate-700 mt-1 truncate">${escHtml(r.title || (ar ? 'طلب نقل' : 'Transport request'))}</div>
-                            <div class="text-[9px] font-bold text-slate-400 mt-0.5">${ar ? 'السائق: ' : 'Driver: '}${escHtml(r.driver || '—')} · ${escHtml(statusLabel(r.status))}</div></div>
-                            <div class="flex items-center gap-2 shrink-0"><span class="text-[10px] font-black text-rose-700">${liveOpsMinutes(age)} ${ar ? 'منذ الإنشاء' : 'since created'}</span><span class="text-[9px] font-black text-slate-500">${follow}</span></div>
-                        </div>`;
-                    }).join('') + (overdue.length > 8 ? `<div class="text-center text-[9.5px] font-bold text-slate-400">${ar ? 'ويظهر هنا أول 8 طلبات من أصل ' : 'Showing first 8 of '}${overdue.length}</div>` : '');
-                }
-            }
-            const note = document.getElementById('liveOpsFootnote');
-            if (note) note.textContent = ar
-                ? 'القراءة المباشرة مبنية على آخر 100 طلب متزامن. احتساب الوصول ضمن المستهدف يطابق قاعدة التقارير التشغيلية الحالية (30 دقيقة للعاجل، أو 30 دقيقة كحد أدنى لغيره). التقارير الشهرية والسنوية تبقى المرجع الشامل للأرشيف.'
-                : 'Live figures use the latest 100 synced requests. On-target arrival follows the current reporting rule (30 minutes for urgent requests, or a 30-minute minimum otherwise). Monthly and annual reports remain the full archive reference.';
-        }
-        function exportLiveOpsCsv() {
-            const rows = liveOpsRangeRows(), ar = currentLang === 'ar';
-            if (!rows.length) { showToast(ar ? 'لا توجد طلبات في هذه الفترة' : 'No requests in this period', '', 'fa-file-csv', 'amber'); return; }
-            const headers = ar
-                ? ['رقم الطلب','تاريخ الإنشاء','المهمة','من','إلى','السائق','الحالة','زمن القبول بالدقائق','زمن الوصول بالدقائق','زمن الإنجاز بالدقائق','الوصول ضمن المستهدف','التقييم']
-                : ['Request ID','Created at','Task','From','To','Driver','Status','Acceptance minutes','Arrival minutes','Completion minutes','On target','Rating'];
-            const data = rows.map(r => {
-                const created = Number(r.createdAtMs) || 0;
-                const acc = Number(r.acceptedAtMs) > 0 && created ? (Number(r.acceptedAtMs) - created) / 60000 : '';
-                const arr = Number(r.arrivedPickupAtMs) > 0 && created ? (Number(r.arrivedPickupAtMs) - created) / 60000 : '';
-                const fin = Number(r.deliveredAtMs) > 0 && created ? (Number(r.deliveredAtMs) - created) / 60000 : '';
-                const on = arr === '' ? '' : (arr <= liveOpsArrivalTarget(r) ? (ar ? 'نعم' : 'Yes') : (ar ? 'لا' : 'No'));
-                return [r.id, created ? fmtDateTime(created) : '', r.title, r.pickup, r.destination, r.driver,
-                    statusLabel(r.status), acc === '' ? '' : acc.toFixed(1), arr === '' ? '' : arr.toFixed(1),
-                    fin === '' ? '' : fin.toFixed(1), on, Number(r.ratingStars) > 0 ? r.ratingStars + '/5' : ''];
-            });
-            const csv = '\uFEFF' + [headers].concat(data).map(row => row.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
-            try {
-                const a = document.createElement('a');
-                a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-                a.download = 'Waddiha-Live-Operations-' + new Date().toISOString().slice(0, 10) + '.csv';
-                document.body.appendChild(a); a.click(); a.remove();
-                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-                logCyberEvent('تصدير لوحة الجودة التشغيلية المباشرة بصيغة CSV.');
-                showToast(ar ? 'تم تصدير تقرير الجودة التشغيلية ✓' : 'Operational quality CSV exported ✓', '', 'fa-file-csv', 'teal');
-            } catch (e) { showToast(ar ? 'تعذّر إنشاء ملف CSV' : 'Could not create CSV', '', 'fa-triangle-exclamation', 'rose'); }
-        }
-        setInterval(() => {
-            try {
-                const v = document.getElementById('view-admin');
-                if (isAuthenticated && v && !v.classList.contains('hidden')) renderLiveOpsQuality();
-            } catch (e) {}
-        }, 60000);
-        // ===== نهاية لوحة الجودة التشغيلية =====
-
         function renderAdminView() {
             const isVisitor = isVisitorReadOnly();
             const perm = permissionMatrix[activePermissionKey] || {};
             const canEditDrivers = Boolean(perm.canManageDrivers);
             const canEditFleet = Boolean(perm.canManageFleet);
-            try { renderLiveOpsQuality(); } catch (e) {}
-            const fleetActions = document.getElementById('fleetAdminActions');
-            if (fleetActions) fleetActions.style.display = canManageFleetRegistry() ? 'flex' : 'none';
 
-            document.getElementById('kpiTotalVehicles').textContent = `${fleetVehicles.filter(v => v.available).length} / ${fleetVehicles.length}`;
+            document.getElementById('kpiTotalVehicles').textContent = `${fleetVehicles.filter(v => v.available).length} / 16`;
             document.getElementById('kpiTotalDrivers').textContent = `${driversRoster.filter(d => d.available).length} / 10`;
             document.getElementById('kpiTotalRequests').textContent = String(requests.length);
 
@@ -9033,7 +8929,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             document.getElementById('fleetTableBody').innerHTML = fleetVehicles.map(v => `
                 <tr class="hover:bg-slate-50/80">
                     <td class="py-3 px-4 font-mono font-black text-cyan-800">${currentLang === 'ar' ? `سطر ${v.line}` : `Line ${v.line}`}</td>
-                    <td class="py-3 px-4 font-black"><div class="flex items-center gap-2"><i class="fa-solid fa-car-side text-cyan-700"></i><span>${escHtml(v.name)}</span></div></td>
+                    <td class="py-3 px-4 font-black">${v.name}</td>
                     <td class="py-3 px-4">${fleetHealthCell(v)}</td>
                     <td class="py-3 px-4 font-bold text-slate-600">${v.type}</td>
                     <td class="py-3 px-4 font-mono font-bold text-slate-600">${v.model}</td>
@@ -9049,33 +8945,109 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                             ${v.available ? (currentLang === 'ar' ? 'مركبة متاحة ✓' : 'Available ✓') : (currentLang === 'ar' ? 'صيانة / غير متاحة' : 'Maintenance')}
                         </button>
                     </td>
-                    <td class="py-3 px-4">${fleetVehicleActions(v)}</td>
                 </tr>
             `).join('');
         }
 
         // =================================================================
-        // 13. INTERACTIVE MAPS WITH LICENSED OSM & ESRI TILES (FIX #11)
+        // 13. WADDIHA MAP EXPERIENCE — OSM STREET + ESRI IMAGERY / TOPO
+        // The existing GPS and Firestore tracking pipeline remains unchanged.
         // =================================================================
         let driverMapInstance = null;
         let requesterMapInstance = null;
         let driverTileLayer = null;
         let requesterTileLayer = null;
-        let isSatelliteMode = false;
+        let activeMapStyle = 'street';
 
-        // Official ToS-Compliant Tile Providers (Replaces unofficial mt1.google.com)
+        // Basemap sources and visible attribution. Keep provider credits visible.
         const LICENSED_MAP_TILES = {
-            street: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-            satellite: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+            street: {
+                url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+            },
+            satellite: {
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+                maxZoom: 19,
+                attribution: 'Sources: <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, DigitalGlobe, GeoEye, i-cubed, USDA FSA, USGS, AEX, Getmapping, Aerogrid, IGN, IGP, swisstopo, and the GIS User Community'
+            },
+            topo: {
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+                maxZoom: 19,
+                attribution: 'Sources: <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, DeLorme, HERE, TomTom, Intermap, increment P Corp., GEBCO, USGS, FAO, NPS, NRCAN, GeoBase, IGN, Kadaster NL, Ordnance Survey, Esri Japan, METI, swisstopo, MapmyIndia, and the GIS User Community'
+            }
         };
+
+        // Cycle order is chosen so the first tap from the default street map opens satellite imagery.
+        const WADDIHA_MAP_STYLE_ORDER = ['street', 'satellite', 'topo'];
+        const WADDIHA_MAP_STYLE_LABELS = {
+            street: { ar: 'خريطة الشوارع', en: 'Street map' },
+            satellite: { ar: 'قمر صناعي', en: 'Satellite' },
+            topo: { ar: 'خريطة تضاريس', en: 'Topographic' }
+        };
+
+        function createWaddihaTileLayer(styleKey) {
+            const cfg = LICENSED_MAP_TILES[styleKey] || LICENSED_MAP_TILES.street;
+            return L.tileLayer(cfg.url, {
+                maxZoom: cfg.maxZoom,
+                attribution: cfg.attribution,
+                updateWhenIdle: true,
+                keepBuffer: 3,
+                className: 'waddiha-map-tiles'
+            });
+        }
+
+        function createWaddihaMap(containerId, center, zoom) {
+            const map = L.map(containerId, {
+                zoomControl: false,
+                preferCanvas: true,
+                zoomSnap: 0.5,
+                wheelDebounceTime: 45,
+                tap: true,
+                worldCopyJump: true
+            }).setView(center, zoom);
+            L.control.zoom({ position: 'bottomright' }).addTo(map);
+            L.control.scale({ position: 'bottomleft', metric: true, imperial: false, maxWidth: 110 }).addTo(map);
+            return map;
+        }
+
+        function addWaddihaRoute(map, points) {
+            // Soft underlay + animated cyan route dash for better contrast on both map styles.
+            L.polyline(points, {
+                color: '#082f49', weight: 10, opacity: 0.16,
+                lineCap: 'round', lineJoin: 'round', interactive: false
+            }).addTo(map);
+            L.polyline(points, {
+                color: '#0ea5e9', weight: 4.5, opacity: 0.98,
+                dashArray: '9 11', lineCap: 'round', lineJoin: 'round',
+                className: 'waddiha-map-route'
+            }).addTo(map);
+        }
+
+        function updateMapLayerButtonLabels() {
+            const currentIndex = WADDIHA_MAP_STYLE_ORDER.indexOf(activeMapStyle);
+            const nextStyle = WADDIHA_MAP_STYLE_ORDER[(currentIndex + 1) % WADDIHA_MAP_STYLE_ORDER.length];
+            const label = WADDIHA_MAP_STYLE_LABELS[nextStyle][currentLang === 'ar' ? 'ar' : 'en'];
+            ['mapLayerBtnLabel', 'erMapLayerBtnLabel', 'liveMapLayerBtnLabel'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = label;
+            });
+        }
+
+        function replaceMapBaseLayer(map, oldLayer) {
+            if (!map) return null;
+            try { if (oldLayer) map.removeLayer(oldLayer); } catch (e) {}
+            return createWaddihaTileLayer(activeMapStyle).addTo(map);
+        }
 
         function initRealMaps() {
             if (typeof L === 'undefined') return;
             const pinIcon = (bg, emoji) => L.divIcon({
-                className: '',
-                html: `<div class="custom-map-pin" style="width:40px;height:40px;background:${bg};color:#fff;font-size:19px;">${emoji}</div>`,
-                iconSize: [40, 40],
-                iconAnchor: [20, 20]
+                className: 'waddiha-leaflet-marker',
+                html: `<div class="custom-map-pin waddiha-place-pin" style="width:42px;height:42px;background:${bg};color:#fff;font-size:19px;">${emoji}</div>`,
+                iconSize: [42, 42],
+                iconAnchor: [21, 21],
+                popupAnchor: [0, -18]
             });
 
             const hospitalPos = [21.4422, 39.2114];
@@ -9083,42 +9055,40 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const poisonPos = [21.4385, 39.2152];
 
             if (document.getElementById('driverLeafletMap') && !driverMapInstance) {
-                driverMapInstance = L.map('driverLeafletMap', { zoomControl: true }).setView(driverCarPos, 15);
-                driverTileLayer = L.tileLayer(LICENSED_MAP_TILES.street, {
-                    maxZoom: 19,
-                    attribution: '© OpenStreetMap'
-                }).addTo(driverMapInstance);
-                L.marker(hospitalPos, { icon: pinIcon('#0f172a', '🏥') }).addTo(driverMapInstance).bindPopup('<b>مستشفى الملك عبدالعزيز بجدة</b>');
+                driverMapInstance = createWaddihaMap('driverLeafletMap', driverCarPos, 15);
+                driverTileLayer = createWaddihaTileLayer(activeMapStyle).addTo(driverMapInstance);
+                L.marker(hospitalPos, { icon: pinIcon('#0f172a', '🏥'), title: 'مستشفى الملك عبدالعزيز بجدة' })
+                    .addTo(driverMapInstance).bindPopup('<b>مستشفى الملك عبدالعزيز بجدة</b>', { className: 'waddiha-map-popup' });
                 if (myGpsPos) placeMyMarker();
-                L.marker(poisonPos, { icon: pinIcon('#7c3aed', '☣️') }).addTo(driverMapInstance).bindPopup('<b>مركز السموم والكيمياء الطبية</b>');
-                L.polyline([hospitalPos, poisonPos], { color: '#0ea5e9', weight: 4, dashArray: '8, 6' }).addTo(driverMapInstance);
+                L.marker(poisonPos, { icon: pinIcon('#7c3aed', '☣️'), title: 'مركز السموم والكيمياء الطبية' })
+                    .addTo(driverMapInstance).bindPopup('<b>مركز السموم والكيمياء الطبية</b>', { className: 'waddiha-map-popup' });
+                addWaddihaRoute(driverMapInstance, [hospitalPos, poisonPos]);
                 if (myGpsPos) driverMapInstance.setView(myGpsPos, 16);
             }
 
             if (document.getElementById('requesterLeafletMap') && !requesterMapInstance) {
-                requesterMapInstance = L.map('requesterLeafletMap', { zoomControl: true }).setView(driverCarPos, 15);
-                requesterTileLayer = L.tileLayer(LICENSED_MAP_TILES.street, {
-                    maxZoom: 19,
-                    attribution: '© OpenStreetMap'
-                }).addTo(requesterMapInstance);
-                L.marker(hospitalPos, { icon: pinIcon('#dc2626', '🏥') }).addTo(requesterMapInstance).bindPopup('<b>قسم الطوارئ - مستشفى الملك عبدالعزيز</b>');
-                window.requesterDemoCar = L.marker(driverCarPos, { icon: pinIcon('#0284c7', '🚗') }).addTo(requesterMapInstance).bindPopup('<b>🚗 سيارة السائق المناوب</b>');
-                L.marker(poisonPos, { icon: pinIcon('#7c3aed', '☣️') }).addTo(requesterMapInstance).bindPopup('<b>مركز السموم والكيمياء الطبية</b>');
-                L.polyline([hospitalPos, driverCarPos, poisonPos], { color: '#0ea5e9', weight: 4, dashArray: '8, 6' }).addTo(requesterMapInstance);
+                requesterMapInstance = createWaddihaMap('requesterLeafletMap', driverCarPos, 15);
+                requesterTileLayer = createWaddihaTileLayer(activeMapStyle).addTo(requesterMapInstance);
+                L.marker(hospitalPos, { icon: pinIcon('#dc2626', '🏥'), title: 'قسم الطوارئ - مستشفى الملك عبدالعزيز' })
+                    .addTo(requesterMapInstance).bindPopup('<b>قسم الطوارئ - مستشفى الملك عبدالعزيز</b>', { className: 'waddiha-map-popup' });
+                window.requesterDemoCar = L.marker(driverCarPos, { icon: pinIcon('#0284c7', '🚗'), title: 'سيارة السائق المناوب' })
+                    .addTo(requesterMapInstance).bindPopup('<b>🚗 سيارة السائق المناوب</b>', { className: 'waddiha-map-popup' });
+                L.marker(poisonPos, { icon: pinIcon('#7c3aed', '☣️'), title: 'مركز السموم والكيمياء الطبية' })
+                    .addTo(requesterMapInstance).bindPopup('<b>مركز السموم والكيمياء الطبية</b>', { className: 'waddiha-map-popup' });
+                addWaddihaRoute(requesterMapInstance, [hospitalPos, driverCarPos, poisonPos]);
             }
+            updateMapLayerButtonLabels();
         }
 
         function switchMapTileLayer() {
             initRealMaps();
-            isSatelliteMode = !isSatelliteMode;
-            const url = isSatelliteMode ? LICENSED_MAP_TILES.satellite : LICENSED_MAP_TILES.street;
-            if (driverTileLayer) driverTileLayer.setUrl(url);
-            if (requesterTileLayer) requesterTileLayer.setUrl(url);
-            document.getElementById('mapLayerBtnLabel').textContent = isSatelliteMode
-                ? (currentLang === 'ar' ? 'خريطة شوارع' : 'Street Map')
-                : (currentLang === 'ar' ? 'قمر صناعي' : 'Satellite');
+            const currentIndex = WADDIHA_MAP_STYLE_ORDER.indexOf(activeMapStyle);
+            activeMapStyle = WADDIHA_MAP_STYLE_ORDER[(currentIndex + 1) % WADDIHA_MAP_STYLE_ORDER.length];
+            driverTileLayer = replaceMapBaseLayer(driverMapInstance, driverTileLayer);
+            requesterTileLayer = replaceMapBaseLayer(requesterMapInstance, requesterTileLayer);
+            liveTileLayer = replaceMapBaseLayer(liveMap, liveTileLayer);
+            updateMapLayerButtonLabels();
         }
-
 
         // ===== موقع السائق التلقائي: بعد الدخول مباشرة يصبح «متصل الآن» ويُحدَّد موقعه على الخريطة =====
         let driverCarMarker = null, myGpsPos = null, geoWatchId = null, geoLoginTag = -1, geoFirstFix = false, geoDeniedShown = false;
@@ -9265,9 +9235,12 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             setTimeout(() => {
                 if (typeof L === 'undefined') { document.getElementById('liveMapList').innerHTML = `<div class="hr-empty"><i class="fa-solid fa-map"></i>${currentLang === 'ar' ? 'تعذّر تحميل الخريطة — تأكد من الاتصال بالإنترنت.' : 'Map failed to load.'}</div>`; return; }
                 if (!liveMap) {
-                    liveMap = L.map('liveMapBox', { zoomControl: true }).setView([21.4422, 39.2114], 13);
-                    liveTileLayer = L.tileLayer(LICENSED_MAP_TILES.street, { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(liveMap);
-                    L.marker([21.4422, 39.2114], { icon: L.divIcon({ className: '', html: '<div class="custom-map-pin" style="width:38px;height:38px;background:#0f172a;color:#fff;font-size:17px;">🏥</div>', iconSize: [38, 38], iconAnchor: [19, 19] }) }).addTo(liveMap).bindPopup('<b>المستشفى</b>');
+                    liveMap = createWaddihaMap('liveMapBox', [21.4422, 39.2114], 13);
+                    liveTileLayer = createWaddihaTileLayer(activeMapStyle).addTo(liveMap);
+                    L.marker([21.4422, 39.2114], {
+                        title: 'مستشفى الملك عبدالعزيز بجدة',
+                        icon: L.divIcon({ className: 'waddiha-leaflet-marker', html: '<div class="custom-map-pin waddiha-place-pin" style="width:40px;height:40px;background:#0f172a;color:#fff;font-size:17px;">🏥</div>', iconSize: [40, 40], iconAnchor: [20, 20], popupAnchor: [0, -18] })
+                    }).addTo(liveMap).bindPopup('<b>مستشفى الملك عبدالعزيز بجدة</b>', { className: 'waddiha-map-popup' });
                 }
                 liveMap.invalidateSize();
                 try { if (liveUnsub) liveUnsub(); } catch (e) {}
@@ -10050,17 +10023,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             document.getElementById('opsBody').innerHTML = html; setDisplay('opsModal', true, 'flex');
             try { toggleMoreMenu(false); } catch (e) {}
         }
-        function closeOpsModal() {
-            const title = (document.getElementById('opsTitle') || {}).textContent || '';
-            if (title === 'الفحص اليومي للمركبة') {
-                const choice = String((document.getElementById('ckFuelRefilled') || {}).value || '').trim();
-                if (!['yes', 'no'].includes(choice)) {
-                    showToast('أكمل إجراء تعبئة الوقود', 'حدد «نعم» أو «لا» قبل إغلاق إجراءات الفحص اليومي للمركبة.', 'fa-gas-pump', 'amber');
-                    return;
-                }
-            }
-            setDisplay('opsModal', false);
-        }
+        function closeOpsModal() { setDisplay('opsModal', false); }
         function confirmLogout() {
             const ar = currentLang !== 'en';
             openOpsModal('fa-power-off', ar ? 'تسجيل الخروج' : 'Sign out', ar ? 'هل تريد الخروج من المنصة؟' : 'Do you want to sign out?',
@@ -10175,7 +10138,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         function fleetLogAdd(line, type, note) { /* محجوز للتوسعة */ }
 
-        // ---------- 3) الفحص اليومي للمركبة وتوثيق تعبئة الوقود أثناء/بعد الرحلة ----------
+        // ---------- 3) الفحص اليومي للمركبة قبل الوردية ----------
         const CHECK_ITEMS = [['tires', 'الإطارات', 'fa-circle-dot'], ['fuel', 'الوقود', 'fa-gas-pump'], ['oil', 'الزيت والسوائل', 'fa-oil-can'], ['lights', 'الأنوار والإشارات', 'fa-lightbulb'], ['ac', 'التكييف', 'fa-snowflake'], ['clean', 'النظافة', 'fa-broom'], ['safety', 'أدوات السلامة والطفاية', 'fa-fire-extinguisher']];
         let myCheckToday = null; let myCheckLoadedDay = ''; let checksToday = []; let checksLoadedDay = '';
         function checkId(day, uid) { return day + '_' + uid; }
@@ -10190,67 +10153,26 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (!isAuthenticated || opsRk() !== '4050') { el.innerHTML = ''; el.style.display = 'none'; return; }
             el.style.display = '';
             const c = myCheckToday && myCheckToday.day === opsToday() ? myCheckToday : null;
-            const fuelDone = !!c && typeof c.fuelRefilled === 'boolean' && (
-                c.fuelRefilled === false || (
-                    c.fuelRefilled === true && ['during', 'after'].includes(c.fuelStage) &&
-                    Number(c.fuelAmount) > 0 && ['91', '95'].includes(String(c.fuelType))
-                )
-            );
-            const fuelSummary = !c ? '' : c.fuelRefilled === false ? ' • لم تتم تعبئة الوقود' :
-                c.fuelRefilled === true ? ` • تمت التعبئة ${c.fuelStage === 'during' ? 'أثناء الرحلة' : c.fuelStage === 'after' ? 'بعد الرحلة' : ''} — ${Number(c.fuelAmount || 0).toFixed(2)} ر.س — بنزين ${escHtml(c.fuelType || '—')}` :
-                ' • يلزم تحديد تعبئة الوقود (نعم/لا)';
-            el.innerHTML = c && fuelDone
-                ? `<div class="drv-check-card done"><div class="flex items-center gap-3"><div class="ops-hico" style="background:linear-gradient(145deg,#6ee7b7,#059669)"><i class="fa-solid fa-clipboard-check"></i></div><div><b>تم الفحص اليومي ✓</b><small>${escHtml(opsVehLabel(c.line))} — ${c.issues ? `<span style="color:#fda4af">${c.issues} ملاحظة أُبلغ بها مشرف الأسطول</span>` : 'كل البنود سليمة'}${fuelSummary}</small></div></div><button type="button" class="ops-btn gh" onclick="openDailyCheck()">تعديل</button></div>`
-                : `<div class="drv-check-card"><div class="flex items-center gap-3"><div class="ops-hico"><i class="fa-solid fa-clipboard-list"></i></div><div><b>${c ? 'استكمال الفحص اليومي للمركبة' : 'الفحص اليومي للمركبة'}</b><small>${c ? 'يلزم تحديد هل تمت تعبئة الوقود أم لا' : 'سجّل الفحص اليومي، وحدد حالة تعبئة الوقود'}</small></div></div><button type="button" class="ops-btn pri" onclick="openDailyCheck()"><i class="fa-solid fa-play"></i> ${c ? 'استكمال الفحص' : 'ابدأ الفحص'}</button></div>`;
+            el.innerHTML = c ? `<div class="drv-check-card done"><div class="flex items-center gap-3"><div class="ops-hico" style="background:linear-gradient(145deg,#6ee7b7,#059669)"><i class="fa-solid fa-clipboard-check"></i></div><div><b>تم الفحص اليومي ✓</b><small>${escHtml(opsVehLabel(c.line))} — ${c.issues ? `<span style="color:#fda4af">${c.issues} ملاحظة أُبلغ بها مشرف الأسطول</span>` : 'كل البنود سليمة'}</small></div></div><button type="button" class="ops-btn gh" onclick="openDailyCheck()">تعديل</button></div>`
+                : `<div class="drv-check-card"><div class="flex items-center gap-3"><div class="ops-hico"><i class="fa-solid fa-clipboard-list"></i></div><div><b>الفحص اليومي للمركبة</b><small>قبل بدء الوردية — يستغرق دقيقة واحدة</small></div></div><button type="button" class="ops-btn pri" onclick="openDailyCheck()"><i class="fa-solid fa-play"></i> ابدأ الفحص</button></div>`;
         }
         function openDailyCheck() {
             const c = myCheckToday && myCheckToday.day === opsToday() ? myCheckToday : null;
             const myLine = (() => { try { const d = driversRoster.find(x => x.id === (activeStaffMember || {}).driverId); const m = d && String(d.vehicleLine || '').match(/\d+/); return m ? Number(m[0]) : 1; } catch (e) { return 1; } })();
             const line = c ? c.line : myLine; const items = c ? c.items || {} : {};
-            const oldRecordHadFuel = !!(c && Number(c.fuelAmount) > 0);
-            const fuelChoice = c && typeof c.fuelRefilled === 'boolean' ? (c.fuelRefilled ? 'yes' : 'no') : (oldRecordHadFuel ? 'yes' : '');
-            const fuelStage = c && c.fuelStage ? c.fuelStage : '';
             const html = `<div class="ops-sec"><small class="font-black text-slate-500">المركبة</small><select id="ckLine" class="ops-in mt-1">${(fleetVehicles || []).map(v => `<option value="${v.line}" ${Number(v.line) === Number(line) ? 'selected' : ''}>${escHtml(opsVehLabel(v.line))}</option>`).join('')}</select></div>
                 <div class="ops-chk">${CHECK_ITEMS.map(([k, lb, ic]) => { const bad = items[k] === false; return `<label class="${bad ? 'bad' : ''}" onclick="ckToggle(this)" data-k="${k}" data-ok="${bad ? '0' : '1'}"><span><i class="fa-solid ${ic}"></i>${lb}</span><span class="tg">${bad ? 'يوجد ملاحظة' : 'سليم'}</span></label>`; }).join('')}</div>
                 <div class="ops-grid4" style="grid-template-columns:1fr 2fr"><div><small>قراءة العداد (كم)</small><input id="ckOdo" inputmode="numeric" class="ops-in" value="${c && c.odo ? c.odo : ''}" placeholder="اختياري"></div><div><small>ملاحظات</small><input id="ckNotes" maxlength="300" class="ops-in" value="${c ? escHtml(c.notes || '') : ''}" placeholder="اكتب الملاحظة إن وجدت"></div></div>
-                <div class="ops-sec mt-3 border border-amber-200 bg-amber-50/70"><div class="ops-row mb-2"><span class="ops-h"><i class="fa-solid fa-gas-pump text-amber-700"></i>إجراء تعبئة الوقود</span><span class="text-[10px] text-slate-500 font-bold">إلزامي لإكمال الفحص اليومي</span></div>
-                    <div><small>هل تمت تعبئة البنزين أثناء الرحلة أو بعدها؟</small><select id="ckFuelRefilled" class="ops-in" onchange="toggleDailyFuelFields()"><option value="" ${fuelChoice === '' ? 'selected' : ''}>اختر نعم أو لا لإكمال الفحص</option><option value="yes" ${fuelChoice === 'yes' ? 'selected' : ''}>نعم، تمت تعبئة البنزين</option><option value="no" ${fuelChoice === 'no' ? 'selected' : ''}>لا، لم تتم تعبئة البنزين</option></select></div>
-                    <div id="ckFuelDetails" style="display:${fuelChoice === 'yes' ? 'block' : 'none'}" class="mt-3">
-                      <div class="mb-2"><small>متى تمت التعبئة؟</small><select id="ckFuelStage" class="ops-in"><option value="" ${!fuelStage ? 'selected' : ''}>حدد توقيت التعبئة</option><option value="during" ${fuelStage === 'during' ? 'selected' : ''}>أثناء الرحلة</option><option value="after" ${fuelStage === 'after' ? 'selected' : ''}>بعد انتهاء الرحلة</option></select></div>
-                      <div class="ops-grid4" style="grid-template-columns:1fr 1fr"><div><small>مبلغ التعبئة (ريال سعودي)</small><input id="ckFuelAmount" type="number" min="0.01" max="10000" step="0.01" inputmode="decimal" class="ops-in" value="${c && c.fuelAmount != null ? c.fuelAmount : ''}" placeholder="مثال: 120"></div><div><small>نوع البنزين</small><select id="ckFuelType" class="ops-in"><option value="" ${!c || !c.fuelType ? 'selected' : ''}>اختر نوع البنزين</option><option value="91" ${c && String(c.fuelType) === '91' ? 'selected' : ''}>بنزين 91</option><option value="95" ${c && String(c.fuelType) === '95' ? 'selected' : ''}>بنزين 95</option></select></div></div>
-                    </div>
-                    <p class="text-[10px] text-amber-900 font-bold mt-2">لا يمكن حفظ أو إكمال الفحص قبل اختيار «نعم» أو «لا». عند اختيار «نعم» يجب تحديد هل كانت التعبئة أثناء الرحلة أو بعدها، مع إدخال المبلغ ونوع البنزين.</p>
-                </div>
                 <p class="text-[10.5px] font-bold text-slate-500 mt-2">اضغط على البند لتغييره إلى «يوجد ملاحظة». تُبلَّغ الملاحظات لمشرف الأسطول تلقائياً.</p>
                 <button type="button" class="ops-btn pri w-full mt-3" style="padding:13px" onclick="submitDailyCheck(this)"><i class="fa-solid fa-clipboard-check"></i> حفظ الفحص اليومي</button>`;
-            openOpsModal('fa-clipboard-list', 'الفحص اليومي للمركبة', 'الفحص اليومي — ' + opsDateAr(opsToday()), html);
-        }
-        function toggleDailyFuelFields() {
-            const choice = (document.getElementById('ckFuelRefilled') || {}).value || '';
-            const details = document.getElementById('ckFuelDetails');
-            if (details) details.style.display = choice === 'yes' ? 'block' : 'none';
-            if (choice !== 'yes') {
-                ['ckFuelStage', 'ckFuelAmount', 'ckFuelType'].forEach(id => {
-                    const el = document.getElementById(id); if (el) el.value = '';
-                });
-            }
+            openOpsModal('fa-clipboard-list', 'الفحص اليومي للمركبة', 'قبل بدء الوردية — ' + opsDateAr(opsToday()), html);
         }
         function ckToggle(el) { const ok = el.getAttribute('data-ok') === '1'; el.setAttribute('data-ok', ok ? '0' : '1'); el.classList.toggle('bad', ok); el.querySelector('.tg').textContent = ok ? 'يوجد ملاحظة' : 'سليم'; }
         async function submitDailyCheck(btn) {
             const uid = opsUid(); if (!uid) return; btn.disabled = true;
             const items = {}; document.querySelectorAll('#opsBody .ops-chk label').forEach(l => { items[l.getAttribute('data-k')] = l.getAttribute('data-ok') === '1'; });
             const issues = Object.values(items).filter(v => !v).length; const day = opsToday();
-            const fuelChoice = String((document.getElementById('ckFuelRefilled') || {}).value || '').trim();
-            if (!['yes', 'no'].includes(fuelChoice)) { btn.disabled = false; showToast('حدد حالة تعبئة البنزين', 'اختر «نعم» أو «لا» حتى تتمكن من إكمال الفحص اليومي.', 'fa-gas-pump', 'amber'); return; }
-            const fuelRefilled = fuelChoice === 'yes';
-            const fuelStage = fuelRefilled ? String((document.getElementById('ckFuelStage') || {}).value || '').trim() : '';
-            const fuelRaw = fuelRefilled ? String((document.getElementById('ckFuelAmount') || {}).value || '').trim() : '';
-            const fuelAmount = fuelRefilled ? (fuelRaw === '' ? null : Number(fuelRaw)) : null;
-            const fuelType = fuelRefilled ? String((document.getElementById('ckFuelType') || {}).value || '').trim() : '';
-            if (fuelRefilled && !['during', 'after'].includes(fuelStage)) { btn.disabled = false; showToast('حدد توقيت التعبئة', 'اختر هل تمت تعبئة البنزين أثناء الرحلة أو بعد انتهائها.', 'fa-gas-pump', 'amber'); return; }
-            if (fuelRefilled && (!Number.isFinite(fuelAmount) || fuelAmount <= 0 || fuelAmount > 10000)) { btn.disabled = false; showToast('مبلغ التعبئة غير صحيح', 'أدخل مبلغًا أكبر من صفر ولا يتجاوز 10,000 ريال.', 'fa-circle-exclamation', 'amber'); return; }
-            if (fuelRefilled && !['91', '95'].includes(fuelType)) { btn.disabled = false; showToast('حدد نوع البنزين', 'اختر بنزين 91 أو 95 لإكمال بيانات التعبئة.', 'fa-gas-pump', 'amber'); return; }
-            const rec = { id: checkId(day, uid), line: Number(document.getElementById('ckLine').value) || 1, day, driverUid: uid, driverName: opsMe(), items, odo: Math.max(0, parseInt((document.getElementById('ckOdo').value || '').replace(/\D/g, ''), 10) || 0), fuelRefilled, fuelStage, fuelAmount, fuelType, notes: sanitizeHtmlInput((document.getElementById('ckNotes').value || '').trim()).slice(0, 300), issues, atMs: Date.now() };
+            const rec = { id: checkId(day, uid), line: Number(document.getElementById('ckLine').value) || 1, day, driverUid: uid, driverName: opsMe(), items, odo: Math.max(0, parseInt((document.getElementById('ckOdo').value || '').replace(/\D/g, ''), 10) || 0), notes: sanitizeHtmlInput((document.getElementById('ckNotes').value || '').trim()).slice(0, 300), issues, atMs: Date.now() };
             try {
                 if (opsCloud()) await firestoreDb.collection('kah_vehicle_checks').doc(rec.id).set(rec);
                 myCheckToday = rec; myCheckLoadedDay = day; closeOpsModal(); renderDriverCheckCard();
@@ -10265,21 +10187,17 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         async function refreshChecksToday() { if (!OPS_FLEET_VIEW.includes(opsRk())) return; checksToday = await loadChecksDay(opsToday()); checksLoadedDay = opsToday(); renderOpsTiles(); }
         function openChecksBoard(day) {
             if (!OPS_FLEET_VIEW.includes(opsRk())) return; day = day || opsToday();
-            openOpsModal('fa-clipboard-check', 'الفحص اليومي للمركبات', 'سجلات الفحص اليومي للسائقين', '<div class="text-center p-6 font-black text-slate-500">جارٍ التحميل…</div>');
+            openOpsModal('fa-clipboard-check', 'الفحص اليومي للمركبات', 'نتائج فحص السائقين قبل الوردية', '<div class="text-center p-6 font-black text-slate-500">جارٍ التحميل…</div>');
             loadChecksDay(day).then(list => {
                 if (day === opsToday()) { checksToday = list; checksLoadedDay = day; renderOpsTiles(); }
                 list.sort((a, b) => (b.issues || 0) - (a.issues || 0) || (b.atMs || 0) - (a.atMs || 0));
-                const done = new Set(list.filter(x => typeof x.fuelRefilled === 'boolean').map(x => Number(x.line))); const notDone = (fleetVehicles || []).filter(v => v.available !== false && !done.has(Number(v.line)));
-                const fuelTotal = list.reduce((sum, c) => sum + (c.fuelRefilled === true && Number(c.fuelAmount) > 0 ? Number(c.fuelAmount) : 0), 0);
-                const fuelRecords = list.filter(c => c.fuelRefilled === true).length;
-                const noFuelRecords = list.filter(c => c.fuelRefilled === false).length;
-                const rows = list.map(c => { const complete = typeof c.fuelRefilled === 'boolean'; return `<div class="ops-sec"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-car-side"></i>${escHtml(opsVehLabel(c.line))}</span><span class="ops-chip ${!complete ? 'na' : c.issues ? 'ex' : 'ok'}">${!complete ? 'غير مكتمل' : c.issues ? c.issues + ' ملاحظة' : 'سليمة'}</span></div>
-                    <div class="text-[11px] font-bold text-slate-600 mt-1">السائق: ${escHtml(c.driverName || '—')} • ${new Date(c.atMs).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}${c.odo ? ' • العداد: ' + Number(c.odo).toLocaleString('en-US') + ' كم' : ''}${c.fuelRefilled === true || Number(c.fuelAmount) > 0 ? ` • تمت التعبئة ${c.fuelStage === 'during' ? 'أثناء الرحلة' : c.fuelStage === 'after' ? 'بعد الرحلة' : ''}: ${Number(c.fuelAmount).toFixed(2)} ر.س (بنزين ${escHtml(c.fuelType || '—')})` : c.fuelRefilled === false ? ' • لم تتم تعبئة الوقود' : ' • لم يُسجل خيار تعبئة الوقود في هذا السجل القديم'}</div>
+                const done = new Set(list.map(x => Number(x.line))); const notDone = (fleetVehicles || []).filter(v => v.available !== false && !done.has(Number(v.line)));
+                const rows = list.map(c => `<div class="ops-sec"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-car-side"></i>${escHtml(opsVehLabel(c.line))}</span><span class="ops-chip ${c.issues ? 'ex' : 'ok'}">${c.issues ? c.issues + ' ملاحظة' : 'سليمة'}</span></div>
+                    <div class="text-[11px] font-bold text-slate-600 mt-1">السائق: ${escHtml(c.driverName || '—')} • ${new Date(c.atMs).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}${c.odo ? ' • العداد: ' + Number(c.odo).toLocaleString('en-US') + ' كم' : ''}</div>
                     ${c.issues ? `<div class="flex flex-wrap gap-1.5 mt-2">${CHECK_ITEMS.filter(([k]) => c.items && c.items[k] === false).map(([, lb]) => `<span class="ops-chip ex">${lb}</span>`).join('')}</div>` : ''}
-                    ${c.notes ? `<div class="text-[11.5px] font-bold text-slate-800 mt-2 bg-amber-50 border border-amber-200 rounded-xl p-2">${escHtml(c.notes)}</div>` : ''}</div>`; }).join('');
+                    ${c.notes ? `<div class="text-[11.5px] font-bold text-slate-800 mt-2 bg-amber-50 border border-amber-200 rounded-xl p-2">${escHtml(c.notes)}</div>` : ''}</div>`).join('');
                 document.getElementById('opsBody').innerHTML = `<div class="ops-sec ops-row"><span class="ops-h"><i class="fa-solid fa-calendar-day"></i>اليوم</span><input type="date" class="ops-in" style="width:auto" value="${day}" onchange="openChecksBoard(this.value)"></div>
-                    <div class="ops-sec ops-row"><span class="ops-h"><i class="fa-solid fa-list-check"></i>تم استكمال فحص ${done.size} مركبة${list.filter(x => typeof x.fuelRefilled === 'boolean' && x.issues).length ? ` — منها ${list.filter(x => typeof x.fuelRefilled === 'boolean' && x.issues).length} بملاحظات` : ''}</span></div>
-                    ${(fuelRecords || noFuelRecords) ? `<div class="ops-sec border border-amber-200 bg-amber-50"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-gas-pump text-amber-700"></i>ملخص تعبئة الوقود</span><b class="text-amber-900">${fuelTotal.toFixed(2)} ريال</b></div><div class="text-[10.5px] text-amber-900 font-bold mt-1">${fuelRecords} عملية تعبئة موثقة، ولم تتم التعبئة في ${noFuelRecords} فحصًا. توقيت التعبئة مسجل أثناء الرحلة أو بعدها.</div></div>` : ''}
+                    <div class="ops-sec ops-row"><span class="ops-h"><i class="fa-solid fa-list-check"></i>تم فحص ${list.length} مركبة${list.filter(x => x.issues).length ? ` — منها ${list.filter(x => x.issues).length} بملاحظات` : ''}</span></div>
                     ${rows || '<div class="ops-sec text-center font-black text-slate-500">لا توجد فحوصات مسجلة في هذا اليوم.</div>'}
                     ${notDone.length && day === opsToday() ? `<div class="ops-sec"><div class="ops-h"><i class="fa-solid fa-hourglass-half"></i>لم تُفحص بعد</div><div class="flex flex-wrap gap-1.5 mt-2">${notDone.map(v => `<span class="ops-chip na">سطر ${v.line}</span>`).join('')}</div></div>` : ''}`;
             });
@@ -10379,7 +10297,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             el.style.display = show ? '' : 'none'; if (!show) return;
             const al = fleetDocAlerts(); const ckIss = checksToday.filter(x => x.issues).length; const act = recTrips.filter(x => x.active).length;
             el.innerHTML = `<button type="button" class="ops-tile" onclick="openFleetDocs()"><span class="ic"><i class="fa-solid fa-file-shield"></i></span><span><b>وثائق المركبات والصيانة</b><small>الاستمارة • التأمين • الفحص الدوري • سجل الصيانة</small></span>${al ? `<span class="cnt">${al} تنبيه</span>` : ''}</button>
-                <button type="button" class="ops-tile" onclick="openChecksBoard()"><span class="ic"><i class="fa-solid fa-clipboard-check"></i></span><span><b>الفحص اليومي للمركبات</b><small>نتائج وإجراءات الفحص اليومي للسائقين</small></span>${checksLoadedDay === opsToday() ? `<span class="cnt ${ckIss ? '' : 'ok'}">${ckIss ? ckIss + ' بملاحظات' : checksToday.length + ' فحص'}</span>` : ''}</button>
+                <button type="button" class="ops-tile" onclick="openChecksBoard()"><span class="ic"><i class="fa-solid fa-clipboard-check"></i></span><span><b>الفحص اليومي للمركبات</b><small>نتائج فحص السائقين قبل الوردية</small></span>${checksLoadedDay === opsToday() ? `<span class="cnt ${ckIss ? '' : 'ok'}">${ckIss ? ckIss + ' بملاحظات' : checksToday.length + ' فحص'}</span>` : ''}</button>
                 <button type="button" class="ops-tile" onclick="openRecurring()"><span class="ic"><i class="fa-solid fa-repeat"></i></span><span><b>الرحلات المجدولة</b><small>نقل الموظفين والموظفات بمواعيد ثابتة</small></span>${act ? `<span class="cnt ok">${act} مفعّلة</span>` : ''}</button>`;
         }
         let opsAlertShown = '';
@@ -10663,11 +10581,13 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
             try {
                 const savedProfile = localStorage.getItem('kah_selected_tone_profile');
-                if (savedProfile === 'tone_1' || savedProfile === 'tone_2') selectedRingtoneProfile = savedProfile;
+                if (['tone_1','tone_2','tone_3','tone_4'].includes(savedProfile)) selectedRingtoneProfile = savedProfile;
+                else if (savedProfile === 'custom') selectedRingtoneProfile = 'tone_1';
                 const savedVol = localStorage.getItem('kah_selected_volume_level');
                 if (['high', 'medium', 'low'].includes(savedVol)) selectedVolumeLevel = savedVol;
             } catch (e) {}
             updateAudioControlsUI();
+            restoreCustomRingtone();
 
             driversRoster.forEach(d => {
                 try {
