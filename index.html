@@ -10050,7 +10050,17 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             document.getElementById('opsBody').innerHTML = html; setDisplay('opsModal', true, 'flex');
             try { toggleMoreMenu(false); } catch (e) {}
         }
-        function closeOpsModal() { setDisplay('opsModal', false); }
+        function closeOpsModal() {
+            const title = (document.getElementById('opsTitle') || {}).textContent || '';
+            if (title === 'الفحص اليومي للمركبة') {
+                const choice = String((document.getElementById('ckFuelRefilled') || {}).value || '').trim();
+                if (!['yes', 'no'].includes(choice)) {
+                    showToast('أكمل إجراء تعبئة الوقود', 'حدد «نعم» أو «لا» قبل إغلاق إجراءات الفحص اليومي للمركبة.', 'fa-gas-pump', 'amber');
+                    return;
+                }
+            }
+            setDisplay('opsModal', false);
+        }
         function confirmLogout() {
             const ar = currentLang !== 'en';
             openOpsModal('fa-power-off', ar ? 'تسجيل الخروج' : 'Sign out', ar ? 'هل تريد الخروج من المنصة؟' : 'Do you want to sign out?',
@@ -10165,7 +10175,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         function fleetLogAdd(line, type, note) { /* محجوز للتوسعة */ }
 
-        // ---------- 3) الفحص اليومي للمركبة قبل الوردية ----------
+        // ---------- 3) الفحص اليومي للمركبة وتوثيق تعبئة الوقود أثناء/بعد الرحلة ----------
         const CHECK_ITEMS = [['tires', 'الإطارات', 'fa-circle-dot'], ['fuel', 'الوقود', 'fa-gas-pump'], ['oil', 'الزيت والسوائل', 'fa-oil-can'], ['lights', 'الأنوار والإشارات', 'fa-lightbulb'], ['ac', 'التكييف', 'fa-snowflake'], ['clean', 'النظافة', 'fa-broom'], ['safety', 'أدوات السلامة والطفاية', 'fa-fire-extinguisher']];
         let myCheckToday = null; let myCheckLoadedDay = ''; let checksToday = []; let checksLoadedDay = '';
         function checkId(day, uid) { return day + '_' + uid; }
@@ -10180,32 +10190,67 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (!isAuthenticated || opsRk() !== '4050') { el.innerHTML = ''; el.style.display = 'none'; return; }
             el.style.display = '';
             const c = myCheckToday && myCheckToday.day === opsToday() ? myCheckToday : null;
-            el.innerHTML = c ? `<div class="drv-check-card done"><div class="flex items-center gap-3"><div class="ops-hico" style="background:linear-gradient(145deg,#6ee7b7,#059669)"><i class="fa-solid fa-clipboard-check"></i></div><div><b>تم الفحص اليومي ✓</b><small>${escHtml(opsVehLabel(c.line))} — ${c.issues ? `<span style="color:#fda4af">${c.issues} ملاحظة أُبلغ بها مشرف الأسطول</span>` : 'كل البنود سليمة'}${Number(c.fuelAmount) > 0 ? ` • تعبئة ${Number(c.fuelAmount).toFixed(2)} ر.س — بنزين ${escHtml(c.fuelType || '—')}` : ''}</small></div></div><button type="button" class="ops-btn gh" onclick="openDailyCheck()">تعديل</button></div>`
-                : `<div class="drv-check-card"><div class="flex items-center gap-3"><div class="ops-hico"><i class="fa-solid fa-clipboard-list"></i></div><div><b>الفحص اليومي للمركبة</b><small>قبل بدء الوردية — يستغرق دقيقة واحدة</small></div></div><button type="button" class="ops-btn pri" onclick="openDailyCheck()"><i class="fa-solid fa-play"></i> ابدأ الفحص</button></div>`;
+            const fuelDone = !!c && typeof c.fuelRefilled === 'boolean' && (
+                c.fuelRefilled === false || (
+                    c.fuelRefilled === true && ['during', 'after'].includes(c.fuelStage) &&
+                    Number(c.fuelAmount) > 0 && ['91', '95'].includes(String(c.fuelType))
+                )
+            );
+            const fuelSummary = !c ? '' : c.fuelRefilled === false ? ' • لم تتم تعبئة الوقود' :
+                c.fuelRefilled === true ? ` • تمت التعبئة ${c.fuelStage === 'during' ? 'أثناء الرحلة' : c.fuelStage === 'after' ? 'بعد الرحلة' : ''} — ${Number(c.fuelAmount || 0).toFixed(2)} ر.س — بنزين ${escHtml(c.fuelType || '—')}` :
+                ' • يلزم تحديد تعبئة الوقود (نعم/لا)';
+            el.innerHTML = c && fuelDone
+                ? `<div class="drv-check-card done"><div class="flex items-center gap-3"><div class="ops-hico" style="background:linear-gradient(145deg,#6ee7b7,#059669)"><i class="fa-solid fa-clipboard-check"></i></div><div><b>تم الفحص اليومي ✓</b><small>${escHtml(opsVehLabel(c.line))} — ${c.issues ? `<span style="color:#fda4af">${c.issues} ملاحظة أُبلغ بها مشرف الأسطول</span>` : 'كل البنود سليمة'}${fuelSummary}</small></div></div><button type="button" class="ops-btn gh" onclick="openDailyCheck()">تعديل</button></div>`
+                : `<div class="drv-check-card"><div class="flex items-center gap-3"><div class="ops-hico"><i class="fa-solid fa-clipboard-list"></i></div><div><b>${c ? 'استكمال الفحص اليومي للمركبة' : 'الفحص اليومي للمركبة'}</b><small>${c ? 'يلزم تحديد هل تمت تعبئة الوقود أم لا' : 'سجّل الفحص اليومي، وحدد حالة تعبئة الوقود'}</small></div></div><button type="button" class="ops-btn pri" onclick="openDailyCheck()"><i class="fa-solid fa-play"></i> ${c ? 'استكمال الفحص' : 'ابدأ الفحص'}</button></div>`;
         }
         function openDailyCheck() {
             const c = myCheckToday && myCheckToday.day === opsToday() ? myCheckToday : null;
             const myLine = (() => { try { const d = driversRoster.find(x => x.id === (activeStaffMember || {}).driverId); const m = d && String(d.vehicleLine || '').match(/\d+/); return m ? Number(m[0]) : 1; } catch (e) { return 1; } })();
             const line = c ? c.line : myLine; const items = c ? c.items || {} : {};
+            const oldRecordHadFuel = !!(c && Number(c.fuelAmount) > 0);
+            const fuelChoice = c && typeof c.fuelRefilled === 'boolean' ? (c.fuelRefilled ? 'yes' : 'no') : (oldRecordHadFuel ? 'yes' : '');
+            const fuelStage = c && c.fuelStage ? c.fuelStage : '';
             const html = `<div class="ops-sec"><small class="font-black text-slate-500">المركبة</small><select id="ckLine" class="ops-in mt-1">${(fleetVehicles || []).map(v => `<option value="${v.line}" ${Number(v.line) === Number(line) ? 'selected' : ''}>${escHtml(opsVehLabel(v.line))}</option>`).join('')}</select></div>
                 <div class="ops-chk">${CHECK_ITEMS.map(([k, lb, ic]) => { const bad = items[k] === false; return `<label class="${bad ? 'bad' : ''}" onclick="ckToggle(this)" data-k="${k}" data-ok="${bad ? '0' : '1'}"><span><i class="fa-solid ${ic}"></i>${lb}</span><span class="tg">${bad ? 'يوجد ملاحظة' : 'سليم'}</span></label>`; }).join('')}</div>
                 <div class="ops-grid4" style="grid-template-columns:1fr 2fr"><div><small>قراءة العداد (كم)</small><input id="ckOdo" inputmode="numeric" class="ops-in" value="${c && c.odo ? c.odo : ''}" placeholder="اختياري"></div><div><small>ملاحظات</small><input id="ckNotes" maxlength="300" class="ops-in" value="${c ? escHtml(c.notes || '') : ''}" placeholder="اكتب الملاحظة إن وجدت"></div></div>
-                <div class="ops-sec mt-3 border border-amber-200 bg-amber-50/70"><div class="ops-row mb-2"><span class="ops-h"><i class="fa-solid fa-gas-pump text-amber-700"></i>بيانات تعبئة الوقود</span><span class="text-[10px] text-slate-500 font-bold">تُسجل عند حدوث تعبئة</span></div><div class="ops-grid4" style="grid-template-columns:1fr 1fr"><div><small>مبلغ التعبئة (ريال سعودي)</small><input id="ckFuelAmount" type="number" min="0" max="10000" step="0.01" inputmode="decimal" class="ops-in" value="${c && c.fuelAmount != null ? c.fuelAmount : ''}" placeholder="مثال: 120"></div><div><small>نوع البنزين</small><select id="ckFuelType" class="ops-in"><option value="" ${!c || !c.fuelType ? 'selected' : ''}>لم تتم تعبئة / غير محدد</option><option value="91" ${c && String(c.fuelType) === '91' ? 'selected' : ''}>بنزين 91</option><option value="95" ${c && String(c.fuelType) === '95' ? 'selected' : ''}>بنزين 95</option></select></div></div><p class="text-[10px] text-amber-900 font-bold mt-2">اترك المبلغ فارغًا إذا لم تتم تعبئة الوقود خلال هذا الفحص. عند إدخال مبلغ، يجب اختيار 91 أو 95.</p></div>
+                <div class="ops-sec mt-3 border border-amber-200 bg-amber-50/70"><div class="ops-row mb-2"><span class="ops-h"><i class="fa-solid fa-gas-pump text-amber-700"></i>إجراء تعبئة الوقود</span><span class="text-[10px] text-slate-500 font-bold">إلزامي لإكمال الفحص اليومي</span></div>
+                    <div><small>هل تمت تعبئة البنزين أثناء الرحلة أو بعدها؟</small><select id="ckFuelRefilled" class="ops-in" onchange="toggleDailyFuelFields()"><option value="" ${fuelChoice === '' ? 'selected' : ''}>اختر نعم أو لا لإكمال الفحص</option><option value="yes" ${fuelChoice === 'yes' ? 'selected' : ''}>نعم، تمت تعبئة البنزين</option><option value="no" ${fuelChoice === 'no' ? 'selected' : ''}>لا، لم تتم تعبئة البنزين</option></select></div>
+                    <div id="ckFuelDetails" style="display:${fuelChoice === 'yes' ? 'block' : 'none'}" class="mt-3">
+                      <div class="mb-2"><small>متى تمت التعبئة؟</small><select id="ckFuelStage" class="ops-in"><option value="" ${!fuelStage ? 'selected' : ''}>حدد توقيت التعبئة</option><option value="during" ${fuelStage === 'during' ? 'selected' : ''}>أثناء الرحلة</option><option value="after" ${fuelStage === 'after' ? 'selected' : ''}>بعد انتهاء الرحلة</option></select></div>
+                      <div class="ops-grid4" style="grid-template-columns:1fr 1fr"><div><small>مبلغ التعبئة (ريال سعودي)</small><input id="ckFuelAmount" type="number" min="0.01" max="10000" step="0.01" inputmode="decimal" class="ops-in" value="${c && c.fuelAmount != null ? c.fuelAmount : ''}" placeholder="مثال: 120"></div><div><small>نوع البنزين</small><select id="ckFuelType" class="ops-in"><option value="" ${!c || !c.fuelType ? 'selected' : ''}>اختر نوع البنزين</option><option value="91" ${c && String(c.fuelType) === '91' ? 'selected' : ''}>بنزين 91</option><option value="95" ${c && String(c.fuelType) === '95' ? 'selected' : ''}>بنزين 95</option></select></div></div>
+                    </div>
+                    <p class="text-[10px] text-amber-900 font-bold mt-2">لا يمكن حفظ أو إكمال الفحص قبل اختيار «نعم» أو «لا». عند اختيار «نعم» يجب تحديد هل كانت التعبئة أثناء الرحلة أو بعدها، مع إدخال المبلغ ونوع البنزين.</p>
+                </div>
                 <p class="text-[10.5px] font-bold text-slate-500 mt-2">اضغط على البند لتغييره إلى «يوجد ملاحظة». تُبلَّغ الملاحظات لمشرف الأسطول تلقائياً.</p>
                 <button type="button" class="ops-btn pri w-full mt-3" style="padding:13px" onclick="submitDailyCheck(this)"><i class="fa-solid fa-clipboard-check"></i> حفظ الفحص اليومي</button>`;
-            openOpsModal('fa-clipboard-list', 'الفحص اليومي للمركبة', 'قبل بدء الوردية — ' + opsDateAr(opsToday()), html);
+            openOpsModal('fa-clipboard-list', 'الفحص اليومي للمركبة', 'الفحص اليومي — ' + opsDateAr(opsToday()), html);
+        }
+        function toggleDailyFuelFields() {
+            const choice = (document.getElementById('ckFuelRefilled') || {}).value || '';
+            const details = document.getElementById('ckFuelDetails');
+            if (details) details.style.display = choice === 'yes' ? 'block' : 'none';
+            if (choice !== 'yes') {
+                ['ckFuelStage', 'ckFuelAmount', 'ckFuelType'].forEach(id => {
+                    const el = document.getElementById(id); if (el) el.value = '';
+                });
+            }
         }
         function ckToggle(el) { const ok = el.getAttribute('data-ok') === '1'; el.setAttribute('data-ok', ok ? '0' : '1'); el.classList.toggle('bad', ok); el.querySelector('.tg').textContent = ok ? 'يوجد ملاحظة' : 'سليم'; }
         async function submitDailyCheck(btn) {
             const uid = opsUid(); if (!uid) return; btn.disabled = true;
             const items = {}; document.querySelectorAll('#opsBody .ops-chk label').forEach(l => { items[l.getAttribute('data-k')] = l.getAttribute('data-ok') === '1'; });
             const issues = Object.values(items).filter(v => !v).length; const day = opsToday();
-            const fuelRaw = String((document.getElementById('ckFuelAmount') || {}).value || '').trim();
-            const fuelAmount = fuelRaw === '' ? null : Number(fuelRaw);
-            const fuelType = String((document.getElementById('ckFuelType') || {}).value || '').trim();
-            if (fuelRaw !== '' && (!Number.isFinite(fuelAmount) || fuelAmount <= 0 || fuelAmount > 10000)) { btn.disabled = false; showToast('مبلغ التعبئة غير صحيح', 'أدخل مبلغًا أكبر من صفر ولا يتجاوز 10,000 ريال.', 'fa-circle-exclamation', 'amber'); return; }
-            if (fuelAmount !== null && !['91', '95'].includes(fuelType)) { btn.disabled = false; showToast('حدد نوع البنزين', 'اختر بنزين 91 أو 95 لإكمال بيانات التعبئة.', 'fa-gas-pump', 'amber'); return; }
-            const rec = { id: checkId(day, uid), line: Number(document.getElementById('ckLine').value) || 1, day, driverUid: uid, driverName: opsMe(), items, odo: Math.max(0, parseInt((document.getElementById('ckOdo').value || '').replace(/\D/g, ''), 10) || 0), fuelAmount, fuelType: fuelAmount === null ? '' : fuelType, notes: sanitizeHtmlInput((document.getElementById('ckNotes').value || '').trim()).slice(0, 300), issues, atMs: Date.now() };
+            const fuelChoice = String((document.getElementById('ckFuelRefilled') || {}).value || '').trim();
+            if (!['yes', 'no'].includes(fuelChoice)) { btn.disabled = false; showToast('حدد حالة تعبئة البنزين', 'اختر «نعم» أو «لا» حتى تتمكن من إكمال الفحص اليومي.', 'fa-gas-pump', 'amber'); return; }
+            const fuelRefilled = fuelChoice === 'yes';
+            const fuelStage = fuelRefilled ? String((document.getElementById('ckFuelStage') || {}).value || '').trim() : '';
+            const fuelRaw = fuelRefilled ? String((document.getElementById('ckFuelAmount') || {}).value || '').trim() : '';
+            const fuelAmount = fuelRefilled ? (fuelRaw === '' ? null : Number(fuelRaw)) : null;
+            const fuelType = fuelRefilled ? String((document.getElementById('ckFuelType') || {}).value || '').trim() : '';
+            if (fuelRefilled && !['during', 'after'].includes(fuelStage)) { btn.disabled = false; showToast('حدد توقيت التعبئة', 'اختر هل تمت تعبئة البنزين أثناء الرحلة أو بعد انتهائها.', 'fa-gas-pump', 'amber'); return; }
+            if (fuelRefilled && (!Number.isFinite(fuelAmount) || fuelAmount <= 0 || fuelAmount > 10000)) { btn.disabled = false; showToast('مبلغ التعبئة غير صحيح', 'أدخل مبلغًا أكبر من صفر ولا يتجاوز 10,000 ريال.', 'fa-circle-exclamation', 'amber'); return; }
+            if (fuelRefilled && !['91', '95'].includes(fuelType)) { btn.disabled = false; showToast('حدد نوع البنزين', 'اختر بنزين 91 أو 95 لإكمال بيانات التعبئة.', 'fa-gas-pump', 'amber'); return; }
+            const rec = { id: checkId(day, uid), line: Number(document.getElementById('ckLine').value) || 1, day, driverUid: uid, driverName: opsMe(), items, odo: Math.max(0, parseInt((document.getElementById('ckOdo').value || '').replace(/\D/g, ''), 10) || 0), fuelRefilled, fuelStage, fuelAmount, fuelType, notes: sanitizeHtmlInput((document.getElementById('ckNotes').value || '').trim()).slice(0, 300), issues, atMs: Date.now() };
             try {
                 if (opsCloud()) await firestoreDb.collection('kah_vehicle_checks').doc(rec.id).set(rec);
                 myCheckToday = rec; myCheckLoadedDay = day; closeOpsModal(); renderDriverCheckCard();
@@ -10220,20 +10265,21 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         async function refreshChecksToday() { if (!OPS_FLEET_VIEW.includes(opsRk())) return; checksToday = await loadChecksDay(opsToday()); checksLoadedDay = opsToday(); renderOpsTiles(); }
         function openChecksBoard(day) {
             if (!OPS_FLEET_VIEW.includes(opsRk())) return; day = day || opsToday();
-            openOpsModal('fa-clipboard-check', 'الفحص اليومي للمركبات', 'نتائج فحص السائقين قبل الوردية', '<div class="text-center p-6 font-black text-slate-500">جارٍ التحميل…</div>');
+            openOpsModal('fa-clipboard-check', 'الفحص اليومي للمركبات', 'سجلات الفحص اليومي للسائقين', '<div class="text-center p-6 font-black text-slate-500">جارٍ التحميل…</div>');
             loadChecksDay(day).then(list => {
                 if (day === opsToday()) { checksToday = list; checksLoadedDay = day; renderOpsTiles(); }
                 list.sort((a, b) => (b.issues || 0) - (a.issues || 0) || (b.atMs || 0) - (a.atMs || 0));
-                const done = new Set(list.map(x => Number(x.line))); const notDone = (fleetVehicles || []).filter(v => v.available !== false && !done.has(Number(v.line)));
-                const fuelTotal = list.reduce((sum, c) => sum + (Number(c.fuelAmount) > 0 ? Number(c.fuelAmount) : 0), 0);
-                const fuelRecords = list.filter(c => Number(c.fuelAmount) > 0).length;
-                const rows = list.map(c => `<div class="ops-sec"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-car-side"></i>${escHtml(opsVehLabel(c.line))}</span><span class="ops-chip ${c.issues ? 'ex' : 'ok'}">${c.issues ? c.issues + ' ملاحظة' : 'سليمة'}</span></div>
-                    <div class="text-[11px] font-bold text-slate-600 mt-1">السائق: ${escHtml(c.driverName || '—')} • ${new Date(c.atMs).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}${c.odo ? ' • العداد: ' + Number(c.odo).toLocaleString('en-US') + ' كم' : ''}${Number(c.fuelAmount) > 0 ? ` • تعبئة وقود: ${Number(c.fuelAmount).toFixed(2)} ر.س (بنزين ${escHtml(c.fuelType || '—')})` : ''}</div>
+                const done = new Set(list.filter(x => typeof x.fuelRefilled === 'boolean').map(x => Number(x.line))); const notDone = (fleetVehicles || []).filter(v => v.available !== false && !done.has(Number(v.line)));
+                const fuelTotal = list.reduce((sum, c) => sum + (c.fuelRefilled === true && Number(c.fuelAmount) > 0 ? Number(c.fuelAmount) : 0), 0);
+                const fuelRecords = list.filter(c => c.fuelRefilled === true).length;
+                const noFuelRecords = list.filter(c => c.fuelRefilled === false).length;
+                const rows = list.map(c => { const complete = typeof c.fuelRefilled === 'boolean'; return `<div class="ops-sec"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-car-side"></i>${escHtml(opsVehLabel(c.line))}</span><span class="ops-chip ${!complete ? 'na' : c.issues ? 'ex' : 'ok'}">${!complete ? 'غير مكتمل' : c.issues ? c.issues + ' ملاحظة' : 'سليمة'}</span></div>
+                    <div class="text-[11px] font-bold text-slate-600 mt-1">السائق: ${escHtml(c.driverName || '—')} • ${new Date(c.atMs).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}${c.odo ? ' • العداد: ' + Number(c.odo).toLocaleString('en-US') + ' كم' : ''}${c.fuelRefilled === true || Number(c.fuelAmount) > 0 ? ` • تمت التعبئة ${c.fuelStage === 'during' ? 'أثناء الرحلة' : c.fuelStage === 'after' ? 'بعد الرحلة' : ''}: ${Number(c.fuelAmount).toFixed(2)} ر.س (بنزين ${escHtml(c.fuelType || '—')})` : c.fuelRefilled === false ? ' • لم تتم تعبئة الوقود' : ' • لم يُسجل خيار تعبئة الوقود في هذا السجل القديم'}</div>
                     ${c.issues ? `<div class="flex flex-wrap gap-1.5 mt-2">${CHECK_ITEMS.filter(([k]) => c.items && c.items[k] === false).map(([, lb]) => `<span class="ops-chip ex">${lb}</span>`).join('')}</div>` : ''}
-                    ${c.notes ? `<div class="text-[11.5px] font-bold text-slate-800 mt-2 bg-amber-50 border border-amber-200 rounded-xl p-2">${escHtml(c.notes)}</div>` : ''}</div>`).join('');
+                    ${c.notes ? `<div class="text-[11.5px] font-bold text-slate-800 mt-2 bg-amber-50 border border-amber-200 rounded-xl p-2">${escHtml(c.notes)}</div>` : ''}</div>`; }).join('');
                 document.getElementById('opsBody').innerHTML = `<div class="ops-sec ops-row"><span class="ops-h"><i class="fa-solid fa-calendar-day"></i>اليوم</span><input type="date" class="ops-in" style="width:auto" value="${day}" onchange="openChecksBoard(this.value)"></div>
-                    <div class="ops-sec ops-row"><span class="ops-h"><i class="fa-solid fa-list-check"></i>تم فحص ${list.length} مركبة${list.filter(x => x.issues).length ? ` — منها ${list.filter(x => x.issues).length} بملاحظات` : ''}</span></div>
-                    ${fuelRecords ? `<div class="ops-sec border border-amber-200 bg-amber-50"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-gas-pump text-amber-700"></i>ملخص تعبئة الوقود</span><b class="text-amber-900">${fuelTotal.toFixed(2)} ريال</b></div><div class="text-[10.5px] text-amber-900 font-bold mt-1">${fuelRecords} عملية تعبئة موثقة في هذا اليوم، مع تسجيل نوع البنزين لكل عملية.</div></div>` : ''}
+                    <div class="ops-sec ops-row"><span class="ops-h"><i class="fa-solid fa-list-check"></i>تم استكمال فحص ${done.size} مركبة${list.filter(x => typeof x.fuelRefilled === 'boolean' && x.issues).length ? ` — منها ${list.filter(x => typeof x.fuelRefilled === 'boolean' && x.issues).length} بملاحظات` : ''}</span></div>
+                    ${(fuelRecords || noFuelRecords) ? `<div class="ops-sec border border-amber-200 bg-amber-50"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-gas-pump text-amber-700"></i>ملخص تعبئة الوقود</span><b class="text-amber-900">${fuelTotal.toFixed(2)} ريال</b></div><div class="text-[10.5px] text-amber-900 font-bold mt-1">${fuelRecords} عملية تعبئة موثقة، ولم تتم التعبئة في ${noFuelRecords} فحصًا. توقيت التعبئة مسجل أثناء الرحلة أو بعدها.</div></div>` : ''}
                     ${rows || '<div class="ops-sec text-center font-black text-slate-500">لا توجد فحوصات مسجلة في هذا اليوم.</div>'}
                     ${notDone.length && day === opsToday() ? `<div class="ops-sec"><div class="ops-h"><i class="fa-solid fa-hourglass-half"></i>لم تُفحص بعد</div><div class="flex flex-wrap gap-1.5 mt-2">${notDone.map(v => `<span class="ops-chip na">سطر ${v.line}</span>`).join('')}</div></div>` : ''}`;
             });
@@ -10333,7 +10379,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             el.style.display = show ? '' : 'none'; if (!show) return;
             const al = fleetDocAlerts(); const ckIss = checksToday.filter(x => x.issues).length; const act = recTrips.filter(x => x.active).length;
             el.innerHTML = `<button type="button" class="ops-tile" onclick="openFleetDocs()"><span class="ic"><i class="fa-solid fa-file-shield"></i></span><span><b>وثائق المركبات والصيانة</b><small>الاستمارة • التأمين • الفحص الدوري • سجل الصيانة</small></span>${al ? `<span class="cnt">${al} تنبيه</span>` : ''}</button>
-                <button type="button" class="ops-tile" onclick="openChecksBoard()"><span class="ic"><i class="fa-solid fa-clipboard-check"></i></span><span><b>الفحص اليومي للمركبات</b><small>نتائج فحص السائقين قبل الوردية</small></span>${checksLoadedDay === opsToday() ? `<span class="cnt ${ckIss ? '' : 'ok'}">${ckIss ? ckIss + ' بملاحظات' : checksToday.length + ' فحص'}</span>` : ''}</button>
+                <button type="button" class="ops-tile" onclick="openChecksBoard()"><span class="ic"><i class="fa-solid fa-clipboard-check"></i></span><span><b>الفحص اليومي للمركبات</b><small>نتائج وإجراءات الفحص اليومي للسائقين</small></span>${checksLoadedDay === opsToday() ? `<span class="cnt ${ckIss ? '' : 'ok'}">${ckIss ? ckIss + ' بملاحظات' : checksToday.length + ' فحص'}</span>` : ''}</button>
                 <button type="button" class="ops-tile" onclick="openRecurring()"><span class="ic"><i class="fa-solid fa-repeat"></i></span><span><b>الرحلات المجدولة</b><small>نقل الموظفين والموظفات بمواعيد ثابتة</small></span>${act ? `<span class="cnt ok">${act} مفعّلة</span>` : ''}</button>`;
         }
         let opsAlertShown = '';
