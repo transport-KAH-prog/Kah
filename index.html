@@ -3166,37 +3166,60 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (isFirebaseCloudActive && firestoreDb) startVehicleRequestsListener();
             if (!isFirebaseCloudActive || !firestoreDb || roleKey === '8090') return;
 
-            const reqQuery = extReq
-                ? firestoreDb.collection('kah_requests').where('extGrp', '==', myExtGrp()).limit(150) // طالب الخدمة الخارجي: طلبات قسمه فقط
-                : firestoreDb.collection('kah_requests').orderBy('createdAtMs', 'desc').limit(100);
-            cloudUnsubs.push(reqQuery
-                .onSnapshot(snapshot => {
-                    const cloudReqs = [];
-                    let newestPending = null;
-                    snapshot.forEach(doc => {
-                        const data = doc.data();
-                        cloudReqs.push(data);
-                        cloudSyncedJson[data.id || doc.id] = stableJson(data);
-                        if (data.status === 'pending') newestPending = data;
-                    });
-                    const prevMap = {}; requests.forEach(r => { prevMap[r.id] = r.status; prevMap['d_' + r.id] = (r.declines || []).length; });
-                    if (extReq) cloudReqs.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-                    requests = cloudReqs; try { updateAppBadge(); } catch (e) {}
-                    if (extReq) { try { renderRequesterDrivers(extDriverRows()); } catch (e) {} }
-                    if (isAuthenticated) {
-                        try { notifyRequesterIfNeeded(prevMap, cloudReqs); } catch (e) {}
+            if (String(roleKey) === '4050') {
+                // Rules only allow a driver to query unassigned pending requests or requests assigned to this UID.
+                let availableRows = [], assignedRows = [];
+                const publishDriverRows = function(){
+                    const byId = new Map();
+                    availableRows.concat(assignedRows).forEach(function(r){ if(r&&r.id) byId.set(String(r.id),r); });
+                    const cloudReqs = Array.from(byId.values()).sort(function(a,b){return (b.createdAtMs||0)-(a.createdAtMs||0);});
+                    const prevMap = {}; (requests||[]).forEach(function(r){prevMap[r.id]=r.status;prevMap['d_'+r.id]=(r.declines||[]).length;});
+                    cloudReqs.forEach(function(r){cloudSyncedJson[r.id]=stableJson(r);});
+                    requests = cloudReqs; try{updateAppBadge();}catch(e){}
+                    if(isAuthenticated){
+                        try{notifyRequesterIfNeeded(prevMap,cloudReqs);}catch(e){}
                         renderAll();
-                        // إغلاق التنبيه المفتوح إذا قبل الطلب سائق آخر
-                        if (radarActiveReqId) {
-                            const cur = requests.find(r => r.id === radarActiveReqId);
-                            if (!cur || (cur.status !== 'pending' && cur.status !== 'declined_needs_supervisor')) closeRadarModal();
-                        }
-                        const iAmCreator = newestPending && activeStaffMember && newestPending.createdByActor === activeStaffMember.arName;
-                        if (newestPending && !iAmCreator && (activePermissionKey !== '4050' || acceptingOrders) && (activePermissionKey === '4050' || activePermissionKey === '1020' || activePermissionKey === '2030' || activePermissionKey === '1010')) {
-                            openRadarModalForOrder(newestPending.id);
-                        }
+                        if(radarActiveReqId){var cur=requests.find(function(r){return r.id===radarActiveReqId;});if(!cur||!['pending','declined_needs_supervisor'].includes(cur.status)||(cur.driverUid&&cur.driverUid!==hrUid()))closeRadarModal();}
+                        var newestPending=cloudReqs.find(function(r){return (r.status==='pending'||r.status==='declined_needs_supervisor')&&(!r.driverUid||r.driverUid===hrUid())&&!dismissedRadarIds[r.id];});
+                        var iAmCreator=newestPending&&activeStaffMember&&newestPending.createdByActor===activeStaffMember.arName;
+                        if(newestPending&&!iAmCreator&&acceptingOrders)openRadarModalForOrder(newestPending.id);
                     }
-                }, err => reportCloudError(currentLang === 'ar' ? 'مزامنة الطلبات' : 'Orders sync', err)));
+                };
+                const availableQuery = firestoreDb.collection('kah_requests').where('status','in',['pending','declined_needs_supervisor']).where('driverUid','==','').orderBy('createdAtMs','desc').limit(100);
+                const assignedQuery = firestoreDb.collection('kah_requests').where('driverUid','==',hrUid()).orderBy('createdAtMs','desc').limit(100);
+                cloudUnsubs.push(availableQuery.onSnapshot(function(snap){availableRows=[];snap.forEach(function(d){availableRows.push(d.data());});publishDriverRows();},function(err){reportCloudError(currentLang==='ar'?'الطلبات المتاحة':'Available requests',err);}));
+                cloudUnsubs.push(assignedQuery.onSnapshot(function(snap){assignedRows=[];snap.forEach(function(d){assignedRows.push(d.data());});publishDriverRows();},function(err){reportCloudError(currentLang==='ar'?'المهام المسندة':'Assigned tasks',err);}));
+            } else {
+                const reqQuery = extReq
+                    ? firestoreDb.collection('kah_requests').where('createdByUid', '==', hrUid()).orderBy('createdAtMs', 'desc').limit(150)
+                    : firestoreDb.collection('kah_requests').orderBy('createdAtMs', 'desc').limit(100);
+                cloudUnsubs.push(reqQuery
+                    .onSnapshot(snapshot => {
+                        const cloudReqs = [];
+                        let newestPending = null;
+                        snapshot.forEach(doc => {
+                            const data = doc.data();
+                            cloudReqs.push(data);
+                            cloudSyncedJson[data.id || doc.id] = stableJson(data);
+                            if (data.status === 'pending' && (!data.driverUid || data.driverUid === '')) newestPending = data;
+                        });
+                        const prevMap = {}; requests.forEach(r => { prevMap[r.id] = r.status; prevMap['d_' + r.id] = (r.declines || []).length; });
+                        if (extReq) cloudReqs.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                        requests = cloudReqs; try { updateAppBadge(); } catch (e) {}
+                        if (extReq) { try { renderRequesterDrivers(extDriverRows()); } catch (e) {} }
+                        if (isAuthenticated) {
+                            try { notifyRequesterIfNeeded(prevMap, cloudReqs); } catch (e) {}
+                            renderAll();
+                            if (radarActiveReqId) {
+                                const cur = requests.find(r => r.id === radarActiveReqId);
+                                if (!cur || (cur.status !== 'pending' && cur.status !== 'declined_needs_supervisor')) closeRadarModal();
+                            }
+                            // Supervisors are not a mandatory dispatch desk. New unassigned requests are
+                            // pushed to connected drivers; supervisors monitor the queue and intervene only
+                            // for overdue, urgent, reassignment, or documented exception cases.
+                        }
+                    }, err => reportCloudError(currentLang === 'ar' ? 'مزامنة الطلبات' : 'Orders sync', err)));
+            }
 
             if (roleKey === '1020' || roleKey === '2030' || roleKey === '1010') {
                 cloudUnsubs.push(firestoreDb.collection('kah_presence').onSnapshot(snap => {
@@ -6695,10 +6718,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 status: 'pending',
                 etaMinutes,
                 etaUrgent,
-                driver: availDriver ? availDriver.name : 'خالد الزهراني',
+                driver: '',
                 driverId: '',
                 driverUid: '',
-                vehicleLine: availDriver ? availDriver.vehicleLine : 'سطر 1: هونداي فان (ح ق س 4949)',
+                vehicleLine: '',
                 requestedAt24: getFormatted24hTimestamp(),
                 createdAtMs: Date.now(),
                 createdByActor: actorName,
@@ -6706,6 +6729,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 extGrp: isErReq() ? myExtGrp() : (senderType === 'الطوارئ - المدير المناوب' ? 'ER' : 'INT'),
                 acceptedByActor: '',
                 acceptedByUid: '',
+                acceptedAtMs: 0,
                 lockVersion: 1,
                 ratingStars: 0,
                 pickupGeo: (newRequestGeoTargets && newRequestGeoTargets.pickup) ? newRequestGeoTargets.pickup : null,
@@ -7684,14 +7708,14 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             renderAll();
         }
 
-        function declineOrderFromRadar() {
+        async function declineOrderFromRadar() {
             const req = requests.find(r => r.id === radarActiveReqId);
             if (!req) { closeRadarModal(); return; }
             const box = document.getElementById('radarDeclineBox');
             const btnTxt = document.getElementById('uiRadarBtnDecline');
             if (box.classList.contains('hidden')) {
                 box.classList.remove('hidden');
-                if (btnTxt) btnTxt.textContent = currentLang === 'ar' ? 'إرسال الرفض لمشرف السائقين' : 'Send decline to the supervisor';
+                if (btnTxt) btnTxt.textContent = currentLang === 'ar' ? 'اعتذار وإتاحة الطلب لسائق آخر' : 'Decline and leave request available';
                 try { document.getElementById('radarDeclineReason').focus(); } catch (e) {}
                 return;
             }
@@ -7701,17 +7725,56 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 err.textContent = currentLang === 'ar' ? 'اكتب سبب الرفض (3 أحرف على الأقل).' : 'Please enter a reason (3+ characters).';
                 err.classList.remove('hidden'); return;
             }
+            const uid = hrUid();
+            if (String(activePermissionKey) !== '4050' || !uid || (req.driverUid && req.driverUid !== uid)) {
+                showToast(currentLang === 'ar' ? 'لا يمكنك الاعتذار عن طلب غير متاح لحسابك' : 'You cannot decline a request assigned to another driver', '', 'fa-lock', 'rose');
+                return;
+            }
             const actor = activeStaffMember ? activeStaffMember.arName : '';
-            req.declines = (req.declines || []).concat([{ by: actor, byUid: hrUid(), reason: reason.slice(0, 200), atMs: Date.now() }]);
-            dismissedRadarIds[req.id] = true;
-            saveStateToLocal();
-            closeRadarModal();
-            logCyberEvent('رفض الطلب (#' + req.id + ') من ' + actor + ' — السبب مرفوع لمشرف وحدة السائقين.');
-            showToast(
-                currentLang === 'ar' ? 'تم إرسال الرفض بسببه لمشرف السائقين' : 'Decline sent to the supervisor',
-                currentLang === 'ar' ? 'يبقى الطلب متاحاً لبقية السائقين.' : 'The order stays available to other drivers.',
-                'fa-paper-plane', 'amber');
-            renderAll();
+            const entry = { by: actor, byUid: uid, reason: reason.slice(0, 200), atMs: Date.now() };
+            const wasPreassignedToMe = req.driverUid === uid;
+            const updates = { declines: (req.declines || []).concat([entry]) };
+            if (wasPreassignedToMe) Object.assign(updates, {
+                status: 'declined_needs_supervisor', driver: '', driverId: '', driverUid: '', vehicleLine: '',
+                acceptedByActor: '', acceptedByUid: '', acceptedAtMs: 0
+            });
+            try {
+                if (isFirebaseCloudActive && firestoreDb) {
+                    const ref = firestoreDb.collection('kah_requests').doc(req.id);
+                    await firestoreDb.runTransaction(async function(tx) {
+                        const snap = await tx.get(ref);
+                        if (!snap.exists) throw new Error('ORDER_NOT_FOUND');
+                        const current = snap.data() || {};
+                        if (!['pending', 'declined_needs_supervisor'].includes(current.status) ||
+                            (current.driverUid && current.driverUid !== uid) ||
+                            (!!current.driverUid !== wasPreassignedToMe)) throw new Error('REQUEST_CHANGED');
+                        const currentUpdates = { declines: (current.declines || []).concat([entry]) };
+                        if (current.driverUid === uid) Object.assign(currentUpdates, {
+                            status: 'declined_needs_supervisor', driver: '', driverId: '', driverUid: '', vehicleLine: '',
+                            acceptedByActor: '', acceptedByUid: '', acceptedAtMs: 0
+                        });
+                        tx.update(ref, currentUpdates);
+                        Object.assign(updates, currentUpdates);
+                    });
+                } else {
+                    if (wasPreassignedToMe) Object.assign(req, updates);
+                    else req.declines = updates.declines;
+                    saveStateToLocal();
+                }
+                Object.assign(req, updates);
+                cloudSyncedJson[req.id] = stableJson(req);
+                dismissedRadarIds[req.id] = true;
+                closeRadarModal();
+                logCyberEvent('اعتذار عن الطلب (#' + req.id + ') من ' + actor + ' — بقي الطلب متاحاً للسائقين الآخرين.');
+                showToast(currentLang === 'ar' ? 'تم الاعتذار عن الطلب' : 'Request declined',
+                    currentLang === 'ar' ? 'أصبح الطلب متاحًا لبقية السائقين المتصلين.' : 'The request is available to other connected drivers.',
+                    'fa-paper-plane', 'amber');
+                renderAll();
+            } catch (e) {
+                showToast(currentLang === 'ar' ? 'تعذر تسجيل الاعتذار' : 'Could not record decline',
+                    currentLang === 'ar' ? 'تغيرت حالة الطلب؛ حدّث القائمة وحاول مجددًا.' : 'The request changed. Refresh and retry.',
+                    'fa-triangle-exclamation', 'rose');
+            }
         }
 
         function rateRequestService(reqId, stars) {
@@ -8836,6 +8899,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                                 ? `<span class="text-[11px] text-amber-800 font-black bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200"><i class="fa-solid fa-bell ml-1"></i>${currentLang === 'ar' ? 'يرنّ على أجهزة السائقين بملء الشاشة' : 'Ringing on drivers\' devices'}</span>`
                                 : (req.status !== 'delivered' && !canActOnDriverRequest(req))
                                 ? `<span class="text-[11px] text-slate-500 font-black bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">${statusLabel(req.status)}</span>`
+                                : req.status === 'accepted'
+                                ? `<button type="button" onclick="driverGoToPickup('${req.id}')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow cursor-pointer"><i class="fa-solid fa-play ml-1"></i>${currentLang === 'ar' ? 'بدء التوجه للاستلام' : 'Start heading to pickup'}</button>`
                                 : req.status === 'en_route_er'
                                 ? `<div class="flex flex-wrap gap-2"><button type="button" onclick="driverGoToPickup('${req.id}')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow cursor-pointer"><i class="fa-solid fa-diamond-turn-right ml-1"></i>${currentLang === 'ar' ? 'الذهاب إلى جهة الاستلام' : 'Go to pickup'}</button><button type="button" onclick="driverArrivedPickup('${req.id}')" class="bg-violet-600 hover:bg-violet-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow cursor-pointer"><i class="fa-solid fa-location-dot ml-1"></i>${currentLang === 'ar' ? 'تسجيل وصول' : 'I have arrived'}</button></div>`
                                 : req.status === 'arrived_pickup'
@@ -9238,7 +9303,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         function startDriverAutoLocation() {
             const tag = window.__kahLoginAt || 1; if (geoLoginTag === tag) return; geoLoginTag = tag;
-            if (receivesOrders()) { try { if (!acceptingOrders) setAcceptingOrders(true); else { updateNetworkStatusBanner(navigator.onLine !== false); } } catch (e) {} }
+            if (receivesOrders()) { try { renderAcceptSwitch(); updateNetworkStatusBanner(navigator.onLine !== false); } catch (e) {} }
             if (!navigator.geolocation) return;
             geoFirstFix = false; geoDeniedShown = false;
             try { if (geoWatchId !== null) navigator.geolocation.clearWatch(geoWatchId); } catch (e) {}
@@ -9271,7 +9336,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         // ===== المتابعة الحية للمواقع: السائقون وطالبو الخدمة ← الإدارة (المدير ومساعده) =====
         // السائق: يُنشر موقعه لطالبي الخدمة والإدارة — طالب الخدمة (المدير المناوب): يُنشر موقعه للإدارة فقط
         const LOC_FRESH_MS = 15 * 60000;
-        let locLastPush = { t: 0, lat: 0, lng: 0 }, reqGeoWatch = null, reqGpsPos = null, reqMeMarker = null, reqLocTag = -1;
+        let locLastPush = { t: 0, lat: 0, lng: 0 }, lastIdleLocationDeleteAt = 0, reqGeoWatch = null, reqGpsPos = null, reqMeMarker = null, reqLocTag = -1;
         let locReqUnsub = null, reqDrvMarkers = {}, liveMap = null, liveMarkers = {}, liveUnsub = null, liveRows = [], liveTileLayer = null;
         function locRole() { return String(activePermissionKey); }
         function locShares() { const rk = locRole(); return isAuthenticated && !isVisitorReadOnly() && (rk === '4050' || rk === '3040'); }
@@ -9279,12 +9344,20 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function pushMyLocation(lat, lng, acc, force) {
             if (!locShares() || !firestoreDb || typeof lat !== 'number' || typeof lng !== 'number') return;
             const uid = hrUid(); if (!uid) return;
+            const rk = locRole();
+            const hasActiveMission = rk === '4050' && (requests || []).some(r => r && r.driverUid === uid && isActiveTransportStatus(r.status));
+            if (rk === '4050' && !acceptingOrders && !hasActiveMission) {
+                if (Date.now() - lastIdleLocationDeleteAt > 60000) {
+                    lastIdleLocationDeleteAt = Date.now();
+                    try { firestoreDb.collection('kah_locations').doc(uid).delete().catch(() => {}); } catch (e) {}
+                }
+                return;
+            }
             const now = Date.now(); const moved = locLastPush.t ? locDist(locLastPush.lat, locLastPush.lng, lat, lng) : 1e9;
             if (!force && ((now - locLastPush.t < 20000 && moved < 40) || now - locLastPush.t < 5000)) return;
             locLastPush = { t: now, lat, lng };
-            const rk = locRole();
             const doc = { uid, accId: (kahMyProf && kahMyProf.accId) || (activeStaffMember && activeStaffMember.id) || '', name: hrPlainName(activeStaffMember && activeStaffMember.arName) || '', roleKey: rk,
-                lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, acc: Math.round(acc || 0), atMs: now, online: rk === '4050' ? !!acceptingOrders : true };
+                lat: Math.round(lat * 1e6) / 1e6, lng: Math.round(lng * 1e6) / 1e6, acc: Math.round(acc || 0), atMs: now, online: rk === '4050' ? (!!acceptingOrders || hasActiveMission) : true };
             firestoreDb.collection('kah_locations').doc(uid).set(doc).catch(() => {});
             if (rk === '4050') { // يظهر موقع السائق لطالب الخدمة على طلبه النشط فقط
                 try {
@@ -9296,7 +9369,14 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         function locStatusChanged() { if (locRole() === '4050' && myGpsPos) pushMyLocation(myGpsPos[0], myGpsPos[1], 0, true); }
         function markLocationOffline() {
-            try { const uid = hrUid(); if (uid && firestoreDb && locLastPush.t) firestoreDb.collection('kah_locations').doc(uid).update({ online: false, atMs: Date.now() }).catch(() => {}); } catch (e) {}
+            try {
+                const uid = hrUid();
+                if (uid && firestoreDb) {
+                    const hasMission = String(activePermissionKey) === '4050' && (requests || []).some(r => r && r.driverUid === uid && isActiveTransportStatus(r.status));
+                    if (String(activePermissionKey) === '4050' && !hasMission) firestoreDb.collection('kah_locations').doc(uid).delete().catch(() => {});
+                    else firestoreDb.collection('kah_locations').doc(uid).update({ online: false, atMs: Date.now() }).catch(() => {});
+                }
+            } catch (e) {}
             locLastPush = { t: 0, lat: 0, lng: 0 };
         }
         // ---- طالب الخدمة: تحديد موقعه تلقائياً + رؤية سيارات السائقين على خريطته ----
@@ -9639,6 +9719,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (sub) sub.textContent = acceptingOrders ? (ar ? 'تصلك الطلبات فوراً' : 'Receiving orders') : (ar ? 'لا تصلك الطلبات' : 'Not receiving orders — tap to go online');
             const hn = document.getElementById('acceptSwitchHint'); if (hn) hn.textContent = acceptingOrders ? (ar ? 'اضغط للإيقاف' : 'Tap to stop') : (ar ? 'اضغط للتشغيل' : 'Tap to start');
         }
+        function isActiveTransportStatusForMe() { const uid=hrUid(); return !!uid && (requests||[]).some(r => r && r.driverUid===uid && ['accepted','en_route_er','arrived_pickup','en_route_dest','arrived_destination','in_transit'].includes(r.status)); }
         function setAcceptingOrders(on) {
             if (!receivesOrders()) return; const ar = currentLang === 'ar';
             acceptingOrders = !!on;
@@ -9647,6 +9728,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (!acceptingOrders && radarActiveReqId) { try { closeRadarModal(); } catch (e) {} }
             updateNetworkStatusBanner(navigator.onLine !== false);
             try { locStatusChanged(); } catch (e) {}
+            if (!acceptingOrders && !isActiveTransportStatusForMe() && firestoreDb && hrUid()) {
+                try { firestoreDb.collection('kah_locations').doc(hrUid()).delete().catch(() => {}); } catch (e) {}
+            }
             try { logCyberEvent((activeStaffMember ? activeStaffMember.arName : '') + (acceptingOrders ? ' — متصل: يستقبل الطلبات.' : ' — غير متصل: أوقف استقبال الطلبات.')); } catch (e) {}
             showToast(acceptingOrders ? (ar ? '🟢 متصل الآن' : '🟢 Online now') : (ar ? '🔴 غير متصل' : '🔴 Offline'),
                 acceptingOrders ? (ar ? 'ستصلك الطلبات الجديدة مع نغمة التنبيه.' : 'New orders will reach you with the alert tone.') : (ar ? 'أوقفت استقبال الطلبات الجديدة على هذا الجهاز.' : 'You stopped receiving new orders on this device.'),
@@ -9702,10 +9786,13 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (document.hidden || !isAuthenticated) return;
             if (receivesOrders() && acceptingOrders) keepScreenAwake();
             try {
-                if (receivesOrders() && !acceptingOrders) return;
-                const rm = document.getElementById('incomingOrderCenterModal'); if (!['4050', '1020', '2030', '1010'].includes(String(activePermissionKey)) || (rm && !rm.classList.contains('hidden'))) return;
+                // Only an online driver receives the new-order radar. Supervisors do not
+                // get a blocking modal for every request when returning to the app.
+                if (!receivesOrders() || !acceptingOrders) return;
+                const rm = document.getElementById('incomingOrderCenterModal');
+                if (rm && !rm.classList.contains('hidden')) return;
                 const me = activeStaffMember ? activeStaffMember.arName : '';
-                const p = requests.find(r => (r.status === 'pending' || r.status === 'declined_needs_supervisor') && r.createdByActor !== me && !dismissedRadarIds[r.id]);
+                const p = requests.find(r => (r.status === 'pending' || r.status === 'declined_needs_supervisor') && r.createdByActor !== me && !dismissedRadarIds[r.id] && (!r.driverUid || r.driverUid === hrUid()));
                 if (p) openRadarModalForOrder(p.id);
             } catch (e) {}
         });
@@ -10801,13 +10888,17 @@ window.createNewUser = async function(){
   if(typeof waddihaCreateNewUserOriginal==='function') return await waddihaCreateNewUserOriginal.apply(this,arguments);
 };
 
-function isActiveTransportStatus(st){ return ['en_route_er','arrived_pickup','en_route_dest','arrived_destination','in_transit'].includes(String(st)); }
+function isActiveTransportStatus(st){ return ['accepted','en_route_er','arrived_pickup','en_route_dest','arrived_destination','in_transit'].includes(String(st)); }
 function viewRequestsForDriverList(){
   var rk=String(activePermissionKey||''), uid=hrUid(), driverId=activeStaffMember&&activeStaffMember.driverId;
   if(rk==='4050'){
     if(!uid||!driverId) return [];
     return (requests||[]).filter(function(r){
-      return r && (r.status==='pending' || (isActiveTransportStatus(r.status) && r.driverUid===uid && String(r.driverId)===String(driverId)));
+      if(!r) return false;
+      var mine = r.driverUid===uid && String(r.driverId)===String(driverId);
+      var available = acceptingOrders && (r.status==='pending' || r.status==='declined_needs_supervisor') && (!r.driverUid || r.driverUid==='');
+      var preassignedToMe = (r.status==='pending' || r.status==='declined_needs_supervisor') && mine;
+      return available || preassignedToMe || mine;
     });
   }
   if(['1020','2030','1010','5060','6070','7080','3040','9010'].includes(rk)) return (requests||[]).slice();
@@ -10833,7 +10924,8 @@ function canActOnDriverRequest(req){
 function statusLabel(st){
   var ar=currentLang==='ar', m={
     pending:ar?'🔔 بانتظار القبول':'🔔 Awaiting acceptance',
-    declined_needs_supervisor:ar?'⚠️ بانتظار توجيه المشرف':'⚠️ Supervisor review',
+    accepted:ar?'✓ قبل السائق المهمة — جاهز للتوجه':'✓ Accepted — ready to head to pickup',
+    declined_needs_supervisor:ar?'⚠️ متاح لسائق آخر':'⚠️ Available to another driver',
     en_route_er:ar?'🚗 في الطريق للاستلام':'🚗 Heading to pickup',
     arrived_pickup:ar?'📍 وصل موقع الاستلام — انتظار':'📍 Arrived at pickup — waiting',
     en_route_dest:ar?'🚚 في الطريق للتسليم':'🚚 Heading to destination',
@@ -10846,29 +10938,68 @@ function statusColor(st){
   if(st==='delivered') return 'bg-emerald-100 text-emerald-900';
   if(st==='cancelled') return 'bg-slate-200 text-slate-700';
   if(st==='pending'||st==='declined_needs_supervisor') return 'bg-amber-100 text-amber-900 animate-pulse';
+  if(st==='accepted') return 'bg-emerald-100 text-emerald-900';
   if(st==='arrived_pickup'||st==='arrived_destination') return 'bg-violet-100 text-violet-900';
   return 'bg-cyan-100 text-cyan-900';
 }
 
 /* Keep one active transport assignment per driver (client preflight + existing Firestore transaction).
    Firestore rules/server validation are still required to make this race-proof across devices. */
-var waddihaAcceptOrderOriginal = window.acceptOrderFromRadar;
 window.acceptOrderFromRadar = async function(){
   var req=(requests||[]).find(function(r){return r.id===radarActiveReqId;}); if(!req) return;
-  var chosen=(document.getElementById('radarDriverSelect')||{}).value||'', dr=(driversRoster||[]).find(function(d){return d.name===chosen||d.enName===chosen;});
-  if(!dr||!dr.id){ showToast('تعذر التحقق من السائق','','fa-triangle-exclamation','rose'); return; }
-  var rk=String(activePermissionKey||''), uid=hrUid();
-  if(rk==='4050' && (!activeStaffMember||String(activeStaffMember.driverId)!==String(dr.id))){ showToast('لا يمكنك قبول مهمة لسائق آخر','','fa-lock','rose'); return; }
-  var active=(requests||[]).find(function(r){return r.id!==req.id && isActiveTransportStatus(r.status) && String(r.driverId)===String(dr.id);});
-  if(active){ showToast('السائق لديه مهمة نشطة بالفعل','أكمل المهمة الحالية أو أعد إسنادها قبل قبول طلب آخر (#'+active.id+').','fa-triangle-exclamation','amber'); return; }
-  if(firestoreDb && isFirebaseCloudActive){
-    try{
-      var q=await firestoreDb.collection('kah_requests').where('driverId','==',dr.id).get();
-      var conflict=q.docs.some(function(d){var x=d.data()||{};return d.id!==req.id && isActiveTransportStatus(x.status);});
-      if(conflict){ showToast('السائق لديه مهمة نشطة','اختر سائقًا آخر أو أكمل المهمة الجارية أولًا.','fa-car-side','amber'); return; }
-    }catch(e){ showToast('تعذر التحقق من تعارض المهام','لم نتمكن من فحص المهام النشطة على الخادم؛ لم يُنفذ الإسناد.','fa-shield-halved','rose'); return; }
+  var chosen=(document.getElementById('radarDriverSelect')||{}).value||'';
+  var dr=(driversRoster||[]).find(function(d){return d.name===chosen||d.enName===chosen;});
+  if(!dr||!dr.id){showToast('تعذر التحقق من السائق','','fa-triangle-exclamation','rose');return;}
+  var rk=String(activePermissionKey||''), uid=hrUid(), isDriver=rk==='4050';
+  var canAssign=['1020','2030','1010','5060'].includes(rk);
+  if(!uid||(!isDriver&&!canAssign)){showToast('لا تملك صلاحية تنفيذ الإجراء','','fa-lock','rose');return;}
+  if(isDriver && (!receivesOrders() || !acceptingOrders)){showToast('أوقف استقبال الطلبات لديك. فعّل حالة «متصل» أولًا.','','fa-circle-stop','amber');return;}
+  if(!firestoreDb||!isFirebaseCloudActive){showToast('يلزم الاتصال بقاعدة البيانات لتنفيذ الإسناد بأمان','','fa-shield-halved','rose');return;}
+  if(isDriver&&(!activeStaffMember||String(activeStaffMember.driverId)!==String(dr.id))){showToast('السائق لا يستطيع قبول مهمة باسم سائق آخر','','fa-lock','rose');return;}
+  if(!['pending','declined_needs_supervisor'].includes(req.status)){showToast('حالة الطلب لا تسمح بالإسناد أو القبول','','fa-lock','amber');return;}
+  var targetUid='';
+  try{
+    if(isDriver) targetUid=uid;
+    else {
+      var users=await firestoreDb.collection('users').where('roleKey','==','4050').where('driverId','==',dr.id).where('status','==','active').limit(2).get();
+      if(users.size!==1) throw new Error('DRIVER_ACCOUNT_NOT_UNIQUE');
+      targetUid=users.docs[0].id;
+    }
+    if(req.driverUid && req.driverUid!==targetUid && isDriver) throw new Error('ASSIGNED_TO_OTHER');
+    var conflictQuery=firestoreDb.collection('kah_requests').where('driverUid','==',targetUid);
+    var conflictSnap=await conflictQuery.get();
+    var conflict=conflictSnap.docs.some(function(d){var x=d.data()||{};return d.id!==req.id&&(isActiveTransportStatus(x.status)||(x.status==='pending'&&x.driverUid===targetUid));});
+    if(conflict) throw new Error('DRIVER_HAS_ACTIVE_TASK');
+    var docRef=firestoreDb.collection('kah_requests').doc(req.id), lockRef=firestoreDb.collection('kah_driver_active').doc(targetUid), now=Date.now(), updates={};
+    await firestoreDb.runTransaction(async function(tx){
+      var snap=await tx.get(docRef); if(!snap.exists) throw new Error('ORDER_NOT_FOUND');
+      var lockSnap=await tx.get(lockRef);
+      var current=snap.data()||{};
+      if(!['pending','declined_needs_supervisor'].includes(current.status)) throw new Error('ORDER_ALREADY_TAKEN');
+      if(current.driverUid && current.driverUid!==targetUid && isDriver) throw new Error('ASSIGNED_TO_OTHER');
+      if(lockSnap && lockSnap.exists && lockSnap.data().active===true) throw new Error('DRIVER_HAS_ACTIVE_TASK');
+      var version=(Number(current.lockVersion)||1)+1;
+      if(isDriver){
+        updates={status:'accepted',driver:dr.name,driverId:dr.id,driverUid:targetUid,vehicleLine:dr.vehicleLine||'',acceptedByActor:activeStaffMember?activeStaffMember.arName:'',acceptedByUid:uid,acceptedAtMs:now,lockVersion:version};
+        tx.update(docRef,updates);
+        tx.set(lockRef,{uid:targetUid,requestId:req.id,active:true,lockedAtMs:now});
+      }else{
+        updates={driver:dr.name,driverId:dr.id,driverUid:targetUid,vehicleLine:dr.vehicleLine||'',acceptedByActor:'',acceptedByUid:'',acceptedAtMs:0,lockVersion:version};
+        tx.update(docRef,updates);
+      }
+    });
+    Object.assign(req,updates); cloudSyncedJson[req.id]=stableJson(req);
+    try{stopContinuousRingtone();}catch(e){}
+    var modal=document.getElementById('incomingOrderCenterModal');if(modal){modal.classList.add('hidden');modal.classList.remove('flex');}
+    closeRadarModal();
+    logCyberEvent((isDriver?'قبول السائق':'إسناد المشرف')+' للطلب (#'+req.id+') — '+dr.name);
+    showToast(isDriver?'تم قبول المهمة بنجاح':'تم إسناد المهمة بانتظار قبول السائق',isDriver?(dr.name+' • '+(dr.vehicleLine||'')):'سيظهر الطلب للسائق المحدد ليقبله بنفسه.','fa-circle-check','teal');
+    renderAll();
+  }catch(e){
+    var code=e&&e.message||e&&e.code||'';
+    var msg=code==='DRIVER_ACCOUNT_NOT_UNIQUE'?'حساب السائق غير مرتبط بشكل فريد. راجع ملف المستخدمين.':code==='DRIVER_HAS_ACTIVE_TASK'?'السائق لديه مهمة نشطة بالفعل.':code==='ASSIGNED_TO_OTHER'?'هذا الطلب مسند إلى سائق آخر.':code==='ORDER_ALREADY_TAKEN'?'سبق معالجة الطلب أو قبوله.':code==='FIREBASE_REQUIRED'?'يلزم الاتصال بقاعدة البيانات لتنفيذ الإسناد بأمان.':'تعذر حفظ الإسناد أو القبول في قاعدة البيانات.';
+    showToast(msg,code,'fa-triangle-exclamation','rose');
   }
-  if(typeof waddihaAcceptOrderOriginal==='function') return await waddihaAcceptOrderOriginal.apply(this,arguments);
 };
 
 function requestTargetGeo(req,stage){ var g=stage==='pickup'?req&&req.pickupGeo:req&&req.destinationGeo; return g&&Number.isFinite(Number(g.lat))&&Number.isFinite(Number(g.lng))?{lat:Number(g.lat),lng:Number(g.lng)}:null; }
@@ -10889,7 +11020,7 @@ function requestGeoArrivalException(reqId,stage,reason){
 }
 function requestGeoExceptionPrompt(req,stage,reason){ var v=window.prompt((reason||'تعذر التحقق الجغرافي.')+'\nاكتب سببًا مختصرًا لرفعه للمشرف:',''); if(v!==null) requestGeoArrivalException(req.id,stage,v); }
 function approveGeoArrivalException(reqId){
-  if(!['1020','2030','1010','5060','6070'].includes(String(activePermissionKey))){showToast('غير مصرح','','fa-lock','rose');return;}
+  if(!['1020','2030','1010','5060'].includes(String(activePermissionKey))){showToast('غير مصرح','','fa-lock','rose');return;}
   var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!req||!req.geoException||req.geoException.status!=='pending')return;
   var stage=req.geoException.stage, now=Date.now();
   req.geoException.status='approved'; req.geoException.approvedBy=opsMe(); req.geoException.approvedByUid=hrUid(); req.geoException.approvedAtMs=now;
@@ -10898,7 +11029,7 @@ function approveGeoArrivalException(reqId){
   else {req.geoException.status='rejected'; showToast('تعذر الاعتماد','تغيرت حالة الطلب قبل اعتماد الاستثناء.','fa-triangle-exclamation','amber');}
   req.geoVerified=false; req.geoVerificationMethod='supervisor_exception'; saveStateToLocal(); logCyberEvent('اعتماد/رفض استثناء الوصول للطلب #'+req.id+' بواسطة '+opsMe()); renderAll();
 }
-function driverGoToPickup(reqId){ var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!req||req.status!=='en_route_er'||!canActOnDriverRequest(req))return; if(!req.navPickupAtMs){req.navPickupAtMs=Date.now();saveStateToLocal();} openMapsTo(req.pickup,'pickup'); }
+function driverGoToPickup(reqId){ var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!req||!['accepted','en_route_er'].includes(req.status)||!canActOnDriverRequest(req))return; if(req.status==='accepted'){req.status='en_route_er';req.navPickupAtMs=Date.now();saveStateToLocal();renderAll();} else if(!req.navPickupAtMs){req.navPickupAtMs=Date.now();saveStateToLocal();} openMapsTo(req.pickup,'pickup'); }
 function driverArrivedPickup(reqId){
   var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!req||req.status!=='en_route_er'||!canActOnDriverRequest(req))return;
   var v=checkArrivalGeofence(req,'pickup'); if(!v.ok){requestGeoExceptionPrompt(req,'pickup',v.reason);return;}
@@ -10914,7 +11045,7 @@ function driverArrivedDestination(reqId){
   var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!req||req.status!=='en_route_dest'||!canActOnDriverRequest(req))return;
   var v=checkArrivalGeofence(req,'destination'); if(!v.ok){requestGeoExceptionPrompt(req,'destination',v.reason);return;}
   req.status='arrived_destination'; req.arrivedDestinationAtMs=Date.now(); req.destinationGeoCheck={distanceM:v.distance,radiusM:v.radius,accuracyM:Number(waddihaGeoAccuracy),atMs:Date.now()};
-  req.geoVerified=(req.geoVerified!==false); req.geoVerificationMethod=req.geoVerificationMethod==='supervisor_exception'?'supervisor_exception':'gps_geofence';
+  req.geoVerified=true; req.geoVerificationMethod='gps_geofence';
   saveStateToLocal(); logCyberEvent('تحقق جغرافي من الوصول للتسليم للطلب #'+req.id); showToast('تم الوصول إلى جهة التسليم','أكمل إثبات استلام المستلم لإغلاق الطلب.','fa-location-dot','teal'); renderAll();
 }
 function markOrderDelivered(reqId){
@@ -10931,26 +11062,45 @@ function podSubmit(){
   if(!podDrawn){err.textContent='يلزم توقيع المستلم داخل المربع.';err.classList.remove('hidden');return;}
   var req=(requests||[]).find(function(r){return r.id===podReqId;});
   if(!req||req.status!=='arrived_destination'||!canActOnDriverRequest(req)){err.textContent='تغيرت حالة الطلب أو أن الحساب ليس السائق المسند إليه.';err.classList.remove('hidden');return;}
-  req.pod={name:name,empNo:emp,sig:podSigData(),atMs:Date.now(),by:opsMe(),byUid:hrUid()}; closePod(); finalizeDelivered(req);
+  req.pod={name:name,empNo:emp,sig:podSigData(),atMs:Date.now(),by:opsMe(),byUid:hrUid()}; finalizeDelivered(req);
 }
-function finalizeDelivered(req){
+async function finalizeDelivered(req){
   if(!req||req.status!=='arrived_destination'||!req.pod||!canActOnDriverRequest(req))return;
-  req.status='delivered'; req.deliveredAtMs=Date.now(); req.etaMinutes=0; req.drvLoc=null;
-  req.locationSharingStoppedAtMs=Date.now(); req.closedByUid=hrUid(); req.closedBy=opsMe();
-  saveStateToLocal(); playQuickSendConfirmationBeep(); logCyberEvent('إثبات التسليم وإغلاق الطلب (#'+req.id+') — المستلم: '+req.pod.name);
-  showToast('تم إثبات التسليم وإغلاق الطلب','المستلم: '+req.pod.name,'fa-check-double','teal'); renderAll();
+  if(!firestoreDb||!isFirebaseCloudActive){showToast('يلزم الاتصال بقاعدة البيانات لإغلاق الطلب بأمان','','fa-wifi','rose');return;}
+  var uid=hrUid(), now=Date.now(), docRef=firestoreDb.collection('kah_requests').doc(req.id), lockRef=firestoreDb.collection('kah_driver_active').doc(uid);
+  var updates={status:'delivered',deliveredAtMs:now,etaMinutes:0,pod:req.pod,drvLoc:null,locationSharingStoppedAtMs:now,closedByUid:uid,closedBy:opsMe()};
+  try{
+    await firestoreDb.runTransaction(async function(tx){
+      var snap=await tx.get(docRef), lockSnap=await tx.get(lockRef);
+      if(!snap.exists)throw new Error('ORDER_NOT_FOUND');
+      var current=snap.data()||{};
+      if(current.status!=='arrived_destination'||current.driverUid!==uid||current.driverId!==req.driverId)throw new Error('ASSIGNMENT_CHANGED');
+      tx.update(docRef,updates);
+      if(lockSnap.exists && lockSnap.data().active===true && lockSnap.data().requestId===req.id){
+        tx.update(lockRef,{requestId:'',active:false,releasedAtMs:now});
+      }
+      if(!acceptingOrders) tx.delete(firestoreDb.collection('kah_locations').doc(uid));
+    });
+    Object.assign(req,updates); cloudSyncedJson[req.id]=stableJson(req); closePod();
+    playQuickSendConfirmationBeep(); logCyberEvent('إثبات التسليم وإغلاق الطلب (#'+req.id+') — المستلم: '+req.pod.name);
+    showToast('تم إثبات التسليم وإغلاق الطلب','المستلم: '+req.pod.name,'fa-check-double','teal'); renderAll();
+  }catch(e){
+    delete req.pod;
+    var podErr=document.getElementById('podErr'); if(podErr){podErr.textContent='تعذر حفظ إثبات التسليم. تحقق من الاتصال والصلاحيات ثم أعد المحاولة.';podErr.classList.remove('hidden');}
+    showToast('تعذر إغلاق الطلب',e&&e.message==='ASSIGNMENT_CHANGED'?'تغير إسناد المهمة أو حالتها. حدّث الشاشة.':'تحقق من الاتصال والصلاحيات ثم أعد المحاولة.','fa-triangle-exclamation','rose');
+  }
 }
 
-function canManageOperationalRequest(req){return !!(req&&['1020','2030','1010','5060','6070'].includes(String(activePermissionKey))&&req.status!=='delivered'&&req.status!=='cancelled');}
+function canManageOperationalRequest(req){return !!(req&&['1020','2030','1010','5060'].includes(String(activePermissionKey))&&req.status!=='delivered'&&req.status!=='cancelled');}
 function canCancelOwnRequest(req){return !!(req&&req.createdByUid&&req.createdByUid===hrUid()&&['pending','declined_needs_supervisor'].includes(req.status));}
 function cancelOperationalRequest(reqId){
-  var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!req||(!canManageOperationalRequest(req)&&!canCancelOwnRequest(req)))return;
+  var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!req||(!canManageOperationalRequest(req)&&!canCancelOwnRequest(req))||!['pending','declined_needs_supervisor'].includes(req.status))return;
   var why=window.prompt('سبب إلغاء الطلب:',''); if(why===null||String(why).trim().length<3){showToast('اكتب سبب الإلغاء','','fa-pen','amber');return;}
   req.status='cancelled'; req.cancelledAtMs=Date.now(); req.cancelledBy=opsMe(); req.cancelledByUid=hrUid(); req.cancelReason=sanitizeHtmlInput(why).slice(0,300);
   req.drvLoc=null; req.locationSharingStoppedAtMs=Date.now(); saveStateToLocal(); logCyberEvent('إلغاء الطلب #'+req.id+' — '+req.cancelReason); renderAll();
 }
 function editOperationalRequest(reqId){
-  var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!canManageOperationalRequest(req))return;
+  var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!canManageOperationalRequest(req)||!['pending','declined_needs_supervisor'].includes(req.status))return;
   var title=window.prompt('عنوان الطلب:',req.title||''); if(title===null)return;
   var pickup=window.prompt('جهة الاستلام:',req.pickup||''); if(pickup===null)return;
   var destination=window.prompt('جهة التسليم:',req.destination||''); if(destination===null)return;
@@ -10959,11 +11109,27 @@ function editOperationalRequest(reqId){
   req.lastEditedAtMs=Date.now();req.lastEditedBy=opsMe();req.lastEditedByUid=hrUid();req.lastEditBefore=before;
   saveStateToLocal();logCyberEvent('تعديل بيانات الطلب #'+req.id);renderAll();
 }
-function reassignOperationalRequest(reqId){
-  var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!canManageOperationalRequest(req)||!['en_route_er','declined_needs_supervisor'].includes(req.status))return;
+async function reassignOperationalRequest(reqId){
+  var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!canManageOperationalRequest(req)||!['accepted','en_route_er','declined_needs_supervisor'].includes(req.status))return;
   if(!window.confirm('إعادة الطلب إلى قائمة الطلبات المتاحة وإلغاء الإسناد الحالي؟'))return;
-  req.status='pending';req.driver='';req.driverId='';req.driverUid='';req.vehicleLine='';req.acceptedByUid='';req.acceptedByActor='';req.reassignedAtMs=Date.now();req.reassignedByUid=hrUid();req.reassignedBy=opsMe();req.drvLoc=null;
-  req.lockVersion=(Number(req.lockVersion)||1)+1;saveStateToLocal();logCyberEvent('إعادة إسناد الطلب #'+req.id);renderAll();
+  if(!firestoreDb||!isFirebaseCloudActive){showToast('يلزم الاتصال لإعادة الإسناد بأمان','','fa-wifi','rose');return;}
+  var oldUid=req.driverUid||'', now=Date.now(), byUid=hrUid(), by=opsMe(), docRef=firestoreDb.collection('kah_requests').doc(req.id), oldLockRef=oldUid?firestoreDb.collection('kah_driver_active').doc(oldUid):null;
+  var updates={status:'pending',driver:'',driverId:'',driverUid:'',vehicleLine:'',acceptedByUid:'',acceptedByActor:'',acceptedAtMs:0,reassignedAtMs:now,reassignedByUid:byUid,reassignedBy:by,drvLoc:null,lockVersion:(Number(req.lockVersion)||1)+1};
+  try{
+    await firestoreDb.runTransaction(async function(tx){
+      var snap=await tx.get(docRef), lockSnap=oldLockRef?await tx.get(oldLockRef):null;
+      if(!snap.exists)throw new Error('ORDER_NOT_FOUND');
+      var current=snap.data()||{};
+      if(!['accepted','en_route_er','declined_needs_supervisor'].includes(current.status))throw new Error('ORDER_STATE_CHANGED');
+      if(current.driverUid!==oldUid)throw new Error('ASSIGNMENT_CHANGED');
+      tx.update(docRef,updates);
+      if(lockSnap&&lockSnap.exists&&lockSnap.data().active===true&&lockSnap.data().requestId===req.id){
+        tx.update(oldLockRef,{requestId:'',active:false,releasedAtMs:now});
+      }
+    });
+    Object.assign(req,updates); cloudSyncedJson[req.id]=stableJson(req);
+    logCyberEvent('إعادة إسناد الطلب #'+req.id);renderAll();showToast('أعيد الطلب إلى قائمة السائقين المتاحين','','fa-rotate','teal');
+  }catch(e){showToast('تعذرت إعادة الإسناد','تغيرت حالة الطلب أو تعذر تحرير حجز السائق. حدّث القائمة وحاول مجددًا.','fa-triangle-exclamation','rose');}
 }
 function requestControlHtml(req){
   if(!req)return '';
@@ -10971,9 +11137,9 @@ function requestControlHtml(req){
   if(canManageOperationalRequest(req)){
     parts.push('<button type="button" onclick="editOperationalRequest(\''+escHtml(req.id)+'\')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-[10px] font-black">تعديل</button>');
     parts.push('<button type="button" onclick="cancelOperationalRequest(\''+escHtml(req.id)+'\')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 text-[10px] font-black">إلغاء</button>');
-    if(['en_route_er','declined_needs_supervisor'].includes(req.status))parts.push('<button type="button" onclick="reassignOperationalRequest(\''+escHtml(req.id)+'\')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-black">إعادة إسناد</button>');
+    if(['accepted','en_route_er','declined_needs_supervisor'].includes(req.status))parts.push('<button type="button" onclick="reassignOperationalRequest(\''+escHtml(req.id)+'\')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-black">إعادة إسناد</button>');
   } else if(canCancelOwnRequest(req)) parts.push('<button type="button" onclick="cancelOperationalRequest(\''+escHtml(req.id)+'\')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 text-[10px] font-black">إلغاء طلبي</button>');
-  if(req.geoException&&req.geoException.status==='pending'&&['1020','2030','1010','5060','6070'].includes(String(activePermissionKey))) parts.push('<button type="button" onclick="approveGeoArrivalException(\''+escHtml(req.id)+'\')" class="px-2.5 py-1.5 rounded-lg bg-violet-100 text-violet-900 text-[10px] font-black">اعتماد استثناء الوصول ('+(req.geoException.stage==='pickup'?'استلام':'تسليم')+')</button>');
+  if(req.geoException&&req.geoException.status==='pending'&&['1020','2030','1010','5060'].includes(String(activePermissionKey))) parts.push('<button type="button" onclick="approveGeoArrivalException(\''+escHtml(req.id)+'\')" class="px-2.5 py-1.5 rounded-lg bg-violet-100 text-violet-900 text-[10px] font-black">اعتماد استثناء الوصول ('+(req.geoException.stage==='pickup'?'استلام':'تسليم')+')</button>');
   if(!parts.length&&!req.geoException)return '';
   var exception=req.geoException&&req.geoException.status==='pending'?'<div class="text-[10px] text-amber-800 font-bold bg-amber-50 rounded-lg p-2 mt-1">استثناء موقع بانتظار المشرف: '+escHtml(req.geoException.reason||'')+'</div>':'';
   return '<div class="mt-2 pt-2 border-t border-slate-200 flex flex-wrap gap-1.5">'+parts.join('')+'</div>'+exception;
