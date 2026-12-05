@@ -1126,7 +1126,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             <button type="button" class="wtd-tone-preset" data-tone-profile="tone_4" onclick="selectStudioTone('tone_4')"><i class="fa-solid fa-wave-square"></i><b>نبض رقمي</b><small>إيقاع عصري ومميز</small></button>
           </div>
           <div id="wtdCustomToneChoice" class="wtd-tone-custom">
-            <div><b><i class="fa-solid fa-headphones ml-1" style="color:#e8c879"></i> نغمتك الخاصة — Where Are You Now / Faded</b><small id="wtdCustomToneStatus">ارفع ملف الصوت المتاح لديك (MP3 أو M4A) ليُستخدم كرنين للطلبات على هذا الجهاز</small></div>
+            <div><b><i class="fa-solid fa-headphones ml-1" style="color:#e8c879"></i> نغمتك الخاصة</b><small id="wtdCustomToneStatus">ارفع ملف الصوت المتاح لديك (MP3 أو M4A) ليُستخدم كرنين للطلبات على هذا الجهاز</small></div>
             <button type="button" class="wtd-tone-upload" onclick="document.getElementById('wtdCustomRingtoneFile').click()"><i class="fa-solid fa-upload ml-1"></i>اختيار ملف</button>
           </div>
           <div class="wtd-tone-volume">
@@ -3531,7 +3531,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const customChoice = document.getElementById('wtdCustomToneChoice');
             if (customChoice) customChoice.classList.toggle('active', selectedRingtoneProfile === 'custom');
             const customStatus = document.getElementById('wtdCustomToneStatus');
-            if (customStatus && customRingtoneName) customStatus.textContent = 'الملف المحفوظ: ' + customRingtoneName + ' — سيُشغّل منه مقطع قصير عند وصول الطلب.';
+            if (customStatus && customRingtoneName) customStatus.textContent = 'تم حفظ نغمتك الخاصة على هذا الجهاز وستُستخدم للتنبيه عند وصول الطلب.';
         }
 
         function setRingtoneProfile(profile) {
@@ -3584,7 +3584,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const db = await openCustomRingtoneDatabase();
             return new Promise((resolve, reject) => {
                 const tx = db.transaction('audio', 'readwrite');
-                tx.objectStore('audio').put({ blob: file, name: file.name, type: file.type || 'audio/mpeg' }, 'custom');
+                tx.objectStore('audio').put({ blob: file, name: 'نغمتك الخاصة', type: file.type || 'audio/mpeg' }, 'custom');
                 tx.oncomplete = () => { db.close(); resolve(true); };
                 tx.onerror = () => { db.close(); reject(tx.error || new Error('Audio save failed')); };
                 tx.onabort = () => { db.close(); reject(tx.error || new Error('Audio save aborted')); };
@@ -3609,9 +3609,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             try {
                 const saved = await readStoredCustomRingtone();
                 if (saved && saved.blob) {
-                    applyCustomRingtone(saved.blob, saved.name);
+                    applyCustomRingtone(saved.blob, 'نغمتك الخاصة');
                     const status = document.getElementById('wtdCustomToneStatus');
-                    if (status) status.textContent = 'الملف المحفوظ: ' + customRingtoneName + ' — سيُشغّل منه مقطع قصير عند وصول الطلب.';
+                    if (status) status.textContent = 'تم حفظ نغمتك الخاصة على هذا الجهاز وستُستخدم للتنبيه عند وصول الطلب.';
                     if (localStorage.getItem('kah_selected_tone_profile') === 'custom') selectedRingtoneProfile = 'custom';
                 } else if (selectedRingtoneProfile === 'custom') {
                     selectedRingtoneProfile = 'tone_1';
@@ -3638,7 +3638,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             }
             try {
                 await storeCustomRingtone(file);
-                applyCustomRingtone(file, file.name);
+                applyCustomRingtone(file, 'نغمتك الخاصة');
                 selectedRingtoneProfile = 'custom';
                 try { localStorage.setItem('kah_selected_tone_profile', 'custom'); } catch (e) {}
                 updateAudioControlsUI();
