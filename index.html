@@ -4341,6 +4341,56 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function canEditFleetHealth() {
             return isAuthenticated && ['1020', '2030', '1010', '5060', '6070'].indexOf(String(activePermissionKey)) >= 0;
         }
+        // حالات الإتاحة التشغيلية مستقلة عن الحالة الفنية، وتحفظ في kah_fleet مع سجل الصيانة.
+        function fleetAvailabilityStatus(line) {
+            const rec = fleetHealth[String(line)] || {};
+            const activeLoan = (typeof vehicleRequests !== 'undefined' ? vehicleRequests : []).find(r => Number(r.vehicleLine) === Number(line) && r.status === 'approved');
+            if (activeLoan) return 'loaned';
+            const v = fleetVehicles.find(x => Number(x.line) === Number(line));
+            if (rec.status === 'broken' || (!rec.status && (VEHICLE_INFO[String(line)] || {}).base === 'broken')) return 'unavailable';
+            if (['available', 'unavailable'].includes(rec.availabilityStatus)) return rec.availabilityStatus;
+            return (rec.available === false || (v && v.available === false)) ? 'unavailable' : 'available';
+        }
+        function activeVehicleLoan(line) {
+            return (typeof vehicleRequests !== 'undefined' ? vehicleRequests : []).find(r => Number(r.vehicleLine) === Number(line) && r.status === 'approved') || null;
+        }
+        function fleetAvailabilityLabel(line) {
+            const ar = currentLang === 'ar'; const st = fleetAvailabilityStatus(line); const loan = activeVehicleLoan(line);
+            if (st === 'loaned') return ar ? `معارة لجهة إدارية${loan && loan.dept ? ' — ' + loan.dept : ''}` : `Loaned to department${loan && loan.dept ? ' — ' + loan.dept : ''}`;
+            if (st === 'unavailable') return ar ? 'غير متاحة — خارج الخدمة / الصيانة' : 'Unavailable — out of service / maintenance';
+            return ar ? 'مركبة متاحة ✓' : 'Available ✓';
+        }
+        function fleetAvailabilityControl(v, canEdit) {
+            const ar = currentLang === 'ar'; const st = fleetAvailabilityStatus(v.line); const loan = activeVehicleLoan(v.line);
+            const cls = st === 'available' ? 'bg-emerald-100 text-emerald-800' : st === 'loaned' ? 'bg-violet-100 text-violet-800' : 'bg-rose-100 text-rose-800';
+            return `<div class="min-w-[185px]">
+                <select ${canEdit && st !== 'loaned' ? '' : 'disabled'} onchange="setFleetAvailabilityStatus(${v.line}, this.value)" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-[11px] font-black ${cls} ${canEdit && st !== 'loaned' ? 'cursor-pointer' : 'opacity-90 cursor-not-allowed'}">
+                    <option value="available" ${st === 'available' ? 'selected' : ''}>${ar ? 'متاحة للتشغيل' : 'Available'}</option>
+                    <option value="unavailable" ${st === 'unavailable' ? 'selected' : ''}>${ar ? 'غير متاحة — خارج الخدمة / الصيانة' : 'Unavailable — maintenance'}</option>
+                    <option value="loaned" ${st === 'loaned' ? 'selected' : ''} ${st !== 'loaned' ? 'disabled' : ''}>${ar ? 'معارة لجهة إدارية' : 'Loaned to department'}</option>
+                </select>
+                ${st === 'loaned' && loan ? `<div class="mt-1 text-[10px] leading-5 font-bold text-violet-700">${ar ? 'طلب تأمين' : 'Request'} #${escHtml(loan.id)} · ${escHtml(loan.dept || '')}</div>` : ''}
+                ${st === 'loaned' ? `<div class="text-[9px] text-slate-500">${ar ? 'تُدار الإعارة من طلب تأمين المركبات، وتُتاح عند تسجيل الإعادة.' : 'Managed by vehicle request; released on return.'}</div>` : ''}
+            </div>`;
+        }
+        async function setFleetAvailabilityStatus(line, status) {
+            if (!isAuthenticated || !Boolean((permissionMatrix[String(activePermissionKey)] || {}).canManageFleet)) return;
+            if (!['available', 'unavailable'].includes(status)) { renderAll(); return; }
+            const v = fleetVehicles.find(x => Number(x.line) === Number(line)); if (!v) return;
+            if (status === 'available' && ((fleetHealth[String(line)] || {}).status || (VEHICLE_INFO[line] || {}).base) === 'broken') {
+                showToast(currentLang === 'ar' ? 'لا يمكن إتاحة مركبة حالتها الفنية عطلانة' : 'A vehicle marked out of order cannot be made available', '', 'fa-triangle-exclamation', 'amber'); renderAll(); return;
+            }
+            if (activeVehicleLoan(line)) { showToast(currentLang === 'ar' ? 'المركبة معارة حاليًا؛ سجّل إعادتها من طلب التأمين أولًا' : 'Vehicle is currently loaned; record its return first', '', 'fa-car-side', 'amber'); renderAll(); return; }
+            const priorRec = Object.assign({}, fleetHealth[String(line)] || {});
+            const rec = Object.assign({}, priorRec, { line: Number(line), availabilityStatus: status, availabilityBy: activeStaffMember ? activeStaffMember.arName : '', availabilityAtMs: Date.now() });
+            fleetHealth[String(line)] = rec; renderAll();
+            try {
+                if (!firestoreDb) throw new Error('Firestore unavailable');
+                await firestoreDb.collection('kah_fleet').doc('v' + line).set(rec, { merge: true });
+                logCyberEvent(`تغيير إتاحة المركبة (سطر ${line}): ${status === 'available' ? 'متاحة' : 'غير متاحة'}.`);
+                showToast(currentLang === 'ar' ? 'تم تحديث إتاحة المركبة ✓' : 'Vehicle availability updated ✓', '', 'fa-car-side', 'teal');
+            } catch (e) { fleetHealth[String(line)] = priorRec; renderAll(); reportCloudError(currentLang === 'ar' ? 'إتاحة المركبة' : 'Vehicle availability', e); showToast(currentLang === 'ar' ? 'تعذر حفظ الحالة في قاعدة البيانات' : 'Could not save status to database', (e && e.code) || '', 'fa-triangle-exclamation', 'rose'); }
+        }
         function fleetHealthCell(v) {
             const cur = (fleetHealth[String(v.line)] || {}).status || (VEHICLE_INFO[v.line] || {}).base || 'good';
             const can = canEditFleetHealth();
@@ -4349,12 +4399,13 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         async function setFleetHealth(line, status) {
             if (!canEditFleetHealth()) return;
-            const rec = { line: Number(line), status, byName: activeStaffMember ? activeStaffMember.arName : '', atMs: Date.now() };
+            const rec = Object.assign({}, fleetHealth[String(line)] || {}, { line: Number(line), status, byName: activeStaffMember ? activeStaffMember.arName : '', atMs: Date.now() });
+            if (status === 'broken') rec.availabilityStatus = 'unavailable'; // العطل الفني يمنع الإتاحة تلقائيًا؛ وتُعاد الإتاحة يدويًا بعد الإصلاح.
             fleetHealth[String(line)] = rec;
             renderAll();
             if (!isFirebaseCloudActive || !firestoreDb) return;
             try {
-                await firestoreDb.collection('kah_fleet').doc('v' + line).set(rec);
+                await firestoreDb.collection('kah_fleet').doc('v' + line).set(rec, { merge: true });
                 const lbl = (FLEET_HEALTH_OPTS.find(o => o[0] === status) || [0, status])[1];
                 logCyberEvent(`تحديث حالة السيارة (سطر ${line}): ${lbl}.`);
             } catch (e) { reportCloudError(currentLang === 'ar' ? 'حالة السيارة' : 'Vehicle condition', e); }
@@ -6098,9 +6149,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const line = (k, v) => v ? `<div><span class="text-slate-400">${k}</span> <b>${escHtml(v)}</b></div>` : '';
             let acts = '';
             if (handler && r.status === 'pending') {
-                const opts = fleetVehicles.map(v => { const s = (fleetHealth[String(v.line)] || {}).status || (VEHICLE_INFO[v.line] || {}).base || 'good'; return `<option value="${v.line}" ${s === 'broken' ? 'disabled' : ''}>${ar ? 'سطر' : 'Line'} ${v.line}: ${escHtml(v.name + ' ' + v.type)} (${escHtml(v.plate)})${s === 'broken' ? (ar ? ' — عطلانة' : ' — out of order') : s === 'fair' ? (ar ? ' — غير جيدة' : ' — fair') : ''}</option>`; }).join('');
+                const assignable = fleetVehicles.filter(v => fleetAvailabilityStatus(v.line) === 'available' && (fleetHealth[String(v.line)] || {}).status !== 'broken' && ((VEHICLE_INFO[v.line] || {}).base !== 'broken'));
+                const opts = assignable.map(v => { const s = (fleetHealth[String(v.line)] || {}).status || (VEHICLE_INFO[v.line] || {}).base || 'good'; return `<option value="${v.line}">${ar ? 'سطر' : 'Line'} ${v.line}: ${escHtml(v.name + ' ' + v.type)} (${escHtml(v.plate)})${s === 'fair' ? (ar ? ' — غير جيدة' : ' — fair') : ''}</option>`; }).join('');
                 acts = `<div class="mt-2 space-y-1.5 rounded-xl bg-slate-50 border border-slate-200 p-2">
-                    <select id="vqVeh_${r.id}" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-bold text-[11.5px]">${opts}</select>
+                    <select id="vqVeh_${r.id}" ${assignable.length ? '' : 'disabled'} class="w-full rounded-lg border border-slate-300 px-2 py-1.5 font-bold text-[11.5px]">${opts || `<option value="">${ar ? 'لا توجد مركبات متاحة حاليًا' : 'No vehicles currently available'}</option>`}</select>
                     <div class="flex gap-1.5"><button type="button" onclick="decideVehicleRequest('${r.id}','approved')" class="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white font-black text-[11.5px] cursor-pointer">${ar ? '✓ قبول الطلب وتأمين المركبة' : '✓ Accept & assign vehicle'}</button><button type="button" onclick="decideVehicleRequest('${r.id}','rejected')" class="flex-1 py-1.5 rounded-lg bg-rose-600 text-white font-black text-[11.5px] cursor-pointer">${ar ? '✗ رفض مع ذكر السبب' : '✗ Decline with reason'}</button></div></div>`;
             } else if (handler && r.status === 'approved') {
                 acts = `<button type="button" onclick="decideVehicleRequest('${r.id}','done')" class="mt-2 w-full py-1.5 rounded-lg bg-sky-700 text-white font-black text-[11.5px] cursor-pointer">${ar ? 'تسجيل إعادة المركبة' : 'Record vehicle return'}</button>`;
@@ -6126,20 +6178,58 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (status === 'approved') {
                 if (!handler) return;
                 const line = Number((document.getElementById('vqVeh_' + id) || {}).value || 0); const v = fleetVehicles.find(x => x.line === line);
-                if (!v) return;
+                if (!v) { showToast(currentLang === 'ar' ? 'اختر مركبة متاحة أولًا' : 'Select an available vehicle first', '', 'fa-triangle-exclamation', 'amber'); return; }
+                if (fleetAvailabilityStatus(line) !== 'available' || activeVehicleLoan(line)) { showToast(currentLang === 'ar' ? 'هذه المركبة لم تعد متاحة؛ اختر مركبة أخرى' : 'This vehicle is no longer available; choose another', '', 'fa-triangle-exclamation', 'amber'); renderAll(); return; }
                 patch.vehicleLine = line; patch.vehicleLabel = (currentLang === 'ar' ? 'سطر ' : 'Line ') + line + ': ' + v.name + ' ' + v.type + ' (' + v.plate + ')';
             } else if (status === 'rejected') {
                 if (!handler) return;
                 const reason = prompt(currentLang === 'ar' ? 'اكتب سبب الرفض باختصار (يظهر للجهة الطالبة):' : 'Briefly state the reason (shown to the requester):');
                 if (!reason || reason.trim().length < 3) return;
                 patch.reason = sanitizeHtmlInput(reason.trim()).slice(0, 200);
-            } else if (status === 'done') { if (!handler) return; }
+            } else if (status === 'done') { if (!handler || r.status !== 'approved') return; }
             else if (status === 'cancelled') { if (r.status !== 'pending' || !confirm(currentLang === 'ar' ? 'إلغاء هذا الطلب؟' : 'Cancel this request?')) return; }
+            else return;
             try {
-                await firestoreDb.collection('kah_vehicle_requests').doc(id).update(patch);
-                Object.assign(r, patch); logCyberEvent('طلب تأمين مركبة (#' + id + '): ' + status);
+                const reqRef = firestoreDb.collection('kah_vehicle_requests').doc(id);
+                const line = status === 'approved' ? Number(patch.vehicleLine) : Number(r.vehicleLine || 0);
+                const fleetRef = line ? firestoreDb.collection('kah_fleet').doc('v' + line) : null;
+                await firestoreDb.runTransaction(async tx => {
+                    const reqSnap = await tx.get(reqRef);
+                    if (!reqSnap.exists) throw new Error('REQUEST_NOT_FOUND');
+                    const freshReq = reqSnap.data() || {};
+                    if (status === 'approved' && freshReq.status !== 'pending') throw new Error('REQUEST_NOT_PENDING');
+                    if (status === 'rejected' && freshReq.status !== 'pending') throw new Error('REQUEST_NOT_PENDING');
+                    if (status === 'cancelled' && freshReq.status !== 'pending') throw new Error('REQUEST_NOT_PENDING');
+                    if (status === 'done' && freshReq.status !== 'approved') throw new Error('REQUEST_NOT_ACTIVE');
+                    if (status === 'approved' || status === 'done') {
+                        const fleetSnap = await tx.get(fleetRef);
+                        const fleetRec = fleetSnap.exists ? (fleetSnap.data() || {}) : {};
+                        if (status === 'approved') {
+                            if (fleetRec.availabilityStatus && fleetRec.availabilityStatus !== 'available') throw new Error('VEHICLE_NOT_AVAILABLE');
+                            if ((fleetRec.status || (VEHICLE_INFO[String(line)] || {}).base) === 'broken') throw new Error('VEHICLE_BROKEN');
+                            tx.set(fleetRef, { line, availabilityStatus: 'loaned', loanRequestId: id, loanDept: freshReq.dept || r.dept || '', loanStartedAtMs: Date.now(), availabilityBy: activeStaffMember ? activeStaffMember.arName : '', availabilityAtMs: Date.now() }, { merge: true });
+                        } else {
+                            if (fleetRec.loanRequestId && String(fleetRec.loanRequestId) !== String(id)) throw new Error('VEHICLE_LOAN_MISMATCH');
+                            tx.set(fleetRef, { line, availabilityStatus: fleetRec.status === 'broken' ? 'unavailable' : 'available', loanRequestId: '', loanDept: '', loanStartedAtMs: 0, loanReturnedAtMs: Date.now(), availabilityBy: activeStaffMember ? activeStaffMember.arName : '', availabilityAtMs: Date.now() }, { merge: true });
+                        }
+                    }
+                    tx.update(reqRef, patch);
+                });
+                Object.assign(r, patch);
+                if (line && fleetHealth[String(line)]) {
+                    fleetHealth[String(line)].availabilityStatus = status === 'approved' ? 'loaned' : status === 'done' ? (fleetHealth[String(line)].status === 'broken' ? 'unavailable' : 'available') : fleetHealth[String(line)].availabilityStatus;
+                    if (status === 'done') { fleetHealth[String(line)].loanRequestId = ''; fleetHealth[String(line)].loanDept = ''; }
+                    else if (status === 'approved') { fleetHealth[String(line)].loanRequestId = id; fleetHealth[String(line)].loanDept = r.dept || ''; }
+                }
+                logCyberEvent('طلب تأمين مركبة (#' + id + '): ' + status + (line ? ' — سطر المركبة ' + line + (status === 'approved' ? ' أُعيرت إلى ' + (r.dept || '') : status === 'done' ? ' أُعيدت وأصبحت متاحة' : '') : ''));
+                showToast(status === 'approved' ? (currentLang === 'ar' ? 'تم اعتماد الطلب وإعارة المركبة للجهة ✓' : 'Request approved and vehicle loaned ✓') : status === 'done' ? (currentLang === 'ar' ? 'تم تسجيل إعادة المركبة وإتاحتها للتشغيل ✓' : 'Vehicle returned and released ✓') : (currentLang === 'ar' ? 'تم تحديث حالة الطلب ✓' : 'Request updated ✓'), '', 'fa-car-side', 'teal');
                 renderAll();
-            } catch (e) { showToast(currentLang === 'ar' ? 'تعذّر تنفيذ الإجراء — تأكد من نشر القواعد' : 'Action failed — check the rules', (e && e.code) || '', 'fa-triangle-exclamation', 'rose'); }
+            } catch (e) {
+                const code = e && e.message || e && e.code || '';
+                const msg = code === 'VEHICLE_NOT_AVAILABLE' ? 'المركبة مرتبطة بحالة أخرى أو معارة بالفعل' : code === 'VEHICLE_BROKEN' ? 'لا يمكن تأمين مركبة حالتها الفنية عطلانة' : code === 'VEHICLE_LOAN_MISMATCH' ? 'لا يمكن إنهاء الطلب؛ سجل الإعارة مرتبط بطلب آخر' : code === 'REQUEST_NOT_PENDING' ? 'تمت معالجة الطلب مسبقًا أو لم يعد معلقًا' : code === 'REQUEST_NOT_ACTIVE' ? 'الطلب لم يعد في حالة إعارة نشطة' : 'تعذّر تنفيذ الإجراء — تحقق من اتصال قاعدة البيانات وصلاحيات Firestore';
+                showToast(currentLang === 'ar' ? msg : 'Unable to complete the vehicle request action', code, 'fa-triangle-exclamation', 'rose');
+                renderAll();
+            }
         }
         function renderVehicleRequestBoxes() {
             const ar = currentLang === 'ar';
@@ -7689,11 +7779,14 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             setDisplay('vehicleInfoModal', true, 'flex');
         }
         function fleetSummaryHtml() {
-            const ar = currentLang === 'ar'; const c = { good: 0, fair: 0, broken: 0 }; let old = 0, scrap = 0, ext = 0;
-            fleetVehicles.forEach(v => { const info = VEHICLE_INFO[v.line] || {}; const s = (fleetHealth[String(v.line)] || {}).status || info.base || 'good'; c[s] = (c[s] || 0) + 1; if (vehicleAge(v) >= 10) old++; if (info.scrap) scrap++; if (info.dept && info.dept !== 'الحركة والمواصلات') ext++; });
+            const ar = currentLang === 'ar'; const c = { good: 0, fair: 0, broken: 0 }; const avail = { available: 0, unavailable: 0, loaned: 0 }; let old = 0, scrap = 0, ext = 0;
+            fleetVehicles.forEach(v => { const info = VEHICLE_INFO[v.line] || {}; const s = (fleetHealth[String(v.line)] || {}).status || info.base || 'good'; c[s] = (c[s] || 0) + 1; avail[fleetAvailabilityStatus(v.line)]++; if (vehicleAge(v) >= 10) old++; if (info.scrap) scrap++; if (info.dept && info.dept !== 'الحركة والمواصلات') ext++; });
             const card = (n, t, cls) => `<div class="rounded-2xl ${cls} p-3 text-center"><div class="text-xl font-black">${n}</div><div class="text-[11px] font-black">${t}</div></div>`;
-            return `<div class="p-4 grid grid-cols-2 sm:grid-cols-6 gap-2 bg-slate-50 border-b border-slate-200">
-                ${card(c.good || 0, ar ? 'جيدة' : 'Good', 'bg-emerald-50 text-emerald-800 border border-emerald-200')}
+            return `<div class="p-4 grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-9 gap-2 bg-slate-50 border-b border-slate-200">
+                ${card(avail.available, ar ? 'متاحة للتشغيل' : 'Available', 'bg-emerald-50 text-emerald-800 border border-emerald-200')}
+                ${card(avail.unavailable, ar ? 'غير متاحة' : 'Unavailable', 'bg-rose-50 text-rose-800 border border-rose-200')}
+                ${card(avail.loaned, ar ? 'معارة لجهة إدارية' : 'Loaned', 'bg-violet-50 text-violet-800 border border-violet-200')}
+                ${card(c.good || 0, ar ? 'جيدة فنيًا' : 'Good condition', 'bg-emerald-50 text-emerald-800 border border-emerald-200')}
                 ${card(c.fair || 0, ar ? 'غير جيدة' : 'Fair', 'bg-amber-50 text-amber-800 border border-amber-200')}
                 ${card(c.broken || 0, ar ? 'عطلانة' : 'Out of order', 'bg-rose-50 text-rose-800 border border-rose-200')}
                 ${card(old, ar ? 'عمرها +10 سنوات' : '10+ years old', 'bg-orange-50 text-orange-800 border border-orange-200')}
@@ -8824,14 +8917,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
 
         function toggleFleetVehicleStatus(lineNum) {
-            if (isVisitorReadOnly()) {
-                showVisitorReadOnlyAlert();
-                return;
-            }
-            const v = fleetVehicles.find(x => x.line === lineNum);
-            if (!v) return;
-            v.available = !v.available;
-            renderAll();
+            if (isVisitorReadOnly()) { showVisitorReadOnlyAlert(); return; }
+            const next = fleetAvailabilityStatus(lineNum) === 'available' ? 'unavailable' : 'available';
+            setFleetAvailabilityStatus(lineNum, next);
         }
 
         function renderAdminView() {
@@ -8840,7 +8928,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const canEditDrivers = Boolean(perm.canManageDrivers);
             const canEditFleet = Boolean(perm.canManageFleet);
 
-            document.getElementById('kpiTotalVehicles').textContent = `${fleetVehicles.filter(v => v.available).length} / 16`;
+            document.getElementById('kpiTotalVehicles').textContent = `${fleetVehicles.filter(v => fleetAvailabilityStatus(v.line) === 'available').length} / 16`;
             document.getElementById('kpiTotalDrivers').textContent = `${driversRoster.filter(d => d.available).length} / 10`;
             document.getElementById('kpiTotalRequests').textContent = String(requests.length);
 
@@ -8878,7 +8966,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 }
             }
 
-            const availVehicles = fleetVehicles.filter(v => v.available);
+            const availVehicles = fleetVehicles.filter(v => fleetAvailabilityStatus(v.line) === 'available');
 
             document.getElementById('driversTableBody').innerHTML = driversRoster.map((d, i) => {
                 const vOpts = availVehicles.map(v => {
@@ -8940,11 +9028,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                         </div>
                     </td>
                     <td class="py-3 px-4 min-w-[210px]">${vehicleInfoCell(v)}</td>
-                    <td class="py-3 px-4">
-                        <button type="button" ${(!canEditFleet || isVisitor) ? 'disabled' : ''} onclick="toggleFleetVehicleStatus(${v.line})" class="px-3 py-1.5 rounded-xl text-xs font-black ${(!canEditFleet || isVisitor) ? 'opacity-75 cursor-not-allowed' : 'cursor-pointer'} ${v.available ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
-                            ${v.available ? (currentLang === 'ar' ? 'مركبة متاحة ✓' : 'Available ✓') : (currentLang === 'ar' ? 'صيانة / غير متاحة' : 'Maintenance')}
-                        </button>
-                    </td>
+                    <td class="py-3 px-4">${fleetAvailabilityControl(v, canEditFleet && !isVisitor)}</td>
                 </tr>
             `).join('');
         }
@@ -10191,7 +10275,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             loadChecksDay(day).then(list => {
                 if (day === opsToday()) { checksToday = list; checksLoadedDay = day; renderOpsTiles(); }
                 list.sort((a, b) => (b.issues || 0) - (a.issues || 0) || (b.atMs || 0) - (a.atMs || 0));
-                const done = new Set(list.map(x => Number(x.line))); const notDone = (fleetVehicles || []).filter(v => v.available !== false && !done.has(Number(v.line)));
+                const done = new Set(list.map(x => Number(x.line))); const notDone = (fleetVehicles || []).filter(v => fleetAvailabilityStatus(v.line) === 'available' && !done.has(Number(v.line)));
                 const rows = list.map(c => `<div class="ops-sec"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-car-side"></i>${escHtml(opsVehLabel(c.line))}</span><span class="ops-chip ${c.issues ? 'ex' : 'ok'}">${c.issues ? c.issues + ' ملاحظة' : 'سليمة'}</span></div>
                     <div class="text-[11px] font-bold text-slate-600 mt-1">السائق: ${escHtml(c.driverName || '—')} • ${new Date(c.atMs).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}${c.odo ? ' • العداد: ' + Number(c.odo).toLocaleString('en-US') + ' كم' : ''}</div>
                     ${c.issues ? `<div class="flex flex-wrap gap-1.5 mt-2">${CHECK_ITEMS.filter(([k]) => c.items && c.items[k] === false).map(([, lb]) => `<span class="ops-chip ex">${lb}</span>`).join('')}</div>` : ''}
