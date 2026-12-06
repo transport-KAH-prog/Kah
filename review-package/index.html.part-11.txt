@@ -1,0 +1,896 @@
+<!-- WADDIHA index.html review segment 11/20
+Source branch: security/firestore-rules-hardening
+Source SHA: c51767c534d1e3381771219ac3853d20a6ddb63c
+Source UTF-16 character range: 740021-814022
+Review-only text segment. Read in numeric order; not a standalone HTML page.
+-->
+h}`
+                : `Online now: ${online} — Total who have ever signed in: ${all.length}`;
+            if (!all.length) {
+                list.innerHTML = '<div class="text-center text-xs font-bold text-slate-400 py-6">لا توجد بيانات حضور بعد.</div>';
+                return;
+            }
+            list.innerHTML = all.map(d => {
+                const on = isPresenceOnline(d);
+                return `<div class="flex items-center justify-between gap-3 rounded-2xl border ${on ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-white'} px-3.5 py-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-3 h-3 rounded-full shrink-0 ${on ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}"></span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-black text-slate-900 truncate">${escHtml(d.name)}</div>
+                            <div class="text-[10.5px] font-bold text-slate-500">${escHtml(roleShortLabel(d.roleKey))}</div>
+                        </div>
+                    </div>
+                    <div class="text-left text-[10.5px] font-bold ${on ? 'text-emerald-700' : 'text-slate-500'} shrink-0">
+                        <div>${on ? (currentLang === 'ar' ? 'متصل' : 'Online') : (currentLang === 'ar' ? 'غير متصل' : 'Offline')}</div>
+                        <div>${on ? (currentLang === 'ar' ? 'منذ ' : 'since ') + fmtClock(d.loginAtMs) : ago(d.lastSeenMs)}</div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function openPresenceModal() {
+            if (!isDirectorSession()) return;
+            setDisplay('presenceModal', true, 'flex');
+            const ref = document.getElementById('statsRefDate');
+            if (ref && !ref.value) ref.value = dayKeyOf(new Date());
+            switchPresenceTab('now');
+            renderPresenceList();
+            if (presenceUiTimer) clearInterval(presenceUiTimer);
+            presenceUiTimer = setInterval(() => { updatePresenceBadges(); renderPresenceList(); }, 30000);
+        }
+        function closePresenceModal() {
+            setDisplay('presenceModal', false);
+            if (presenceUiTimer) { clearInterval(presenceUiTimer); presenceUiTimer = null; }
+        }
+        function switchPresenceTab(t) {
+            presenceTab = t;
+            setDisplay('presenceTabNow', t === 'now', 'block');
+            setDisplay('presenceTabStats', t === 'stats', 'block');
+            const bn = document.getElementById('presTabBtnNow'), bs = document.getElementById('presTabBtnStats');
+            if (bn) bn.className = 'px-4 py-1.5 rounded-xl text-xs font-black cursor-pointer ' + (t === 'now' ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700');
+            if (bs) bs.className = 'px-4 py-1.5 rounded-xl text-xs font-black cursor-pointer ' + (t === 'stats' ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700');
+            if (t === 'stats') loadLoginStats();
+        }
+        function setStatsPeriod(p) {
+            statsPeriod = p;
+            [['day', 'statsPerDay'], ['month', 'statsPerMonth'], ['year', 'statsPerYear']].forEach(x => {
+                const el = document.getElementById(x[1]);
+                if (el) el.className = 'px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer ' + (statsPeriod === x[0] ? 'bg-emerald-600 text-white' : 'text-slate-600');
+            });
+            loadLoginStats();
+        }
+
+        async function loadLoginStats() {
+            if (!isDirectorSession()) return;
+            if (!isFirebaseCloudActive || !firestoreDb) { showToast('الإحصائيات تحتاج اتصالاً بالخادم', '', 'fa-wifi', 'amber'); return; }
+            const refEl = document.getElementById('statsRefDate');
+            const ref = (refEl && refEl.value) ? refEl.value : dayKeyOf(new Date());
+            const y = ref.slice(0, 4), ym = ref.slice(0, 7);
+            let q = firestoreDb.collection('kah_logins');
+            q = statsPeriod === 'day' ? q.where('day', '==', ref) : statsPeriod === 'month' ? q.where('month', '==', ym) : q.where('year', '==', y);
+            try {
+                const snap = await q.limit(3000).get();
+                const rows = [];
+                snap.forEach(d => rows.push(d.data()));
+                rows.sort((a, b) => (b.atMs || 0) - (a.atMs || 0));
+                renderLoginStats(rows, ref);
+            } catch (e) {
+                reportCloudError(currentLang === 'ar' ? 'إحصائيات الدخول' : 'Login stats', e);
+            }
+        }
+
+        function renderLoginStats(rows, ref) {
+            const uniq = {};
+            rows.forEach(r => {
+                const u = uniq[r.accId] || (uniq[r.accId] = { name: r.name, roleKey: r.roleKey, n: 0, last: 0 });
+                u.n++; if ((r.atMs || 0) > u.last) u.last = r.atMs;
+            });
+            const users = Object.values(uniq).sort((a, b) => b.n - a.n);
+            const sum = document.getElementById('statsSummary');
+            if (sum) sum.innerHTML = [
+                ['إجمالي مرات الدخول', rows.length, 'text-emerald-700'],
+                ['عدد المستخدمين', users.length, 'text-sky-700'],
+                ['الأكثر دخولاً', users[0] ? users[0].name.split('(')[0].trim() : '--', 'text-amber-700']
+            ].map(c => `<div class="rounded-2xl border border-slate-200 bg-white p-3 text-center"><div class="text-[10px] font-bold text-slate-500">${c[0]}</div><div class="text-base font-black ${c[2]} truncate">${escHtml(c[1])}</div></div>`).join('');
+
+            // مخطط التوزيع
+            let buckets = [], labels = [], title = '';
+            if (statsPeriod === 'day') {
+                title = 'الدخول حسب الساعة'; buckets = new Array(24).fill(0); labels = buckets.map((_, i) => String(i));
+                rows.forEach(r => { buckets[new Date(r.atMs).getHours()]++; });
+            } else if (statsPeriod === 'month') {
+                const y = +ref.slice(0, 4), m = +ref.slice(5, 7);
+                const dim = new Date(y, m, 0).getDate();
+                title = 'الدخول حسب اليوم'; buckets = new Array(dim).fill(0); labels = buckets.map((_, i) => String(i + 1));
+                rows.forEach(r => { buckets[new Date(r.atMs).getDate() - 1]++; });
+            } else {
+                title = 'الدخول حسب الشهر'; buckets = new Array(12).fill(0); labels = buckets.map((_, i) => String(i + 1));
+                rows.forEach(r => { buckets[new Date(r.atMs).getMonth()]++; });
+            }
+            const t = document.getElementById('statsChartTitle'); if (t) t.textContent = title;
+            const mx = Math.max(1, ...buckets);
+            const ch = document.getElementById('statsChart');
+            if (ch) ch.innerHTML = buckets.map((v, i) => `<div class="flex flex-col items-center justify-end h-full min-w-[14px] flex-1"><div class="text-[9px] font-black text-slate-500">${v || ''}</div><div class="w-full rounded-t-md" style="height:${Math.max(v ? 6 : 2, Math.round(v / mx * 78))}%;background:${v ? 'linear-gradient(180deg,#10b981,#0d9488)' : '#e2e8f0'}"></div><div class="text-[8.5px] text-slate-400 font-bold">${labels[i]}</div></div>`).join('');
+
+            const ut = document.getElementById('statsUsersTable');
+            if (ut) ut.innerHTML = users.length ? users.map(u => `<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2"><div class="min-w-0"><div class="text-xs font-black truncate">${escHtml(u.name)}</div><div class="text-[10px] font-bold text-slate-500">${escHtml(roleShortLabel(u.roleKey))} • آخر دخول ${fmtDateTime(u.last)}</div></div><div class="shrink-0 bg-emerald-100 text-emerald-800 text-xs font-black px-2.5 py-0.5 rounded-full">${u.n}</div></div>`).join('')
+                : '<div class="text-center text-xs font-bold text-slate-400 py-4">لا توجد عمليات دخول في هذه الفترة.</div>';
+
+            const ll = document.getElementById('statsLogList');
+            if (ll) ll.innerHTML = rows.slice(0, 120).map(r => `<div class="flex items-center justify-between rounded-lg bg-slate-50 border border-slate-100 px-2.5 py-1.5"><span class="font-bold text-slate-800 truncate">${escHtml(r.name)}</span><span class="font-mono text-slate-500 shrink-0" dir="ltr">${fmtDateTime(r.atMs)}</span></div>`).join('');
+        }
+
+        // ---------- سجل الزوار والآراء ----------
+        function applyMapsVisibility() {
+            const hide = mapsHiddenByManager && isDirectorSession();
+            const set = (id, h) => { const el = document.getElementById(id); if (el) el.style.display = h ? 'none' : ''; };
+            set('driverMapColumnWrapper', hide);
+            set('requesterMapColumnWrapper', hide);
+            [['driverQueueColumn'], ['erQueueColumn']].forEach(a => {
+                const el = document.getElementById(a[0]);
+                if (!el) return;
+                el.classList.toggle('lg:col-span-12', hide);
+                el.classList.toggle('lg:col-span-7', !hide);
+            });
+            const t = document.getElementById('menuMapBtnText');
+            if (t) t.textContent = hide ? (currentLang === 'ar' ? 'إظهار الخريطة' : 'Show map') : (currentLang === 'ar' ? 'إخفاء الخريطة' : 'Hide map');
+            if (!hide) setTimeout(() => {
+                try { if (driverMapInstance) driverMapInstance.invalidateSize(); if (requesterMapInstance) requesterMapInstance.invalidateSize(); } catch (e) {}
+            }, 150);
+        }
+        function toggleMapsVisibility() {
+            if (!isDirectorSession()) return;
+            mapsHiddenByManager = !mapsHiddenByManager;
+            try { localStorage.setItem('kah_maps_hidden', mapsHiddenByManager ? '1' : '0'); } catch (e) {}
+            applyMapsVisibility();
+            toggleMoreMenu(false);
+        }
+        function restoreMapsPreference() {
+            try { mapsHiddenByManager = localStorage.getItem('kah_maps_hidden') === '1'; } catch (e) {}
+        }
+
+        // ---------- شرح النظام وطريقة التثبيت ----------
+        const GUIDE_AR = [
+            ['fa-box-archive', 'الأرشيف السنوي', 'في نهاية كل سنة ميلادية تُنقل طلبات السنة كلها تلقائياً إلى «الأرشيف» في القائمة ☰، وتبدأ التقارير والإحصائيات السنة الجديدة من الصفر. لا يُحذف أي طلب، ويمكن تصدير أرشيف أي سنة إلى Excel. يراه المدير ومساعده والمشرفون والإداري.'],
+            ['fa-route', 'مراحل الطلب والتقييم', '<b>1)</b> المرسل ينشئ الطلب فيرنّ بملء شاشة السائقين حتى يقبل أحدهم أو يرفض بسبب يصل لمشرف وحدة السائقين.<br><b>2)</b> السائق يضغط «الذهاب إلى جهة الاستلام» فتفتح الخريطة، ثم «تسجيل وصول» فيُشعَر طالب الخدمة ويبدأ عدّاد الانتظار.<br><b>3)</b> «الذهاب إلى جهة التسليم» تفتح الخريطة، وعند الوصول «وصول — انتهى الطلب».<br><b>4)</b> يقيّم السائق وطالب الخدمة بعضهما من 1 إلى 5 نجوم دون تعليق.'],
+            ['fa-hospital', 'ما هو هذا النظام؟', 'منصة إدارة الحركة والمواصلات بمستشفى الملك عبدالعزيز بجدة (تجمع جدة الصحي الأول). تُنشأ فيها طلبات النقل (عينات، مستلزمات، مهام ميدانية)، فتصل فوراً لشاشات السائقين بنغمة تنبيه، ويتابعها المدير والمساعد لحظة بلحظة. الطلبات تحتوي المهمة والمكان فقط، دون أي بيانات مرضى.'],
+            ['fa-users-gear', 'الأدوار والصلاحيات', '<b>المدير ومساعده:</b> صلاحية كاملة، رؤية كل ما يحدث، المتصلون والإحصائيات، إخفاء الخريطة، اعتماد تقارير الأعمال.<br><b>الطوارئ:</b> إنشاء ومتابعة وتقييم الطلبات.<br><b>السائق:</b> استقبال الطلب بملء الشاشة وقبوله.<br><b>مشرف السائقين / الأسطول:</b> متابعة السائقين والمركبات.<br><b>الإداري:</b> الإحصائيات والتقارير.'],
+            ['fa-key', 'الدخول', 'اكتب رقم المستخدم الذي سلّمه لك المدير، ثم أدخل رمزك السري (4 أرقام) واضغط «دخول». الرمز شخصي لكل حساب، فلا تشاركه. بعد 3 محاولات خاطئة يُقفل الدخول دقيقة.'],
+            ['fa-paper-plane', 'إنشاء الطلب وقبوله', '1) من «إنشاء طلب نقل جديد» اختر نوع الطلب والجهة والوجهة وأرسل.<br>2) يظهر الطلب بملء شاشة السائقين مع نغمة متواصلة.<br>3) أول سائق يضغط «قبول الطلب» يستلمه، وتتوقف النغمة عند الجميع.<br>4) يتابع الطالب حالة الطلب وصولاً إلى التسليم، ثم يقيّم الخدمة.'],
+            ['fa-bell', 'التنبيهات والنغمات', 'من زر ☰ اختر النغمة (نغمة 1 / نغمة 2) ومستوى الصوت. للتنبيه الفوري: اترك التطبيق مفتوحاً وفعّل «إشعارات الخلفية». الإشعارات التي تصل والتطبيق مغلق تماماً تحتاج خدمة دفع إضافية غير مفعّلة حالياً.'],
+            ['fa-mobile-screen-button', 'تثبيت التطبيق على الآيفون (iPhone)', '1) افتح الرابط في <b>Safari</b> (وليس من داخل واتساب).<br>2) اضغط زر <b>المشاركة</b> (المربع الذي يخرج منه سهم للأعلى) أسفل الشاشة.<br>3) مرّر للأسفل واختر <b>«إضافة إلى الشاشة الرئيسية»</b>.<br>4) اضغط <b>«إضافة»</b>، فتظهر أيقونة التطبيق على شاشتك الرئيسية ويفتح بملء الشاشة.'],
+            ['fa-brands fa-android', 'تثبيت التطبيق على الأندرويد', '1) افتح الرابط في <b>Chrome</b>.<br>2) اضغط ⋮ (القائمة) أعلى الشاشة.<br>3) اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.<br>4) أكّد، وستجد الأيقونة بين تطبيقاتك.'],
+            ['fa-desktop', 'على الكمبيوتر', 'افتح الرابط في Chrome أو Edge، ثم اضغط أيقونة التثبيت في شريط العنوان، أو القائمة ⋮ ثم «تثبيت».'],
+            ['fa-lightbulb', 'نصائح سريعة', '• اترك شاشة الجوال تعمل والتطبيق مفتوحاً أثناء المناوبة ليصلك التنبيه.<br>• إذا لم يظهر شيء، حدّث الصفحة وادخل من جديد.<br>• لتغيير السمة (ومنها السمة السكرية الفاخرة) أو اللغة أو الصوت: زر ☰.<br>• لمشاركة النظام مع زميل: من قسم «لمزيد من المعلومات» أسفل الصفحة الرئيسية.'],
+            ['fa-shield-halved', 'الأمان والخصوصية', 'الدخول يتم عبر خادم آمن، والصلاحيات تُفرض على مستوى قاعدة البيانات نفسها. لا تُحفظ بيانات الطلبات على الجهاز بعد الخروج. سجل الدخول والمتصلون يراهما المدير ومساعده فقط، وتُسجَّل الأنشطة على المنصة، ومنها الزيارات والإجراءات وبيانات الجهاز والشبكة، في سجل أمني لأغراض أمنية فقط، يحمي المنصة من العبث وتسريب البيانات، ولا يطّلع عليه إلا المخوَّلون.']
+        ];
+        const GUIDE_EN = [
+            ['fa-box-archive', 'Yearly archive', 'At the end of each calendar year all orders move automatically to the “Archive” in the ☰ menu, and reports start the new year from zero. Nothing is deleted; any year can be exported to Excel. Visible to the Director, Assistant, supervisors and admin.'],
+            ['fa-route', 'Order stages & rating', '<b>1)</b> The requester creates the order; it rings full-screen on drivers\' devices until one accepts, or declines with a reason sent to the drivers supervisor.<br><b>2)</b> The driver taps “Go to pickup” (opens maps), then “I have arrived” — the requester is notified and the waiting timer starts.<br><b>3)</b> “Go to destination” opens maps; on arrival tap “Arrived — order complete”.<br><b>4)</b> Driver and requester rate each other from 1 to 5 stars, no comments.'],
+            ['fa-hospital', 'What is this system?', 'A transport & mobility platform for King Abdulaziz Hospital, Jeddah (Jeddah First Health Cluster). Requests (specimens, supplies, field tasks) reach drivers instantly with an alert tone while the Director and Assistant follow every step. Requests carry task and location only — no patient data.'],
+            ['fa-users-gear', 'Roles', '<b>Director & Assistant:</b> full access, online users & stats, hide map, approve business reports.<br><b>ER:</b> create/track/rate requests.<br><b>Driver:</b> receives full-screen alert and accepts.<br><b>Supervisors:</b> follow drivers and fleet.<br><b>Admin:</b> statistics.<br><b>Visitor:</b> read-only; can leave a note in the guestbook.'],
+            ['fa-key', 'Sign in', 'Type the user number the Director gave you, enter your 4-digit PIN, tap Sign in. The PIN is personal. Three wrong attempts lock sign-in for one minute.'],
+            ['fa-paper-plane', 'Creating & accepting a request', '1) Tap “New transport request”, choose type, origin and destination.<br>2) It rings full-screen on drivers’ devices.<br>3) The first driver to accept takes it; the tone stops for everyone.<br>4) The requester tracks it until delivery, then rates the service.'],
+            ['fa-bell', 'Alerts & tones', 'Use ☰ to pick a tone and volume. For instant alerts keep the app open and enable background notifications. Alerts while the app is fully closed need an extra push service (not enabled yet).'],
+            ['fa-mobile-screen-button', 'Install on iPhone', '1) Open the link in <b>Safari</b> (not inside WhatsApp).<br>2) Tap the <b>Share</b> button (square with an up arrow).<br>3) Scroll and choose <b>Add to Home Screen</b>.<br>4) Tap <b>Add</b>.'],
+            ['fa-brands fa-android', 'Install on Android', '1) Open the link in <b>Chrome</b>.<br>2) Tap ⋮ menu.<br>3) Choose <b>Install app</b> or <b>Add to Home screen</b>.'],
+            ['fa-desktop', 'On a computer', 'Open in Chrome/Edge and click the install icon in the address bar, or ⋮ then Install.'],
+            ['fa-lightbulb', 'Quick tips', '• Keep the screen on and the app open during your shift.<br>• If nothing shows, refresh and sign in again.<br>• Theme, language and sound live in the ☰ menu.'],
+            ['fa-shield-halved', 'Security & privacy', 'Sign-in is verified by a secure server and permissions are enforced by the database itself. Request data is not kept on the device after sign-out. Only the Director and Assistant see sign-in logs. Platform activity, including visits, actions and device and network details, is recorded in a security log for security purposes only; it protects the platform from misuse and data leaks and is visible only to authorized staff.']
+        ];
+        function openGuideModal() {
+            const data = currentLang === 'ar' ? GUIDE_AR : GUIDE_EN;
+            const body = document.getElementById('guideBody');
+            if (body) body.innerHTML = data.map((g, i) => `<details class="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden" ${i < 1 ? 'open' : ''}>
+                <summary class="cursor-pointer list-none flex items-center gap-2.5 px-3.5 py-3 text-xs sm:text-sm font-black text-slate-900"><span class="w-8 h-8 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center shrink-0"><i class="fa-solid ${g[0]}"></i></span>${g[1]}</summary>
+                <div class="px-4 pb-3.5 text-[12.5px] leading-7 font-semibold text-slate-700">${g[2]}</div></details>`).join('');
+            setDisplay('guideModal', true, 'flex');
+        }
+        function closeGuideModal() { setDisplay('guideModal', false); }
+
+        // ---------- إظهار عناصر القائمة حسب الدور ----------
+        function refreshMenuByRole() {
+            const dir = isDirectorSession();
+            const visitor = isAuthenticated && String(activePermissionKey) === '8090';
+            setDisplay('menuPresenceBtn', dir, 'flex');
+            setDisplay('menuMapBtn', dir, 'flex');
+            setDisplay('menuUsersBtn', dir, 'flex');
+            setDisplay('founderGemBtn', isFounderSession(), 'flex'); if (!isFounderSession()) { try { closeSecDash(); } catch (e) {} }
+            try { if (isAuthenticated) wmStart(); else wmStop(); } catch (e) {}
+            try { loadContacts(); } catch (e) {}
+            setDisplay('menuArchiveBtn', isAuthenticated && ARCHIVE_ROLES.includes(String(activePermissionKey)), 'flex');
+            try { updateNetworkStatusBanner(navigator.onLine !== false); } catch (e) {}
+            setDisplay('menuTripDeleteBtn', dir, 'flex');
+            setDisplay('menuTrashBtn', dir, 'flex');
+            setDisplay('menuEscLogBtn', false, 'flex'); // دُمجت في «الإفادات» ضمن شؤون الموظفين
+            setDisplay('menuAttBtn', hrStaffOk(), 'flex');
+            try { if (isAuthenticated && !isVisitorReadOnly() && !isErReq()) startDriverAutoLocation(); else stopDriverAutoLocation(); } catch (e) {} // طلب الموقع الفعلي عند الدخول لكل المستخدمين
+            try { if (isAuthenticated && isErReq() && !isVisitorReadOnly()) startRequesterLocation(); else stopRequesterLocation(); } catch (e) {}
+            setDisplay('menuLiveMapBtn', isDirectorSession(), 'flex');
+            if (!isDirectorSession()) { try { closeLiveMapModal(); } catch (e) {} }
+            setDisplay('menuFilesBtn', hrStaffOk(), 'flex');
+            setDisplay('menuHayakBtn', hrStaffOk(), 'flex'); if (!isAuthenticated) { hyOpen = null; hyPending = []; hyMine = []; hyHist = []; } try { renderHyBanner(); hyBadge(); } catch (e) {}
+            setDisplay('mmReportsTile', mrAllowed(), 'flex'); setDisplay('admMrBtn', mrAllowed(), 'flex'); mrBadge(); if (!mrAllowed()) { try { setDisplay('mrModal', false); closeMrPrint(); } catch (e) {} }
+            try { const sig = isAuthenticated + '_' + activePermissionKey + '_' + opsUid(); if (sig !== window.__opsSig) { window.__opsSig = sig; opsOnLogin(); } } catch (e) {}
+            document.body.classList.toggle('er-req', isErReq()); document.body.classList.toggle('drv-role', isAuthenticated && String(activePermissionKey) === '4050'); setDisplay('menuPolicyBtn', !isErReq(), 'flex');
+            if (isErReq() && currentRole !== 'requester') { try { switchRole('requester'); } catch (e) {} }
+            if (hrStaffOk() && attPendingSeen < 0) { attPendingSeen = 0; pollAttPending().then(() => { attPendingSeen = attPendingN; }); } if (!isAuthenticated) { attPendingSeen = -1; attPendingN = 0; kahMyProf = {}; attStaff = null; attRows = []; fileStaff = []; fileRows = []; hrBadges(); }
+            updateMenuSections();
+            setDisplay('schedAdminBtn', dir, 'inline-flex');
+            applyMapsVisibility();
+        }
+
+
+        // =================================================================
+        // 12b. جهة الاستلام + حالة السيارة + حسابات المدراء المناوبين
+        // =================================================================
+        function onTypeSelectChange(v) {
+            const inp = document.getElementById('formTypeOther');
+            if (!inp) return;
+            inp.classList.toggle('hidden', v !== '__other__');
+            if (v === '__other__') inp.focus(); else inp.value = '';
+        }
+        function fmtEta(req) {
+            const ar = currentLang === 'ar';
+            if (req && req.etaUrgent) return ar ? 'عاجل' : 'Urgent';
+            const m = (req && req.etaMinutes) || 8;
+            if (m === 60) return ar ? 'ساعة' : '1 hour';
+            if (m === 30) return ar ? 'نصف ساعة' : 'Half an hour';
+            if (m === 15) return ar ? 'ربع ساعة' : 'Quarter hour';
+            return ar ? `${m} دقيقة` : `${m} min`;
+        }
+        function onDestSelectChange(v) {
+            const inp = document.getElementById('formDest');
+            if (!inp) return;
+            inp.classList.toggle('hidden', v !== '__other__');
+            if (v === '__other__') inp.focus();
+        }
+
+        let fleetHealth = {};
+        const FLEET_HEALTH_OPTS = [['good', 'جيدة'], ['fair', 'غير جيدة'], ['broken', 'عطلانة']];
+        const FLEET_HEALTH_CLS = {
+            good: 'bg-emerald-50 text-emerald-800 border-emerald-500',
+            fair: 'bg-amber-50 text-amber-800 border-amber-500',
+            broken: 'bg-rose-50 text-rose-800 border-rose-500'
+        };
+        function canEditFleetHealth() {
+            return isAuthenticated && ['1020', '2030', '1010', '5060', '6070'].indexOf(String(activePermissionKey)) >= 0;
+        }
+        // حالات الإتاحة التشغيلية مستقلة عن الحالة الفنية، وتحفظ في kah_fleet مع سجل الصيانة.
+        function fleetAvailabilityStatus(line) {
+            const rec = fleetHealth[String(line)] || {};
+            const activeLoan = (typeof vehicleRequests !== 'undefined' ? vehicleRequests : []).find(r => Number(r.vehicleLine) === Number(line) && r.status === 'approved');
+            if (activeLoan) return 'loaned';
+            const v = fleetVehicles.find(x => Number(x.line) === Number(line));
+            if (rec.status === 'broken' || (!rec.status && (VEHICLE_INFO[String(line)] || {}).base === 'broken')) return 'unavailable';
+            if (['available', 'unavailable'].includes(rec.availabilityStatus)) return rec.availabilityStatus;
+            return (rec.available === false || (v && v.available === false)) ? 'unavailable' : 'available';
+        }
+        function activeVehicleLoan(line) {
+            return (typeof vehicleRequests !== 'undefined' ? vehicleRequests : []).find(r => Number(r.vehicleLine) === Number(line) && r.status === 'approved') || null;
+        }
+        function fleetAvailabilityLabel(line) {
+            const ar = currentLang === 'ar'; const st = fleetAvailabilityStatus(line); const loan = activeVehicleLoan(line);
+            if (st === 'loaned') return ar ? `معارة لجهة إدارية${loan && loan.dept ? ' — ' + loan.dept : ''}` : `Loaned to department${loan && loan.dept ? ' — ' + loan.dept : ''}`;
+            if (st === 'unavailable') return ar ? 'غير متاحة — خارج الخدمة / الصيانة' : 'Unavailable — out of service / maintenance';
+            return ar ? 'مركبة متاحة ✓' : 'Available ✓';
+        }
+        function fleetAvailabilityControl(v, canEdit) {
+            const ar = currentLang === 'ar'; const st = fleetAvailabilityStatus(v.line); const loan = activeVehicleLoan(v.line);
+            const cls = st === 'available' ? 'bg-emerald-100 text-emerald-800' : st === 'loaned' ? 'bg-violet-100 text-violet-800' : 'bg-rose-100 text-rose-800';
+            return `<div class="min-w-[185px]">
+                <select ${canEdit && st !== 'loaned' ? '' : 'disabled'} onchange="setFleetAvailabilityStatus(${v.line}, this.value)" class="w-full rounded-xl border border-slate-200 px-2.5 py-2 text-[11px] font-black ${cls} ${canEdit && st !== 'loaned' ? 'cursor-pointer' : 'opacity-90 cursor-not-allowed'}">
+                    <option value="available" ${st === 'available' ? 'selected' : ''}>${ar ? 'متاحة للتشغيل' : 'Available'}</option>
+                    <option value="unavailable" ${st === 'unavailable' ? 'selected' : ''}>${ar ? 'غير متاحة — خارج الخدمة / الصيانة' : 'Unavailable — maintenance'}</option>
+                    <option value="loaned" ${st === 'loaned' ? 'selected' : ''} ${st !== 'loaned' ? 'disabled' : ''}>${ar ? 'معارة لجهة إدارية' : 'Loaned to department'}</option>
+                </select>
+                ${st === 'loaned' && loan ? `<div class="mt-1 text-[10px] leading-5 font-bold text-violet-700">${ar ? 'طلب تأمين' : 'Request'} #${escHtml(loan.id)} · ${escHtml(loan.dept || '')}</div>` : ''}
+                ${st === 'loaned' ? `<div class="text-[9px] text-slate-500">${ar ? 'تُدار الإعارة من طلب تأمين المركبات، وتُتاح عند تسجيل الإعادة.' : 'Managed by vehicle request; released on return.'}</div>` : ''}
+            </div>`;
+        }
+        async function setFleetAvailabilityStatus(line, status) {
+            if (!isAuthenticated || !Boolean((permissionMatrix[String(activePermissionKey)] || {}).canManageFleet)) return;
+            if (!['available', 'unavailable'].includes(status)) { renderAll(); return; }
+            const v = fleetVehicles.find(x => Number(x.line) === Number(line)); if (!v) return;
+            if (status === 'available' && ((fleetHealth[String(line)] || {}).status || (VEHICLE_INFO[line] || {}).base) === 'broken') {
+                showToast(currentLang === 'ar' ? 'لا يمكن إتاحة مركبة حالتها الفنية عطلانة' : 'A vehicle marked out of order cannot be made available', '', 'fa-triangle-exclamation', 'amber'); renderAll(); return;
+            }
+            if (activeVehicleLoan(line)) { showToast(currentLang === 'ar' ? 'المركبة معارة حاليًا؛ سجّل إعادتها من طلب التأمين أولًا' : 'Vehicle is currently loaned; record its return first', '', 'fa-car-side', 'amber'); renderAll(); return; }
+            const priorRec = Object.assign({}, fleetHealth[String(line)] || {});
+            const rec = Object.assign({}, priorRec, { line: Number(line), availabilityStatus: status, availabilityBy: activeStaffMember ? activeStaffMember.arName : '', availabilityAtMs: Date.now() });
+            fleetHealth[String(line)] = rec; renderAll();
+            try {
+                if (!firestoreDb) throw new Error('Firestore unavailable');
+                await firestoreDb.collection('kah_fleet').doc('v' + line).set(rec, { merge: true });
+                logCyberEvent(`تغيير إتاحة المركبة (سطر ${line}): ${status === 'available' ? 'متاحة' : 'غير متاحة'}.`);
+                showToast(currentLang === 'ar' ? 'تم تحديث إتاحة المركبة ✓' : 'Vehicle availability updated ✓', '', 'fa-car-side', 'teal');
+            } catch (e) { fleetHealth[String(line)] = priorRec; renderAll(); reportCloudError(currentLang === 'ar' ? 'إتاحة المركبة' : 'Vehicle availability', e); showToast(currentLang === 'ar' ? 'تعذر حفظ الحالة في قاعدة البيانات' : 'Could not save status to database', (e && e.code) || '', 'fa-triangle-exclamation', 'rose'); }
+        }
+        function fleetHealthCell(v) {
+            const cur = (fleetHealth[String(v.line)] || {}).status || (VEHICLE_INFO[v.line] || {}).base || 'good';
+            const can = canEditFleetHealth();
+            const opts = FLEET_HEALTH_OPTS.map(o => `<option value="${o[0]}" ${o[0] === cur ? 'selected' : ''}>${o[1]}</option>`).join('');
+            return `<select ${can ? '' : 'disabled'} onchange="setFleetHealth(${v.line}, this.value)" class="rounded-xl border-2 px-2.5 py-1.5 text-xs font-black ${FLEET_HEALTH_CLS[cur] || FLEET_HEALTH_CLS.good} ${can ? 'cursor-pointer' : 'opacity-80 cursor-not-allowed'}">${opts}</select>`;
+        }
+        async function setFleetHealth(line, status) {
+            if (!canEditFleetHealth()) return;
+            const rec = Object.assign({}, fleetHealth[String(line)] || {}, { line: Number(line), status, byName: activeStaffMember ? activeStaffMember.arName : '', atMs: Date.now() });
+            if (status === 'broken') rec.availabilityStatus = 'unavailable'; // العطل الفني يمنع الإتاحة تلقائيًا؛ وتُعاد الإتاحة يدويًا بعد الإصلاح.
+            fleetHealth[String(line)] = rec;
+            renderAll();
+            if (!isFirebaseCloudActive || !firestoreDb) return;
+            try {
+                await firestoreDb.collection('kah_fleet').doc('v' + line).set(rec, { merge: true });
+                const lbl = (FLEET_HEALTH_OPTS.find(o => o[0] === status) || [0, status])[1];
+                logCyberEvent(`تحديث حالة السيارة (سطر ${line}): ${lbl}.`);
+            } catch (e) { reportCloudError(currentLang === 'ar' ? 'حالة السيارة' : 'Vehicle condition', e); }
+        }
+        function startFleetListener() {
+            if (!isFirebaseCloudActive || !firestoreDb) return;
+            cloudUnsubs.push(firestoreDb.collection('kah_fleet').onSnapshot(snap => {
+                const m = {};
+                snap.forEach(d => { const x = d.data() || {}; if (x.line != null) m[String(x.line)] = x; });
+                fleetHealth = m;
+                if (isAuthenticated) renderAll();
+            }, err => reportCloudError(currentLang === 'ar' ? 'حالة السيارات' : 'Fleet condition', err)));
+        }
+
+        function randomPin4() {
+            const a = new Uint32Array(1);
+            let p;
+            do { crypto.getRandomValues(a); p = String(a[0] % 10000).padStart(4, '0'); }
+            while (/^(\d)\1{3}$/.test(p) || p === '1234' || p === '4321' || p === '0000');
+            return p;
+        }
+        // ===== إدارة المستخدمين (للمدير ومساعده) =====
+        let managedUsers = [];
+        const MANAGED_ROLES = ['3040', '4050', '5060', '6070', '7080', '8090', '9010', '1010'];
+        function getProvisionAuth() {
+            let sec = null;
+            try { sec = (firebase.apps || []).find(a => a && a.name === 'kahProvision') || null; } catch (e) {}
+            if (!sec) sec = firebase.initializeApp(FIREBASE_CONFIG, 'kahProvision');
+            const au = sec.auth();
+            try { au.setPersistence(firebase.auth.Auth.Persistence.NONE); } catch (e) {}
+            return au;
+        }
+        function toggleNewUserForm() {
+            const f = document.getElementById('newUserForm'); if (!f) return;
+            f.classList.toggle('hidden');
+            if (!f.classList.contains('hidden')) { document.getElementById('nuPin').value = randomPin4(); const r = document.getElementById('nuResult'); r.classList.add('hidden'); r.textContent = ''; }
+        }
+        function openUsersModal() {
+            if (!isDirectorSession()) return;
+            setDisplay('usersModal', true, 'flex');
+            loadManagedUsers();
+        }
+        function closeUsersModal() { setDisplay('usersModal', false); }
+        async function loadManagedUsers() {
+            const box = document.getElementById('usersList'); if (!box || !firestoreDb) return;
+            box.innerHTML = '<div class="text-center text-slate-500 font-bold py-4">جارٍ التحميل…</div>';
+            try {
+                const snap = await firestoreDb.collection('users').get();
+                managedUsers = snap.docs.map(d => Object.assign({ uid: d.id }, d.data()));
+                // ترحيل آمن لحسابات السائقين القديمة: يضيف المعرّف الثابت من سجل الحساب المعروف فقط.
+                const repairs = managedUsers.filter(u => String(u.roleKey) === '4050').map(async u => {
+                    const byAccount = (staffAccountsDirectory[u.accId] || {}).driverId;
+                    const nameMatches = (driversRoster || []).filter(d => normName(d.name) === normName(u.name) || normName(d.enName) === normName(u.name));
+                    const expected = byAccount || (nameMatches.length === 1 ? nameMatches[0].id : null);
+                    if (!/^d(?:[1-9]|10)$/.test(String(expected || '')) || u.driverId === expected) return false;
+                    try {
+                        await firestoreDb.collection('users').doc(u.uid).update({ driverId: expected });
+                        u.driverId = expected;
+                        return true;
+                    } catch (e) { return false; }
+                });
+                const repaired = (await Promise.all(repairs)).filter(Boolean).length;
+                renderManagedUsers();
+                if (repaired) showToast('تم ربط حسابات السائقين القديمة', `اكتمل ربط ${repaired} حساب بسجل السائقين.`, 'fa-link', 'teal');
+            } catch (e) { box.innerHTML = '<div class="text-center text-rose-600 font-bold py-4">تعذّر تحميل المستخدمين. تأكد من نشر القواعد الجديدة.</div>'; }
+        }
+        function userStatusOf(u) {
+            if (u.status === 'blocked') return { k: 'blocked', t: 'محظور', c: 'bg-rose-100 text-rose-700' };
+            if ((Number(u.suspendedUntilMs) || 0) > Date.now()) return { k: 'suspended', t: 'موقوف حتى ' + fmtDateTime(u.suspendedUntilMs), c: 'bg-amber-100 text-amber-800' };
+            return { k: 'active', t: 'نشط', c: 'bg-emerald-100 text-emerald-700' };
+        }
+        function mgmtButtonsHtml(u, st) {
+            const rk = String(u.roleKey); const elite = rk === '1010' || rk === '1020';
+            return `<button type="button" onclick="setUserBlocked('${u.uid}', ${st.k === 'blocked' ? 'false' : 'true'})" class="px-2.5 py-1.5 rounded-lg ${st.k === 'blocked' ? 'bg-emerald-600' : 'bg-rose-600'} text-white font-black cursor-pointer text-[11px]"><i class="fa-solid ${st.k === 'blocked' ? 'fa-unlock' : 'fa-ban'}"></i> ${st.k === 'blocked' ? 'رفع الحظر' : 'حظر'}</button>
+                    <button type="button" onclick="${st.k === 'suspended' ? `suspendUser('${u.uid}', 0)` : `askSuspendUser('${u.uid}')`}" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-pause"></i> ${st.k === 'suspended' ? 'إلغاء الإيقاف' : 'إيقاف مؤقت'}</button>
+                    ${rk === '1010' ? `<button type="button" onclick="revokeFullAccess('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-slate-700 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-crown"></i> سحب الصلاحية الكاملة</button>` : ''}
+                    ${(!elite && isFounderSession()) ? `<button type="button" onclick="grantFullAccess('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black cursor-pointer text-[11px]"><i class="fa-solid fa-crown"></i> صلاحية كاملة</button>` : ''}
+                    <button type="button" onclick="resetUserPin('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-sky-700 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-key"></i> رقم ورمز جديد</button>
+                    <button type="button" onclick="deleteUserAccount('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-trash"></i> حذف نهائي</button>`;
+        }
+        function renderManagedUsers() {
+            const box = document.getElementById('usersList'); if (!box) return;
+            const rows = managedUsers.slice().sort((a, b) => String(a.roleKey).localeCompare(String(b.roleKey)));
+            const en = currentLang === 'en';
+            box.innerHTML = rows.map(u => {
+                const rk = String(u.roleKey);
+                const dir = staffAccountsDirectory[u.accId] || {};
+                const elite = !!ELITE_TITLE_AR[rk];
+                let nm = u.name || (en ? dir.enName : dir.arName) || dir.arName || u.accId;
+                if (elite) nm = cleanPersonName(nm) || nm; // بلا تكرار للمسمى أو الإدارة: المسمى يظهر في المربع فقط
+                const st = userStatusOf(u);
+                const meta = [u.dept, u.jobTitle].filter(Boolean).join(' · ');
+                const role = ((permissionMatrix[u.roleKey] || {})[en ? 'enName' : 'arName']) || u.roleKey;
+                const sub = elite ? '' : `<div class="text-[11px] text-slate-500 font-bold">${escHtml(role)}${meta ? ' — ' + escHtml(meta) : ''}</div>`;
+                let acts;
+                if (rk === '2030') acts = `<div class="w-full">${eliteBoxHtml('2030')}</div>`;
+                else if (elite) acts = `<div class="w-full">${eliteBoxHtml(rk)}</div>` + (canManageAcc(u) ? mgmtButtonsHtml(u, st) : '');
+                else if (!MANAGED_ROLES.includes(rk)) acts = '<span class="text-[10.5px] text-slate-400 font-bold">حساب إدارة — محمي</span>';
+                else acts = canManageAcc(u) ? mgmtButtonsHtml(u, st) : '';
+                return `<div class="rounded-2xl border ${rk === '2030' ? 'elite-card-diamond' : elite ? 'elite-card-gold' : 'border-slate-200 bg-slate-50'} p-3 space-y-1.5" data-rk="${rk}">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0"><div class="font-black text-slate-900 text-[13px]">${escHtml(nm)}</div>
+                        ${sub}
+                        <div class="text-[10.5px] text-slate-500 font-mono" dir="ltr">رقم الدخول: ${escHtml(loginCodeOf(u.accId))}</div></div>
+                        <span class="px-2 py-0.5 rounded-full text-[10.5px] font-black ${st.c} whitespace-nowrap">${escHtml(st.t)}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5" id="ua_${u.uid}">${acts}</div>
+                </div>`;
+            }).join('') || '<div class="text-center text-slate-500 font-bold py-4">لا يوجد مستخدمون.</div>';
+        }
+        function findManaged(uid) { return managedUsers.find(x => x.uid === uid); }
+        async function writeUserStatus(uid, patch, logTxt) {
+            const u = findManaged(uid); if (!u || !canManageAcc(u)) return;
+            try {
+                await firestoreDb.collection('users').doc(uid).update(patch);
+                Object.assign(u, patch);
+                logCyberEvent(logTxt + ': ' + (u.name || (staffAccountsDirectory[u.accId] || {}).arName || u.accId));
+                renderManagedUsers();
+                showToast('تم تنفيذ الإجراء ✓', '', 'fa-check', 'teal');
+            } catch (e) { showToast('تعذّر تنفيذ الإجراء', (e && e.code) || '', 'fa-triangle-exclamation', 'rose'); }
+        }
+        // منح صلاحية كاملة (مساعد المشرف العام للشؤون الإدارية والتشغيلية) — لمدير الإدارة ومؤسس النظام فقط، مع بقاء رقم المستخدم والرمز كما هما
+        function grantFullAccess(uid) {
+            const u = findManaged(uid); if (!u || ELITE_TITLE_AR[String(u.roleKey)] || !isFounderSession()) return; // منح صلاحية 1010 للمؤسس وحده
+            const nm = u.name || (staffAccountsDirectory[u.accId] || {}).arName || u.accId;
+            if (!confirm('منح «' + nm + '» صلاحية كاملة بصفة مساعد المشرف العام للشؤون الإدارية والتشغيلية؟')) return;
+            writeUserStatus(uid, { roleKey: '1010', jobTitle: 'مساعد المشرف العام للشؤون الإدارية والتشغيلية', dept: 'الشؤون الإدارية والتشغيلية', status: 'active', suspendedUntilMs: 0 }, 'منح صلاحية كاملة');
+        }
+        function revokeFullAccess(uid) {
+            const u = findManaged(uid); if (!u || !isFounderSession() || String(u.roleKey) !== '1010') return; // للمؤسس وحده — ولا يُسحب منصب مدير الإدارة لأنه لا يُسترجع من المنصة
+            const nm = cleanPersonName(u.name || (staffAccountsDirectory[u.accId] || {}).arName || u.accId);
+            if (!confirm('سحب الصلاحية الكاملة من «' + nm + '»؟ يتحول حسابه إلى صلاحية «الإداري والإحصائيات».')) return;
+            writeUserStatus(uid, { roleKey: '7080' }, 'سحب الصلاحية الكاملة');
+        }
+        function setUserBlocked(uid, block) {
+            const u = findManaged(uid); if (!u) return;
+            if (block && !confirm('حظر هذا المستخدم؟ سيُمنع من الدخول فوراً.')) return;
+            writeUserStatus(uid, { status: block ? 'blocked' : 'active', suspendedUntilMs: 0 }, block ? 'حظر مستخدم' : 'رفع حظر مستخدم');
+        }
+        function askSuspendUser(uid) {
+            const box = document.getElementById('ua_' + uid); if (!box) return;
+            box.innerHTML = '<span class="text-[11px] font-black text-slate-700">مدة الإيقاف:</span>' +
+                [['يوم', 1], ['3 أيام', 3], ['أسبوع', 7], ['شهر', 30]].map(x => `<button type="button" onclick="suspendUser('${uid}', ${x[1]})" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white font-black cursor-pointer text-[11px]">${x[0]}</button>`).join('') +
+                `<button type="button" onclick="renderManagedUsers()" class="px-2.5 py-1.5 rounded-lg bg-slate-300 text-slate-800 font-black cursor-pointer text-[11px]">إلغاء</button>`;
+        }
+        function suspendUser(uid, days) {
+            const until = days ? Date.now() + days * 86400000 : 0;
+            writeUserStatus(uid, { status: 'active', suspendedUntilMs: until }, days ? 'إيقاف حساب مؤقتاً (' + days + ' يوم)' : 'إلغاء إيقاف حساب');
+        }
+        async function deleteUserAccount(uid) {
+            const u = findManaged(uid); if (!u || !canManageAcc(u)) return;
+            const nm = u.name || (staffAccountsDirectory[u.accId] || {}).arName || u.accId;
+            if (!confirm('حذف حساب «' + nm + '» نهائياً؟ لا يمكن التراجع.')) return;
+            if (ELITE_TITLE_AR[String(u.roleKey)] && !confirm('تأكيد أخير: هذا حساب «' + (ELITE_TITLE_AR[String(u.roleKey)]) + '». حذفه يمنعه من دخول المنصة نهائياً، ولا يُعاد إلا بإنشاء حساب جديد له. متابعة الحذف؟')) return;
+            try {
+                await firestoreDb.collection('users').doc(uid).delete();
+                managedUsers = managedUsers.filter(x => x.uid !== uid);
+                logCyberEvent('حذف حساب مستخدم نهائياً: ' + nm);
+                renderManagedUsers();
+                showToast('تم حذف الحساب ✓', '', 'fa-check', 'teal');
+            } catch (e) { showToast('تعذّر حذف الحساب', (e && e.code) || '', 'fa-triangle-exclamation', 'rose'); }
+        }
+        async function provisionAuthAccount(secAuth, pin) {
+            let cred = null, code = '';
+            for (let t = 0; t < 6 && !cred; t++) {
+                const a = new Uint32Array(1); crypto.getRandomValues(a);
+                code = String(20000 + (a[0] % 80000));
+                try { cred = await secAuth.createUserWithEmailAndPassword(accountEmail('u' + code), accountPassword(pin)); }
+                catch (e) { if (!(e && e.code === 'auth/email-already-in-use')) throw e; }
+            }
+            if (!cred) throw new Error('تعذّر توليد رقم مستخدم');
+            return { cred, code };
+        }
+        let lastIssuedCards = [];
+        async function issueNewCredentials(u, secAuth) {
+            const dir = staffAccountsDirectory[u.accId] || {};
+            const name = String(u.name || dir.arName || u.accId).slice(0, 60);
+            const pin = randomPin4();
+            const { cred, code } = await provisionAuthAccount(secAuth, pin);
+            const perm = permissionMatrix[u.roleKey] || {};
+            const doc = { accId: 'u' + code, roleKey: String(u.roleKey), driverId: u.driverId || dir.driverId || null, name: name,
+                dept: String(u.dept || 'إدارة الحركة والمواصلات').slice(0, 60), jobTitle: String(u.jobTitle || (perm.arName || '').split(' (')[0] || '').slice(0, 60), status: 'active', suspendedUntilMs: 0 };
+            await firestoreDb.collection('users').doc(cred.user.uid).set(doc);
+            await secAuth.signOut();
+            await firestoreDb.collection('users').doc(u.uid).delete();
+            logCyberEvent('إصدار رقم ورمز جديدين للمستخدم: ' + name);
+            return { name, code, pin, role: (perm.arName || '').split(' (')[0] };
+        }
+        function renderIssuedCards(list, failed) {
+            const out = document.getElementById('usersResetResult'); out.classList.remove('hidden');
+            lastIssuedCards = list;
+            out.innerHTML = '<div class="font-black text-emerald-300 mb-1">✓ تم إصدار ' + list.length + ' بطاقة — سلّم كل موظف بطاقته بشكل خاص (لا تظهر مرة أخرى)</div>' +
+                list.map(c => '<div class="border-t border-slate-700 pt-1 mt-1"><div class="text-white font-black">' + escHtml(c.name) + '</div><div>رقم المستخدم: <b class="text-amber-300 text-base">' + c.code + '</b> — الرمز: <b class="text-amber-300 text-base">' + c.pin + '</b></div></div>').join('') +
+                (failed.length ? '<div class="text-rose-300 mt-2">تعذّر: ' + failed.map(escHtml).join('، ') + '</div>' : '') +
+                '<div class="flex flex-wrap gap-2 mt-3"><button type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-black text-[11px]" onclick="copyIssuedCards()">نسخ الكل</button><button type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black text-[11px]" onclick="downloadIssuedCards()">تنزيل البطاقات للطباعة</button></div>';
+        }
+        function copyIssuedCards() { copyTextSafe(lastIssuedCards.map(c => c.name + ' — رقم المستخدم: ' + c.code + ' — الرمز: ' + c.pin).join('\n')); }
+        function downloadIssuedCards() {
+            const cards = lastIssuedCards.map(c => '<div class="c"><div class="r">' + escHtml(c.role || '') + '</div><div class="n">' + escHtml(c.name) + '</div><div class="g"><div><small>رقم المستخدم</small><b>' + c.code + '</b></div><div><small>الرمز السري</small><b>' + c.pin + '</b></div></div></div>').join('');
+            const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>بطاقات الدخول</title><style>body{font-family:-apple-system,Tahoma,sans-serif;background:#f6f4ee;margin:0;padding:14px}h1{font-size:18px}.w{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.c{background:#fff;border-radius:14px;border-top:6px solid #b45309;padding:10px 12px;break-inside:avoid}.r{color:#b45309;font-size:11px;font-weight:800}.n{font-weight:900;margin:5px 0 8px}.g{display:flex;gap:8px}.g div{flex:1;background:#fef3c7;border-radius:9px;padding:6px 8px}small{display:block;font-size:10px;color:#78716c}b{font-family:monospace;font-size:21px;letter-spacing:3px}@media print{body{background:#fff}.w{grid-template-columns:repeat(3,1fr)}}</style></head><body><h1>بطاقات الدخول — ودّيها | منصة إدارة الحركة والمواصلات</h1><p>الرابط: waddiha.net — اكتب رقم المستخدم ثم الرمز.</p><div class="w">' + cards + '</div></body></html>';
+            try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' })); a.download = 'بطاقات_الدخول.html'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {}
+        }
+        async function resetUserPin(uid) {
+            const u = findManaged(uid); if (!u || !canManageAcc(u)) return;
+            const nm = u.name || (staffAccountsDirectory[u.accId] || {}).arName || u.accId;
+            if (!confirm('إصدار رقم ورمز جديدين لـ «' + nm + '»؟ سيتوقف رقمه القديم فوراً.')) return;
+            const out = document.getElementById('usersResetResult'); out.classList.remove('hidden'); out.textContent = 'جارٍ إصدار رمز جديد…';
+            try { const c = await issueNewCredentials(u, getProvisionAuth()); renderIssuedCards([c], []); loadManagedUsers(); }
+            catch (e) { out.textContent = '✗ ' + ((e && e.code) || (e && e.message) || 'error'); }
+        }
+        async function resetAllUserPins() {
+            if (!isDirectorSession()) return;
+            const targets = managedUsers.filter(u => MANAGED_ROLES.includes(String(u.roleKey)) && !ELITE_TITLE_AR[String(u.roleKey)] && canManageAcc(u));
+            if (!targets.length) return;
+            if (!confirm('إصدار أرقام ورموز جديدة لجميع الحسابات (' + targets.length + ') عدا المدير ومساعده؟ ستتوقف الأرقام القديمة فوراً.')) return;
+            const out = document.getElementById('usersResetResult'); out.classList.remove('hidden');
+            const btn = document.getElementById('resetAllBtn'); if (btn) btn.disabled = true;
+            const secAuth = getProvisionAuth(); const done = [], failed = [];
+            for (let i = 0; i < targets.length; i++) {
+                const u = targets[i]; out.textContent = 'جارٍ الإصدار ' + (i + 1) + ' من ' + targets.length + '…';
+                try { done.push(await issueNewCredentials(u, secAuth)); } catch (e) { failed.push((u.name || (staffAccountsDirectory[u.accId] || {}).arName || u.accId) + ' (' + ((e && e.code) || 'error') + ')'); }
+            }
+            renderIssuedCards(done, failed);
+            if (btn) btn.disabled = false;
+            loadManagedUsers();
+        }
+        function copyTextSafe(t) {
+            try { navigator.clipboard.writeText(t).then(() => showToast('تم النسخ ✓', '', 'fa-copy', 'teal')); } catch (e) {}
+        }
+        function nuRoleChanged(v) {
+            const d = v === '9010';
+            const n = document.getElementById('nuName'), j = document.getElementById('nuJob'), dp = document.getElementById('nuDept');
+            if (n) n.placeholder = d ? 'اسم القسم (مثال: قسم المختبر — الوردية الصباحية)' : 'الاسم الكامل';
+            if (dp) dp.placeholder = d ? 'الإدارة التي يتبع لها القسم' : 'الإدارة التي يتبع لها';
+            if (j) { j.placeholder = d ? 'حساب قسم (اختياري)' : 'المسمى الوظيفي'; }
+        }
+        async function createNewUser() {
+            if (!isDirectorSession() || !firestoreDb) return;
+            const g = id => ((document.getElementById(id) || {}).value || '').trim();
+            const name = g('nuName'), dept = g('nuDept'), job = g('nuJob'), role = g('nuRole'), pin = g('nuPin');
+            const out = document.getElementById('nuResult'); out.classList.remove('hidden');
+            const isDeptAcc = role === '9010';
+            if (isDeptAcc && !job) { document.getElementById('nuJob').value = 'حساب قسم'; }
+            const job2 = isDeptAcc ? (job || 'حساب قسم') : job;
+            if (name.length < 3 || !dept || !job2) { out.textContent = isDeptAcc ? '✗ اكتب اسم القسم والإدارة التي يتبع لها.' : '✗ أكمل الاسم والإدارة والمسمى الوظيفي.'; return; }
+            if (!/^\d{4}$/.test(pin)) { out.textContent = '✗ الرمز السري يجب أن يكون 4 أرقام.'; return; }
+            if (!MANAGED_ROLES.includes(role)) { out.textContent = '✗ صلاحية غير صالحة.'; return; }
+            const driverMatch = role === '4050' ? driversRoster.find(d => normName(d.name) === normName(name) || normName(d.enName) === normName(name)) : null;
+            if (role === '4050' && !driverMatch) { out.textContent = '✗ حساب السائق يجب أن يطابق اسماً موجوداً في سجل السائقين حتى تُربط الطلبات بحسابه.'; return; }
+            const btn = document.getElementById('nuCreateBtn'); btn.disabled = true; out.textContent = 'جارٍ الإنشاء…';
+            try {
+                const secAuth = getProvisionAuth();
+                const { cred, code } = await provisionAuthAccount(secAuth, pin);
+                const doc = { accId: 'u' + code, roleKey: role, driverId: driverMatch ? driverMatch.id : null, name: name, dept: dept, jobTitle: job2, status: 'active', suspendedUntilMs: 0 };
+                await firestoreDb.collection('users').doc(cred.user.uid).set(doc);
+                await secAuth.signOut();
+                logCyberEvent('إنشاء مستخدم جديد: ' + name + ' — ' + ((permissionMatrix[role] || {}).arName || role));
+                out.textContent = '✓ تم إنشاء المستخدم\nالاسم: ' + name + '\nالإدارة: ' + dept + '\nالمسمى: ' + job2 + '\nرقم المستخدم: ' + code + '\nالرمز السري: ' + pin + '\n(سلّمهما له بشكل خاص — الرمز لا يظهر مرة أخرى)';
+                ['nuName', 'nuDept', 'nuJob'].forEach(i => { document.getElementById(i).value = ''; });
+                document.getElementById('nuPin').value = randomPin4();
+                loadManagedUsers();
+            } catch (e) {
+                out.textContent = '✗ ' + ((e && e.code) || (e && e.message) || 'error');
+            } finally { btn.disabled = false; }
+        }
+
+        // =================================================================
+        // 8. STRICT USER PROFILE PHOTO MANAGEMENT
+        // =================================================================
+        function isVisitorReadOnly() {
+            return activePermissionKey === '8090';
+        }
+
+        function showVisitorReadOnlyAlert() {
+            showToast(
+                currentLang === 'ar' ? 'صلاحية زائر (للاطلاع فقط) 👁️' : 'Visitor Mode (Read-Only) 👁️',
+                currentLang === 'ar' ? 'حساب الزائر مخصص للاطلاع على عناصر البرنامج فقط دون تنفيذ أي طلب أو إجراء.' : 'Visitor account is for viewing system elements only without performing actions.',
+                'fa-eye',
+                'amber'
+            );
+        }
+
+        function openRolePhotoPicker(roleKey) {
+            if (isVisitorReadOnly()) {
+                showVisitorReadOnlyAlert();
+                return;
+            }
+            const isDirectorOrAssistant = (activePermissionKey === '1020' || activePermissionKey === '2030' || activePermissionKey === '1010' || activePermissionKey === '1010');
+            if (!isDirectorOrAssistant && roleKey && roleKey !== activePermissionKey) {
+                showToast(
+                    currentLang === 'ar' ? 'صلاحية مقيدة 🔒' : 'Restricted Permission 🔒',
+                    currentLang === 'ar' ? 'كل مستخدم يرفع صورته الشخصية بنفسه فقط (وللمدير ومساعده الصلاحية الكاملة).' : 'Each user can only upload their own photo (Director & Assistant have full access).',
+                    'fa-lock',
+                    'amber'
+                );
+                return;
+            }
+            targetPhotoUploadType = 'role';
+            targetRoleKeyForPhoto = roleKey || activePermissionKey || '1020';
+            const f = document.getElementById('userPhotoInputFile');
+            if (f) { f.value = ''; f.click(); }
+        }
+
+        function openDriverPhotoPicker(driverId) {
+            if (isVisitorReadOnly()) {
+                showVisitorReadOnlyAlert();
+                return;
+            }
+            const d = driversRoster.find(x => x.id === driverId);
+            if (!d) return;
+            const isDirectorOrAssistant = (activePermissionKey === '1020' || activePermissionKey === '2030' || activePermissionKey === '1010' || activePermissionKey === '1010');
+            // Fix #5: Only the specific logged-in driver (or Director/Assistant) can upload that driver's photo
+            const isExactDriverOwner = (activePermissionKey === '4050' && activeStaffMember && activeStaffMember.driverId === driverId);
+
+            if (!isDirectorOrAssistant && !isExactDriverOwner) {
+                showToast(
+                    currentLang === 'ar' ? 'صلاحية شخصية لصاحب الحساب فقط 🔒' : 'Personal Account Owner Permission Only 🔒',
+                    currentLang === 'ar' ? `المستخدم (${d.name}) فقط هو من يرفع صورته الشخصية من حسابه الفردي، أو عن طريق مدير الإدارة ومساعده.` : `Only ${d.enName} (logged into their own individual account) or the Director/Assistant can update this photo.`,
+                    'fa-user-lock',
+                    'amber'
+                );
+                return;
+            }
+            targetPhotoUploadType = 'driver';
+            targetDriverIdForPhoto = driverId;
+            const f = document.getElementById('userPhotoInputFile');
+            if (f) { f.value = ''; f.click(); }
+        }
+
+        function onUserPhotoSelectedFromDevice(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            // Fix #10: Automatically compress & resize photo to < 18KB so localStorage & Firestore never fail
+            compressImageFileToDataUrl(file, 160, 0.78, function(res) {
+                if (targetPhotoUploadType === 'driver') {
+                    const d = driversRoster.find(x => x.id === targetDriverIdForPhoto);
+                    if (d) {
+                        d.photo = res;
+                        try {
+                            localStorage.setItem('kah_driver_photo_' + d.id, res);
+                        } catch (err) {
+                            showToast('تنبيه مساحة المتصفح', 'تم حفظ الصورة للجلسة الحالية.', 'fa-triangle-exclamation', 'amber');
+                        }
+                        logCyberEvent(`تحديث الصورة الشخصية للسائق (${d.name}) بواسطة (${activeStaffMember ? activeStaffMember.arName : 'المسؤول'}).`);
+                        showToast(
+                            currentLang === 'ar' ? `📷 تم ضغط وحفظ صورة (${d.name}) ✓` : `📷 Compressed & Saved Photo for ${d.enName} ✓`,
+                            '',
+                            'fa-camera',
+                            'teal'
+                        );
+                    }
+                } else {
+                    roleProfilePhotos[targetRoleKeyForPhoto] = res;
+                    try {
+                        localStorage.setItem('kah_role_photo_' + targetRoleKeyForPhoto, res);
+                    } catch (err) {
+                        showToast('تنبيه مساحة المتصفح', 'تم حفظ الصورة للجلسة الحالية.', 'fa-triangle-exclamation', 'amber');
+                    }
+                    logCyberEvent(`تحديث صورة المستخدم بواسطة (${activeStaffMember ? activeStaffMember.arName : 'المسؤول'}).`);
+                    showToast(
+                        currentLang === 'ar' ? '📷 تم ضغط وتحديث صورة المستخدم بنجاح ✓' : '📷 User Profile Photo Compressed & Updated ✓',
+                        '',
+                        'fa-camera',
+                        'teal'
+                    );
+                }
+                renderAll();
+            });
+        }
+
+        function triggerDeviceFileBox() {
+            openRolePhotoPicker(activePermissionKey || '1020');
+        }
+
+        function onGeneralDeviceFileSelected(e) {
+            onUserPhotoSelectedFromDevice(e);
+        }
+
+        function getUserProfileAvatarHtml(roleKey, sizeClass = 'w-9 h-9') {
+            const photo = roleProfilePhotos[roleKey];
+            if (photo) return `<img src="${photo}" class="${sizeClass} rounded-xl object-cover border-2 border-amber-400 shadow shrink-0">`;
+            return `<div class="${sizeClass} rounded-xl bg-gradient-to-br from-cyan-500 to-teal-700 text-white flex items-center justify-center text-xs font-black shadow shrink-0"><i class="fa-solid fa-user-tie"></i></div>`;
+        }
+
+        function getDriverAvatarHtml(driverName, sizeClass = 'w-11 h-11') {
+            const found = driversRoster.find(d => d.name === driverName || d.enName === driverName);
+            if (found && found.photo) return `<img src="${found.photo}" class="${sizeClass} rounded-xl object-cover border-2 border-cyan-500 shadow shrink-0">`;
+            return `<div class="${sizeClass} rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center font-black border border-cyan-200 shrink-0"><i class="fa-solid fa-car-side text-base"></i></div>`;
+        }
+
+        // =================================================================
+        // 9. CYBERSECURITY GATE, PERSISTENT LOCKOUT & AUDIT LOG (FIXES #2, #3, #4, #7)
+        // =================================================================
+        let enteredPinBuffer = '';
+
+        function logCyberEvent(msg) {
+            const now = new Date();
+            const stamp = `${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')} ${now.toTimeString().split(' ')[0]}`;
+            const actorLabel = activeStaffMember ? activeStaffMember.arName : 'بوابة الدخول';
+            const entry = `[${stamp}] (${actorLabel}) ${msg}`;
+            cyberAuditLog.unshift(entry);
+            if (cyberAuditLog.length > 150) cyberAuditLog = cyberAuditLog.slice(0, 150);
+
+            // Fix #7: Persist Audit Log in localStorage AND Firestore (never lost on page close)
+            try {
+                localStorage.setItem('kah_persistent_audit_log_v10', JSON.stringify(cyberAuditLog));
+            } catch (e) {}
+            if (isFirebaseCloudActive && firestoreDb && firebaseAuth && firebaseAuth.currentUser && activeStaffMember) {
+                firestoreDb.collection('kah_audit_logs').add({
+                    entry: String(entry).slice(0, 500),
+                    actorId: String((kahMyProf && kahMyProf.accId) || activeStaffMember.id),
+                    createdAtMs: Date.now()
+                }).catch(() => {});
+            }
+
+            try { if (isAuthenticated && !/^تم تسجيل دخول ناجح/.test(String(msg))) secAct(/^تسجيل خروج/.test(String(msg)) ? 'logout' : 'audit', msg); } catch (e) {}
+            const badge = document.getElementById('cyberFailedCountBadge');
+            if (badge) badge.textContent = `محاولات خاطئة: ${failedPinAttempts}`;
+            const list = document.getElementById('cyberAuditLogList');
+            if (list) {
+                list.innerHTML = cyberAuditLog.map(item => `<div class="py-1 border-b border-slate-800/80">${sanitizeHtmlInput(item)}</div>`).join('');
+            }
+        }
+
+        // =================================================================
+        // السجل الرقابي الصامت (Silent Audit & Visitor Tracker) — يطّلع عليه مؤسس النظام وحده
+        // لا يظهر للمستخدم أي تنبيه، ولا يؤثر على سرعة الصفحة (يُرسل بعد التحميل وعلى دفعات)
+        // =================================================================
+        const SEC = { q: [], t: null, geoP: null, ua: null, dev: '', devFresh: false, lastKey: '', lastAt: 0, visitDone: false, vidMax: 0, vidDur: 0, vidPlayed: false };
+        function secDay(ms) { return dayKeyOf(new Date(ms || Date.now())); }
+        function secLS(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
+        function secDb() { return (isFirebaseCloudActive && firestoreDb) ? firestoreDb : null; }
+        function secIsPwa() { try { return !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true); } catch (e) { return false; } }
+        function secInitDevice() {
+            let id = secLS('wd_dv');
+            if (!id || !/^[a-f0-9]{16,40}$/.test(id)) {
+                try { const a = new Uint8Array(12); crypto.getRandomValues(a); id = Array.from(a, b => b.toString(16).padStart(2, '0')).join(''); }
+                catch (e) { id = (Date.now().toString(16) + Math.random().toString(16).slice(2)).replace(/[^a-f0-9]/g, '').slice(0, 24); }
+                secLS('wd_dv', id); secLS('wd_dv_first', String(Date.now())); SEC.devFresh = true;
+            }
+            SEC.dev = id;
+        }
+        function secUA() {
+            if (SEC.ua) return SEC.ua;
+            const ua = navigator.userAgent || '';
+            const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+            let os = /iPhone/.test(ua) ? 'iPhone' : ipad ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /CrOS/.test(ua) ? 'ChromeOS' : /Linux/.test(ua) ? 'Linux' : 'غير معروف';
+            const v = ua.match(/OS (\d+)[_.](\d+)/) || ua.match(/Android (\d+(?:\.\d+)?)/) || ua.match(/Windows NT (\d+\.\d+)/);
+            if (v) os += ' ' + (v[2] && /OS \d/.test(v[0]) ? v[1] + '.' + v[2] : v[1]);
+            const br = /Snapchat/i.test(ua) ? 'Snapchat' : /Instagram/.test(ua) ? 'Instagram' : /FBAN|FBAV/.test(ua) ? 'Facebook' : /TikTok|musical_ly|Bytedance/i.test(ua) ? 'TikTok'
+                : /WhatsApp/i.test(ua) ? 'WhatsApp' : /Line\//.test(ua) ? 'LINE' : /EdgA?\/|EdgiOS/.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /OPR\/|OPiOS/.test(ua) ? 'Opera'
+                : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'متصفح آخر';
+            const dv = /iPhone|Mobi|Android.*Mobile/.test(ua) ? 'جوال' : (ipad || /Tablet|Android/.test(ua)) ? 'جهاز لوحي' : 'كمبيوتر';
+            SEC.ua = { ua: ua.slice(0, 300), os: os.slice(0, 30), br: br.slice(0, 30), dv };
+            return SEC.ua;
+        }
+        function secRef() {
+            let ref = ''; try { ref = document.referrer || ''; } catch (e) {}
+            let host = ''; try { host = ref ? new URL(ref).hostname : ''; } catch (e) {}
+            const ua = navigator.userAgent || ''; let p; try { p = new URLSearchParams(location.search); } catch (e) { p = new Map(); }
+            let src = 'زيارة مباشرة';
+            if (/whatsapp/i.test(host) || /WhatsApp/i.test(ua) || p.get('utm_source') === 'whatsapp') src = 'واتساب';
+            else if (/google\.|bing\.|yahoo\.|duckduckgo|yandex|baidu/i.test(host)) src = 'محرك بحث';
+            else if (/(^|\.)t\.co$|twitter|(^|\.)x\.com$/i.test(host)) src = 'X (تويتر)';
+            else if (/snapchat/i.test(host) || /Snapchat/i.test(ua)) src = 'سناب شات';
+            else if (/tiktok/i.test(host) || /TikTok|musical_ly|Bytedance/i.test(ua)) src = 'تيك توك';
+            else if (/instagram/i.test(host) || /Instagram/.test(ua)) src = 'انستقرام';
+            else if (/facebook|(^|\.)fb\./i.test(host) || /FBAN|FBAV/.test(ua)) src = 'فيسبوك';
+            else if (/t\.me|telegram/i.test(host)) src = 'تيليجرام';
+            else if (/linkedin/i.test(host)) src = 'لينكدإن';
+            else if (host && host === location.hostname) src = 'من داخل المنصة';
+            else if (host) src = 'موقع آخر';
+            const shr = String((p.get && p.get('r')) || '').replace(/[^a-z0-9]/gi, '').slice(0, 16);
+            return { ref: ref.slice(0, 200), src, shr };
+        }
+        // الموقع التقريبي وعنوان IP (خدمة خارجية مجانية — إن تعذّرت يُسجَّل الباقي بدونها)
+        function secGeo() {
+            if (SEC.geoP) return SEC.geoP;
+            SEC.geoP = (async () => {
+                try { const c = JSON.parse(sessionStorage.getItem('wd_geo') || 'null'); if (c && c.ip) return c; } catch (e) {}
+                const tryF = async (url, map) => {
+                    let ctl = null, tm = null;
+                    try { ctl = new AbortController(); tm = setTimeout(() => ctl.abort(), 3500); const r = await fetch(url, { signal: ctl.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) return null; return map(await r.json()); }
+                    catch (e) { return null; } finally { clearTimeout(tm); }
+                };
+                let g = await tryF('https://get.geojs.io/v1/ip/geo.json', j => (j && j.ip) ? { ip: j.ip, country: j.country, city: j.city || j.region, isp: j.organization_name || j.organization } : null);
+                if (!g) g = await tryF('https://ipwho.is/', j => (j && j.ip && j.success !== false) ? { ip: j.ip, country: j.country, city: j.city, isp: (j.connection || {}).isp || (j.connection || {}).org } : null);
+                g = g || {};
+                const out = { ip: String(g.ip || '').slice(0, 60), country: String(g.country || '').slice(0, 60), city: String(g.city || '').slice(0, 60), isp: String(g.isp || '').slice(0, 100) };
+                try { if (out.ip) sessionStorage.setItem('wd_geo', JSON.stringify(out)); } catch (e) {}
+                return out;
+            })();
+            return SEC.geoP;
+        }
+        async function secBase() {
+            const g = await secGeo(); const u = secUA(); const now = Date.now();
+            return { atMs: now, day: secDay(now), ip: g.ip, country: g.country, city: g.city, isp: g.isp, ua: u.ua, os: u.os, br: u.br, dv: u.dv, dev: SEC.dev };
+        }
+        function secOwner() { try { return JSON.parse(secLS('wd_dv_owner') || 'null'); } catch (e) { return null; } }
+        // زيارة أو نشاط قبل تسجيل الدخول
+        async function secVisit(kind, extra) {
+            const db = secDb(); if (!db) return;
+            try { const b = await secBase(); db.collection('kah_visitor_logs').add(Object.assign(b, { kind: String(kind).slice(0, 20) }, extra || {})).catch(() => {}); } catch (e) {}
+        }
+        async function secTrackVisit() {
+            if (SEC.visitDone) return; SEC.visitDone = true;
+            const own = secOwner(); const r = secRef();
+            const st = own ? 'known' : (SEC.devFresh ? 'new' : 'return');
+            const known = own ? [own.code, own.title, own.name].filter(Boolean).join(' — ').slice(0, 120) : '';
+            let scr = ''; try { scr = (screen.width + 'x' + screen.height).slice(0, 20); } catch (e) {}
+            await secVisit('visit', { st, known, ref: r.ref, src: r.src, shr: r.shr, pwa: secIsPwa(), lang: String(navigator.language || '').slice(0, 10), scr });
+            if (r.shr) { try { const u = new URL(location.href); u.searchParams.delete('r'); history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash); } catch (e) {} }
+        }
+        // محاولات الدخول الفاشلة (تُسجَّل حتى بدون تسجيل دخول)
+        async function secFail(acc, why) {
+            const db = secDb(); if (!db) return;
+            try {
+                const k = 'wd_fl_' + secDay(); let m = {}; try { m = JSON.parse(secLS(k) || '{}') || {}; } catch (e) { m = {}; }
+                const a = String(acc || '').slice(0, 40); m[a] = (m[a] || 0) + 1; secLS(k, JSON.stringify(m));
+                const b = await secBase();
+                db.collection('kah_failed_logins').add(Object.assign(b, { acc: a, cnt: Math.min(10000, m[a]), why: String(why || '').slice(0, 40) })).catch(() => {});
+            } catch (e) {}
+        }
+        // أي إجراء بعد الدخول — يُجمَّع ويُرسل على دفعات بصمت
+        function secAct(act, txt) {
+            try {
+                const cu = firebaseAuth && firebaseAuth.currentUser;
+                if (!isAuthenticated || !cu) { if (act !== 'audit' && act !== 'nav' && act !== 'open') secVisit(act, { note: String(txt || '').slice(0, 120) }); return; }
+                const t = String(txt || '').slice(0, 400); const key = act + '|' + t; const now = Date.now();
+                if (key === SEC.lastKey && now - SEC.lastAt < 3000) return;
+                SEC.lastKey = key; SEC.lastAt = now;
+                const me = activeStaffMember || {};
+                SEC.q.push({ atMs: now, uid: cu.uid, acc: String(loginCodeOf(me.id || '') || '').slice(0, 40), name: cleanPersonName(me.arName || '').slice(0, 80), rk: String(activePermissionKey || '').slice(0, 6), act: String(act).slice(0, 30), txt: t });
+                if (SEC.q.length >= 15) secFlush(); else if (!SEC.t) SEC.t = setTimeout(secFlush, 4000);
+            } catch (e) {}
+        }
+        async function secFlush() {
+            clearTimeout(SEC.t); SEC.t = null;
+            const db = secDb(); const cu = firebaseAuth && firebaseAuth.currentUser;
+            if (!SEC.q.length) return;
+            if (!db || !cu) { SEC.q = []; return; }
+            const items = SEC.q.splice(0, 20).filter(it => it.uid === cu.uid);
+            if (!items.length) return;
+            try {
+                const g = await secGeo(); const u = secUA(); const pwa = secIsPwa(); const batch = db.batch();
+                items.forEach(it => batch.set(db.collection('kah_action_logs').doc(), Object.assign({ day: secDay(it.atMs), ip: g.ip, os: u.os, br: u.br, dv: u.dv, dev: SEC.dev, pwa }, it)));
+                await batch.commit();
+            } catch (e) {}
+            if (SEC.q.length && !SEC.t) SEC.t = setTimeout(secFlush, 1500);
+        }
+        // عند الدخول الناجح: يُسجَّل الجهاز باسم صاحبه ليُعرف في زياراته القادمة حتى قبل الدخول
+        function secOnLogin(uid, prof) {
+            try {
+                const me = activeStaffMember || {}; const rk = String(activePermissionKey);
+                const title = String(ELITE_TITLE_AR[rk] || (prof && prof.jobTitle) || roleShortLabel(rk) || '').slice(0, 60);
+                const code = String(loginCodeOf(me.id || '') || '').slice(0, 40);
+                const name = cleanPersonName(me.arName || '').slice(0, 50);
+                secLS('wd_dv_owner', JSON.stringify({ code, title, name, at: Date.now() }));
+                const db = secDb(); const u = secUA();
+                if (db && SEC.dev) db.collection('kah_known_devices').doc(SEC.dev).set({ dev: SEC.dev, uid, acc: code, name, rk: rk.slice(0, 6), title, os: u.os, br: u.br, dv: u.dv, firstMs: Number(secLS('wd_dv_first')) || Date.now(), lastMs: Date.now() }).catch(() => {});
+                secAct('login', 'تسجيل دخول ناجح' + (secIsPwa() ? ' — من التطبيق المثبّت' : ''));
+                if (secIsPwa() && !secLS('wd_pwa_seen')) { secLS('wd_pwa_seen', '1'); secAct('install', 'أول استخدام للمنصة كتطبيق مثبّت على الجهاز'); }
+            } catch (e) {}
+        }
+        function secShareToken() {
+            let t = secLS('wd_shr');
+            if (!t || !/^[a-z0-9]{6,12}$/.test(t)) { t = Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, 'x'); secLS('wd_shr', t); }
+            return t;
+        }
+        function secShareUrl() {
+            const t = secShareToken();
+            secAct('share_link', 'مشاركة رابط المنصة — رمز التتبع: ' + t);
+            try { const u = new URL(location.origin + location.pathname); u.searchParams.set('r', t); return u.href; } catch (e) 
