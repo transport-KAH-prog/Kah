@@ -3159,12 +3159,13 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
         function startCloudListeners(roleKey) {
             stopCloudListeners();
+            // الزائر لا يملك صلاحية قراءة مجموعات الأسطول والجداول والطلبات التشغيلية.
+            if (!isFirebaseCloudActive || !firestoreDb || String(roleKey) === '8090') return;
             const extReq = ['3040', '9010'].includes(String(roleKey));
-            if (isFirebaseCloudActive && firestoreDb && !extReq) startFleetListener();
-            if (isFirebaseCloudActive && firestoreDb) startScheduleListeners();
+            if (!extReq) startFleetListener();
+            startScheduleListeners();
             try { startHayakListeners(roleKey); } catch (e) {}
-            if (isFirebaseCloudActive && firestoreDb) startVehicleRequestsListener();
-            if (!isFirebaseCloudActive || !firestoreDb || roleKey === '8090') return;
+            startVehicleRequestsListener();
 
             if (String(roleKey) === '4050') {
                 // Rules only allow a driver to query unassigned pending requests or requests assigned to this UID.
@@ -4459,8 +4460,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         async function setFleetHealth(line, status) {
             if (!canEditFleetHealth()) return;
-            const rec = Object.assign({}, fleetHealth[String(line)] || {}, { line: Number(line), status, byName: activeStaffMember ? activeStaffMember.arName : '', atMs: Date.now() });
-            if (status === 'broken') rec.availabilityStatus = 'unavailable'; // العطل الفني يمنع الإتاحة تلقائيًا؛ وتُعاد الإتاحة يدويًا بعد الإصلاح.
+            const byName = activeStaffMember ? activeStaffMember.arName : '';
+            const now = Date.now();
+            const rec = Object.assign({}, fleetHealth[String(line)] || {}, { line: Number(line), status, byName, atMs: now });
+            if (status === 'broken') Object.assign(rec, { availabilityStatus: 'unavailable', availabilityBy: byName, availabilityAtMs: now }); // العطل الفني يمنع الإتاحة تلقائيًا؛ وتُعاد الإتاحة يدوياً بعد الإصلاح.
             fleetHealth[String(line)] = rec;
             renderAll();
             if (!isFirebaseCloudActive || !firestoreDb) return;
@@ -10377,16 +10380,38 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const html = `<div class="ops-sec"><small class="font-black text-slate-500">المركبة</small><select id="ckLine" class="ops-in mt-1">${(fleetVehicles || []).map(v => `<option value="${v.line}" ${Number(v.line) === Number(line) ? 'selected' : ''}>${escHtml(opsVehLabel(v.line))}</option>`).join('')}</select></div>
                 <div class="ops-chk">${CHECK_ITEMS.map(([k, lb, ic]) => { const bad = items[k] === false; return `<label class="${bad ? 'bad' : ''}" onclick="ckToggle(this)" data-k="${k}" data-ok="${bad ? '0' : '1'}"><span><i class="fa-solid ${ic}"></i>${lb}</span><span class="tg">${bad ? 'يوجد ملاحظة' : 'سليم'}</span></label>`; }).join('')}</div>
                 <div class="ops-grid4" style="grid-template-columns:1fr 2fr"><div><small>قراءة العداد (كم)</small><input id="ckOdo" inputmode="numeric" class="ops-in" value="${c && c.odo ? c.odo : ''}" placeholder="اختياري"></div><div><small>ملاحظات</small><input id="ckNotes" maxlength="300" class="ops-in" value="${c ? escHtml(c.notes || '') : ''}" placeholder="اكتب الملاحظة إن وجدت"></div></div>
+                <div class="ops-sec mt-2">
+                    <label class="flex items-center gap-2 font-black text-slate-700"><input id="ckFuelRefilled" type="checkbox" ${c && c.fuelRefilled ? 'checked' : ''} onchange="toggleFuelCheckFields()"> هل تمت تعبئة الوقود؟</label>
+                    <div id="ckFuelFields" class="ops-grid4 mt-2 ${c && c.fuelRefilled ? '' : 'hidden'}" style="grid-template-columns:1fr 1fr 1fr">
+                        <div><small>مرحلة التعبئة</small><select id="ckFuelStage" class="ops-in"><option value="">اختر المرحلة</option><option value="during" ${c && c.fuelStage === 'during' ? 'selected' : ''}>أثناء المناوبة</option><option value="after" ${c && c.fuelStage === 'after' ? 'selected' : ''}>بعد المناوبة</option></select></div>
+                        <div><small>كمية الوقود (لتر)</small><input id="ckFuelAmount" type="number" min="0.1" max="10000" step="0.1" class="ops-in" value="${c && c.fuelAmount != null ? c.fuelAmount : ''}" placeholder="مثال: 35"></div>
+                        <div><small>نوع الوقود</small><select id="ckFuelType" class="ops-in"><option value="">اختر النوع</option><option value="91" ${c && c.fuelType === '91' ? 'selected' : ''}>بنزين 91</option><option value="95" ${c && c.fuelType === '95' ? 'selected' : ''}>بنزين 95</option></select></div>
+                    </div>
+                </div>
                 <p class="text-[10.5px] font-bold text-slate-500 mt-2">اضغط على البند لتغييره إلى «يوجد ملاحظة». تُبلَّغ الملاحظات لمشرف الأسطول تلقائياً.</p>
                 <button type="button" class="ops-btn pri w-full mt-3" style="padding:13px" onclick="submitDailyCheck(this)"><i class="fa-solid fa-clipboard-check"></i> حفظ الفحص اليومي</button>`;
             openOpsModal('fa-clipboard-list', 'الفحص اليومي للمركبة', 'قبل بدء الوردية — ' + opsDateAr(opsToday()), html);
         }
         function ckToggle(el) { const ok = el.getAttribute('data-ok') === '1'; el.setAttribute('data-ok', ok ? '0' : '1'); el.classList.toggle('bad', ok); el.querySelector('.tg').textContent = ok ? 'يوجد ملاحظة' : 'سليم'; }
+        function toggleFuelCheckFields() {
+            const check = document.getElementById('ckFuelRefilled');
+            const fields = document.getElementById('ckFuelFields');
+            if (fields) fields.classList.toggle('hidden', !(check && check.checked));
+        }
         async function submitDailyCheck(btn) {
             const uid = opsUid(); if (!uid) return; btn.disabled = true;
             const items = {}; document.querySelectorAll('#opsBody .ops-chk label').forEach(l => { items[l.getAttribute('data-k')] = l.getAttribute('data-ok') === '1'; });
+            const fuelRefilled = !!(document.getElementById('ckFuelRefilled') && document.getElementById('ckFuelRefilled').checked);
+            const fuelStage = fuelRefilled ? (document.getElementById('ckFuelStage').value || '') : '';
+            const fuelAmount = fuelRefilled ? Number(document.getElementById('ckFuelAmount').value) : null;
+            const fuelType = fuelRefilled ? (document.getElementById('ckFuelType').value || '') : '';
+            if (fuelRefilled && (!['during','after'].includes(fuelStage) || !Number.isFinite(fuelAmount) || fuelAmount <= 0 || fuelAmount > 10000 || !['91','95'].includes(fuelType))) {
+                btn.disabled = false;
+                showToast('أكمل بيانات تعبئة الوقود', 'حدد مرحلة التعبئة والكمية باللتر ونوع البنزين 91 أو 95.', 'fa-gas-pump', 'amber');
+                return;
+            }
             const issues = Object.values(items).filter(v => !v).length; const day = opsToday();
-            const rec = { id: checkId(day, uid), line: Number(document.getElementById('ckLine').value) || 1, day, driverUid: uid, driverName: opsMe(), items, odo: Math.max(0, parseInt((document.getElementById('ckOdo').value || '').replace(/\D/g, ''), 10) || 0), notes: sanitizeHtmlInput((document.getElementById('ckNotes').value || '').trim()).slice(0, 300), issues, atMs: Date.now() };
+            const rec = { id: checkId(day, uid), line: Number(document.getElementById('ckLine').value) || 1, day, driverUid: uid, driverName: opsMe(), items, odo: Math.max(0, parseInt((document.getElementById('ckOdo').value || '').replace(/\D/g, ''), 10) || 0), fuelRefilled, fuelStage, fuelAmount, fuelType, notes: sanitizeHtmlInput((document.getElementById('ckNotes').value || '').trim()).slice(0, 300), issues, atMs: Date.now() };
             try {
                 if (opsCloud()) await firestoreDb.collection('kah_vehicle_checks').doc(rec.id).set(rec);
                 myCheckToday = rec; myCheckLoadedDay = day; closeOpsModal(); renderDriverCheckCard();
