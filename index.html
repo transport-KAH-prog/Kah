@@ -3185,8 +3185,13 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                         if(newestPending&&!iAmCreator&&acceptingOrders)openRadarModalForOrder(newestPending.id);
                     }
                 };
+                const myDriverId = String(activeStaffMember && activeStaffMember.driverId || '');
+                if (!myDriverId) {
+                    showToast(currentLang === 'ar' ? 'حساب السائق غير مكتمل' : 'Driver account is incomplete', currentLang === 'ar' ? 'يجب ربط حسابك بمعرّف سائق موجود في سجل السائقين قبل استقبال المهام.' : 'Your account must be linked to a driver ID in the driver roster before receiving tasks.', 'fa-link', 'amber');
+                    return;
+                }
                 const availableQuery = firestoreDb.collection('kah_requests').where('status','in',['pending','declined_needs_supervisor']).where('driverUid','==','').orderBy('createdAtMs','desc').limit(100);
-                const assignedQuery = firestoreDb.collection('kah_requests').where('driverUid','==',hrUid()).orderBy('createdAtMs','desc').limit(100);
+                const assignedQuery = firestoreDb.collection('kah_requests').where('driverUid','==',hrUid()).where('driverId','==',myDriverId).orderBy('createdAtMs','desc').limit(100);
                 cloudUnsubs.push(availableQuery.onSnapshot(function(snap){availableRows=[];snap.forEach(function(d){availableRows.push(d.data());});publishDriverRows();},function(err){reportCloudError(currentLang==='ar'?'الطلبات المتاحة':'Available requests',err);}));
                 cloudUnsubs.push(assignedQuery.onSnapshot(function(snap){assignedRows=[];snap.forEach(function(d){assignedRows.push(d.data());});publishDriverRows();},function(err){reportCloudError(currentLang==='ar'?'المهام المسندة':'Assigned tasks',err);}));
             } else {
@@ -6726,7 +6731,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 createdAtMs: Date.now(),
                 createdByActor: actorName,
                 createdByUid: (() => { try { const u = firebaseAuth && firebaseAuth.currentUser; return u ? u.uid : ''; } catch (e) { return ''; } })(),
-                extGrp: isErReq() ? myExtGrp() : (senderType === 'الطوارئ - المدير المناوب' ? 'ER' : 'INT'),
+                extGrp: myExtGrp(),
                 acceptedByActor: '',
                 acceptedByUid: '',
                 acceptedAtMs: 0,
@@ -10979,6 +10984,7 @@ window.acceptOrderFromRadar = async function(){
     }
     if(req.driverUid && req.driverUid!==targetUid && isDriver) throw new Error('ASSIGNED_TO_OTHER');
     var conflictQuery=firestoreDb.collection('kah_requests').where('driverUid','==',targetUid);
+    if(isDriver) conflictQuery=conflictQuery.where('driverId','==',String(activeStaffMember.driverId));
     var conflictSnap=await conflictQuery.get();
     var conflict=conflictSnap.docs.some(function(d){var x=d.data()||{};return d.id!==req.id&&(isActiveTransportStatus(x.status)||(x.status==='pending'&&x.driverUid===targetUid));});
     if(conflict) throw new Error('DRIVER_HAS_ACTIVE_TASK');
