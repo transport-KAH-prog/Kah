@@ -1913,8 +1913,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
                 <div class="pt-2 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
-                        <label id="uiRadarDriverLabel" class="block text-[11px] font-extrabold text-cyan-300 mb-1">السائق المناوب المستلم (🚗):</label>
-                        <select id="radarDriverSelect" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-extrabold text-white focus:outline-none"></select>
+                        <label id="uiRadarDriverLabel" class="block text-[11px] font-extrabold text-cyan-300 mb-1">السائق المستلم:</label>
+                        <div id="radarDriverName" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-extrabold text-white">—</div>
                     </div>
                     <div>
                         <label id="uiRadarVehicleLabel" class="block text-[11px] font-extrabold text-amber-300 mb-1">سطر المركبة:</label>
@@ -7655,22 +7655,24 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function radarVehicleLabel(v) { return `سطر ${v.line}: ${v.name} ${v.type} (${v.plate})`; }
 
         function fillRadarSelects(req) {
-            const dSel = document.getElementById('radarDriverSelect');
+            const nameBox = document.getElementById('radarDriverName');
             const vSel = document.getElementById('radarVehicleSelect');
-            if (!dSel || !vSel) return;
-            const myDriverId = activeStaffMember && activeStaffMember.driverId ? activeStaffMember.driverId : null;
-            const me = myDriverId ? driversRoster.find(d => d.id === myDriverId) : null;
-            dSel.innerHTML = driversRoster.map(d => `<option value="${d.name}">${currentLang === 'ar' ? d.name : (d.enName || d.name)}</option>`).join('');
+            if (!nameBox || !vSel) return;
+            const myDriverId = activeStaffMember && activeStaffMember.driverId
+                ? String(activeStaffMember.driverId) : '';
+            const me = myDriverId
+                ? driversRoster.find(d => String(d.id) === myDriverId) : null;
+            const displayName = me
+                ? (currentLang === 'ar' ? me.name : (me.enName || me.name))
+                : (activeStaffMember
+                    ? (currentLang === 'ar' ? (activeStaffMember.arName || activeStaffMember.name || '—') : (activeStaffMember.enName || activeStaffMember.arName || '—'))
+                    : (req && req.driver ? req.driver : '—'));
+            nameBox.textContent = displayName;
             vSel.innerHTML = fleetVehicles.map(v => `<option value="${radarVehicleLabel(v)}">${radarVehicleLabel(v)}</option>`).join('');
-            const pick = me || driversRoster.find(d => d.name === req.driver) || driversRoster[0];
-            if (pick) {
-                dSel.value = pick.name;
-                if (pick.vehicleLine) vSel.value = pick.vehicleLine;
+            const preferredVehicle = (req && req.vehicleLine) || (me && me.vehicleLine) || '';
+            if (preferredVehicle && Array.from(vSel.options).some(o => o.value === preferredVehicle)) {
+                vSel.value = preferredVehicle;
             }
-            dSel.onchange = function () {
-                const d = driversRoster.find(x => x.name === dSel.value);
-                if (d && d.vehicleLine) vSel.value = d.vehicleLine;
-            };
         }
 
         function closeRadarModal() {
@@ -11124,27 +11126,25 @@ function statusColor(st){
    Firestore rules/server validation are still required to make this race-proof across devices. */
 window.acceptOrderFromRadar = async function(){
   var req=(requests||[]).find(function(r){return r.id===radarActiveReqId;}); if(!req) return;
-  var chosen=(document.getElementById('radarDriverSelect')||{}).value||'';
-  var dr=(driversRoster||[]).find(function(d){return d.name===chosen||d.enName===chosen;});
-  if(!dr||!dr.id){showToast('تعذر التحقق من السائق','','fa-triangle-exclamation','rose');return;}
   var rk=String(activePermissionKey||''), uid=hrUid(), isDriver=rk==='4050';
   var canAssign=['1020','2030','1010','5060'].includes(rk);
+  var linkedDriverId=activeStaffMember&&activeStaffMember.driverId?String(activeStaffMember.driverId):String(req.driverId||'');
+  var dr=(driversRoster||[]).find(function(d){return String(d.id)===linkedDriverId;});
+  var chosenVehicle=(document.getElementById('radarVehicleSelect')||{}).value||'';
+  var vehicleRec=(fleetVehicles||[]).find(function(v){return radarVehicleLabel(v)===chosenVehicle;});
   if(!uid||(!isDriver&&!canAssign)){showToast('لا تملك صلاحية تنفيذ الإجراء','','fa-lock','rose');return;}
-  if(isDriver && (!receivesOrders() || !acceptingOrders)){showToast('أوقف استقبال الطلبات لديك. فعّل حالة «متصل» أولًا.','','fa-circle-stop','amber');return;}
+  if(!dr||!dr.id){showToast('تعذر ربط الطلب بحساب السائق الحالي','','fa-triangle-exclamation','rose');return;}
+  if(!isDriver){showToast('إسناد السائق يتم من لوحة المشرف، وليس من نافذة قبول السائق.','','fa-lock','amber');return;}
+  if(!receivesOrders()||!acceptingOrders){showToast('أوقف استقبال الطلبات لديك. فعّل حالة «متصل» أولًا.','','fa-circle-stop','amber');return;}
   if(!firestoreDb||!isFirebaseCloudActive){showToast('يلزم الاتصال بقاعدة البيانات لتنفيذ الإسناد بأمان','','fa-shield-halved','rose');return;}
-  if(isDriver&&(!activeStaffMember||String(activeStaffMember.driverId)!==String(dr.id))){showToast('السائق لا يستطيع قبول مهمة باسم سائق آخر','','fa-lock','rose');return;}
+  if(!activeStaffMember||String(activeStaffMember.driverId)!==String(dr.id)){showToast('تم رفض القبول: الحساب غير مرتبط بهوية السائق الحالية.','','fa-lock','rose');return;}
+  if(!vehicleRec){showToast('اختر مركبة صحيحة من قائمة الأسطول.','','fa-triangle-exclamation','amber');return;}
   if(!['pending','declined_needs_supervisor'].includes(req.status)){showToast('حالة الطلب لا تسمح بالإسناد أو القبول','','fa-lock','amber');return;}
-  var targetUid='';
+  var vehicleLine=radarVehicleLabel(vehicleRec), targetUid=uid;
   try{
-    if(isDriver) targetUid=uid;
-    else {
-      var users=await firestoreDb.collection('users').where('roleKey','==','4050').where('driverId','==',dr.id).where('status','==','active').limit(2).get();
-      if(users.size!==1) throw new Error('DRIVER_ACCOUNT_NOT_UNIQUE');
-      targetUid=users.docs[0].id;
-    }
-    if(req.driverUid && req.driverUid!==targetUid && isDriver) throw new Error('ASSIGNED_TO_OTHER');
+    if(req.driverUid && req.driverUid!==targetUid) throw new Error('ASSIGNED_TO_OTHER');
     var conflictQuery=firestoreDb.collection('kah_requests').where('driverUid','==',targetUid);
-    if(isDriver) conflictQuery=conflictQuery.where('driverId','==',String(activeStaffMember.driverId));
+    conflictQuery=conflictQuery.where('driverId','==',String(activeStaffMember.driverId));
     var conflictSnap=await conflictQuery.get();
     var conflict=conflictSnap.docs.some(function(d){var x=d.data()||{};return d.id!==req.id&&(isActiveTransportStatus(x.status)||(x.status==='pending'&&x.driverUid===targetUid));});
     if(conflict) throw new Error('DRIVER_HAS_ACTIVE_TASK');
@@ -11154,28 +11154,23 @@ window.acceptOrderFromRadar = async function(){
       var lockSnap=await tx.get(lockRef);
       var current=snap.data()||{};
       if(!['pending','declined_needs_supervisor'].includes(current.status)) throw new Error('ORDER_ALREADY_TAKEN');
-      if(current.driverUid && current.driverUid!==targetUid && isDriver) throw new Error('ASSIGNED_TO_OTHER');
+      if(current.driverUid && current.driverUid!==targetUid) throw new Error('ASSIGNED_TO_OTHER');
       if(lockSnap && lockSnap.exists && lockSnap.data().active===true) throw new Error('DRIVER_HAS_ACTIVE_TASK');
       var version=(Number(current.lockVersion)||1)+1;
-      if(isDriver){
-        updates={status:'accepted',driver:dr.name,driverId:dr.id,driverUid:targetUid,vehicleLine:dr.vehicleLine||'',acceptedByActor:activeStaffMember?activeStaffMember.arName:'',acceptedByUid:uid,acceptedAtMs:now,lockVersion:version};
-        tx.update(docRef,updates);
-        tx.set(lockRef,{uid:targetUid,requestId:req.id,active:true,lockedAtMs:now});
-      }else{
-        updates={driver:dr.name,driverId:dr.id,driverUid:targetUid,vehicleLine:dr.vehicleLine||'',acceptedByActor:'',acceptedByUid:'',acceptedAtMs:0,lockVersion:version};
-        tx.update(docRef,updates);
-      }
+      updates={status:'accepted',driver:dr.name,driverId:dr.id,driverUid:targetUid,vehicleLine:vehicleLine,acceptedByActor:activeStaffMember?activeStaffMember.arName:'',acceptedByUid:uid,acceptedAtMs:now,lockVersion:version};
+      tx.update(docRef,updates);
+      tx.set(lockRef,{uid:targetUid,requestId:req.id,active:true,lockedAtMs:now});
     });
     Object.assign(req,updates); cloudSyncedJson[req.id]=stableJson(req);
     try{stopContinuousRingtone();}catch(e){}
     var modal=document.getElementById('incomingOrderCenterModal');if(modal){modal.classList.add('hidden');modal.classList.remove('flex');}
     closeRadarModal();
-    logCyberEvent((isDriver?'قبول السائق':'إسناد المشرف')+' للطلب (#'+req.id+') — '+dr.name);
-    showToast(isDriver?'تم قبول المهمة بنجاح':'تم إسناد المهمة بانتظار قبول السائق',isDriver?(dr.name+' • '+(dr.vehicleLine||'')):'سيظهر الطلب للسائق المحدد ليقبله بنفسه.','fa-circle-check','teal');
+    logCyberEvent('قبول السائق للطلب (#'+req.id+') — '+dr.name+' — '+vehicleLine);
+    showToast('تم قبول المهمة بنجاح',dr.name+' • '+vehicleLine,'fa-circle-check','teal');
     renderAll();
   }catch(e){
     var code=e&&e.message||e&&e.code||'';
-    var msg=code==='DRIVER_ACCOUNT_NOT_UNIQUE'?'حساب السائق غير مرتبط بشكل فريد. راجع ملف المستخدمين.':code==='DRIVER_HAS_ACTIVE_TASK'?'لديك مهمة نقل نشطة بالفعل؛ أكملها أولاً.':code==='ASSIGNED_TO_OTHER'?'هذا الطلب مسند إلى سائق آخر.':code==='ORDER_ALREADY_TAKEN'?'سبق معالجة الطلب أو قبوله.':code==='FIREBASE_REQUIRED'?'يلزم الاتصال بقاعدة البيانات لتنفيذ الإسناد بأمان.':code==='permission-denied'?'رفضت قواعد Firestore العملية. تحقق من ربط حساب السائق وصلاحياته ثم حدّث الصفحة.':'تعذر حفظ الإسناد أو القبول في قاعدة البيانات.';
+    var msg=code==='DRIVER_HAS_ACTIVE_TASK'?'لديك مهمة نقل نشطة بالفعل؛ أكملها أولاً.':code==='ASSIGNED_TO_OTHER'?'هذا الطلب مسند إلى سائق آخر.':code==='ORDER_ALREADY_TAKEN'?'سبق معالجة الطلب أو قبوله.':code==='permission-denied'?'رفضت قواعد Firestore العملية. تحقق من ربط حساب السائق وصلاحياته ثم حدّث الصفحة.':'تعذر حفظ الإسناد أو القبول في قاعدة البيانات.';
     showToast(msg,code,'fa-triangle-exclamation','rose');
   }
 };
