@@ -574,7 +574,7 @@ service cloud.firestore {
     }
 
     match /driver_private/{driverId} {
-      allow read: if isInternal();
+      allow read: if hasProfile() && role() in ['1020','2030','1010','5060','6070','7080'];
       allow create, update: if isDirector() &&
         request.resource.data.keys().hasOnly(['phone','name','updatedAtMs']) &&
         request.resource.data.phone is string &&
