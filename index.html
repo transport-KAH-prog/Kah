@@ -11238,7 +11238,24 @@ async function reassignOperationalRequest(reqId){
   if(!window.confirm('إعادة الطلب إلى قائمة الطلبات المتاحة وإلغاء الإسناد الحالي؟'))return;
   if(!firestoreDb||!isFirebaseCloudActive){showToast('يلزم الاتصال لإعادة الإسناد بأمان','','fa-wifi','rose');return;}
   var oldUid=req.driverUid||'', now=Date.now(), byUid=hrUid(), by=opsMe(), docRef=firestoreDb.collection('kah_requests').doc(req.id), oldLockRef=oldUid?firestoreDb.collection('kah_driver_active').doc(oldUid):null;
-  var updates={status:'pending',drfunction requestControlHtml(req){
+  var updates={status:'pending',driver:'',driverId:'',driverUid:'',vehicleLine:'',acceptedByUid:'',acceptedByActor:'',acceptedAtMs:0,reassignedAtMs:now,reassignedByUid:byUid,reassignedBy:by,drvLoc:null,lockVersion:(Number(req.lockVersion)||1)+1};
+  try{
+    await firestoreDb.runTransaction(async function(tx){
+      var snap=await tx.get(docRef), lockSnap=oldLockRef?await tx.get(oldLockRef):null;
+      if(!snap.exists)throw new Error('ORDER_NOT_FOUND');
+      var current=snap.data()||{};
+      if(!['accepted','en_route_er','declined_needs_supervisor'].includes(current.status))throw new Error('ORDER_STATE_CHANGED');
+      if(current.driverUid!==oldUid)throw new Error('ASSIGNMENT_CHANGED');
+      tx.update(docRef,updates);
+      if(lockSnap&&lockSnap.exists&&lockSnap.data().active===true&&lockSnap.data().requestId===req.id){
+        tx.update(oldLockRef,{requestId:'',active:false,releasedAtMs:now});
+      }
+    });
+    Object.assign(req,updates); cloudSyncedJson[req.id]=stableJson(req);
+    logCyberEvent('إعادة إسناد الطلب #'+req.id);renderAll();showToast('أعيد الطلب إلى قائمة السائقين المتاحين','','fa-rotate','teal');
+  }catch(e){showToast('تعذرت إعادة الإسناد','تغيرت حالة الطلب أو تعذر تحرير حجز السائق. حدّث القائمة وحاول مجددًا.','fa-triangle-exclamation','rose');}
+}
+function requestControlHtml(req){
   if(!req)return '';
   var parts=[];
   if(canManageOperationalRequest(req)){
