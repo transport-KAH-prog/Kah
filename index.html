@@ -3914,7 +3914,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 uiRadarExpectedLabel: 'المدة المتوقعة:',
                 uiRadarFromLabel: 'من (جهة الطلب والمدير المناوب):',
                 uiRadarToLabel: 'إلى (الوجهة المستلمة):',
-                uiRadarDriverLabel: 'السائق المناوب المستلم (🚗):',
+                uiRadarDriverLabel: 'السائق المستلم:',
                 uiRadarVehicleLabel: 'سطر المركبة:',
                 uiRadarBtnAccept: 'قبول الطلب والانطلاق الآن ✓',
                 uiRadarBtnDecline: 'رفض / اعتذار (توجيه لسائق آخر)'
@@ -7715,87 +7715,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             startContinuousRingtone(); try { startTitleFlash(); } catch (e) {}
         }
 
-        async function acceptOrderFromRadar() {
-            const req = requests.find(r => r.id === radarActiveReqId);
-            if (!req) return;
-            if (req.status !== 'pending' && req.status !== 'declined_needs_supervisor') {
-                stopContinuousRingtone();
-                document.getElementById('incomingOrderCenterModal').classList.add('hidden');
-                document.getElementById('incomingOrderCenterModal').classList.remove('flex');
-                showToast(currentLang === 'ar' ? 'سبق قبول هذا الطلب' : 'This order has already been accepted', '', 'fa-lock', 'amber');
-                renderAll(); return;
-            }
-            const chosenDriver = document.getElementById('radarDriverSelect').value || '';
-            const chosenVehicle = document.getElementById('radarVehicleSelect').value || '';
-            const driverRec = (driversRoster || []).find(d => d.name === chosenDriver || d.enName === chosenDriver);
-            const driverId = driverRec && driverRec.id;
-            const actorUid = hrUid();
-            const actorName = activeStaffMember ? activeStaffMember.arName : '';
-            const rk = String(activePermissionKey || '');
-            if (!driverId || !actorUid) {
-                showToast(currentLang === 'ar' ? 'تعذر التحقق من حساب السائق' : 'Unable to verify driver account', '', 'fa-triangle-exclamation', 'rose');
-                return;
-            }
-            if (rk === '4050' && (!activeStaffMember || activeStaffMember.driverId !== driverId)) {
-                showToast(currentLang === 'ar' ? 'لا يمكنك قبول الطلب باسم سائق آخر' : 'You cannot accept for another driver', '', 'fa-triangle-exclamation', 'rose');
-                return;
-            }
-            stopContinuousRingtone();
-            let driverUid = '';
-            if (isFirebaseCloudActive && firestoreDb) {
-                try {
-                    if (rk === '4050') {
-                        driverUid = actorUid;
-                    } else {
-                        if (!['1020', '2030', '1010', '5060'].includes(rk)) throw new Error('NOT_AUTHORIZED');
-                        const snap = await firestoreDb.collection('users')
-                            .where('roleKey', '==', '4050').where('driverId', '==', driverId).where('status', '==', 'active').limit(2).get();
-                        if (snap.size !== 1) throw new Error('DRIVER_ACCOUNT_NOT_UNIQUE');
-                        driverUid = snap.docs[0].id;
-                    }
-                    const docRef = firestoreDb.collection('kah_requests').doc(req.id);
-                    const acceptedAtMs = Date.now();
-                    const nextVersion = (Number(req.lockVersion) || 1) + 1;
-                    await firestoreDb.runTransaction(async transaction => {
-                        const snap = await transaction.get(docRef);
-                        if (!snap.exists) throw new Error('ORDER_NOT_FOUND');
-                        const current = snap.data() || {};
-                        if (!['pending', 'declined_needs_supervisor'].includes(current.status)) throw new Error('ORDER_ALREADY_TAKEN');
-                        transaction.update(docRef, {
-                            status: 'en_route_er', driver: driverRec.name, driverId, driverUid,
-                            vehicleLine: chosenVehicle, acceptedByActor: actorName, acceptedByUid: actorUid,
-                            acceptedAtMs, lockVersion: (Number(current.lockVersion) || 1) + 1
-                        });
-                    });
-                    Object.assign(req, { status: 'en_route_er', driver: driverRec.name, driverId, driverUid,
-                        vehicleLine: chosenVehicle, acceptedByActor: actorName, acceptedByUid: actorUid,
-                        acceptedAtMs, lockVersion: nextVersion });
-                    cloudSyncedJson[req.id] = stableJson(req);
-                } catch (txErr) {
-                    const msg = txErr && txErr.message;
-                    const ar = currentLang === 'ar';
-                    const textMsg = msg === 'ORDER_ALREADY_TAKEN' ? (ar ? 'سبقك مستخدم آخر لقبول الطلب.' : 'Another user accepted this order first.')
-                        : msg === 'DRIVER_ACCOUNT_NOT_UNIQUE' ? (ar ? 'لا يوجد حساب نشط واحد فقط مرتبط بهذا السائق. راجع حسابات السائقين.' : 'This driver does not have exactly one active linked account.')
-                        : msg === 'NOT_AUTHORIZED' ? (ar ? 'صلاحيتك لا تسمح بإسناد الطلب.' : 'Your role cannot assign this order.')
-                        : (ar ? 'فشل حفظ قبول الطلب في قاعدة البيانات؛ لم يتم تغيير حالة الطلب.' : 'Order acceptance was not saved; its status was not changed.');
-                    showToast(textMsg, (txErr && txErr.code) || '', 'fa-triangle-exclamation', 'rose');
-                    return;
-                }
-            } else {
-                // Local preview only. A server-linked driver UID is assigned only after Firebase verification.
-                Object.assign(req, { status: 'en_route_er', driver: driverRec.name, driverId, driverUid: '',
-                    vehicleLine: chosenVehicle, acceptedByActor: actorName, acceptedByUid: actorUid,
-                    acceptedAtMs: Date.now(), lockVersion: (Number(req.lockVersion) || 1) + 1 });
-            }
-            document.getElementById('incomingOrderCenterModal').classList.add('hidden');
-            document.getElementById('incomingOrderCenterModal').classList.remove('flex');
-            saveStateToLocal();
-            logCyberEvent(`قبول الطلب (#${req.id}) بواسطة (${actorName}) — السائق: ${req.driver}.`);
-            playQuickSendConfirmationBeep();
-            showToast(currentLang === 'ar' ? `تم قبول الطلب #${req.id}` : `Order #${req.id} accepted`, `${req.driver} • ${req.vehicleLine}`, 'fa-circle-check', 'teal');
-            renderAll();
-        }
-
+        // The single production accept handler is defined below as window.acceptOrderFromRadar.
         async function declineOrderFromRadar() {
             const req = requests.find(r => r.id === radarActiveReqId);
             if (!req) { closeRadarModal(); return; }
