@@ -1283,26 +1283,24 @@ service cloud.firestore {
       }
       function validFleetLoanRequestLink() {
         let loanId = request.resource.data.get('loanRequestId','');
-        let loanPath = /databases/$(database)/documents/kah_vehicle_requests/$(loanId);
         return loanId == '' || (
-          existsAfter(loanPath) &&
-          getAfter(loanPath).data.status == 'approved' &&
-          getAfter(loanPath).data.vehicleLine == request.resource.data.line
+          existsAfter(/databases/$(database)/documents/kah_vehicle_requests/$(loanId)) &&
+          getAfter(/databases/$(database)/documents/kah_vehicle_requests/$(loanId)).data.status == 'approved' &&
+          getAfter(/databases/$(database)/documents/kah_vehicle_requests/$(loanId)).data.vehicleLine == request.resource.data.line
         );
       }
       function validFleetLoanTransition() {
         let previousId = resource.data.get('loanRequestId','');
         let nextId = request.resource.data.get('loanRequestId','');
-        let previousPath = /databases/$(database)/documents/kah_vehicle_requests/$(previousId);
         return (
           previousId == nextId && validFleetLoanRequestLink()
         ) || (
           previousId == '' && nextId != '' && validFleetLoanRequestLink()
         ) || (
           previousId != '' && nextId == '' &&
-          existsAfter(previousPath) &&
-          getAfter(previousPath).data.status == 'done' &&
-          getAfter(previousPath).data.vehicleLine == resource.data.line
+          existsAfter(/databases/$(database)/documents/kah_vehicle_requests/$(previousId)) &&
+          getAfter(/databases/$(database)/documents/kah_vehicle_requests/$(previousId)).data.status == 'done' &&
+          getAfter(/databases/$(database)/documents/kah_vehicle_requests/$(previousId)).data.vehicleLine == resource.data.line
         );
       }
       function validFleetAvailability() {
