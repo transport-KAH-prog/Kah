@@ -3348,7 +3348,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
         async function loadDriverPhones(roleKey) {
             driverPhones = {};
-            if (!isFirebaseCloudActive || !firestoreDb || ['8090', '3040', '9010'].includes(String(roleKey))) return; // أرقام السائقين لمنسوبي الإدارة فقط
+            if (!isFirebaseCloudActive || !firestoreDb || ['8090', '3040', '9010', '4050'].includes(String(roleKey))) return; // دليل أرقام السائقين للإدارة والمشرفين فقط؛ السائق يرى رقم المناوب من جدول المناوبة المنشور
             try {
                 const snap = await firestoreDb.collection('driver_private').get();
                 snap.forEach(d => { driverPhones[d.id] = (d.data() || {}).phone || ''; });
@@ -6272,7 +6272,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const t = nz(name); if (!t) return '';
             try { const d = driversRoster.find(x => nz(x.name) === t); if (d && driverPhones[d.id]) return driverPhones[d.id]; } catch (e) {}
             const m = allScheduleStaff(); const k = Object.keys(m).find(x => m[x] && nz(x) === t);
-            return k ? m[k] : '';
+            return k ? m[k] : (String(activePermissionKey) === '4050' ? dutyDocPhone(name) : '');
         }
         function dutySlotsAhead(count) {
             const order = ['morning', 'evening', 'night']; const start = { morning: [7, 30], evening: [15, 30], night: [23, 30] };
@@ -6981,7 +6981,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function escIsUp(e) { return !(e.tier1 && e.tier1.length) || (Date.now() - (Number(e.atMs) || 0)) >= ESC_UP_MIN * 60000; }
         function escCanSee(e) { const rk = String(activePermissionKey); return escMine(e) || ESC_TIER2_ROLES.includes(rk) || rk === '5060'; }
         function escAlertFor(e) { const rk = String(activePermissionKey); return escMine(e) || (ESC_TIER2_ROLES.includes(rk) && escIsUp(e)); }
-        function escCanResolve(e) { return escMine(e) || ['1020', '2030', '1010', '5060'].includes(String(activePermissionKey)); }
+        // يطابق قاعدة Firestore: يغلق الإفادة الإدارة ومشرف السائقين ومرسلها فقط (المناوب المستلم يتابعها ويتصل دون زر إغلاق)
+        function escCanResolve(e) { return ['1020', '2030', '1010', '5060'].includes(String(activePermissionKey)) || (!!e && !!e.byUid && e.byUid === hrUid()); }
         function escNames(list) { return (list || []).map(escPlainName).join('، '); }
         function escNoShowAfterMin(req) { const eta = req.etaUrgent ? 30 : (Number(req.etaMinutes) || 30); return Math.min(60, Math.max(30, eta)); }
         function escState(req) {
@@ -7004,11 +7005,20 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             return slotNow === undefined ? isOnDutyNow(name) : !!slotNow;
         }
         const PHONE_MASK_HTML = '<span class="inline-flex items-center gap-1 text-slate-400 font-mono" dir="ltr"><i class="fa-solid fa-lock text-[9px]"></i>05••••••••</span>';
+        // رقم المناوب من جدول المناوبة المنشور (kah_schedule/duty) — مصدر السائق بعد حجب دليل الأرقام الكامل عنه
+        function dutyDocPhone(name) {
+            try {
+                const d = extDutyDoc; if (!d || !name) return '';
+                const s = (Array.isArray(d.slots) ? d.slots : []).find(x => x && x.phone && samePerson(x.name, name)); if (s) return s.phone;
+                if (d.sup && d.sup.phone && samePerson(d.sup.name, name)) return d.sup.phone;
+            } catch (e) {}
+            return '';
+        }
         function phoneForName(name) {
             if (!name || isVisitorReadOnly() || !phoneAllowed(name)) return '';
             try { const d = driversRoster.find(x => samePerson(x.name, name)); if (d && driverPhones[d.id]) return driverPhones[d.id]; } catch (e) {}
             try { const m = allScheduleStaff(); const k = Object.keys(m).find(n => m[n] && samePerson(n, name)); if (k) return m[k]; } catch (e) {}
-            return '';
+            return dutyDocPhone(name);
         }
         function escPlainName(arName) { return String(arName || '').replace(/\s*\(.*\)\s*$/, '').trim(); }
         function escContactsHtml(req, type) {
@@ -8473,6 +8483,14 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     }, () => {}));
                 } catch (e) {}
                 return;
+            }
+            if (rkS === '4050') {
+                try {
+                    cloudUnsubs.push(firestoreDb.collection('kah_schedule').doc('duty').onSnapshot(snap => {
+                        extDutyDoc = snap && snap.exists ? (snap.data() || null) : null;
+                        if (isAuthenticated) { try { renderSchedulesView(); } catch (e) {} }
+                    }, () => {}));
+                } catch (e) {}
             }
             try {
                 cloudUnsubs.push(firestoreDb.collection('kah_schedule').doc('config').onSnapshot(snap => {
