@@ -612,7 +612,10 @@ service cloud.firestore {
             (
               (
                 resource.data.status in ['pending','declined_needs_supervisor'] &&
-                resource.data.get('driverUid','') == ''
+                (
+                  resource.data.get('driverUid','') == '' ||
+                  requestAssignee()
+                )
               ) ||
               requestAssignee()
             )
