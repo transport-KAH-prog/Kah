@@ -1,0 +1,449 @@
+// WADDIHA firestore.rules review segment 4/4
+// Original source lines: 1345-1789
+// Review-only text segment. Read in order; not a standalone rules file.
+
+          request.resource.data.deleted == false &&
+          validVehicleData() &&
+          request.resource.data.byName is string &&
+          request.resource.data.byName.size() <= 100 &&
+          isNearNow(request.resource.data.atMs)
+        ) ||
+        (
+          canManageFleetRegistry() &&
+          request.resource.data.keys().hasOnly([
+            'line','availabilityStatus','availabilityBy','availabilityAtMs'
+          ]) &&
+          request.resource.data.line is int &&
+          validAvailability()
+        );
+      allow update: if
+        (
+          canEditFleet() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status','byName','atMs','availabilityStatus','availabilityBy','availabilityAtMs'
+          ]) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasAny(['status']) &&
+          validFleetStatus() &&
+          validAvailabilityChanges()
+        ) ||
+        (
+          canManageFleetRegistry() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'availabilityStatus','availabilityBy','availabilityAtMs'
+          ]) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasAny(['availabilityStatus']) &&
+          validAvailability()
+        ) ||
+        (
+          canManageFleetRegistry() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'vehicleData','byName','atMs'
+          ]) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasAny(['vehicleData']) &&
+          request.resource.data.line is int &&
+          validVehicleData() &&
+          (
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny(['byName']) ||
+            (request.resource.data.byName is string && request.resource.data.byName.size() <= 100)
+          ) &&
+          (
+            !request.resource.data.diff(resource.data).affectedKeys().hasAny(['atMs']) ||
+            isNearNow(request.resource.data.atMs)
+          )
+        ) ||
+        (
+          canManageFleetRegistry() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'deleted','deletedAtMs','deletedBy'
+          ]) &&
+          request.resource.data.deleted == true &&
+          isNearNow(request.resource.data.deletedAtMs) &&
+          request.resource.data.deletedBy is string &&
+          request.resource.data.deletedBy.size() <= 100
+        ) ||
+        (
+          canManageFleetRegistry() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'reportDataUrl','reportName','reportMime','reportAtMs','reportBy'
+          ]) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasAny([
+            'reportDataUrl','reportName','reportMime','reportAtMs','reportBy'
+          ]) &&
+          validTechnicalReport()
+        );
+      allow delete: if isDirector();
+    }
+
+    // ------------------------------------------------------------------
+    // Vehicle documents
+    // ------------------------------------------------------------------
+    match /kah_fleet_docs/{id} {
+      allow read: if hasProfile() &&
+        role() in ['1020','2030','1010','5060','6070','7080'];
+      allow create, update: if canEditFleet() &&
+        request.resource.data.keys().hasOnly([
+          'line','regExp','insExp','inspExp','nextMaint','log','byName','atMs'
+        ]) &&
+        request.resource.data.line is int &&
+        request.resource.data.log is list &&
+        request.resource.data.log.size() <= 40 &&
+        request.resource.data.byName is string &&
+        isNearNow(request.resource.data.atMs);
+      allow delete: if isDirector();
+    }
+
+    // ------------------------------------------------------------------
+    // Daily vehicle checks
+    // ------------------------------------------------------------------
+    match /kah_vehicle_checks/{id} {
+      function validDailyCheck() {
+        return request.resource.data.keys().hasOnly([
+          'id','line','day','driverUid','driverName','items','odo',
+          'fuelRefilled','fuelStage','fuelAmount','fuelType',
+          'notes','issues','atMs'
+        ]) &&
+        request.resource.data.keys().hasAll([
+          'id','line','day','driverUid','driverName','items','odo',
+          'fuelRefilled','fuelStage','fuelAmount','fuelType',
+          'notes','issues','atMs'
+        ]) &&
+        request.resource.data.id == id &&
+        id == request.resource.data.day + '_' + request.auth.uid &&
+        request.resource.data.line is int &&
+        request.resource.data.day is string &&
+        request.resource.data.driverUid == request.auth.uid &&
+        request.resource.data.driverName is string &&
+        request.resource.data.driverName.size() <= 100 &&
+        request.resource.data.items is map &&
+        request.resource.data.items.keys().hasOnly([
+          'tires','fuel','oil','lights','ac','clean','safety'
+        ]) &&
+        request.resource.data.items.keys().hasAll([
+          'tires','fuel','oil','lights','ac','clean','safety'
+        ]) &&
+        request.resource.data.items.tires is bool &&
+        request.resource.data.items.fuel is bool &&
+        request.resource.data.items.oil is bool &&
+        request.resource.data.items.lights is bool &&
+        request.resource.data.items.ac is bool &&
+        request.resource.data.items.clean is bool &&
+        request.resource.data.items.safety is bool &&
+        request.resource.data.odo is int &&
+        request.resource.data.odo >= 0 &&
+        request.resource.data.fuelRefilled is bool &&
+        (
+          (
+            request.resource.data.fuelRefilled == true &&
+            request.resource.data.fuelStage in ['during','after'] &&
+            request.resource.data.fuelAmount is number &&
+            request.resource.data.fuelAmount > 0 &&
+            request.resource.data.fuelAmount <= 10000 &&
+            request.resource.data.fuelType in ['91','95']
+          ) ||
+          (
+            request.resource.data.fuelRefilled == false &&
+            request.resource.data.fuelStage == '' &&
+            request.resource.data.fuelAmount == null &&
+            request.resource.data.fuelType == ''
+          )
+        ) &&
+        request.resource.data.notes is string &&
+        request.resource.data.notes.size() <= 300 &&
+        request.resource.data.issues is int &&
+        request.resource.data.issues >= 0 &&
+        request.resource.data.atMs is int &&
+        isNearNow(request.resource.data.atMs);
+      }
+      allow read: if canViewFleet() ||
+        (isDriver() && resource.data.driverUid == request.auth.uid);
+      allow create: if isDriver() && validDailyCheck();
+      allow update: if isDriver() &&
+        resource.data.driverUid == request.auth.uid &&
+        resource.data.id == id &&
+        validDailyCheck();
+      allow delete: if isDirector();
+    }
+
+    match /kah_recurring/{id} {
+      allow read: if canReadOps();
+      allow create, update: if hasProfile() &&
+        role() in ['1020','2030','1010','5060'] &&
+        request.resource.data.keys().hasOnly([
+          'id','title','pickup','destination','time','days','note','active','by','atMs'
+        ]) &&
+        request.resource.data.id == id &&
+        request.resource.data.title is string &&
+        request.resource.data.title.size() <= 100 &&
+        request.resource.data.pickup is string &&
+        request.resource.data.destination is string &&
+        request.resource.data.time.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$') &&
+        request.resource.data.days is list &&
+        request.resource.data.days.size() >= 1 &&
+        request.resource.data.days.size() <= 7 &&
+        request.resource.data.active is bool &&
+        request.resource.data.by is string &&
+        isNearNow(request.resource.data.atMs);
+      allow delete: if hasProfile() &&
+        role() in ['1020','2030','1010','5060'];
+    }
+
+    // ------------------------------------------------------------------
+    // Hayak outage proof and substitute attendance
+    // ------------------------------------------------------------------
+    function hyStaff() { return isInternal(); }
+    function hyManager() { return isDirector(); }
+    function hyCanClose() {
+      return hyManager() || (hasProfile() && role() == '5060');
+    }
+
+    match /kah_hayak_outages/{id} {
+      allow read: if hyStaff();
+      allow create: if hyStaff() &&
+        request.resource.data.keys().hasOnly([
+          'id','startMs','endMs','day','cause','note','reportedBy','reportedByUid','status','closedBy','closedAtMs',
+          'certified','certifiedBy','certifiedRole','certifiedAtMs','evidence'
+        ]) &&
+        request.resource.data.id == id &&
+        request.resource.data.reportedByUid == request.auth.uid &&
+        request.resource.data.status == 'open' &&
+        isNearNow(request.resource.data.startMs) &&
+        request.resource.data.endMs == 0 &&
+        request.resource.data.certified == false &&
+        request.resource.data.evidence is map &&
+        request.resource.data.evidence.keys().hasOnly(['mime','size','chunks']) &&
+        request.resource.data.evidence.size is int &&
+        request.resource.data.evidence.size > 0 &&
+        request.resource.data.evidence.size <= 9437184 &&
+        request.resource.data.evidence.chunks is int &&
+        request.resource.data.evidence.chunks >= 1 &&
+        request.resource.data.evidence.chunks <= 14;
+      allow update: if hasProfile() &&
+        (
+          (
+            hyCanClose() &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'status','endMs','closedBy','closedAtMs'
+            ]) &&
+            resource.data.status == 'open' &&
+            request.resource.data.status == 'closed' &&
+            request.resource.data.endMs is int &&
+            isNearNow(request.resource.data.endMs) &&
+            isNearNow(request.resource.data.closedAtMs)
+          ) ||
+          (
+            hyManager() &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'certified','certifiedBy','certifiedRole','certifiedAtMs'
+            ]) &&
+            request.resource.data.certified == true &&
+            isNearNow(request.resource.data.certifiedAtMs)
+          )
+        );
+      allow delete: if hyManager();
+    }
+
+    match /kah_hayak_logs/{id} {
+      allow read: if hyManager() ||
+        (hyStaff() && resource.data.uid == request.auth.uid);
+      allow create: if hyStaff() &&
+        request.resource.data.keys().hasOnly([
+          'id','outageId','uid','name','job','type','atMs','day',
+          'status','decidedBy','decidedAtMs','reason'
+        ]) &&
+        request.resource.data.id == id &&
+        id == request.resource.data.outageId + '_' + request.auth.uid + '_' + request.resource.data.type &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.type in ['in','out'] &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.decidedAtMs == 0 &&
+        exists(/databases/$(database)/documents/kah_hayak_outages/$(request.resource.data.outageId)) &&
+        get(/databases/$(database)/documents/kah_hayak_outages/$(request.resource.data.outageId)).data.status == 'open' &&
+        isNearNow(request.resource.data.atMs);
+      allow update: if hyManager() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status','decidedBy','decidedAtMs','reason'
+        ]) &&
+        resource.data.status == 'pending' &&
+        request.resource.data.status in ['approved','rejected'] &&
+        request.resource.data.uid == resource.data.uid &&
+        request.resource.data.name == resource.data.name &&
+        request.resource.data.job == resource.data.job &&
+        request.resource.data.type == resource.data.type &&
+        request.resource.data.outageId == resource.data.outageId &&
+        isNearNow(request.resource.data.decidedAtMs) &&
+        request.resource.data.reason is string &&
+        request.resource.data.reason.size() <= 120;
+      allow delete: if hyManager();
+    }
+
+    match /kah_hayak_files/{id} {
+      allow read: if hyStaff();
+      allow create: if hyStaff() &&
+        request.resource.data.keys().hasOnly(['fileId','i','ownerUid','data']) &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.fileId is string &&
+        request.resource.data.i is int &&
+        request.resource.data.i >= 0 &&
+        request.resource.data.i <= 13 &&
+        request.resource.data.data is string &&
+        request.resource.data.data.size() <= 950000;
+      allow update: if false;
+      allow delete: if hyManager() ||
+        (hyStaff() && resource.data.ownerUid == request.auth.uid);
+    }
+
+    // ------------------------------------------------------------------
+    // Monthly/annual management report store
+    // ------------------------------------------------------------------
+    function mrRole() {
+      return hasProfile() && role() in ['1020','2030','1010','7080'];
+    }
+
+    match /kah_mr/{id} {
+      allow read: if mrRole();
+      allow create: if
+        (
+          id == 'config' &&
+          isDirector() &&
+          request.resource.data.keys().hasOnly(['startMs','by','atMs']) &&
+          request.resource.data.startMs is int &&
+          request.resource.data.by is string &&
+          request.resource.data.atMs is int &&
+          isNearNow(request.resource.data.atMs)
+        ) ||
+        (
+          id != 'config' &&
+          mrRole() &&
+          request.resource.data.keys().hasOnly([
+            'key','notes','notesBy','notesAtMs','approvedAtMs','approvedBy','approvedByUid'
+          ]) &&
+          request.resource.data.key == id &&
+          request.resource.data.notes is string &&
+          request.resource.data.notes.size() <= 4000 &&
+          request.resource.data.notesBy is string &&
+          request.resource.data.notesAtMs is int &&
+          request.resource.data.approvedAtMs == 0 &&
+          request.resource.data.approvedBy == '' &&
+          request.resource.data.approvedByUid == ''
+        );
+      allow update: if
+        (
+          id == 'config' &&
+          isDirector() &&
+          request.resource.data.keys().hasOnly(['startMs','by','atMs']) &&
+          request.resource.data.startMs is int &&
+          request.resource.data.by is string &&
+          request.resource.data.atMs is int &&
+          isNearNow(request.resource.data.atMs)
+        ) ||
+        (
+          id != 'config' &&
+          mrRole() &&
+          request.resource.data.keys().hasOnly([
+            'key','notes','notesBy','notesAtMs','approvedAtMs','approvedBy','approvedByUid'
+          ]) &&
+          request.resource.data.key == id &&
+          request.resource.data.notes is string &&
+          request.resource.data.notes.size() <= 4000 &&
+          request.resource.data.notesBy is string &&
+          request.resource.data.notesAtMs is int &&
+          (
+            role() == '1020' ||
+            (
+              request.resource.data.approvedAtMs == resource.data.approvedAtMs &&
+              request.resource.data.approvedBy == resource.data.approvedBy &&
+              request.resource.data.approvedByUid == resource.data.approvedByUid
+            )
+          )
+        );
+      allow delete: if isDirector();
+    }
+
+    // ------------------------------------------------------------------
+    // Silent security telemetry. Public event intake is tightly bounded.
+    // ------------------------------------------------------------------
+    match /kah_visitor_logs/{id} {
+      allow create: if request.resource.data.keys().hasOnly([
+        'atMs','day','ip','country','city','isp','ua','os','br','dv',
+        'dev','kind','st','known','ref','src','shr','pwa','lang','scr','note'
+      ]) &&
+      request.resource.data.atMs is int &&
+      isNearNow(request.resource.data.atMs) &&
+      request.resource.data.kind is string &&
+      request.resource.data.kind.size() <= 20;
+      allow read, delete: if isFounder();
+      allow update: if false;
+    }
+
+    match /kah_failed_logins/{id} {
+      allow create: if request.resource.data.keys().hasOnly([
+        'atMs','day','ip','country','city','isp','ua','os','br','dv',
+        'dev','acc','cnt','why'
+      ]) &&
+      request.resource.data.atMs is int &&
+      isNearNow(request.resource.data.atMs) &&
+      request.resource.data.acc is string &&
+      request.resource.data.acc.size() <= 60 &&
+      request.resource.data.cnt is int &&
+      request.resource.data.cnt >= 0 &&
+      request.resource.data.cnt <= 10000 &&
+      request.resource.data.why is string &&
+      request.resource.data.why.size() <= 40;
+      allow read, delete: if isFounder();
+      allow update: if false;
+    }
+
+    match /kah_action_logs/{id} {
+      allow create: if hasProfile() &&
+        request.resource.data.keys().hasOnly([
+          'atMs','uid','acc','name','rk','act','txt','day','ip',
+          'os','br','dv','dev','pwa'
+        ]) &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.atMs is int &&
+        isNearNow(request.resource.data.atMs) &&
+        request.resource.data.acc is string &&
+        request.resource.data.acc.size() <= 40 &&
+        request.resource.data.act is string &&
+        request.resource.data.act.size() <= 30 &&
+        request.resource.data.txt is string &&
+        request.resource.data.txt.size() <= 3000;
+      allow read, delete: if isFounder();
+      allow update: if false;
+    }
+
+    match /kah_known_devices/{id} {
+      allow create: if hasProfile() &&
+        id == request.resource.data.dev &&
+        request.resource.data.keys().hasOnly([
+          'dev','uid','acc','name','rk','title','os','br','dv','firstMs','lastMs'
+        ]) &&
+        request.resource.data.uid == request.auth.uid &&
+        request.resource.data.acc is string &&
+        request.resource.data.acc.size() <= 40 &&
+        request.resource.data.dev is string &&
+        request.resource.data.dev.size() <= 100 &&
+        request.resource.data.firstMs is int &&
+        isNearNow(request.resource.data.firstMs) &&
+        request.resource.data.lastMs is int &&
+        isNearNow(request.resource.data.lastMs);
+      allow update: if hasProfile() &&
+        id == request.resource.data.dev &&
+        request.resource.data.keys().hasOnly([
+          'dev','uid','acc','name','rk','title','os','br','dv','firstMs','lastMs'
+        ]) &&
+        request.resource.data.uid == request.auth.uid &&
+        resource.data.uid == request.auth.uid &&
+        request.resource.data.acc is string &&
+        request.resource.data.acc.size() <= 40 &&
+        request.resource.data.dev is string &&
+        request.resource.data.dev.size() <= 100 &&
+        request.resource.data.firstMs == resource.data.firstMs &&
+        request.resource.data.lastMs is int &&
+        isNearNow(request.resource.data.lastMs);
+      allow read, delete: if isFounder();
+    }
+
+    // Deny every collection not explicitly listed above.
+  }
+}
