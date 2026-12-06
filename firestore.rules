@@ -1327,7 +1327,7 @@ service cloud.firestore {
               : (
                   request.resource.data.availabilityStatus == 'unavailable' &&
                   loanDept.size() >= 2 &&
-                  isNearNow(loanStarted)
+                  loanStarted > 0 && loanStarted <= request.time.toMillis()
                 )
           ) &&
           (
