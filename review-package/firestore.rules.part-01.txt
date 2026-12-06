@@ -1,0 +1,452 @@
+// WADDIHA Firestore Rules — review segment 1/4
+// Original lines: 1-448
+// Read in order; review copy only.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------
+    // Identity and roles
+    // 2030 = founder; 1020 = director; 1010 = assistant director.
+    // ------------------------------------------------------------------
+    function signedIn() { return request.auth != null; }
+    function userPath(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function hasProfile() {
+      return signedIn() &&
+        exists(userPath(request.auth.uid)) &&
+        get(userPath(request.auth.uid)).data.get('status', 'active') == 'active' &&
+        get(userPath(request.auth.uid)).data.get('suspendedUntilMs', 0) <= request.time.toMillis();
+    }
+    function profile() { return get(userPath(request.auth.uid)).data; }
+    function role() { return hasProfile() ? profile().get('roleKey', '') : ''; }
+    function isFounder() { return hasProfile() && role() == '2030'; }
+    function isDirector() { return hasProfile() && role() in ['1020', '2030', '1010']; }
+    function isManager() { return isDirector(); }
+    function isDriver() { return hasProfile() && role() == '4050'; }
+    function isExt() { return hasProfile() && role() in ['3040', '9010']; }
+    function isVisitor() { return hasProfile() && role() == '8090'; }
+    function isInternal() {
+      return hasProfile() &&
+        role() in ['4050', '5060', '6070', '7080', '1020', '2030', '1010'];
+    }
+    function canReadOps() { return isInternal(); }
+    function canWriteOps() {
+      return hasProfile() && role() in ['1020', '2030', '1010', '5060'];
+    }
+    function canEditFleet() {
+      return hasProfile() && role() in ['1020', '2030', '1010', '6070'];
+    }
+    function canViewFleet() {
+      return hasProfile() && role() in ['1020', '2030', '1010', '5060', '6070', '7080'];
+    }
+    function canGrant(r) { return r != '1010' || isFounder(); }
+    function canSetRole(r) { return r != '1020' || isFounder(); }
+    function canTouchRole(r) { return r != '2030' && (isFounder() || !(r in ['1010', '1020'])); }
+
+    function isNearNow(ms) {
+      return ms is int &&
+        ms >= request.time.toMillis() - 300000 &&
+        ms <= request.time.toMillis() + 300000;
+    }
+    function isShortString(v, n) { return v is string && v.size() <= n; }
+    function profileIdentity(acc, rk) {
+      return hasProfile() && acc == profile().accId && rk == role();
+    }
+    function validDriverAccount(uid, driverId) {
+      return uid is string && uid.size() > 0 &&
+        exists(userPath(uid)) &&
+        get(userPath(uid)).data.roleKey == '4050' &&
+        get(userPath(uid)).data.status == 'active' &&
+        get(userPath(uid)).data.get('suspendedUntilMs', 0) <= request.time.toMillis() &&
+        get(userPath(uid)).data.driverId == driverId;
+    }
+
+    // ------------------------------------------------------------------
+    // Request helpers, geolocation metadata and driver assignment locks
+    // ------------------------------------------------------------------
+    function requestBaseKeys() {
+      return [
+        'id','title','pickup','dutyManagerName','optionalNote','missionOrderNo','assignKind','destination',
+        'status','etaMinutes','etaUrgent','driver','driverId','driverUid','vehicleLine','requestedAt24',
+        'createdAtMs','createdByActor','createdByUid','extGrp','acceptedByActor','acceptedByUid','lockVersion',
+        'ratingStars','requesterRatingStars','acceptedAtMs','navPickupAtMs','arrivedPickupAtMs','waitSeconds',
+        'departedAtMs','deliveredAtMs','pod','declines','escalations','drvLoc','recurringId',
+        'pickupGeo','destinationGeo','arrivedDestinationAtMs','pickupGeoCheck','destinationGeoCheck',
+        'geoVerified','geoVerificationMethod','geoException','cancelledAtMs','cancelledBy','cancelledByUid',
+        'cancelReason','locationSharingStoppedAtMs','closedByUid','closedBy','lastEditedAtMs','lastEditedBy',
+        'lastEditedByUid','lastEditBefore','reassignedAtMs','reassignedByUid','reassignedBy',
+        'archivedYear','archivedAtMs','archivedBy','deletedAtMs','deletedBy','purgeAtMs'
+      ];
+    }
+
+    function driverLockPath(uid) {
+      return /databases/$(database)/documents/kah_driver_active/$(uid);
+    }
+
+    function validGeoPoint(v) {
+      return v == null || (
+        v is map &&
+        v.keys().hasOnly(['lat','lng','selectedAtMs']) &&
+        v.keys().hasAll(['lat','lng']) &&
+        v.lat is number && v.lat >= -90 && v.lat <= 90 &&
+        v.lng is number && v.lng >= -180 && v.lng <= 180 &&
+        (!v.keys().hasAny(['selectedAtMs']) || v.selectedAtMs is int)
+      );
+    }
+
+    function validGeoCheck(v) {
+      return v is map &&
+        v.keys().hasOnly(['distanceM','radiusM','accuracyM','atMs']) &&
+        v.keys().hasAll(['distanceM','radiusM','accuracyM','atMs']) &&
+        v.distanceM is number && v.distanceM >= 0 &&
+        v.radiusM is number && v.radiusM >= 1 && v.radiusM <= 150 &&
+        v.distanceM <= v.radiusM &&
+        v.accuracyM is number && v.accuracyM >= 0 && v.accuracyM <= 100 &&
+        isNearNow(v.atMs);
+    }
+
+    function validRequestCreate(docId) {
+      return request.resource.data.keys().hasOnly(requestBaseKeys()) &&
+        !request.resource.data.keys().hasAny(['archivedYear','archivedAtMs','archivedBy','deletedAtMs','deletedBy','purgeAtMs']) &&
+        request.resource.data.id == docId &&
+        request.resource.data.createdByUid == request.auth.uid &&
+        request.resource.data.createdAtMs is int &&
+        isNearNow(request.resource.data.createdAtMs) &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.title is string &&
+        request.resource.data.title.size() <= 160 &&
+        request.resource.data.pickup is string &&
+        request.resource.data.pickup.size() <= 160 &&
+        request.resource.data.destination is string &&
+        request.resource.data.destination.size() <= 160 &&
+        request.resource.data.driverId == '' &&
+        request.resource.data.driverUid == '' &&
+        request.resource.data.acceptedByUid == '' &&
+        request.resource.data.ratingStars == 0 &&
+        validGeoPoint(request.resource.data.get('pickupGeo', null)) &&
+        validGeoPoint(request.resource.data.get('destinationGeo', null)) &&
+        request.resource.data.extGrp is string &&
+        (
+          (role() == '3040' && request.resource.data.extGrp == 'ER') ||
+          (role() == '9010' && request.resource.data.extGrp == request.auth.uid) ||
+          (isInternal() && request.resource.data.extGrp == 'INT')
+        );
+    }
+
+    function validManagerTrashRestore(docId) {
+      let p = /databases/$(database)/documents/kah_trash/$(docId);
+      return isManager() &&
+        exists(p) &&
+        get(p).data.purgeAtMs is int &&
+        get(p).data.purgeAtMs > request.time.toMillis() &&
+        get(p).data.diff(request.resource.data).affectedKeys().hasOnly([
+          'deletedAtMs','deletedBy','purgeAtMs'
+        ]) &&
+        request.resource.data.keys().hasOnly(requestBaseKeys()) &&
+        !request.resource.data.keys().hasAny(['archivedYear','archivedAtMs','archivedBy','deletedAtMs','deletedBy','purgeAtMs']) &&
+        request.resource.data.id == docId;
+    }
+
+    function requestOwner() {
+      return hasProfile() && resource.data.createdByUid == request.auth.uid;
+    }
+    function requestAssignee() {
+      return isDriver() &&
+        resource.data.driverUid == request.auth.uid &&
+        resource.data.driverId == profile().driverId;
+    }
+
+    function validManagerCancel() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return resource.data.status in ['pending','declined_needs_supervisor'] &&
+        request.resource.data.status == 'cancelled' &&
+        changed.hasOnly([
+          'status','cancelledAtMs','cancelledBy','cancelledByUid','cancelReason',
+          'drvLoc','locationSharingStoppedAtMs'
+        ]) &&
+        request.resource.data.cancelledAtMs is int &&
+        isNearNow(request.resource.data.cancelledAtMs) &&
+        request.resource.data.cancelledBy is string &&
+        request.resource.data.cancelledBy.size() <= 100 &&
+        request.resource.data.cancelledByUid == request.auth.uid &&
+        request.resource.data.cancelReason is string &&
+        request.resource.data.cancelReason.size() >= 3 &&
+        request.resource.data.cancelReason.size() <= 300 &&
+        request.resource.data.drvLoc == null &&
+        request.resource.data.locationSharingStoppedAtMs is int &&
+        isNearNow(request.resource.data.locationSharingStoppedAtMs);
+    }
+
+    function validManagerRequestEdit() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return !changed.hasAny([
+          'title','pickup','destination','lastEditedAtMs','lastEditedBy',
+          'lastEditedByUid','lastEditBefore'
+        ]) || (
+          resource.data.status in ['pending','declined_needs_supervisor'] &&
+          changed.hasOnly([
+            'title','pickup','destination','lastEditedAtMs','lastEditedBy',
+            'lastEditedByUid','lastEditBefore'
+          ]) &&
+          request.resource.data.title is string &&
+          request.resource.data.title.size() >= 2 && request.resource.data.title.size() <= 160 &&
+          request.resource.data.pickup is string &&
+          request.resource.data.pickup.size() >= 2 && request.resource.data.pickup.size() <= 160 &&
+          request.resource.data.destination is string &&
+          request.resource.data.destination.size() >= 2 && request.resource.data.destination.size() <= 160 &&
+          request.resource.data.lastEditedAtMs is int &&
+          isNearNow(request.resource.data.lastEditedAtMs) &&
+          request.resource.data.lastEditedBy is string &&
+          request.resource.data.lastEditedBy.size() <= 100 &&
+          request.resource.data.lastEditedByUid == request.auth.uid &&
+          request.resource.data.lastEditBefore is map &&
+          request.resource.data.lastEditBefore.keys().hasOnly(['title','pickup','destination']) &&
+          request.resource.data.lastEditBefore.title == resource.data.title &&
+          request.resource.data.lastEditBefore.pickup == resource.data.pickup &&
+          request.resource.data.lastEditBefore.destination == resource.data.destination
+        );
+    }
+
+    function validManagerRequestMetadataEdit() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let metadataKeys = ['optionalNote','missionOrderNo','dutyManagerName','etaUrgent'];
+      return !changed.hasAny(metadataKeys) || (
+        resource.data.status in ['pending','declined_needs_supervisor'] &&
+        changed.hasOnly(metadataKeys) &&
+        (!changed.hasAny(['optionalNote']) ||
+          (request.resource.data.optionalNote is string && request.resource.data.optionalNote.size() <= 300)) &&
+        (!changed.hasAny(['missionOrderNo']) ||
+          (request.resource.data.missionOrderNo is string && request.resource.data.missionOrderNo.size() <= 30)) &&
+        (!changed.hasAny(['dutyManagerName']) ||
+          (request.resource.data.dutyManagerName is string && request.resource.data.dutyManagerName.size() <= 100)) &&
+        (!changed.hasAny(['etaUrgent']) || request.resource.data.etaUrgent is bool)
+      );
+    }
+
+    function validManagerGeoTargets() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return !changed.hasAny(['pickupGeo','destinationGeo']) || (
+        resource.data.status in ['pending','declined_needs_supervisor'] &&
+        changed.hasOnly(['pickupGeo','destinationGeo']) &&
+        validGeoPoint(request.resource.data.get('pickupGeo', null)) &&
+        validGeoPoint(request.resource.data.get('destinationGeo', null))
+      );
+    }
+
+    function validManagerGeoExceptionApproval() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let oldException = resource.data.get('geoException', {});
+      let newException = request.resource.data.get('geoException', {});
+      return oldException is map && newException is map &&
+        oldException.get('status','') == 'pending' &&
+        newException.get('status','') == 'approved' &&
+        newException.get('stage','') == oldException.get('stage','') &&
+        newException.get('reason','') == oldException.get('reason','') &&
+        newException.get('requestedByUid','') == oldException.get('requestedByUid','') &&
+        newException.get('requestedAtMs',0) == oldException.get('requestedAtMs',0) &&
+        newException.keys().hasOnly([
+          'stage','status','reason','requestedByUid','requestedBy','requestedAtMs',
+          'gpsAccuracy','approvedBy','approvedByUid','approvedAtMs'
+        ]) &&
+        newException.get('approvedByUid','') == request.auth.uid &&
+        newException.get('approvedBy','') is string &&
+        newException.get('approvedAtMs',0) is int &&
+        isNearNow(newException.get('approvedAtMs',0)) &&
+        request.resource.data.geoVerified == false &&
+        request.resource.data.geoVerificationMethod == 'supervisor_exception' &&
+        changed.hasOnly([
+          'status','arrivedPickupAtMs','arrivedDestinationAtMs','geoException',
+          'geoVerified','geoVerificationMethod'
+        ]) &&
+        (
+          (
+            oldException.get('stage','') == 'pickup' &&
+            resource.data.status == 'en_route_er' &&
+            request.resource.data.status == 'arrived_pickup' &&
+            request.resource.data.arrivedPickupAtMs is int &&
+            isNearNow(request.resource.data.arrivedPickupAtMs)
+          ) ||
+          (
+            oldException.get('stage','') == 'destination' &&
+            resource.data.status == 'en_route_dest' &&
+            request.resource.data.status == 'arrived_destination' &&
+            request.resource.data.arrivedDestinationAtMs is int &&
+            isNearNow(request.resource.data.arrivedDestinationAtMs)
+          )
+        );
+    }
+
+    function validManagerProgressChange() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return !changed.hasAny([
+          'navPickupAtMs','arrivedPickupAtMs','waitSeconds','departedAtMs',
+          'arrivedDestinationAtMs','deliveredAtMs','pod','etaMinutes','geoException'
+        ]) || validManagerGeoExceptionApproval();
+    }
+
+    function validManagerAssignmentChange() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let assignmentKeys = [
+        'driver','driverId','driverUid','vehicleLine','acceptedByActor',
+        'acceptedByUid','acceptedAtMs','lockVersion','reassignedAtMs',
+        'reassignedByUid','reassignedBy'
+      ];
+      let targetUid = request.resource.data.get('driverUid','');
+      let targetDriverId = request.resource.data.get('driverId','');
+      return (!changed.hasAny(assignmentKeys) && !changed.hasAny(['drvLoc'])) ||
+        (request.resource.data.status == 'cancelled' && validManagerCancel()) ||
+        (
+          resource.data.status in ['pending','declined_needs_supervisor'] &&
+          request.resource.data.status == resource.data.status &&
+          targetUid is string && targetUid.size() > 0 &&
+          validDriverAccount(targetUid, targetDriverId) &&
+          request.resource.data.driver is string && request.resource.data.driver.size() <= 100 &&
+          request.resource.data.vehicleLine is string && request.resource.data.vehicleLine.size() <= 100 &&
+          (!exists(driverLockPath(targetUid)) || get(driverLockPath(targetUid)).data.get('active',false) != true) &&
+          request.resource.data.acceptedByUid == '' &&
+          request.resource.data.acceptedByActor == '' &&
+          request.resource.data.acceptedAtMs == 0 &&
+          request.resource.data.lockVersion is int &&
+          request.resource.data.lockVersion == resource.data.get('lockVersion',1) + 1
+        ) ||
+        (
+          resource.data.status == 'declined_needs_supervisor' &&
+          resource.data.get('driverUid','') == '' &&
+          request.resource.data.status == 'pending' &&
+          request.resource.data.driverUid == '' &&
+          request.resource.data.driverId == '' &&
+          request.resource.data.driver == '' &&
+          request.resource.data.vehicleLine == '' &&
+          request.resource.data.acceptedByUid == '' &&
+          request.resource.data.acceptedByActor == '' &&
+          request.resource.data.acceptedAtMs == 0 &&
+          request.resource.data.reassignedAtMs is int && isNearNow(request.resource.data.reassignedAtMs) &&
+          request.resource.data.reassignedByUid == request.auth.uid &&
+          request.resource.data.reassignedBy is string && request.resource.data.reassignedBy.size() <= 100 &&
+          request.resource.data.lockVersion is int &&
+          request.resource.data.lockVersion == resource.data.get('lockVersion',1) + 1 &&
+          (!changed.hasAny(['drvLoc']) || request.resource.data.drvLoc == null)
+        ) ||
+        (
+          resource.data.driverUid is string && resource.data.driverUid.size() > 0 &&
+          request.resource.data.driverUid == '' &&
+          request.resource.data.driverId == '' &&
+          request.resource.data.driver == '' &&
+          request.resource.data.vehicleLine == '' &&
+          request.resource.data.acceptedByUid == '' &&
+          request.resource.data.acceptedByActor == '' &&
+          request.resource.data.acceptedAtMs == 0 &&
+          request.resource.data.status == 'pending' &&
+          request.resource.data.reassignedAtMs is int &&
+          isNearNow(request.resource.data.reassignedAtMs) &&
+          request.resource.data.reassignedByUid == request.auth.uid &&
+          request.resource.data.reassignedBy is string &&
+          request.resource.data.reassignedBy.size() <= 100 &&
+          request.resource.data.lockVersion is int &&
+          request.resource.data.lockVersion == resource.data.get('lockVersion',1) + 1 &&
+          (!changed.hasAny(['drvLoc']) || request.resource.data.drvLoc == null) &&
+          (
+            !exists(driverLockPath(resource.data.driverUid)) ||
+            get(driverLockPath(resource.data.driverUid)).data.get('active',false) != true ||
+            (
+              existsAfter(driverLockPath(resource.data.driverUid)) &&
+              getAfter(driverLockPath(resource.data.driverUid)).data.get('active',true) == false &&
+              getAfter(driverLockPath(resource.data.driverUid)).data.get('requestId','') == ''
+            )
+          )
+        );
+    }
+
+    function validManagerStatusTransition() {
+      let reassignTransition =
+        resource.data.status in ['accepted','en_route_er','declined_needs_supervisor'] &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.driverUid == '' &&
+        request.resource.data.reassignedByUid == request.auth.uid &&
+        request.resource.data.reassignedAtMs is int && isNearNow(request.resource.data.reassignedAtMs);
+      return request.resource.data.status == resource.data.status ||
+        (request.resource.data.status == 'cancelled' && validManagerCancel()) ||
+        (reassignTransition && validManagerAssignmentChange()) ||
+        validManagerGeoExceptionApproval();
+    }
+
+    function validDriverAccept() {
+      return isDriver() &&
+        resource.data.status in ['pending','declined_needs_supervisor'] &&
+        request.resource.data.status == 'accepted' &&
+        (resource.data.get('driverUid','') == '' || resource.data.driverUid == request.auth.uid) &&
+        request.resource.data.driverUid == request.auth.uid &&
+        request.resource.data.driverId == profile().driverId &&
+        request.resource.data.acceptedByUid == request.auth.uid &&
+        request.resource.data.acceptedAtMs is int &&
+        isNearNow(request.resource.data.acceptedAtMs) &&
+        request.resource.data.lockVersion is int &&
+        request.resource.data.lockVersion == resource.data.get('lockVersion',1) + 1 &&
+        existsAfter(driverLockPath(request.auth.uid)) &&
+        getAfter(driverLockPath(request.auth.uid)).data.get('active',false) == true &&
+        getAfter(driverLockPath(request.auth.uid)).data.get('requestId','') == resource.data.id;
+    }
+
+    function validDriverStartJourney() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return requestAssignee() && resource.data.status == 'accepted' &&
+        request.resource.data.status == 'en_route_er' &&
+        changed.hasOnly(['status','navPickupAtMs']) &&
+        request.resource.data.navPickupAtMs is int &&
+        isNearNow(request.resource.data.navPickupAtMs);
+    }
+
+    function validDriverPickupArrival() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let g = request.resource.data.get('pickupGeoCheck', null);
+      return requestAssignee() && resource.data.status == 'en_route_er' &&
+        request.resource.data.status == 'arrived_pickup' &&
+        changed.hasOnly(['status','arrivedPickupAtMs','geoVerified','geoVerificationMethod','pickupGeoCheck']) &&
+        request.resource.data.arrivedPickupAtMs is int &&
+        isNearNow(request.resource.data.arrivedPickupAtMs) &&
+        request.resource.data.geoVerified == true &&
+        request.resource.data.geoVerificationMethod == 'gps_geofence' &&
+        validGeoCheck(g) &&
+        validGeoPoint(resource.data.get('pickupGeo', null)) &&
+        resource.data.get('pickupGeo', null) != null;
+    }
+
+    function validDriverDeparture() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return requestAssignee() && resource.data.status == 'arrived_pickup' &&
+        request.resource.data.status == 'en_route_dest' &&
+        changed.hasOnly(['status','waitSeconds','departedAtMs']) &&
+        request.resource.data.waitSeconds is int && request.resource.data.waitSeconds >= 0 &&
+        request.resource.data.departedAtMs is int && isNearNow(request.resource.data.departedAtMs);
+    }
+
+    function validDriverDestinationArrival() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let g = request.resource.data.get('destinationGeoCheck', null);
+      return requestAssignee() && resource.data.status == 'en_route_dest' &&
+        request.resource.data.status == 'arrived_destination' &&
+        changed.hasOnly([
+          'status','arrivedDestinationAtMs','destinationGeoCheck','geoVerified','geoVerificationMethod'
+        ]) &&
+        request.resource.data.arrivedDestinationAtMs is int &&
+        isNearNow(request.resource.data.arrivedDestinationAtMs) &&
+        request.resource.data.geoVerified == true &&
+        request.resource.data.geoVerificationMethod == 'gps_geofence' &&
+        validGeoCheck(g) &&
+        validGeoPoint(resource.data.get('destinationGeo', null)) &&
+        resource.data.get('destinationGeo', null) != null;
+    }
+
+    function validDriverGeoExceptionRequest() {
+      let ex = request.resource.data.get('geoException', {});
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return requestAssignee() && request.resource.data.status == resource.data.status &&
+        changed.hasOnly(['geoException']) && ex is map &&
+        ex.keys().hasOnly([
+          'stage','status','reason','requestedByUid','requestedBy','requestedAtMs','gpsAccuracy'
+        ]) &&
+        ex.get('status','') == 'pending' &&
+        ex.get('reason','') is string && ex.get('reason','').size() >= 5 &&
+        ex.get('reason','').size() <= 300 &&
+        ex.get('requestedByUid','') == request.auth.uid &&
