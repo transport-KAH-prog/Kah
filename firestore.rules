@@ -374,7 +374,7 @@ service cloud.firestore {
 
     function validDriverStartJourney() {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
-      return requestAssignee() && resource.data.status == 'accepted' &&
+      return resource.data.status == 'accepted' &&
         request.resource.data.status == 'en_route_er' &&
         changed.hasOnly(['status','navPickupAtMs']) &&
         request.resource.data.navPickupAtMs is int &&
@@ -384,7 +384,7 @@ service cloud.firestore {
     function validDriverPickupArrival() {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
       let g = request.resource.data.get('pickupGeoCheck', null);
-      return requestAssignee() && resource.data.status == 'en_route_er' &&
+      return resource.data.status == 'en_route_er' &&
         request.resource.data.status == 'arrived_pickup' &&
         changed.hasOnly(['status','arrivedPickupAtMs','geoVerified','geoVerificationMethod','pickupGeoCheck']) &&
         request.resource.data.arrivedPickupAtMs is int &&
@@ -398,7 +398,7 @@ service cloud.firestore {
 
     function validDriverDeparture() {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
-      return requestAssignee() && resource.data.status == 'arrived_pickup' &&
+      return resource.data.status == 'arrived_pickup' &&
         request.resource.data.status == 'en_route_dest' &&
         changed.hasOnly(['status','waitSeconds','departedAtMs']) &&
         request.resource.data.waitSeconds is int && request.resource.data.waitSeconds >= 0 &&
@@ -408,7 +408,7 @@ service cloud.firestore {
     function validDriverDestinationArrival() {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
       let g = request.resource.data.get('destinationGeoCheck', null);
-      return requestAssignee() && resource.data.status == 'en_route_dest' &&
+      return resource.data.status == 'en_route_dest' &&
         request.resource.data.status == 'arrived_destination' &&
         changed.hasOnly([
           'status','arrivedDestinationAtMs','destinationGeoCheck','geoVerified','geoVerificationMethod'
@@ -425,7 +425,7 @@ service cloud.firestore {
     function validDriverGeoExceptionRequest() {
       let ex = request.resource.data.get('geoException', {});
       let changed = request.resource.data.diff(resource.data).affectedKeys();
-      return requestAssignee() && request.resource.data.status == resource.data.status &&
+      return request.resource.data.status == resource.data.status &&
         changed.hasOnly(['geoException']) && ex is map &&
         ex.keys().hasOnly([
           'stage','status','reason','requestedByUid','requestedBy','requestedAtMs','gpsAccuracy'
@@ -514,13 +514,151 @@ service cloud.firestore {
     }
 
     function validDriverRating() {
-      return requestAssignee() &&
-        resource.data.status == 'delivered' &&
+      return resource.data.status == 'delivered' &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['requesterRatingStars']) &&
         resource.data.get('requesterRatingStars', 0) == 0 &&
         request.resource.data.requesterRatingStars is int &&
         request.resource.data.requesterRatingStars >= 1 &&
         request.resource.data.requesterRatingStars <= 5;
+    }
+
+
+    function managerRequestUpdate() {
+      return
+          request.resource.data.id == resource.data.id &&
+          request.resource.data.createdByUid == resource.data.createdByUid &&
+          request.resource.data.extGrp == resource.data.extGrp &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'status','driver','driverId','driverUid','vehicleLine','acceptedByActor','acceptedByUid','acceptedAtMs','lockVersion',
+            'navPickupAtMs','arrivedPickupAtMs','waitSeconds','departedAtMs','arrivedDestinationAtMs','deliveredAtMs','etaMinutes',
+            'pod','optionalNote','missionOrderNo','dutyManagerName','title','pickup','destination','etaUrgent',
+            'pickupGeo','destinationGeo','pickupGeoCheck','destinationGeoCheck','geoVerified','geoVerificationMethod','geoException',
+            'cancelledAtMs','cancelledBy','cancelledByUid','cancelReason','locationSharingStoppedAtMs','closedByUid','closedBy',
+            'lastEditedAtMs','lastEditedBy','lastEditedByUid','lastEditBefore','reassignedAtMs','reassignedByUid','reassignedBy','drvLoc'
+          ]) &&
+          validManagerStatusTransition() &&
+          validManagerAssignmentChange() &&
+          validManagerProgressChange() &&
+          validManagerRequestEdit() &&
+          validManagerGeoTargets();
+    }
+    function driverDeliveryOk(me) {
+      return request.resource.data.status == 'delivered' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status','deliveredAtMs','etaMinutes','pod','drvLoc','locationSharingStoppedAtMs','closedByUid','closedBy'
+        ]) &&
+        validDeliveryProof() &&
+        request.resource.data.drvLoc == null &&
+        isNearNow(request.resource.data.locationSharingStoppedAtMs) &&
+        request.resource.data.closedByUid == me &&
+        request.resource.data.closedBy is string &&
+        (
+          !exists(driverLockPath(me)) ||
+          (
+            existsAfter(driverLockPath(me)) &&
+            getAfter(driverLockPath(me)).data.get('active',true) == false &&
+            getAfter(driverLockPath(me)).data.get('requestId','') == ''
+          )
+        );
+    }
+    function driverLocationOk(st) {
+      return st in ['en_route_er','arrived_pickup','en_route_dest','arrived_destination','in_transit'] &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['drvLoc']) &&
+        request.resource.data.drvLoc is map &&
+        request.resource.data.drvLoc.keys().hasOnly(['lat','lng','atMs']) &&
+        request.resource.data.drvLoc.lat is number &&
+        request.resource.data.drvLoc.lat >= -90 && request.resource.data.drvLoc.lat <= 90 &&
+        request.resource.data.drvLoc.lng is number &&
+        request.resource.data.drvLoc.lng >= -180 && request.resource.data.drvLoc.lng <= 180 &&
+        isNearNow(request.resource.data.drvLoc.atMs);
+    }
+    function driverRequestUpdate(me) {
+      let st = resource.data.status;
+      let nst = request.resource.data.status;
+      let assignee = resource.data.get('driverUid','') == me && resource.data.get('driverId','') == profile().driverId;
+      return st in ['pending','declined_needs_supervisor']
+        ? (
+            (
+              nst == 'accepted' && validDriverAccept() &&
+              request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                'status','driver','driverId','driverUid','vehicleLine','acceptedByActor',
+                'acceptedByUid','acceptedAtMs','lockVersion'
+              ])
+            ) ||
+            validDeclineAppend()
+          )
+        : (
+            assignee && (
+              nst == st
+                ? (driverLocationOk(st) || validDriverGeoExceptionRequest() || validDriverRating())
+                : (st == 'accepted' && validDriverStartJourney()) ||
+                  (st == 'en_route_er' && validDriverPickupArrival()) ||
+                  (st == 'arrived_pickup' && validDriverDeparture()) ||
+                  (st == 'en_route_dest' && validDriverDestinationArrival()) ||
+                  (st == 'arrived_destination' && driverDeliveryOk(me))
+            )
+          );
+    }
+    function ownerRequestUpdate() {
+      return (
+          resource.data.status in ['pending','declined_needs_supervisor'] &&
+          request.resource.data.status == 'cancelled' &&
+          validManagerCancel()
+        ) ||
+        (
+          resource.data.status == 'delivered' &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ratingStars']) &&
+          resource.data.get('ratingStars', 0) == 0 &&
+          request.resource.data.ratingStars is int &&
+          request.resource.data.ratingStars >= 1 &&
+          request.resource.data.ratingStars <= 5
+        );
+    }
+    function escalationRequestUpdate(r, me) {
+      return (
+          resource.data.createdByUid == me ||
+          (r == '4050' && resource.data.get('driverUid','') == me) ||
+          r in ['1020','2030','1010','5060']
+        ) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['escalations']) &&
+          request.resource.data.escalations is list &&
+          request.resource.data.escalations.size() <= 20 &&
+          (
+            (
+              request.resource.data.escalations.size() == resource.data.get('escalations', []).size() + 1 &&
+              request.resource.data.escalations[request.resource.data.escalations.size() - 1].id is string &&
+              request.resource.data.escalations[request.resource.data.escalations.size() - 1].id.size() <= 60 &&
+              request.resource.data.escalations[request.resource.data.escalations.size() - 1].byUid == request.auth.uid &&
+              request.resource.data.escalations[request.resource.data.escalations.size() - 1].type in ['no_show','no_accept'] &&
+              request.resource.data.escalations[request.resource.data.escalations.size() - 1].byName is string &&
+              request.resource.data.escalations[request.resource.data.escalations.size() - 1].byName.size() <= 100 &&
+              isNearNow(request.resource.data.escalations[request.resource.data.escalations.size() - 1].atMs) &&
+              request.resource.data.escalations[request.resource.data.escalations.size() - 1].note is string &&
+              request.resource.data.escalations[request.resource.data.escalations.size() - 1].note.size() <= 200 &&
+              request.resource.data.escalations[request.resource.data.escalations.size() - 1].tier1 is list &&
+              request.resource.data.escalations[request.resource.data.escalations.size() - 1].tier1.size() <= 5 &&
+              request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolved == false &&
+              request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolvedByUid == '' &&
+              request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolvedAtMs == 0
+            ) ||
+            (
+              request.resource.data.escalations.size() == resource.data.get('escalations', []).size() &&
+              request.resource.data.escalations.size() > 0 &&
+              (
+                r in ['1020','2030','1010','5060'] ||
+                request.resource.data.escalations[request.resource.data.escalations.size() - 1].byUid == request.auth.uid
+              ) &&
+              request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolved == true &&
+              request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolvedByUid == request.auth.uid &&
+              isNearNow(request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolvedAtMs)
+            )
+          );
+    }
+    function requestUpdateAllowed(r, me) {
+      return (r in ['1020','2030','1010','5060'] && managerRequestUpdate()) ||
+        (r == '4050' && driverRequestUpdate(me)) ||
+        (resource.data.createdByUid == me && ownerRequestUpdate()) ||
+        escalationRequestUpdate(r, me);
     }
 
     // ------------------------------------------------------------------
@@ -646,126 +784,10 @@ service cloud.firestore {
       // pending, unaccepted request. Internal management requests use extGrp='INT'.
       allow create: if hasProfile() && !isVisitor() && (validRequestCreate(docId) || validManagerTrashRestore(docId));
 
-      allow update: if hasProfile() && !isVisitor() && (
-        (
-          canWriteOps() &&
-          request.resource.data.id == resource.data.id &&
-          request.resource.data.createdByUid == resource.data.createdByUid &&
-          request.resource.data.extGrp == resource.data.extGrp &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'status','driver','driverId','driverUid','vehicleLine','acceptedByActor','acceptedByUid','acceptedAtMs','lockVersion',
-            'navPickupAtMs','arrivedPickupAtMs','waitSeconds','departedAtMs','arrivedDestinationAtMs','deliveredAtMs','etaMinutes',
-            'pod','optionalNote','missionOrderNo','dutyManagerName','title','pickup','destination','etaUrgent',
-            'pickupGeo','destinationGeo','pickupGeoCheck','destinationGeoCheck','geoVerified','geoVerificationMethod','geoException',
-            'cancelledAtMs','cancelledBy','cancelledByUid','cancelReason','locationSharingStoppedAtMs','closedByUid','closedBy',
-            'lastEditedAtMs','lastEditedBy','lastEditedByUid','lastEditBefore','reassignedAtMs','reassignedByUid','reassignedBy','drvLoc'
-          ]) &&
-          validManagerStatusTransition() &&
-          validManagerAssignmentChange() &&
-          validManagerProgressChange() &&
-          validManagerRequestEdit() &&
-          validManagerGeoTargets()
-        ) ||
-        (
-          isDriver() && (
-            (
-              resource.data.status in ['pending','declined_needs_supervisor'] &&
-              validDriverAccept() &&
-              request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-                'status','driver','driverId','driverUid','vehicleLine','acceptedByActor',
-                'acceptedByUid','acceptedAtMs','lockVersion'
-              ])
-            ) ||
-            validDriverStartJourney() ||
-            validDriverPickupArrival() ||
-            validDriverDeparture() ||
-            validDriverDestinationArrival() ||
-            (
-              requestAssignee() &&
-              resource.data.status == 'arrived_destination' &&
-              request.resource.data.status == 'delivered' &&
-              request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-                'status','deliveredAtMs','etaMinutes','pod','drvLoc','locationSharingStoppedAtMs','closedByUid','closedBy'
-              ]) &&
-              validDeliveryProof() &&
-              request.resource.data.drvLoc == null &&
-              isNearNow(request.resource.data.locationSharingStoppedAtMs) &&
-              request.resource.data.closedByUid == request.auth.uid &&
-              request.resource.data.closedBy is string &&
-              (
-                !exists(driverLockPath(request.auth.uid)) ||
-                (
-                  existsAfter(driverLockPath(request.auth.uid)) &&
-                  getAfter(driverLockPath(request.auth.uid)).data.get('active',true) == false &&
-                  getAfter(driverLockPath(request.auth.uid)).data.get('requestId','') == ''
-                )
-              )
-            ) ||
-            (
-              requestAssignee() &&
-              resource.data.status in ['en_route_er','arrived_pickup','en_route_dest','arrived_destination','in_transit'] &&
-              request.resource.data.diff(resource.data).affectedKeys().hasOnly(['drvLoc']) &&
-              request.resource.data.drvLoc is map &&
-              request.resource.data.drvLoc.keys().hasOnly(['lat','lng','atMs']) &&
-              request.resource.data.drvLoc.lat is number &&
-              request.resource.data.drvLoc.lat >= -90 && request.resource.data.drvLoc.lat <= 90 &&
-              request.resource.data.drvLoc.lng is number &&
-              request.resource.data.drvLoc.lng >= -180 && request.resource.data.drvLoc.lng <= 180 &&
-              isNearNow(request.resource.data.drvLoc.atMs)
-            ) ||
-            validDriverGeoExceptionRequest() ||
-            validDeclineAppend() ||
-            validDriverRating()
-          )
-        ) ||
-        (
-          requestOwner() && (
-            (
-              resource.data.status in ['pending','declined_needs_supervisor'] &&
-              request.resource.data.status == 'cancelled' &&
-              validManagerCancel()
-            ) ||
-            validCreatorRating()
-          )
-        ) ||
-        (
-          (requestOwner() || requestAssignee() || isManager() || role() == '5060') &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['escalations']) &&
-          request.resource.data.escalations is list &&
-          request.resource.data.escalations.size() <= 20 &&
-          (
-            (
-              request.resource.data.escalations.size() == resource.data.get('escalations', []).size() + 1 &&
-              request.resource.data.escalations[request.resource.data.escalations.size() - 1].id is string &&
-              request.resource.data.escalations[request.resource.data.escalations.size() - 1].id.size() <= 60 &&
-              request.resource.data.escalations[request.resource.data.escalations.size() - 1].byUid == request.auth.uid &&
-              request.resource.data.escalations[request.resource.data.escalations.size() - 1].type in ['no_show','no_accept'] &&
-              request.resource.data.escalations[request.resource.data.escalations.size() - 1].byName is string &&
-              request.resource.data.escalations[request.resource.data.escalations.size() - 1].byName.size() <= 100 &&
-              isNearNow(request.resource.data.escalations[request.resource.data.escalations.size() - 1].atMs) &&
-              request.resource.data.escalations[request.resource.data.escalations.size() - 1].note is string &&
-              request.resource.data.escalations[request.resource.data.escalations.size() - 1].note.size() <= 200 &&
-              request.resource.data.escalations[request.resource.data.escalations.size() - 1].tier1 is list &&
-              request.resource.data.escalations[request.resource.data.escalations.size() - 1].tier1.size() <= 5 &&
-              request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolved == false &&
-              request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolvedByUid == '' &&
-              request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolvedAtMs == 0
-            ) ||
-            (
-              request.resource.data.escalations.size() == resource.data.get('escalations', []).size() &&
-              request.resource.data.escalations.size() > 0 &&
-              (
-                isManager() || role() == '5060' ||
-                request.resource.data.escalations[request.resource.data.escalations.size() - 1].byUid == request.auth.uid
-              ) &&
-              request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolved == true &&
-              request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolvedByUid == request.auth.uid &&
-              isNearNow(request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolvedAtMs)
-            )
-          )
-        )
-      );
-
+      // Dispatch by role first (one profile read), then by the request's current status, so each caller
+      // evaluates only its own branch. The previous single OR-chain exceeded Firestore's 1000-expression
+      // limit for drivers after acceptance, which silently denied every later step.
+      allow update: if hasProfile() && !isVisitor() && requestUpdateAllowed(role(), request.auth.uid);
       allow delete: if isManager();
     }
 
