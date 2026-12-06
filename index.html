@@ -10844,8 +10844,9 @@ function roleRankInfo(rk) {
     '2030': { ar: 'المؤسس', en: 'Founder', tierAr: 'الرتبة الماسية', tierEn: 'Diamond rank', cls: 'elite-diamond', card: 'elite-card-diamond', icon: 'fa-gem' },
     '1010': { ar: 'مساعد المشرف العام', en: 'Assistant General Supervisor', tierAr: 'الرتبة الذهبية', tierEn: 'Gold rank', cls: 'elite-gold', card: 'elite-card-gold', icon: 'fa-crown' },
     '1020': { ar: 'مدير الإدارة', en: 'Department Director', tierAr: 'الرتبة الفضية', tierEn: 'Silver rank', cls: 'elite-silver', card: 'elite-card-silver', icon: 'fa-medal' },
-    '5060': { ar: 'مشرف وحدة السائقين', en: 'Drivers Unit Supervisor', tierAr: 'الرتبة البرونزية', tierEn: 'Bronze rank', cls: 'elite-bronze', card: 'elite-card-bronze', icon: 'fa-shield-halved' },
-    '6070': { ar: 'مشرف أسطول السيارات', en: 'Fleet Supervisor', tierAr: 'الرتبة البرونزية', tierEn: 'Bronze rank', cls: 'elite-bronze', card: 'elite-card-bronze', icon: 'fa-car-side' }
+    '5060': { ar: 'مشرف وحدة السائقين', en: 'Drivers Unit Supervisor', tierAr: 'الرتبة الفضية', tierEn: 'Silver rank', cls: 'elite-silver', card: 'elite-card-silver', icon: 'fa-shield-halved' },
+    '6070': { ar: 'مشرف أسطول السيارات', en: 'Fleet Supervisor', tierAr: 'الرتبة الفضية', tierEn: 'Silver rank', cls: 'elite-silver', card: 'elite-card-silver', icon: 'fa-car-side' },
+    '4050': { ar: 'السائق المناوب', en: 'On-Duty Driver', tierAr: 'الرتبة البرونزية', tierEn: 'Bronze rank', cls: 'elite-bronze', card: 'elite-card-bronze', icon: 'fa-truck-fast' }
   };
   return data[k] || null;
 }
@@ -10869,7 +10870,7 @@ function eliteBoxHtml(rk, size) {
 }
 function renderManagedUsers() {
   var box = document.getElementById('usersList'); if (!box) return;
-  var order = { '2030': 0, '1010': 1, '1020': 2, '5060': 3, '6070': 3 };
+  var order = { '2030': 0, '1010': 1, '1020': 2, '5060': 3, '6070': 3, '4050': 4 };
   var rows = (managedUsers || []).slice().sort(function(a,b){
     var ar = managedUserRankKey(a) || String(a.roleKey), br = managedUserRankKey(b) || String(b.roleKey);
     return (order[ar] === undefined ? 50 : order[ar]) - (order[br] === undefined ? 50 : order[br]) || String(a.name || a.accId || '').localeCompare(String(b.name || b.accId || ''), 'ar');
