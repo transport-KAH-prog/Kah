@@ -1,0 +1,536 @@
+// WADDIHA app.js review segment 10/16
+// Original source lines: 4789-5320
+// Read in order. Review copy only; not a standalone executable module.
+
+            catch (e) { hrNoDb(); }
+            fileBusy = false; renderFilesList();
+        }
+
+        // ===== شاشة الاستقبال بملء الشاشة (عامة لكل السائقين بغض النظر عن الجدول) =====
+        let dismissedRadarIds = {};
+
+        function radarVehicleLabel(v) { return `سطر ${v.line}: ${v.name} ${v.type} (${v.plate})`; }
+
+        function fillRadarSelects(req) {
+            const dSel = document.getElementById('radarDriverSelect');
+            const vSel = document.getElementById('radarVehicleSelect');
+            if (!dSel || !vSel) return;
+            const myDriverId = activeStaffMember && activeStaffMember.driverId ? activeStaffMember.driverId : null;
+            const me = myDriverId ? driversRoster.find(d => d.id === myDriverId) : null;
+            dSel.innerHTML = driversRoster.map(d => `<option value="${d.name}">${currentLang === 'ar' ? d.name : (d.enName || d.name)}</option>`).join('');
+            vSel.innerHTML = fleetVehicles.map(v => `<option value="${radarVehicleLabel(v)}">${radarVehicleLabel(v)}</option>`).join('');
+            const pick = me || driversRoster.find(d => d.name === req.driver) || driversRoster[0];
+            if (pick) {
+                dSel.value = pick.name;
+                if (pick.vehicleLine) vSel.value = pick.vehicleLine;
+            }
+            dSel.onchange = function () {
+                const d = driversRoster.find(x => x.name === dSel.value);
+                if (d && d.vehicleLine) vSel.value = d.vehicleLine;
+            };
+        }
+
+        function closeRadarModal() {
+            const m = document.getElementById('incomingOrderCenterModal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+            stopContinuousRingtone(); try { stopTitleFlash(); } catch (e) {}
+        }
+
+        function openRadarModalForOrder(reqId) {
+            if (!isAuthenticated || isVisitorReadOnly()) return;
+            const req = requests.find(r => r.id === reqId);
+            if (!req) return;
+            if (req.status !== 'pending' && req.status !== 'declined_needs_supervisor') return;
+            if (dismissedRadarIds[reqId]) return;
+            const modal = document.getElementById('incomingOrderCenterModal');
+            if (!modal) return;
+            const alreadyOpen = radarActiveReqId === reqId && !modal.classList.contains('hidden');
+            if (alreadyOpen) return;
+
+            radarActiveReqId = reqId;
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            setTxt('radarOrderTitle', req.title || '');
+            setTxt('radarOrderFrom', req.pickup || '');
+            setTxt('radarDutyManagerName', req.dutyManagerName ? `👤 ${req.dutyManagerName}` : '');
+            setTxt('radarOrderTo', req.destination || '');
+            setTxt('radarOrderTimestamp', req.requestedAt24 || '');
+            setTxt('radarOrderDuration', fmtEta(req));
+            setTxt('radarDurationBigText', req.etaUrgent ? (currentLang === 'ar' ? '⚡ عاجل' : '⚡ Urgent') : fmtEta(req));
+            const noteBox = document.getElementById('radarOptionalNoteBox');
+            if (noteBox) {
+                const hasNote = !!(req.optionalNote && String(req.optionalNote).trim());
+                noteBox.classList.toggle('hidden', !hasNote);
+                setTxt('radarOptionalNoteText', hasNote ? req.optionalNote : '');
+            }
+            fillRadarSelects(req);
+            try { document.getElementById('radarDeclineBox').classList.add('hidden'); document.getElementById('radarDeclineReason').value = ''; document.getElementById('radarDeclineErr').classList.add('hidden'); const _b = document.getElementById('uiRadarBtnDecline'); if (_b) _b.textContent = currentLang === 'ar' ? 'رفض / اعتذار (مع ذكر السبب)' : 'Decline (with reason)'; } catch (e) {}
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            try { triggerNativeBackgroundNotification(`🚨 طلب نقل جديد #${req.id}`, `${req.title || ''} — ${req.pickup || ''}`); } catch (e) {}
+            startContinuousRingtone(); try { startTitleFlash(); } catch (e) {}
+        }
+
+        async function acceptOrderFromRadar() {
+            const req = requests.find(r => r.id === radarActiveReqId);
+            if (!req) return;
+            if (req.status !== 'pending' && req.status !== 'declined_needs_supervisor') {
+                stopContinuousRingtone();
+                document.getElementById('incomingOrderCenterModal').classList.add('hidden');
+                document.getElementById('incomingOrderCenterModal').classList.remove('flex');
+                showToast(currentLang === 'ar' ? 'سبق قبول هذا الطلب' : 'This order has already been accepted', '', 'fa-lock', 'amber');
+                renderAll(); return;
+            }
+            const chosenDriver = document.getElementById('radarDriverSelect').value || '';
+            const chosenVehicle = document.getElementById('radarVehicleSelect').value || '';
+            const driverRec = (driversRoster || []).find(d => d.name === chosenDriver || d.enName === chosenDriver);
+            const driverId = driverRec && driverRec.id;
+            const actorUid = hrUid();
+            const actorName = activeStaffMember ? activeStaffMember.arName : '';
+            const rk = String(activePermissionKey || '');
+            if (!driverId || !actorUid) {
+                showToast(currentLang === 'ar' ? 'تعذر التحقق من حساب السائق' : 'Unable to verify driver account', '', 'fa-triangle-exclamation', 'rose');
+                return;
+            }
+            if (rk === '4050' && (!activeStaffMember || activeStaffMember.driverId !== driverId)) {
+                showToast(currentLang === 'ar' ? 'لا يمكنك قبول الطلب باسم سائق آخر' : 'You cannot accept for another driver', '', 'fa-triangle-exclamation', 'rose');
+                return;
+            }
+            stopContinuousRingtone();
+            let driverUid = '';
+            if (isFirebaseCloudActive && firestoreDb) {
+                try {
+                    if (rk === '4050') {
+                        driverUid = actorUid;
+                    } else {
+                        if (!['1020', '2030', '1010', '5060'].includes(rk)) throw new Error('NOT_AUTHORIZED');
+                        const snap = await firestoreDb.collection('users')
+                            .where('roleKey', '==', '4050').where('driverId', '==', driverId).where('status', '==', 'active').limit(2).get();
+                        if (snap.size !== 1) throw new Error('DRIVER_ACCOUNT_NOT_UNIQUE');
+                        driverUid = snap.docs[0].id;
+                    }
+                    const docRef = firestoreDb.collection('kah_requests').doc(req.id);
+                    const acceptedAtMs = Date.now();
+                    const nextVersion = (Number(req.lockVersion) || 1) + 1;
+                    await firestoreDb.runTransaction(async transaction => {
+                        const snap = await transaction.get(docRef);
+                        if (!snap.exists) throw new Error('ORDER_NOT_FOUND');
+                        const current = snap.data() || {};
+                        if (!['pending', 'declined_needs_supervisor'].includes(current.status)) throw new Error('ORDER_ALREADY_TAKEN');
+                        transaction.update(docRef, {
+                            status: 'en_route_er', driver: driverRec.name, driverId, driverUid,
+                            vehicleLine: chosenVehicle, acceptedByActor: actorName, acceptedByUid: actorUid,
+                            acceptedAtMs, lockVersion: (Number(current.lockVersion) || 1) + 1
+                        });
+                    });
+                    Object.assign(req, { status: 'en_route_er', driver: driverRec.name, driverId, driverUid,
+                        vehicleLine: chosenVehicle, acceptedByActor: actorName, acceptedByUid: actorUid,
+                        acceptedAtMs, lockVersion: nextVersion });
+                    cloudSyncedJson[req.id] = stableJson(req);
+                } catch (txErr) {
+                    const msg = txErr && txErr.message;
+                    const ar = currentLang === 'ar';
+                    const textMsg = msg === 'ORDER_ALREADY_TAKEN' ? (ar ? 'سبقك مستخدم آخر لقبول الطلب.' : 'Another user accepted this order first.')
+                        : msg === 'DRIVER_ACCOUNT_NOT_UNIQUE' ? (ar ? 'لا يوجد حساب نشط واحد فقط مرتبط بهذا السائق. راجع حسابات السائقين.' : 'This driver does not have exactly one active linked account.')
+                        : msg === 'NOT_AUTHORIZED' ? (ar ? 'صلاحيتك لا تسمح بإسناد الطلب.' : 'Your role cannot assign this order.')
+                        : (ar ? 'فشل حفظ قبول الطلب في قاعدة البيانات؛ لم يتم تغيير حالة الطلب.' : 'Order acceptance was not saved; its status was not changed.');
+                    showToast(textMsg, (txErr && txErr.code) || '', 'fa-triangle-exclamation', 'rose');
+                    return;
+                }
+            } else {
+                // Local preview only. A server-linked driver UID is assigned only after Firebase verification.
+                Object.assign(req, { status: 'en_route_er', driver: driverRec.name, driverId, driverUid: '',
+                    vehicleLine: chosenVehicle, acceptedByActor: actorName, acceptedByUid: actorUid,
+                    acceptedAtMs: Date.now(), lockVersion: (Number(req.lockVersion) || 1) + 1 });
+            }
+            document.getElementById('incomingOrderCenterModal').classList.add('hidden');
+            document.getElementById('incomingOrderCenterModal').classList.remove('flex');
+            saveStateToLocal();
+            logCyberEvent(`قبول الطلب (#${req.id}) بواسطة (${actorName}) — السائق: ${req.driver}.`);
+            playQuickSendConfirmationBeep();
+            showToast(currentLang === 'ar' ? `تم قبول الطلب #${req.id}` : `Order #${req.id} accepted`, `${req.driver} • ${req.vehicleLine}`, 'fa-circle-check', 'teal');
+            renderAll();
+        }
+
+        async function declineOrderFromRadar() {
+            const req = requests.find(r => r.id === radarActiveReqId);
+            if (!req) { closeRadarModal(); return; }
+            const box = document.getElementById('radarDeclineBox');
+            const btnTxt = document.getElementById('uiRadarBtnDecline');
+            if (box.classList.contains('hidden')) {
+                box.classList.remove('hidden');
+                if (btnTxt) btnTxt.textContent = currentLang === 'ar' ? 'اعتذار وإتاحة الطلب لسائق آخر' : 'Decline and leave request available';
+                try { document.getElementById('radarDeclineReason').focus(); } catch (e) {}
+                return;
+            }
+            const reason = (document.getElementById('radarDeclineReason').value || '').trim().replace(/\s+/g, ' ');
+            const err = document.getElementById('radarDeclineErr');
+            if (reason.length < 3) {
+                err.textContent = currentLang === 'ar' ? 'اكتب سبب الرفض (3 أحرف على الأقل).' : 'Please enter a reason (3+ characters).';
+                err.classList.remove('hidden'); return;
+            }
+            const uid = hrUid();
+            if (String(activePermissionKey) !== '4050' || !uid || (req.driverUid && req.driverUid !== uid)) {
+                showToast(currentLang === 'ar' ? 'لا يمكنك الاعتذار عن طلب غير متاح لحسابك' : 'You cannot decline a request assigned to another driver', '', 'fa-lock', 'rose');
+                return;
+            }
+            const actor = activeStaffMember ? activeStaffMember.arName : '';
+            const entry = { by: actor, byUid: uid, reason: reason.slice(0, 200), atMs: Date.now() };
+            const wasPreassignedToMe = req.driverUid === uid;
+            const updates = { declines: (req.declines || []).concat([entry]) };
+            if (wasPreassignedToMe) Object.assign(updates, {
+                status: 'declined_needs_supervisor', driver: '', driverId: '', driverUid: '', vehicleLine: '',
+                acceptedByActor: '', acceptedByUid: '', acceptedAtMs: 0
+            });
+            try {
+                if (isFirebaseCloudActive && firestoreDb) {
+                    const ref = firestoreDb.collection('kah_requests').doc(req.id);
+                    await firestoreDb.runTransaction(async function(tx) {
+                        const snap = await tx.get(ref);
+                        if (!snap.exists) throw new Error('ORDER_NOT_FOUND');
+                        const current = snap.data() || {};
+                        if (!['pending', 'declined_needs_supervisor'].includes(current.status) ||
+                            (current.driverUid && current.driverUid !== uid) ||
+                            (!!current.driverUid !== wasPreassignedToMe)) throw new Error('REQUEST_CHANGED');
+                        const currentUpdates = { declines: (current.declines || []).concat([entry]) };
+                        if (current.driverUid === uid) Object.assign(currentUpdates, {
+                            status: 'declined_needs_supervisor', driver: '', driverId: '', driverUid: '', vehicleLine: '',
+                            acceptedByActor: '', acceptedByUid: '', acceptedAtMs: 0
+                        });
+                        tx.update(ref, currentUpdates);
+                        Object.assign(updates, currentUpdates);
+                    });
+                } else {
+                    if (wasPreassignedToMe) Object.assign(req, updates);
+                    else req.declines = updates.declines;
+                    saveStateToLocal();
+                }
+                Object.assign(req, updates);
+                cloudSyncedJson[req.id] = stableJson(req);
+                dismissedRadarIds[req.id] = true;
+                closeRadarModal();
+                logCyberEvent('اعتذار عن الطلب (#' + req.id + ') من ' + actor + ' — بقي الطلب متاحاً للسائقين الآخرين.');
+                showToast(currentLang === 'ar' ? 'تم الاعتذار عن الطلب' : 'Request declined',
+                    currentLang === 'ar' ? 'أصبح الطلب متاحًا لبقية السائقين المتصلين.' : 'The request is available to other connected drivers.',
+                    'fa-paper-plane', 'amber');
+                renderAll();
+            } catch (e) {
+                showToast(currentLang === 'ar' ? 'تعذر تسجيل الاعتذار' : 'Could not record decline',
+                    currentLang === 'ar' ? 'تغيرت حالة الطلب؛ حدّث القائمة وحاول مجددًا.' : 'The request changed. Refresh and retry.',
+                    'fa-triangle-exclamation', 'rose');
+            }
+        }
+
+        function rateRequestService(reqId, stars) {
+            if (isVisitorReadOnly()) {
+                showVisitorReadOnlyAlert();
+                return;
+            }
+            if (String(activePermissionKey) === '4050') return;
+            stars = Math.round(Number(stars));
+            if (!(stars >= 1 && stars <= 5)) return;
+            const req = requests.find(r => r.id === reqId);
+            if (!req || req.status !== 'delivered' || req.ratingStars > 0 || req.createdByUid !== hrUid()) return;
+            req.ratingStars = stars;
+            saveStateToLocal();
+            playQuickSendConfirmationBeep();
+            showToast(
+                currentLang === 'ar' ? `⭐ شكراً لتقييمك الخدمة (${stars} من 5 نجوم)` : `⭐ Thank you for rating (${stars}/5 stars)`,
+                currentLang === 'ar' ? 'تم توثيق تقييمك في سجل جودة الأداء بإدارة الحركة.' : 'Your rating has been saved in the quality performance log.',
+                'fa-star',
+                'teal'
+            );
+            renderAll();
+        }
+
+        function rateRequester(reqId, stars) {
+            if (String(activePermissionKey) !== '4050') return;
+            stars = Math.round(Number(stars));
+            if (!(stars >= 1 && stars <= 5)) return;
+            const req = requests.find(r => r.id === reqId);
+            if (!req || req.status !== 'delivered' || req.requesterRatingStars > 0 || req.driverUid !== hrUid()) return;
+            req.requesterRatingStars = stars;
+            saveStateToLocal();
+            playQuickSendConfirmationBeep();
+            showToast(currentLang === 'ar' ? `⭐ تم تقييم طالب الخدمة (${stars} من 5)` : `⭐ Requester rated (${stars}/5)`, '', 'fa-star', 'teal');
+            renderAll();
+        }
+
+        // =================================================================
+        // 11. OFFICIAL 3 SHIFT SCHEDULES (EXACT MATCH TO THE 3 PDFS)
+        // =================================================================
+        function switchScheduleShift(shift) {
+            activeScheduleShift = shift;
+            ['morning', 'evening', 'night'].forEach(s => {
+                const btn = document.getElementById(`shiftTab-${s}`);
+                if (!btn) return;
+                btn.className = s === shift
+                    ? 'flex-1 px-3 py-2.5 rounded-xl text-xs font-black transition bg-emerald-700 text-white shadow cursor-pointer'
+                    : 'flex-1 px-3 py-2.5 rounded-xl text-xs font-black transition bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 cursor-pointer';
+            });
+            renderSchedulesView();
+        }
+
+        // ===== بيانات المركبات التفصيلية (كشف القسم + تقرير الحالة الفنية من الورشة) =====
+        const VEHICLE_INFO = {
+            1: { dept: 'الحركة والمواصلات', vin: 'KMJWA37R3G4748218', note: 'لا يوجد ملاحظات', rec: 'المركبة بحالة جيدة', base: 'good', scrap: false, flag: 'رقم اللوحة في تقرير الورشة (ح ق س 2949) يختلف عن الكشف (4949) — يُرجى التحقق' },
+            2: { dept: 'الحركة والمواصلات', vin: 'JM7TB19A590113812', note: 'لا يوجد ملاحظات', rec: 'المركبة بحالة جيدة', base: 'good', scrap: false, flag: 'الموديل في كشف القسم 2019 وفي تقرير الورشة 2009 (رقم الشاسيه يشير إلى 2009) — يُرجى التحقق' },
+            3: { dept: 'الحركة والمواصلات', vin: '1FMJU1F51DEF10010', note: 'لا يوجد ملاحظات', rec: 'المركبة بحالة جيدة', base: 'good', scrap: false },
+            4: { dept: 'الحركة والمواصلات', vin: 'KL1PJ5C54DK012122', note: 'بحاجة لإصلاحات متعددة: مقصات ومساعدات، تهريب بالمكينة، فلاتر، بطارية، ومقاعد', rec: 'يجب تكهين السيارة — أعطالها كثيرة وموديلها قديم', base: 'fair', scrap: true },
+            5: { dept: 'الحركة والمواصلات', vin: 'MMBMG21H7DD015813', note: 'الماكينة تالفة', rec: 'المركبة لا تعمل', base: 'broken', scrap: false },
+            6: { dept: 'الحركة والمواصلات', vin: 'TMAJ28132JJ576825', note: 'لا يوجد ملاحظات', rec: 'المركبة بحالة جيدة', base: 'good', scrap: false },
+            7: { dept: 'الحركة والمواصلات', vin: 'MNYDN71V8AJ300513', note: 'لا يوجد ملاحظات', rec: 'المركبة بحالة جيدة', base: 'good', scrap: false, flag: 'رقم اللوحة في تقرير الورشة (ا د ق 3297) يختلف عن الكشف (أ و ق 3397) — يُرجى التحقق' },
+            8: { dept: 'مركز الفضيلة', vin: '', note: 'لا يوجد ملاحظات', rec: 'المركبة بحالة جيدة', base: 'good', scrap: false },
+            9: { dept: 'الحركة والمواصلات', vin: '1FMEU73E0QUA02956', note: 'لا يوجد ملاحظات', rec: 'المركبة بحالة جيدة', base: 'good', scrap: false },
+            10: { dept: 'الحركة والمواصلات', vin: 'JN6DW12576Z025106', note: 'لا يوجد ملاحظات', rec: 'المركبة بحالة جيدة', base: 'good', scrap: false },
+            11: { dept: 'الأمن', vin: 'JS3JB43V494101157', note: 'كثيرة الأعطال', rec: 'يجب تكهين السيارة — موديلها قديم', base: 'fair', scrap: true },
+            12: { dept: 'الأمن', vin: 'JS3JB43V394101151', note: 'السيارة لا تعمل: عطل بالجيربوكس والمكيف والكلتش والدركسون والكويلات والدينمو والبطارية', rec: 'يجب تكهين السيارة — موديلها قديم', base: 'broken', scrap: true },
+            13: { dept: 'الحركة والمواصلات', vin: 'KMFGA17C9DC214268', note: 'لا يوجد ملاحظات', rec: 'المركبة بحالة جيدة', base: 'good', scrap: false },
+            14: { dept: 'الحركة والمواصلات', vin: 'JL68CE6K84K001551', note: 'الأبواب الخلفية مكسورة، التكييف الخلفي عطلان، بطارية', rec: 'المركبة بحالة جيدة مع ملاحظات', base: 'fair', scrap: false },
+            15: { dept: 'الحركة والمواصلات', vin: 'JAMLP4452E7P25484', note: 'الأبواب الخلفية مكسورة، التكييف الخلفي عطلان، بطارية', rec: 'المركبة بحالة جيدة مع ملاحظات', base: 'fair', scrap: false },
+            16: { dept: 'الحركة والمواصلات', vin: 'JAMLP4457E7P26128', note: 'الأبواب الخلفية مكسورة، التكييف الخلفي عطلان، بطارية', rec: 'المركبة بحالة جيدة مع ملاحظات', base: 'fair', scrap: false }
+        };
+        function vehicleAge(v) { return Math.max(0, new Date().getFullYear() - (Number(v.model) || new Date().getFullYear())); }
+        function canSeeVin() { return ['1020', '2030', '1010', '5060', '6070'].includes(String(activePermissionKey)); }
+        function vehicleInfoCell(v) {
+            const info = VEHICLE_INFO[v.line] || {}; const age = vehicleAge(v); const ar = currentLang === 'ar';
+            return `<div class="flex flex-wrap gap-1 items-center">
+                <span class="px-2 py-0.5 rounded-lg text-[10.5px] font-black ${info.dept === 'الحركة والمواصلات' ? 'bg-cyan-50 text-cyan-800' : 'bg-violet-100 text-violet-800'}">${escHtml(info.dept || '')}</span>
+                <span class="px-2 py-0.5 rounded-lg text-[10.5px] font-black ${age >= 10 ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'}">${age} ${ar ? 'سنة' : 'yrs'}${age >= 10 ? (ar ? ' • ضمن خطة الإحلال' : ' • replacement plan') : ''}</span>
+                ${info.scrap ? `<span class="px-2 py-0.5 rounded-lg text-[10.5px] font-black bg-rose-100 text-rose-800">${ar ? 'توصية بالتكهين' : 'Scrap recommended'}</span>` : ''}
+                ${info.flag ? `<span class="px-2 py-0.5 rounded-lg text-[10.5px] font-black bg-orange-100 text-orange-800">⚠️ ${ar ? 'بيان يحتاج تحقق' : 'Needs verification'}</span>` : ''}
+                <button type="button" onclick="openVehicleInfo(${v.line})" class="px-2 py-0.5 rounded-lg text-[10.5px] font-black bg-slate-900 text-white cursor-pointer"><i class="fa-solid fa-file-lines"></i> ${ar ? 'التفاصيل' : 'Details'}</button>
+            </div>`;
+        }
+        function openVehicleInfo(line) {
+            const v = fleetVehicles.find(x => x.line === line); if (!v) return;
+            const info = VEHICLE_INFO[line] || {}; const ar = currentLang === 'ar';
+            const st = (fleetHealth[String(line)] || {});
+            const row = (k, val) => `<div class="flex justify-between gap-3 border-b border-slate-100 py-1.5"><span class="text-slate-500 font-bold">${k}</span><span class="font-black text-slate-900 text-left">${val}</span></div>`;
+            document.getElementById('vehicleInfoBody').innerHTML =
+                row(ar ? 'السطر' : 'Line', v.line) + row(ar ? 'المركبة' : 'Vehicle', escHtml(v.name + ' ' + v.type)) + row(ar ? 'الموديل' : 'Model', escHtml(v.model) + ' (' + vehicleAge(v) + (ar ? ' سنة)' : ' yrs)')) +
+                row(ar ? 'رقم اللوحة' : 'Plate', escHtml(v.plate)) + row(ar ? 'الجهة المستخدمة' : 'Used by', escHtml(info.dept || '')) +
+                row(ar ? 'رقم الشاسيه' : 'VIN', canSeeVin() ? `<span dir="ltr" class="font-mono">${escHtml(info.vin || '—')}</span>` : (ar ? 'للمدير والمشرفين فقط' : 'Supervisors only')) +
+                row(ar ? 'الحالة الفنية (تقرير الورشة)' : 'Technical condition (workshop)', escHtml(info.note || '—')) +
+                row(ar ? 'التوصية' : 'Recommendation', escHtml(info.rec || '—')) +
+                row(ar ? 'آخر تحديث للحالة' : 'Last status update', st.atMs ? escHtml((st.byName || '') + ' — ' + fmtDateTime(st.atMs)) : (ar ? 'من تقرير الورشة' : 'From workshop report')) +
+                (info.flag ? `<div class="mt-2 p-2 rounded-xl bg-orange-50 border border-orange-200 text-orange-900 font-bold">⚠️ ${escHtml(info.flag)}</div>` : '') +
+                (vehicleAge(v) >= 10 ? `<div class="mt-2 p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-bold">${ar ? 'مضى عليها أكثر من 10 سنوات — تُدرج في خطة الإحلال السنوية (السياسة، بند 2.4).' : 'Over 10 years old — include in the annual replacement plan (policy 2.4).'}</div>` : '');
+            document.getElementById('vehicleInfoTitle').textContent = (ar ? 'بيانات المركبة — سطر ' : 'Vehicle data — line ') + line;
+            setDisplay('vehicleInfoModal', true, 'flex');
+        }
+        function fleetSummaryHtml() {
+            const ar = currentLang === 'ar'; const c = { good: 0, fair: 0, broken: 0 }; const avail = { available: 0, unavailable: 0, loaned: 0 }; let old = 0, scrap = 0, ext = 0;
+            fleetVehicles.forEach(v => { const info = VEHICLE_INFO[v.line] || {}; const s = (fleetHealth[String(v.line)] || {}).status || info.base || 'good'; c[s] = (c[s] || 0) + 1; avail[fleetAvailabilityStatus(v.line)]++; if (vehicleAge(v) >= 10) old++; if (info.scrap) scrap++; if (info.dept && info.dept !== 'الحركة والمواصلات') ext++; });
+            const card = (n, t, cls) => `<div class="rounded-2xl ${cls} p-3 text-center"><div class="text-xl font-black">${n}</div><div class="text-[11px] font-black">${t}</div></div>`;
+            return `<div class="p-4 grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-9 gap-2 bg-slate-50 border-b border-slate-200">
+                ${card(avail.available, ar ? 'متاحة للتشغيل' : 'Available', 'bg-emerald-50 text-emerald-800 border border-emerald-200')}
+                ${card(avail.unavailable, ar ? 'غير متاحة' : 'Unavailable', 'bg-rose-50 text-rose-800 border border-rose-200')}
+                ${card(avail.loaned, ar ? 'معارة لجهة إدارية' : 'Loaned', 'bg-violet-50 text-violet-800 border border-violet-200')}
+                ${card(c.good || 0, ar ? 'جيدة فنيًا' : 'Good condition', 'bg-emerald-50 text-emerald-800 border border-emerald-200')}
+                ${card(c.fair || 0, ar ? 'غير جيدة' : 'Fair', 'bg-amber-50 text-amber-800 border border-amber-200')}
+                ${card(c.broken || 0, ar ? 'عطلانة' : 'Out of order', 'bg-rose-50 text-rose-800 border border-rose-200')}
+                ${card(old, ar ? 'عمرها +10 سنوات' : '10+ years old', 'bg-orange-50 text-orange-800 border border-orange-200')}
+                ${card(scrap, ar ? 'توصية بالتكهين' : 'Scrap recommended', 'bg-slate-900 text-white')}
+                ${card(ext, ar ? 'لدى جهات أخرى' : 'With other units', 'bg-violet-50 text-violet-800 border border-violet-200')}
+            </div>`;
+        }
+
+        // ===== جدول الموظفين بالقسم (أيام العمل والراحة) =====
+        const DEFAULT_ROSTER = {
+            title: 'جدول قسم الحركة والمواصلات — نوفمبر 2026م',
+            period: 'من 01/11/2026م إلى 09/12/2026م',
+            shifts: {
+                morning: [{ n: 'يوسف محمد خيري', off: [5, 6] }, { n: 'علي القرشي', off: [3, 4] }, { n: 'خالد المولد', off: [5, 6] }, { n: 'خالد الزهراني', off: [5, 6] }, { n: 'محمد المشعلي', off: [5, 6] }, { n: 'علي صالح القرني', off: [5, 6] }, { n: 'عبدالعزيز المالكي', off: [5, 6] }],
+                evening: [{ n: 'سعد الغامدي', off: [5, 6] }, { n: 'عبدالعزيز العامري', off: [3, 4] }, { n: 'عائض عوض القرني', off: [5, 6] }],
+                night: [{ n: 'فهد عطاالله القرشي', off: [5, 6] }, { n: 'ياسين البارقي', off: [3, 4] }, { n: 'حسن حداد', off: [5, 6] }]
+            },
+            notes: ['يُمنع خروج أي سيارة إلا بمهمة عمل رسمية، وتُسجَّل في سجل الحركة وأمر المهمة.', 'الالتزام بنظام «حيّاك» لكل الورديات.'],
+            signedBy: 'رئيس القسم: أ. يوسف محمد خيري'
+        };
+        let activeSchedView = 'roster';
+        function getRoster() { return (scheduleConfig && scheduleConfig.roster && scheduleConfig.roster.shifts) ? scheduleConfig.roster : DEFAULT_ROSTER; }
+        function normName(s) { return String(s || '').replace(/\s+/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه'); }
+        // نفس الشخص حتى لو اختلفت كتابة الاسم بين الجدولين (فهد القرشي = فهد عطاالله القرشي، عايض = عائض)
+        function nameTokens(s) { return String(s || '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ئ/g, 'ي').replace(/^(أ|ا|د|م)\.\s*/, '').replace(/عبد\s+/g, 'عبد').trim().split(/\s+/).filter(Boolean); }
+        function samePerson(a, b) {
+            if (normName(a) === normName(b)) return true;
+            const x = nameTokens(a), y = nameTokens(b); if (!x.length || !y.length) return false;
+            if (x.join('') === y.join('')) return true;
+            return x.length >= 2 && y.length >= 2 && x[0] === y[0] && x[x.length - 1] === y[y.length - 1];
+        }
+        function switchSchedView(v) {
+            activeSchedView = v;
+            ['roster', 'assign'].forEach(k => { const b = document.getElementById('schedViewBtn-' + k); if (b) b.className = 'flex-1 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-black cursor-pointer transition ' + (k === v ? (k === 'assign' ? 'bg-emerald-700 text-white shadow' : 'bg-slate-900 text-white shadow') : (k === 'assign' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-700')); });
+            const sb = document.getElementById('schedShiftBtns'); if (sb) sb.style.display = v === 'assign' ? '' : 'none';
+            if (v === 'assign') { switchScheduleShift(currentShiftKey()); return; } // يفتح تلقائياً على الوردية القائمة الآن
+            renderSchedulesView();
+        }
+        // ===== قالب جدول المهمات (جميع الورديات في صفحة واحدة) =====
+        const SHIFT_ICON = { morning: '☀️', evening: '🌇', night: '🌙' };
+        function currentShiftKey() { const d = new Date(); const m = d.getHours() * 60 + d.getMinutes(); return m >= 450 && m < 930 ? 'morning' : m >= 930 && m < 1410 ? 'evening' : 'night'; }
+        // يوم الدوام: يبدأ مع الوردية الأولى 07:30 — فقبل 07:30 (أثناء الليلية) يُحسب اليوم السابق لكل الورديات
+        function shiftDutyDay(key) { const d = new Date(); const m = d.getHours() * 60 + d.getMinutes(); return m < 450 ? todayNum() - 1 : todayNum(); } // يوم الدوام يبدأ 07:30 لكل الورديات
+        // دورة التوزيع: 21 يوماً (7/7/7) تبدأ من تاريخ البداية وتتجدد تلقائياً بعد نهاية كل دورة
+        function cycleLen() { return 21; }
+        function cycleStartFor(n) { const ep = dayNum(scheduleConfig.epoch || '2026-11-08'); const L = cycleLen(); return ep + Math.floor((n - ep) / L) * L; }
+        function assignCell(key, n) { const base = assigneeFor(key, n); const lv = base ? leaveFor(base, n) : null; return { base, lv, shown: lv ? (lv.sub || '') : base }; }
+        function renderAssignView(container) {
+            const keys = [activeScheduleShift in SHIFT_META ? activeScheduleShift : 'morning'];
+            const ar = currentLang === 'ar'; const t0 = shiftDutyDay(keys[0]); const wd = new Date(t0 * 864e5).getUTCDay(); const start = cycleStartFor(t0); const curW = Math.floor((t0 - start) / 7); const cDay = t0 - start + 1;
+            const phones = allScheduleStaff(); const vis = isVisitorReadOnly(); const nowKey = currentShiftKey();
+            const daysAr = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], daysEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const shared = ar ? 'يتوزع على البقية' : 'Shared by the rest';
+            const contact = (ph, big, nm, slotNow) => !ph ? '' : (vis || !phoneAllowed(nm, slotNow)) ? `<div class="text-[10.5px] ${big ? 'mt-2' : 'mt-1'}">${PHONE_MASK_HTML}</div>` : `<div class="flex items-center justify-center gap-1.5 ${big ? 'mt-2' : 'mt-1'}"><a href="tel:${ph}" class="${big ? 'px-3 py-1.5 text-[12px]' : 'px-1.5 py-0.5 text-[10px]'} rounded-lg bg-white/90 border border-slate-200 text-slate-800 font-mono font-black hover:bg-cyan-50" dir="ltr">📞${big ? ' ' + ph : '<span class="hidden sm:inline"> ' + ph + '</span>'}</a><a href="https://wa.me/966${ph.substring(1)}" target="_blank" rel="noopener noreferrer" class="${big ? 'w-8 h-8 text-base' : 'w-6 h-6 text-[12px]'} rounded-lg bg-emerald-500 text-white flex items-center justify-center"><i class="fa-brands fa-whatsapp"></i></a></div>`;
+            // بطاقات «مناوبو اليوم»
+            const hero = keys.map(k => {
+                const meta = SHIFT_META[k]; const c = assignCell(k, t0); const live = k === nowKey;
+                return `<div class="relative rounded-3xl p-4 overflow-hidden ${live ? 'bg-gradient-to-br from-[#053b2f] to-[#0f766e] text-white ring-2 ring-amber-400 shadow-xl' : 'bg-white border border-emerald-200 shadow-sm'}">
+                    ${live ? `<span class="absolute top-3 left-3 flex items-center gap-1 text-[10.5px] font-black bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-rose-600 animate-pulse"></span>${ar ? 'الآن' : 'Now'}</span>` : ''}
+                    <div class="flex items-center gap-2"><span class="text-2xl">${SHIFT_ICON[k]}</span><div><div class="font-black text-[13px] ${live ? '' : 'text-slate-800'}">${ar ? meta.ar : meta.en}</div><div class="text-[11px] font-bold ${live ? 'text-emerald-100' : 'text-slate-500'}" dir="ltr">${meta.time}</div></div></div>
+                    <div class="mt-3 text-[10.5px] font-black ${live ? 'text-amber-300' : 'text-slate-500'}">${ar ? 'المناوب اليوم' : 'On duty today'}</div>
+                    ${c.lv ? `<div class="text-[11px] font-black ${live ? 'text-rose-200' : 'text-rose-700'}"><s>${escHtml(c.base)}</s> — 🏖️ ${ar ? 'إجازة' : 'leave'}</div>` : ''}
+                    <div class="text-[17px] font-black mt-0.5 ${c.shown ? '' : (live ? 'text-amber-200' : 'text-amber-700')} ${live ? '' : 'text-slate-900'}">${c.shown ? (c.lv ? '🔁 ' : '') + escHtml(c.shown) : (c.lv ? shared : '—')}</div>
+                    ${contact(phones[c.shown] || '', true, c.shown, live)}
+                </div>`;
+            }).join('');
+            const tables = keys.map(k => {
+                const meta = SHIFT_META[k];
+                let rows = '';
+                for (let w = 0; w < 3; w++) {
+                    rows += `<tr><th class="sticky right-0 z-10 shadow-[-4px_0_8px_-4px_rgba(0,0,0,0.15)] ${w === curW ? 'bg-emerald-100' : 'bg-emerald-50'} border border-slate-200 px-1.5 py-2 text-center min-w-[74px] sm:min-w-[92px]"><div class="font-black text-[12px] text-slate-900">${ar ? 'الأسبوع ' : 'Week '}${w + 1}</div><div class="text-[10px] font-bold text-slate-500" dir="ltr">${numToDm(start + w * 7)} → ${numToDm(start + w * 7 + 6)}</div>${w === curW ? `<span class="inline-block mt-1 text-[9.5px] font-black bg-emerald-700 text-white px-2 rounded-full">${ar ? 'الحالي' : 'Current'}</span>` : ''}</th>`;
+                    for (let i = 0; i < 7; i++) {
+                        const n = start + w * 7 + i; const c = assignCell(k, n); const isT = n === t0; const past = n < t0;
+                        rows += `<td ${isT ? 'data-today="1"' : ''} class="border border-slate-200 px-1 sm:px-1.5 py-2 text-center align-top min-w-[96px] sm:min-w-[108px] ${isT ? 'bg-amber-50 ring-2 ring-inset ring-amber-400' : c.lv ? 'bg-rose-50/60' : ''} ${past ? 'opacity-60' : ''}">
+                            <span class="inline-block text-[10.5px] font-black px-2 py-0.5 rounded-full ${isT ? 'bg-amber-400 text-amber-950' : 'bg-emerald-100 text-emerald-800'}" dir="ltr">${numToDm(n)}${isT ? (ar ? ' • اليوم' : ' • today') : ''}</span>
+                            ${c.lv ? `<div class="text-[11px] font-black text-rose-700 mt-1"><s>${escHtml(c.base)}</s></div><div class="text-[10px] font-black text-rose-600">🏖️ ${ar ? 'إجازة' : 'leave'}</div><div class="text-[11.5px] font-black mt-0.5 ${c.shown ? 'text-indigo-700' : 'text-amber-700'}">${c.shown ? '🔁 ' + escHtml(c.shown) : shared}</div>` : `<div class="text-[12.5px] font-black text-slate-900 mt-1.5 leading-5">${escHtml(c.shown || '—')}</div>`}
+                            ${contact(phones[c.shown] || '', false, c.shown, n === t0 && k === nowKey)}
+                        </td>`;
+                    }
+                    rows += '</tr>';
+                }
+                return `<div class="premium-card rounded-3xl overflow-hidden border-2 border-emerald-200">
+                    <div class="text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-amber-400 bg-gradient-to-l from-[#053b2f] via-[#065f46] to-[#0f766e]"><span class="font-black text-sm sm:text-base">${SHIFT_ICON[k]} ${ar ? meta.ar : meta.en} <span class="inline-block mx-1 text-[11.5px] bg-white/15 border border-white/25 px-2 py-0.5 rounded-full font-black" dir="ltr">${meta.time}</span></span>${k === nowKey ? `<span class="text-[11px] bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full font-black">${ar ? 'الوردية الحالية' : 'Current shift'}</span>` : ''}</div>
+                    <div class="overflow-x-auto assign-scroll"><table class="w-full border-collapse text-[12px]"><thead><tr class="bg-emerald-50"><th class="sticky right-0 z-10 bg-emerald-100 border border-slate-200 px-2 py-2 font-black text-slate-700">${ar ? 'الأسبوع' : 'Week'}</th>${(ar ? daysAr : daysEn).map((d, i) => `<th class="border border-slate-200 px-2 py-2 font-black ${i === wd ? 'bg-amber-200 text-amber-950' : 'text-emerald-900'}">${d}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
+                </div>`;
+            }).join('');
+            container.innerHTML = `
+                <div class="rounded-3xl p-4 sm:p-5 space-y-1 text-center text-white bg-gradient-to-l from-[#03241c] via-[#064e3b] to-[#0f766e] border-b-4 border-amber-400 shadow-lg"><div class="font-black text-sm sm:text-lg">${ar ? 'جدول المهمات — ' + SHIFT_META[keys[0]].ar : 'Task schedule — ' + SHIFT_META[keys[0]].en}</div><div class="text-[11.5px] sm:text-xs text-emerald-100 font-bold">${ar ? 'المناوب المكلف بإيصال العينات الطبية ومستلزمات المستشفى — يتجدد تلقائياً بنفس دورة التوزيع' : 'On-duty staff for medical samples & hospital supplies — renews automatically'}</div><div class="text-[11px] font-black text-amber-300" dir="ltr">${numToDm(start)} → ${numToDm(start + 20)}</div></div>
+                <div class="flex flex-wrap items-center justify-center gap-2 rounded-2xl px-3 py-2.5 bg-amber-50 border border-amber-300 text-amber-950 text-[11.5px] font-black text-center"><span>🔁 ${ar ? 'دورة مدتها 21 يوماً (7 / 7 / 7) — تتجدد تلقائياً بعد نهاية كل دورة' : '21-day cycle (7 / 7 / 7) — renews automatically after each cycle'}</span><span class="px-2 py-0.5 rounded-full bg-amber-400 text-amber-950">${ar ? 'اليوم ' + cDay + ' من 21' : 'Day ' + cDay + ' of 21'}</span><span class="text-amber-800">${ar ? 'الدورة القادمة تبدأ' : 'Next cycle starts'} <span dir="ltr">${numToDm(start + 21)}</span></span></div>
+                ${keys[0] !== nowKey ? (() => { const nc = assignCell(nowKey, shiftDutyDay(nowKey)); return `<button type="button" onclick="switchScheduleShift('${nowKey}')" class="w-full flex items-center justify-between gap-2 rounded-2xl px-4 py-3 bg-gradient-to-l from-[#053b2f] to-[#0f766e] text-white ring-2 ring-amber-400 shadow cursor-pointer text-right"><span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span><span class="text-[11.5px] font-black text-amber-300">${ar ? 'على رأس العمل الآن' : 'On duty now'}</span><span class="text-[12px] font-bold text-emerald-100">${SHIFT_ICON[nowKey]} ${ar ? SHIFT_META[nowKey].ar : SHIFT_META[nowKey].en}</span></span><span class="font-black text-[14px]">${escHtml(nc.shown || (nc.lv ? shared : '—'))} ←</span></button>`; })() : ''}
+                <div class="grid grid-cols-1 gap-3">${hero}</div>
+                ${leavePanelHtml('green')}
+                ${tables}
+                <div class="p-4 rounded-2xl bg-amber-50/90 border border-amber-300 text-xs font-bold text-amber-950 leading-7">${ar ? 'الموظف المدوّن في كل تاريخ هو المناوب الرسمي في ورديته. عند وجود إجازة يظهر البديل إن حُدِّد، وإلا يتوزع العمل على البقية. يُحدِّث المدير ومساعده الجداول والإجازات من زر «إدارة الجداول والإجازات».' : 'The employee on each date is the official on-duty staff for that shift. During a leave the substitute is shown, otherwise the work is shared. The Director and Assistant manage schedules and leaves.'}</div>`;
+            try { container.querySelectorAll('.assign-scroll').forEach(sc => { const td = sc.querySelector('[data-today]'); if (!td) return; const th = sc.querySelector('th.sticky'); const off = (th ? th.offsetWidth : 0) + 8; const sr = sc.getBoundingClientRect(), tr = td.getBoundingClientRect(); if (tr.left < sr.left + 4 || tr.right > sr.right - off) sc.scrollLeft += (tr.right - (sr.right - off)) + (sr.width - off - tr.width) / 2 * -1; }); } catch (e) {}
+        }
+        let rosterWeek = 0;
+        // ===== قالب «الموظفون في إجازة» =====
+        function shiftOfName(n) { try { const R = getRoster(); for (const k of ['morning', 'evening', 'night']) { if ((R.shifts[k] || []).some(p => samePerson(p.n, n))) return k; } for (const k of ['morning', 'evening', 'night']) { if (((scheduleConfig.shifts[k] || {}).staff || []).some(p => samePerson(p.n, n))) return k; } } catch (e) {} return ''; }
+        function leavePanelHtml(theme) {
+            const ar = currentLang === 'ar'; const t0 = todayNum(); const dir = isDirectorSession();
+            const cur = scheduleLeaves.filter(l => dayNum(l.from) <= t0 && t0 <= dayNum(l.to)).sort((a, b) => dayNum(a.to) - dayNum(b.to));
+            const up = scheduleLeaves.filter(l => dayNum(l.from) > t0 && dayNum(l.from) <= t0 + 45).sort((a, b) => dayNum(a.from) - dayNum(b.from));
+            const dw = n => ar ? (n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? n + ' أيام' : n + ' يوماً') : n + (n === 1 ? ' day' : ' days');
+            const shName = k => k ? (ar ? { morning: 'الصباحية', evening: 'المسائية', night: 'الليلية' }[k] : { morning: 'Morning', evening: 'Evening', night: 'Night' }[k]) : '';
+            const row = (l, now) => {
+                const total = dayNum(l.to) - dayNum(l.from) + 1; const sk = shiftOfName(l.name);
+                const badge = now ? `<span class="shrink-0 text-[10.5px] font-black px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">${ar ? 'متبقي ' : ''}${dw(dayNum(l.to) - t0 + 1)}${ar ? '' : ' left'}</span>` : `<span class="shrink-0 text-[10.5px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-200">${ar ? 'تبدأ بعد ' : 'Starts in '}${dw(dayNum(l.from) - t0)}</span>`;
+                const prog = now ? Math.round(((t0 - dayNum(l.from) + 1) / total) * 100) : 0;
+                return `<div class="rounded-2xl border ${now ? 'border-rose-200 bg-white' : 'border-amber-200 bg-white'} p-3 shadow-sm">
+                    <div class="flex items-start gap-2.5">
+                        <div class="shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-lg ${now ? 'bg-rose-50' : 'bg-amber-50'}">🏖️</div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2"><span class="font-black text-[13px] text-slate-900 truncate">${escHtml(l.name)}</span>${badge}</div>
+                            <div class="text-[11px] font-bold text-slate-500 mt-0.5">${sk ? (ar ? 'الوردية ' : '') + shName(sk) + (ar ? '' : ' shift') : ''}${sk && dir ? ' • ' : ''}${dir ? escHtml(leaveLabel(l.type)) : ''}</div>
+                            <div class="flex items-center gap-1.5 mt-1.5 text-[11.5px] font-black text-slate-700" dir="ltr"><span>${dmy(dayNum(l.from))}</span><span class="text-slate-400">→</span><span>${dmy(dayNum(l.to))}</span><span class="text-slate-400 font-bold" dir="rtl">(${dw(total)})</span></div>
+                            ${now ? `<div class="h-1.5 rounded-full bg-rose-100 mt-2 overflow-hidden"><div class="h-full bg-rose-500 rounded-full" style="width:${prog}%"></div></div>` : ''}
+                            <div class="text-[11px] font-black mt-1.5 ${l.sub ? 'text-indigo-700' : 'text-slate-500'}">${l.sub ? (ar ? '🔁 البديل: ' : '🔁 Substitute: ') + escHtml(l.sub) : (ar ? '👥 يتوزع العمل على البقية' : '👥 Shared by the rest')}</div>
+                        </div>
+                    </div></div>`;
+            };
+            const sec = (title, arr, now) => arr.length ? `<div class="space-y-2"><div class="flex items-center gap-2 text-[11.5px] font-black ${now ? 'text-rose-700' : 'text-amber-800'}"><span class="w-2 h-2 rounded-full ${now ? 'bg-rose-500' : 'bg-amber-500'}"></span>${title} (${arr.length})</div>${arr.map(l => row(l, now)).join('')}</div>` : '';
+            const body = sec(ar ? 'في إجازة حالياً' : 'On leave now', cur, true) + sec(ar ? 'إجازات قادمة (خلال 45 يوماً)' : 'Upcoming (next 45 days)', up, false);
+            return `<div class="premium-card rounded-3xl overflow-hidden">
+                <div class="${theme === 'green' ? 'bg-gradient-to-l from-[#053b2f] to-[#0f766e]' : 'luxury-Command-card'} text-white px-4 py-3 flex items-center justify-between gap-2"><span class="font-black text-sm">🏖️ ${ar ? 'الموظفون في إجازة' : 'Staff on leave'}</span><span class="text-[11px] bg-rose-500/25 border border-rose-300/40 px-2 py-0.5 rounded-full font-black">${ar ? 'اليوم: ' : 'Today: '}${cur.length}</span></div>
+                <div class="p-3 space-y-3 bg-slate-50/70">${body || `<div class="text-center py-4"><div class="text-2xl">✅</div><div class="text-[12px] font-black text-slate-500 mt-1">${ar ? 'لا يوجد موظفون في إجازة حالياً أو قريباً' : 'No current or upcoming leaves'}</div></div>`}</div></div>`;
+        }
+        // عنوان وفترة جدول الموظفين: يتحدّثان تلقائياً مع بداية كل شهر
+        function rosterAutoHeader() {
+            const ar = currentLang === 'ar'; const d = new Date(); const y = d.getFullYear(), m = d.getMonth();
+            const last = new Date(y, m + 1, 0).getDate(); const mAr = GREG_MONTHS_AR[m]; const mEn = d.toLocaleString('en', { month: 'long' });
+            return { title: ar ? `جدول موظفي قسم الحركة والمواصلات — ${mAr} ${y}` : `Transport & Mobility Staff Roster — ${mEn} ${y}`,
+                period: ar ? `من 01/${pad2(m + 1)}/${y}م إلى ${last}/${pad2(m + 1)}/${y}م` : `From 01/${pad2(m + 1)}/${y} to ${last}/${pad2(m + 1)}/${y}`,
+                titleAr: `جدول موظفي قسم الحركة والمواصلات — ${mAr} ${y}`, periodAr: `من 01/${pad2(m + 1)}/${y}م إلى ${last}/${pad2(m + 1)}/${y}م` };
+        }
+        function rosterGoNow() { rosterWeek = 0; renderSchedulesView(); }
+        function rosterGoWeek(d) { rosterWeek = Math.max(0, Math.min(8, rosterWeek + d)); renderSchedulesView(); }
+        // ===== تحميل الجدول كصورة احترافية (للمشاركة في واتساب) =====
+        const SIMG_SCALE = 2.5;
+        function schedImgCanvas(w, h) {
+            const c = document.createElement('canvas'); c.width = Math.round(w * SIMG_SCALE); c.height = Math.round(h * SIMG_SCALE);
+            const x = c.getContext('2d'); x.scale(SIMG_SCALE, SIMG_SCALE); try { x.direction = 'rtl'; } catch (e) {}
+            x.textBaseline = 'middle'; x.imageSmoothingQuality = 'high'; return { c, x };
+        }
+        const SIMG_FONT = "'Cairo', 'Tahoma', 'DejaVu Sans', sans-serif";
+        function sFont(x, size, bold) { x.font = (bold ? '800 ' : '600 ') + size + 'px ' + SIMG_FONT; }
+        function sText(x, t, px, py, size, color, bold, align) { sFont(x, size, bold); x.fillStyle = color; x.textAlign = align || 'right'; x.fillText(String(t), px, py); }
+        function sFit(x, t, maxW, size, bold) { let s = size; sFont(x, s, bold); while (s > 10 && x.measureText(String(t)).width > maxW) { s--; sFont(x, s, bold); } return s; }
+        function sRound(x, px, py, w, h, r, fill, stroke, lw) { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw || 1; x.stroke(); } }
+        function sChip(x, t, cx, cy, size, bg, fg, align) { sFont(x, size, true); const w = x.measureText(t).width + 28, h = size + 16; const px = align === 'left' ? cx : align === 'right' ? cx - w : cx - w / 2; sRound(x, px, cy - h / 2, w, h, h / 2, bg); sText(x, t, px + w / 2, cy + 1, size, fg, true, 'center'); return w; }
+        function sGold(x, x0, y0, x1, y1) { const g = x.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#a77b22'); g.addColorStop(0.35, '#f6dc86'); g.addColorStop(0.6, '#c9973a'); g.addColorStop(1, '#f5c84c'); return g; }
+        let SIMG_THEME = null;
+        const SIMG_GREEN = { h: ['#03241c', '#064e3b', '#0f766e'], s: ['#053b2f', '#0f766e'], th: '#ecfdf5', wk: '#d1fae5', chip: '#d1fae5', chipFg: '#065f46', cur: '#047857' };
+        function sHeader(x, W, title, sub, chip) {
+            const T = SIMG_THEME; const H = 196; const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, T ? T.h[0] : '#071528'); g.addColorStop(0.6, T ? T.h[1] : '#0d2c4a'); g.addColorStop(1, T ? T.h[2] : '#13506d'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+            x.save(); x.globalAlpha = 0.06; x.strokeStyle = '#ffffff'; x.lineWidth = 1; for (let i = -H; i < W; i += 26) { x.beginPath(); x.moveTo(i, H); x.lineTo(i + H, 0); x.stroke(); } x.restore();
+            x.fillStyle = sGold(x, 0, 0, W, 0); x.fillRect(0, H, W, 6);
+            const lg = document.getElementById('headerBrandLogo'); let chipX = 190;
+            if (lg && lg.complete && lg.naturalWidth) { const lh = 112, lw = lg.naturalWidth * lh / lg.naturalHeight, lx = 36, ly = chip ? 18 : (H - lh) / 2; x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 14; x.shadowOffsetY = 4; try { x.drawImage(lg, lx, ly, lw, lh); } catch (e) {} x.restore(); chipX = lx + 6; }
+            else { const im = document.getElementById('headerAppIconImg'); const S = 124, ix = 40, iy = (H - S) / 2;
+            if (im && im.complete && im.naturalWidth) { x.save(); sRound(x, ix, iy, S, S, 28, null); x.clip(); try { x.drawImage(im, ix, iy, S, S); } catch (e) {} x.restore(); sRound(x, ix, iy, S, S, 28, null, sGold(x, ix, iy, ix + S, iy + S), 4); } }
+            const R = W - 44;
+            sText(x, 'ودّيها  •  منصة إدارة الحركة والمواصلات  •  تجمع جدة الصحي الأول  •  مستشفى الملك عبدالعزيز بجدة', R, 40, 16, '#f5c84c', true);
+            sText(x, title, R, 88, sFit(x, title, W - 400, 36, true), '#ffffff', true);
+            sText(x, sub, R, 134, sFit(x, sub, W - 560, 20, true), '#c9d8e6', true);
+            if (chip) sChip(x, chip, chipX, 160, 19, sGold(x, 190, 140, 520, 180), '#0a1a2f', 'left');
+            return H + 6;
+        }
+        function sLegend(x, W, y) {
+            const items = [['💼  يوم عمل', '#ecfdf5', '#065f46'], ['🌴  يوم راحة', '#fffbeb', '#92400e'], ['🏖️  إجازة', '#fff1f2', '#9f1239']];
+            sFont(x, 19, true); const ws = items.map(t => x.measureText(t[0]).width + 34); const tot = ws.reduce((a, b) => a + b, 0) + 16 * (items.length - 1);
+            let px = W / 2 + tot / 2; items.forEach((t, i) => { sRound(x, px - ws[i], y, ws[i], 40, 20, t[1], t[2] + '33'); sText(x, t[0], px - ws[i] / 2, y + 21, 19, t[2], true, 'center'); px -= ws[i] + 16; });
+            return y + 40;
+        }
+        function sSection(x, M, W, y, tH, title, right) {
+            x.save(); x.shadowColor = 'rgba(15,23,42,.10)'; x.shadowBlur = 18; x.shadowOffsetY = 6; sRound(x, M, y, W - 2 * M, tH, 20, '#ffffff'); x.restore();
+            sRound(x, M, y, W - 2 * M, tH, 20, null, '#d7dee8');
+            x.save(); sRound(x, M, y, W - 2 * M, 62, 20, null); x.clip(); const g = x.createLinearGradient(M, y, W - M, y); g.addColorStop(0, SIMG_THEME ? SIMG_THEME.s[0] : '#0a1a2f'); g.addColorStop(1, SIMG_THEME ? SIMG_THEME.s[1] : '#0e5470'); x.fillStyle = g; x.fillRect(M, y, W - 2 * M, 62); x.fillStyle = sGold(x, M, 0, W - M, 0); x.fillRect(M, y + 59, W - 2 * M, 3); x.restore();
+            sText(x, title, W - M - 24, y + 31, 22, '#ffffff', true);
+            if (right) sChip(x, right, M + 22, y + 31, 16, 'rgba(16,185,129,.22)', '#a7f3d0', 'left');
+        }
+        function sLeaveBlock(x, W, M, y) {
+            const t0 = todayNum();
+            const list = scheduleLeaves.filter(l => dayNum(l.to) >= t0 && dayNum(l.from) <= t0 + 45).sort((a, b) => dayNum(a.from) - dayNum(b.from));
+            const cols = 2, cw = (W - 2 * M - 24 - 16) / cols, ch = 92; const rows = Math.max(1, Math.ceil(list.length / cols));
+            const h = 70 + rows * (ch + 12) + 8;
+            sRound(x, M, y, W - 2 * M, h, 20, '#fffaf2', '#f6c98a');
+            sText(x, '🏖️  الموظفون في إجازة', W - M - 24, y + 36, 23, '#9a3412', true);
+            if (!list.length) sText(x, '✅  لا يوجد موظفون في إجازة حالياً أو قريباً', W / 2, y + 70 + ch / 2, 19, '#64748b', true, 'center');
+            list.forEach((l, i) => {
+                const now = dayNum(l.from) <= t0; const r = Math.floor(i / cols), cidx = i % cols;
+                const px = W - M - 12 - (cidx + 1) * cw - cidx * 16, py = y + 66 + r * (ch + 12);
+                sRound(x, px, py, cw, ch, 16, '#ffffff', now ? '#fda4af' : '#fcd34d', 1.5);
+                x.fillStyle = now ? '#e11d48' : '#f59e0b'; x.fillRect(px + cw - 6, py + 12, 4, ch - 24);
+                const total = dayNum(l.to) - dayNum(l.from) + 1; const dw = n => n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? n + ' أيام' : n + ' يوماً';
+                sText(x, l.name, px + cw - 22, py + 26, sFit(x, l.name, cw - 230, 20, true), '#0f172a', true);
+                sChip(x, now ? 'متبقي ' + dw(dayNum(l.to) - t0 + 1) : 'تبدأ بعد ' + dw(dayNum(l.from) - t0), px + 14, py + 26, 14, now ? '#ffe4e6' : '#fef3c7', now ? '#9f1239' : '#92400e', 'left');
+                sText(x, dmy(dayNum(l.from)) + '  ←  ' + dmy(dayNum(l.to)) + '   (' + dw(total) + ')', px + cw - 22, py + 56, 16, now ? '#be123c' : '#b45309', true);
+                sText(x, l.sub ? '🔁 البديل: ' + l.sub : '👥 يتوزع العمل على البقية', px + cw - 22, py + 79, 15, l.sub ? '#4338ca' : '#475569', true);
+            });
+            return y + h;
+        }
+        function sFooter(x, W, H) {
+            const d = new Date(); const g = x.createLinearGradient(0, H - 62, W, H); g.addColorStop(0, '#071528'); g.addColorStop(1, '#0d2c4a');
+            x.fillStyle = g; x.fillRect(0, H - 62, W, 62); x.fillStyle = sGold(x, 0, 0, W, 0); x.fillRect(0, H - 62, W, 3);
+            sText(x, 'نقل آمن .. خدمة متميزة .. صحة أفضل', W - 40, H - 30, 18, '#f5c84c', true);
+            sText(x, 'ودّيها  •  waddiha.net', W / 2, H - 30, 15, '#8fb3cf', true, 'center');
