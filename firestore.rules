@@ -77,6 +77,22 @@ service cloud.firestore {
         'lastEditedByUid','lastEditBefore','reassignedAtMs','reassignedByUid','reassignedBy'
       ];
     }
+    // Archive/trash copies: the request fields plus their own bookkeeping fields only.
+    function archiveMetaKeys() { return ['archivedYear','archivedAtMs','archivedBy','deletedAtMs','deletedBy','purgeAtMs']; }
+    function requestCopyKeys() { return requestBaseKeys().concat(archiveMetaKeys()); }
+
+    // A manager may restore a trashed request (within its 30-day window) exactly as it was,
+    // minus the trash bookkeeping fields; nothing else may be changed during the restore.
+    function validManagerTrashRestore(docId) {
+      let p = /databases/$(database)/documents/kah_trash/$(docId);
+      return isManager() &&
+        exists(p) &&
+        get(p).data.get('purgeAtMs', 0) is int &&
+        get(p).data.get('purgeAtMs', 0) > request.time.toMillis() &&
+        get(p).data.diff(request.resource.data).affectedKeys().hasOnly(['deletedAtMs','deletedBy','purgeAtMs']) &&
+        request.resource.data.keys().hasOnly(requestBaseKeys()) &&
+        request.resource.data.id == docId;
+    }
 
     function driverLockPath(uid) {
       return /databases/$(database)/documents/kah_driver_active/$(uid);
@@ -593,7 +609,8 @@ service cloud.firestore {
     }
 
     match /driver_private/{driverId} {
-      allow read: if isInternal();
+      // Full private phone directory: management and supervisors only (drivers get the on-duty number from kah_schedule/duty).
+      allow read: if hasProfile() && role() in ['1020','2030','1010','5060','6070','7080'];
       allow create, update: if isDirector() &&
         request.resource.data.keys().hasOnly(['phone','name','updatedAtMs']) &&
         request.resource.data.phone is string &&
@@ -627,7 +644,7 @@ service cloud.firestore {
 
       // All callers, including management accounts, create only their own
       // pending, unaccepted request. Internal management requests use extGrp='INT'.
-      allow create: if hasProfile() && !isVisitor() && validRequestCreate(docId);
+      allow create: if hasProfile() && !isVisitor() && (validRequestCreate(docId) || validManagerTrashRestore(docId));
 
       allow update: if hasProfile() && !isVisitor() && (
         (
@@ -959,20 +976,28 @@ service cloud.firestore {
       allow read: if hasProfile() &&
         role() in ['1020','2030','1010','5060','6070','7080'];
       allow create: if isManager() &&
+        request.resource.data.keys().hasOnly(requestCopyKeys()) &&
         request.resource.data.id == id &&
         request.resource.data.archivedYear is int &&
+        request.resource.data.archivedYear >= 2000 && request.resource.data.archivedYear <= 2100 &&
         request.resource.data.archivedAtMs is int &&
-        request.resource.data.archivedBy is string;
+        isNearNow(request.resource.data.archivedAtMs) &&
+        request.resource.data.archivedBy is string &&
+        request.resource.data.archivedBy.size() <= 100;
       allow update, delete: if false;
     }
 
     match /kah_trash/{id} {
       allow read: if isDirector();
       allow create: if isManager() &&
+        request.resource.data.keys().hasOnly(requestCopyKeys()) &&
         request.resource.data.id == id &&
         request.resource.data.deletedAtMs is int &&
+        isNearNow(request.resource.data.deletedAtMs) &&
         request.resource.data.deletedBy is string &&
-        request.resource.data.purgeAtMs is int;
+        request.resource.data.deletedBy.size() <= 100 &&
+        request.resource.data.purgeAtMs is int &&
+        request.resource.data.purgeAtMs == request.resource.data.deletedAtMs + 2592000000;
       allow update: if false;
       allow delete: if isManager();
     }
