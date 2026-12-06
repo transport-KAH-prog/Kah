@@ -1,0 +1,8 @@
+// WADDIHA firebase.json review segment 1/1
+// Review-only text copy.
+
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}
