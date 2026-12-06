@@ -437,7 +437,7 @@ try{if(window.L&&L.Control&&L.Control.Attribution){L.Control.Attribution.prototy
 
         async function loadDriverPhones(roleKey) {
             driverPhones = {};
-            if (!isFirebaseCloudActive || !firestoreDb || ['8090', '3040', '9010'].includes(String(roleKey))) return; // أرقام السائقين لمنسوبي الإدارة فقط
+            if (!isFirebaseCloudActive || !firestoreDb || !['1020', '2030', '1010', '5060', '6070', '7080'].includes(String(roleKey))) return; // أرقام السائقين للقيادات والمشرفين والإدارة فقط
             try {
                 const snap = await firestoreDb.collection('driver_private').get();
                 snap.forEach(d => { driverPhones[d.id] = (d.data() || {}).phone || ''; });
