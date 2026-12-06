@@ -499,7 +499,11 @@ body.theme-sugar::before { background: #2a1d08; }
 #cyberSecurityModal{z-index:9670 !important}
 #supportModal{z-index:9605 !important}
 #inboxModal{z-index:9605 !important}
-#toastContainer{z-index:9950 !important}
+/* الإشعارات فوق كل النوافذ، بما فيها نافذة الطلب الوارد ونافذة التوقيع (كانت تختفي خلفها فيبدو الزر بلا استجابة) */
+#toastContainer{z-index:10100 !important}
+#toastContainer > *{pointer-events:none !important}
+/* أثناء نافذة الطلب الوارد تظهر الإشعارات أعلى الشاشة حتى لا تغطي زر القبول */
+body:has(#incomingOrderCenterModal.flex) #toastContainer, body:has(#podModal[style*="flex"]) #toastContainer{top:max(12px, env(safe-area-inset-top)) !important; bottom:auto !important}
 
 #securityLockGate > div:last-of-type { margin-bottom: auto; }
 /* ===== هوية ودّيها: الشعار المعتمد ===== */
