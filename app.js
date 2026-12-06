@@ -1591,7 +1591,7 @@ try{if(window.L&&L.Control&&L.Control.Attribution){L.Control.Attribution.prototy
             broken: 'bg-rose-50 text-rose-800 border-rose-500'
         };
         function canEditFleetHealth() {
-            return isAuthenticated && ['1020', '2030', '1010', '5060', '6070'].indexOf(String(activePermissionKey)) >= 0;
+            return isAuthenticated && ['1020', '2030', '1010', '6070'].indexOf(String(activePermissionKey)) >= 0;
         }
         // حالات الإتاحة التشغيلية مستقلة عن الحالة الفنية، وتحفظ في kah_fleet مع سجل الصيانة.
         function fleetAvailabilityStatus(line) {
@@ -7470,7 +7470,7 @@ try{if(window.L&&L.Control&&L.Control.Attribution){L.Control.Attribution.prototy
         // العمليات: تأكيد الاستلام • وثائق المركبات والصيانة • الفحص اليومي • الرحلات المجدولة المتكررة
         // =================================================================
         const OPS_FLEET_VIEW = ['1020', '2030', '1010', '5060', '6070', '7080'];
-        const OPS_FLEET_EDIT = ['1020', '2030', '1010', '5060', '6070'];
+        const OPS_FLEET_EDIT = ['1020', '2030', '1010', '6070'];
         const OPS_REC_EDIT = ['1020', '2030', '1010', '5060'];
         const OPS_REC_RUN = ['1020', '2030', '1010', '5060', '4050'];
         function opsRk() { return String(activePermissionKey || ''); }
@@ -7626,7 +7626,9 @@ try{if(window.L&&L.Control&&L.Control.Attribution){L.Control.Attribution.prototy
             const html = `<div class="ops-sec"><small class="font-black text-slate-500">المركبة</small><select id="ckLine" class="ops-in mt-1">${(fleetVehicles || []).map(v => `<option value="${v.line}" ${Number(v.line) === Number(line) ? 'selected' : ''}>${escHtml(opsVehLabel(v.line))}</option>`).join('')}</select></div>
                 <div class="ops-chk">${CHECK_ITEMS.map(([k, lb, ic]) => { const bad = items[k] === false; return `<label class="${bad ? 'bad' : ''}" onclick="ckToggle(this)" data-k="${k}" data-ok="${bad ? '0' : '1'}"><span><i class="fa-solid ${ic}"></i>${lb}</span><span class="tg">${bad ? 'يوجد ملاحظة' : 'سليم'}</span></label>`; }).join('')}</div>
                 <div class="ops-grid4" style="grid-template-columns:1fr 2fr"><div><small>قراءة العداد (كم)</small><input id="ckOdo" inputmode="numeric" class="ops-in" value="${c && c.odo ? c.odo : ''}" placeholder="اختياري"></div><div><small>ملاحظات</small><input id="ckNotes" maxlength="300" class="ops-in" value="${c ? escHtml(c.notes || '') : ''}" placeholder="اكتب الملاحظة إن وجدت"></div></div>
-                <p class="text-[10.5px] font-bold text-slate-500 mt-2">اضغط على البند لتغييره إلى «يوجد ملاحظة». تُبلَّغ الملاحظات لمشرف الأسطول تلقائياً.</p>
+                <div class="ops-grid4 mt-2" style="grid-template-columns:1fr 1fr"><div><small>هل تمت تعبئة الوقود؟</small><select id="ckFuelRefilled" class="ops-in"><option value="no" ${!c || !c.fuelRefilled ? 'selected' : ''}>لا</option><option value="yes" ${c && c.fuelRefilled ? 'selected' : ''}>نعم</option></select></div><div><small>كمية التعبئة (لتر)</small><input id="ckFuelAmount" type="number" min="0.1" max="10000" step="0.1" class="ops-in" value="${c && c.fuelAmount != null ? c.fuelAmount : ''}" placeholder="الكمية"></div></div>
+                <div class="ops-grid4 mt-2" style="grid-template-columns:1fr 1fr"><div><small>نوع الوقود</small><select id="ckFuelType" class="ops-in"><option value="91" ${!c || c.fuelType !== '95' ? 'selected' : ''}>بنزين 91</option><option value="95" ${c && c.fuelType === '95' ? 'selected' : ''}>بنزين 95</option></select></div><div><small>مرحلة التعبئة</small><select id="ckFuelStage" class="ops-in"><option value="during" ${!c || c.fuelStage !== 'after' ? 'selected' : ''}>أثناء الوردية</option><option value="after" ${c && c.fuelStage === 'after' ? 'selected' : ''}>بعد الوردية</option></select></div></div>
+                <p class="text-[10.5px] font-bold text-slate-500 mt-2">إذا لم تتم تعبئة الوقود، اترك خيار التعبئة على «لا». تُبلَّغ الملاحظات لمشرف الأسطول تلقائياً.</p>
                 <button type="button" class="ops-btn pri w-full mt-3" style="padding:13px" onclick="submitDailyCheck(this)"><i class="fa-solid fa-clipboard-check"></i> حفظ الفحص اليومي</button>`;
             openOpsModal('fa-clipboard-list', 'الفحص اليومي للمركبة', 'قبل بدء الوردية — ' + opsDateAr(opsToday()), html);
         }
@@ -7635,7 +7637,10 @@ try{if(window.L&&L.Control&&L.Control.Attribution){L.Control.Attribution.prototy
             const uid = opsUid(); if (!uid) return; btn.disabled = true;
             const items = {}; document.querySelectorAll('#opsBody .ops-chk label').forEach(l => { items[l.getAttribute('data-k')] = l.getAttribute('data-ok') === '1'; });
             const issues = Object.values(items).filter(v => !v).length; const day = opsToday();
-            const rec = { id: checkId(day, uid), line: Number(document.getElementById('ckLine').value) || 1, day, driverUid: uid, driverName: opsMe(), items, odo: Math.max(0, parseInt((document.getElementById('ckOdo').value || '').replace(/\D/g, ''), 10) || 0), notes: sanitizeHtmlInput((document.getElementById('ckNotes').value || '').trim()).slice(0, 300), issues, atMs: Date.now() };
+            const fuelRefilled = document.getElementById('ckFuelRefilled').value === 'yes';
+            const fuelAmountRaw = Number(document.getElementById('ckFuelAmount').value);
+            const rec = { id: checkId(day, uid), line: Number(document.getElementById('ckLine').value) || 1, day, driverUid: uid, driverName: opsMe(), items, odo: Math.max(0, parseInt((document.getElementById('ckOdo').value || '').replace(/\D/g, ''), 10) || 0), fuelRefilled, fuelStage: fuelRefilled ? document.getElementById('ckFuelStage').value : '', fuelAmount: fuelRefilled ? fuelAmountRaw : null, fuelType: fuelRefilled ? document.getElementById('ckFuelType').value : '', notes: sanitizeHtmlInput((document.getElementById('ckNotes').value || '').trim()).slice(0, 300), issues, atMs: Date.now() };
+            if (fuelRefilled && (!Number.isFinite(fuelAmountRaw) || fuelAmountRaw <= 0 || fuelAmountRaw > 10000)) { btn.disabled = false; showToast('أدخل كمية وقود صحيحة باللتر', '', 'fa-gas-pump', 'amber'); return; }
             try {
                 if (opsCloud()) await firestoreDb.collection('kah_vehicle_checks').doc(rec.id).set(rec);
                 myCheckToday = rec; myCheckLoadedDay = day; closeOpsModal(); renderDriverCheckCard();
