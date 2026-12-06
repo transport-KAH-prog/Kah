@@ -130,6 +130,19 @@ service cloud.firestore {
         );
     }
 
+    function validManagerTrashRestore(docId) {
+      let p = /databases/$(database)/documents/kah_trash/$(docId);
+      return isManager() &&
+        exists(p) &&
+        get(p).data.purgeAtMs is int &&
+        get(p).data.purgeAtMs > request.time.toMillis() &&
+        get(p).data.diff(request.resource.data).affectedKeys().hasOnly([
+          'deletedAtMs','deletedBy','purgeAtMs'
+        ]) &&
+        request.resource.data.keys().hasOnly(requestBaseKeys()) &&
+        request.resource.data.id == docId;
+    }
+
     function requestOwner() {
       return hasProfile() && resource.data.createdByUid == request.auth.uid;
     }
@@ -607,7 +620,7 @@ service cloud.firestore {
 
       // All callers, including management accounts, create only their own
       // pending, unaccepted request. Internal management requests use extGrp='INT'.
-      allow create: if hasProfile() && !isVisitor() && validRequestCreate(docId);
+      allow create: if hasProfile() && !isVisitor() && (validRequestCreate(docId) || validManagerTrashRestore(docId));
 
       allow update: if hasProfile() && !isVisitor() && (
         (
