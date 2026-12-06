@@ -33,6 +33,9 @@ service cloud.firestore {
     function canEditFleet() {
       return hasProfile() && role() in ['1020', '2030', '1010', '5060', '6070'];
     }
+    function canManageDriverRoster() {
+      return hasProfile() && role() in ['1020','2030','1010','5060'];
+    }
     function canViewFleet() {
       return hasProfile() && role() in ['1020', '2030', '1010', '5060', '6070', '7080'];
     }
@@ -555,6 +558,37 @@ service cloud.firestore {
         request.resource.data.suspendedUntilMs is int;
 
       allow delete: if isDirector() && canTouchRole(resource.data.roleKey);
+    }
+
+    // Driver roster: work details only; private phone numbers remain in driver_private.
+    match /kah_driver_roster/{driverId} {
+      function validDriverRosterEntry() {
+        return request.resource.data.keys().hasOnly([
+            'id','name','enName','shift','available','vehicleLine','updatedAtMs','updatedBy'
+          ]) &&
+          request.resource.data.keys().hasAll([
+            'id','name','enName','shift','available','vehicleLine','updatedAtMs','updatedBy'
+          ]) &&
+          driverId in ['d1','d2','d3','d4','d5','d6','d7','d8','d9','d10'] &&
+          request.resource.data.id == driverId &&
+          request.resource.data.name is string &&
+          request.resource.data.name.size() >= 2 &&
+          request.resource.data.name.size() <= 80 &&
+          request.resource.data.enName is string &&
+          request.resource.data.enName.size() <= 100 &&
+          request.resource.data.shift is string &&
+          request.resource.data.shift.size() <= 80 &&
+          request.resource.data.available is bool &&
+          request.resource.data.vehicleLine is string &&
+          request.resource.data.vehicleLine.size() <= 160 &&
+          request.resource.data.updatedAtMs is int &&
+          isNearNow(request.resource.data.updatedAtMs) &&
+          request.resource.data.updatedBy is string &&
+          request.resource.data.updatedBy.size() <= 100;
+      }
+      allow read: if isInternal();
+      allow create, update: if canManageDriverRoster() && validDriverRosterEntry();
+      allow delete: if false;
     }
 
     match /driver_private/{driverId} {
