@@ -1,0 +1,536 @@
+// WADDIHA app.js review segment 15/16
+// Original source lines: 7449-7980
+// Read in order. Review copy only; not a standalone executable module.
+
+                  <tr><td class="l">السيارات المعطّلة</td><td>${mrN(fl.broken)}</td></tr>
+                  ${(() => { const fk = dayKeyOf(new Date(o.from)), tk = dayKeyOf(new Date(o.to)); let mt = 0, ex = 0, sn = 0; Object.values(fleetDocs || {}).forEach(d => { (d.log || []).forEach(x => { if (x.d >= fk && x.d < tk) mt++; }); DOC_FIELDS.forEach(([k]) => { const st = docState(d[k]); if (st === 'ex') ex++; else if (st === 'soon') sn++; }); }); return `<tr><td class="l">أعمال الصيانة المسجلة</td><td>${mrN(mt)}</td></tr><tr><td class="l">وثائق منتهية / قريبة الانتهاء</td><td>${mrN(ex)} / ${mrN(sn)}</td></tr>`; })()}
+                  ${o.checks ? `<tr><td class="l">الفحوصات اليومية للمركبات</td><td>${mrN(o.checks.length)}${o.checks.filter(c => c.issues).length ? ' (' + mrN(o.checks.filter(c => c.issues).length) + ' بملاحظات)' : ''}</td></tr>` : ''}
+                  ${vq ? `<tr><td class="l">طلبات تأمين المركبات</td><td>${mrN(vq.length)}</td></tr>
+                  <tr><td class="l">المعتمدة / المنفذة</td><td>${mrN(vc('approved') + vc('done'))}</td></tr>
+                  <tr><td class="l">المرفوضة / الملغاة</td><td>${mrN(vc('rejected') + vc('cancelled'))}</td></tr>` : ''}
+                </tbody></table></div>
+            </div>
+            ${o.att ? `<div class="sec"><h3>تاسعاً: الإفادات الصادرة لمنسوبي الإدارة</h3>
+              <table class="t"><thead><tr><th>المجموعة</th><th>نوع الإفادة</th><th>العدد</th></tr></thead><tbody>${[['الدوام', ATT_DUTY_KINDS], ['مهام الإسناد والتسليم', ATT_TASK_KINDS], ['الانضباط والالتزام', ATT_CONDUCT_KINDS.concat(['other'])]].map(([g, ks]) => { const rows = ks.map(k => [k, o.att.filter(r => r.kind === k).length]).filter(x => x[1] > 0); const tot = o.att.filter(r => ks.includes(r.kind)).length; return rows.length ? rows.map(([k, n], i) => `<tr>${i === 0 ? `<td class="l" rowspan="${rows.length}"><b>${g}</b><br><small>${mrN(tot)}</small></td>` : ''}<td class="l">${ATT_TYPES[k].ar}</td><td>${mrN(n)}</td></tr>`).join('') : `<tr><td class="l"><b>${g}</b></td><td class="l">—</td><td>0</td></tr>`; }).join('')}</tbody><tfoot><tr><td class="l" colspan="2">الإجمالي</td><td><b>${mrN(o.att.length)}</b></td></tr></tfoot></table></div>` : ''}
+            <div class="sec mr-notes-sec"><h3>${o.att ? 'عاشراً' : 'تاسعاً'}: الإنجازات والملاحظات والتوصيات</h3>
+              <div class="nt ${o.notes.trim() ? '' : 'empty'}" contenteditable="${o.canEdit ? 'true' : 'false'}" data-ph="${o.canEdit ? 'اضغط هنا لكتابة الإنجازات والملاحظات والتوصيات (اختياري) — تُحفظ تلقائياً وتظهر لكل المخوّلين' : 'لا توجد ملاحظات'}" oninput="this.classList.toggle('empty', !this.innerText.trim()); mrSaveNotes(this)">${e(o.notes.trim())}</div></div>
+            <div class="to" style="margin-top:10px;background:#f8fafc;border-right-color:#0b2545">وتفضلوا بقبول خالص التحية والتقدير،،،</div>
+            <div class="sg">
+              <div class="dsg"><span>مدير إدارة الحركة والمواصلات</span><b>${e(dirName)}</b>${o.apv ? `<img class="sigimg" src="${DIRECTOR_SIGNATURE_URL}" alt="التوقيع"><em>التوقيع</em><span class="sig-ok">اعتُمد إلكترونياً بتاريخ ${new Date(o.apv.at).toLocaleDateString('en-GB')}</span>` : `<span class="sig-wait">${o.partial ? 'يُعتمد ويُوقَّع بعد اكتمال المدة' : 'بانتظار اعتماد مدير الإدارة'}</span><em>التوقيع</em>`}</div>
+              <div>اعتماد / توجيه سعادة مساعد المشرف العام<br>للشؤون الإدارية والتشغيلية<br>..............................................<br>التوقيع:</div>
+            </div>
+            <div class="ft"><span>أُعدّ هذا التقرير آلياً من منصة ودّيها بتاريخ ${greg} — الأرقام مستخرجة من سجل الطلبات والأرشيف${PLATFORM_TRIAL ? ' — الإصدار التجريبي المعتمد' : ''}</span><span dir="ltr">${repNo}</span></div>`;
+        }
+        function printMgmtReport() { try { document.querySelectorAll('#mrSheet .mr-notes-sec').forEach(x => { const nt = x.querySelector('.nt'); x.classList.toggle('nt-empty', !(nt && nt.innerText.trim())); }); } catch (e) {} const t0 = document.title; try { document.title = 'ودّيها - ' + (document.getElementById('mrBarTitle').textContent || 'تقرير'); } catch (e) {} document.body.classList.add('mr-printing'); setTimeout(() => { try { window.print(); } finally { setTimeout(() => { document.body.classList.remove('mr-printing'); document.title = t0; }, 800); } }, 60); }
+        function closeMrPrint() { document.getElementById('mrPrintView').style.display = 'none'; document.body.classList.remove('mr-printing'); }
+
+        // =================================================================
+        // العمليات: تأكيد الاستلام • وثائق المركبات والصيانة • الفحص اليومي • الرحلات المجدولة المتكررة
+        // =================================================================
+        const OPS_FLEET_VIEW = ['1020', '2030', '1010', '5060', '6070', '7080'];
+        const OPS_FLEET_EDIT = ['1020', '2030', '1010', '6070'];
+        const OPS_REC_EDIT = ['1020', '2030', '1010', '5060'];
+        const OPS_REC_RUN = ['1020', '2030', '1010', '5060', '4050'];
+        function opsRk() { return String(activePermissionKey || ''); }
+        function opsUid() { try { return (firebaseAuth && firebaseAuth.currentUser) ? firebaseAuth.currentUser.uid : ''; } catch (e) { return ''; } }
+        function opsMe() { return activeStaffMember ? escPlainName(activeStaffMember.arName) : ''; }
+        function opsCloud() { return !!(isFirebaseCloudActive && firestoreDb); }
+        function opsToday() { return dayKeyOf(new Date()); }
+        function opsVehLabel(line) { const v = (fleetVehicles || []).find(x => Number(x.line) === Number(line)); return v ? `سطر ${v.line}: ${v.name} ${v.type || ''} (${v.plate || '—'})` : 'سطر ' + line; }
+        function opsDateAr(k) { if (!k) return '—'; const p = String(k).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : k; }
+        function openOpsModal(ico, title, sub, html) {
+            document.getElementById('opsIco').innerHTML = `<i class="fa-solid ${ico}"></i>`;
+            document.getElementById('opsTitle').textContent = title; document.getElementById('opsSub').textContent = sub || '';
+            document.getElementById('opsBody').innerHTML = html; setDisplay('opsModal', true, 'flex');
+            try { toggleMoreMenu(false); } catch (e) {}
+        }
+        function closeOpsModal() { setDisplay('opsModal', false); }
+        function confirmLogout() {
+            const ar = currentLang !== 'en';
+            openOpsModal('fa-power-off', ar ? 'تسجيل الخروج' : 'Sign out', ar ? 'هل تريد الخروج من المنصة؟' : 'Do you want to sign out?',
+                `<div class="grid grid-cols-2 gap-2 mt-1"><button type="button" onclick="closeOpsModal(); logoutAllUsers();" class="bg-rose-600 hover:bg-rose-500 text-white font-black text-sm py-2.5 rounded-xl cursor-pointer"><i class="fa-solid fa-power-off ml-1"></i>${ar ? 'نعم، خروج' : 'Yes, sign out'}</button><button type="button" onclick="closeOpsModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-sm py-2.5 rounded-xl cursor-pointer">${ar ? 'إلغاء' : 'Cancel'}</button></div>`);
+        }
+
+        // ---------- 1) تأكيد الاستلام عند التسليم ----------
+        let podReqId = null, podDrawn = false, podCtx = null;
+        function markOrderDelivered(reqId) {
+            if (isVisitorReadOnly()) { showVisitorReadOnlyAlert(); return; }
+            const req = requests.find(r => r.id === reqId); if (!req) return;
+            podReqId = reqId; podDrawn = false;
+            document.getElementById('podSub').textContent = `الطلب #${req.id} — ${String(req.destination || '').slice(0, 50)}`;
+            document.getElementById('podName').value = ''; document.getElementById('podEmp').value = '';
+            document.getElementById('podErr').classList.add('hidden');
+            setDisplay('podModal', true, 'flex'); podInitCanvas();
+            setTimeout(() => { try { document.getElementById('podName').focus(); } catch (e) {} }, 80);
+        }
+        function closePod() { setDisplay('podModal', false); podReqId = null; }
+        function podInitCanvas() {
+            const c = document.getElementById('podCanvas'); if (!c) return;
+            podCtx = c.getContext('2d'); podCtx.fillStyle = '#fff'; podCtx.fillRect(0, 0, c.width, c.height);
+            podCtx.strokeStyle = '#1e3a8a'; podCtx.lineWidth = 4; podCtx.lineCap = 'round'; podCtx.lineJoin = 'round';
+            if (c.__bound) return; c.__bound = true; let drawing = false;
+            const pt = e => { const r = c.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return [(t.clientX - r.left) * c.width / r.width, (t.clientY - r.top) * c.height / r.height]; };
+            const down = e => { e.preventDefault(); drawing = true; const [x, y] = pt(e); podCtx.beginPath(); podCtx.moveTo(x, y); };
+            const move = e => { if (!drawing) return; e.preventDefault(); const [x, y] = pt(e); podCtx.lineTo(x, y); podCtx.stroke(); podDrawn = true; };
+            const up = () => { drawing = false; };
+            c.addEventListener('pointerdown', down); c.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+            c.addEventListener('touchstart', down, { passive: false }); c.addEventListener('touchmove', move, { passive: false }); c.addEventListener('touchend', up);
+        }
+        function podClear() { podDrawn = false; podInitCanvas(); }
+        function podSigData() {
+            try { const c = document.getElementById('podCanvas'); const o = document.createElement('canvas'); o.width = 320; o.height = 120; const x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 320, 120); x.drawImage(c, 0, 0, 320, 120); return o.toDataURL('image/png'); } catch (e) { return ''; }
+        }
+        function podSubmit() {
+            const err = document.getElementById('podErr');
+            const name = sanitizeHtmlInput((document.getElementById('podName').value || '').trim().replace(/\s+/g, ' ')).slice(0, 60);
+            const emp = sanitizeHtmlInput((document.getElementById('podEmp').value || '').trim()).slice(0, 20);
+            if (name.length < 3) { err.textContent = 'اكتب اسم المستلم (3 أحرف على الأقل).'; err.classList.remove('hidden'); return; }
+            if (!podDrawn) { err.textContent = 'يلزم توقيع المستلم داخل المربع.'; err.classList.remove('hidden'); return; }
+            const req = requests.find(r => r.id === podReqId); if (!req) { closePod(); return; }
+            req.pod = { name, empNo: emp, sig: podSigData(), atMs: Date.now(), by: opsMe() };
+            closePod(); finalizeDelivered(req);
+        }
+        function finalizeDelivered(req) {
+            if (req.status === 'arrived_pickup') req.waitSeconds = Math.round((Date.now() - (req.arrivedPickupAtMs || Date.now())) / 1000);
+            req.status = 'delivered'; req.deliveredAtMs = Date.now(); req.etaMinutes = 0;
+            saveStateToLocal(); playQuickSendConfirmationBeep();
+            logCyberEvent(`تسليم الطلب (#${req.id}) واستلامه من: ${req.pod ? req.pod.name : '—'}.`);
+            showToast(currentLang === 'ar' ? `تم تسليم الطلب #${req.id} وتوثيق الاستلام ✓` : `Order #${req.id} delivered ✓`, req.pod ? 'المستلم: ' + req.pod.name : '', 'fa-check-double', 'teal');
+            renderAll();
+        }
+        function podLineHtml(req) {
+            if (!req || req.status !== 'delivered' || !req.pod) return '';
+            const t = new Date(req.pod.atMs || req.deliveredAtMs || Date.now()); const hh = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+            return `<div class="pod-line"><i class="fa-solid fa-file-signature"></i><span>${currentLang === 'ar' ? 'استلمه' : 'Received by'}: ${escHtml(req.pod.name)}${req.pod.empNo ? ' (' + escHtml(req.pod.empNo) + ')' : ''} — ${hh}</span>${req.pod.sig ? `<button type="button" onclick="podShow('${escHtml(req.id)}')">${currentLang === 'ar' ? 'عرض التوقيع' : 'View signature'}</button>` : ''}</div>`;
+        }
+        function podShow(id) {
+            const r = requests.find(x => x.id === id); if (!r || !r.pod) return;
+            openOpsModal('fa-file-signature', 'توقيع المستلم', `الطلب #${r.id}`, `<div class="ops-sec text-center"><img src="${r.pod.sig}" alt="التوقيع" style="max-width:100%;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px"><div class="mt-2 font-black text-[12.5px]">${escHtml(r.pod.name)}${r.pod.empNo ? ' — ' + escHtml(r.pod.empNo) : ''}</div><div class="text-[11px] text-slate-500 font-bold">${new Date(r.pod.atMs).toLocaleString('en-GB')} • السائق: ${escHtml(r.pod.by || r.driver || '')}</div></div>`);
+        }
+
+        // ---------- 2) وثائق المركبات والصيانة ----------
+        let fleetDocs = {}; let fleetDocsLoaded = false;
+        const DOC_FIELDS = [['regExp', 'الاستمارة'], ['insExp', 'التأمين'], ['inspExp', 'الفحص الدوري'], ['nextMaint', 'الصيانة القادمة']];
+        const MAINT_TYPES = ['صيانة دورية', 'تغيير زيت', 'إطارات', 'بطارية', 'إصلاح عطل', 'تكييف', 'أخرى'];
+        function docState(k) { if (!k) return 'na'; const d = Math.floor((new Date(k + 'T00:00:00').getTime() - new Date(opsToday() + 'T00:00:00').getTime()) / 864e5); return d < 0 ? 'ex' : d <= 30 ? 'soon' : 'ok'; }
+        function docChip(k) { const st = docState(k); const lbl = { ex: 'منتهية', soon: 'خلال 30 يوماً', ok: 'سارية', na: 'غير مدخلة' }[st]; return `<span class="ops-chip ${st}">${lbl}</span>`; }
+        async function loadFleetDocs(force) {
+            if (!opsCloud() || !OPS_FLEET_VIEW.includes(opsRk())) return;
+            if (fleetDocsLoaded && !force) return;
+            try { const s = await firestoreDb.collection('kah_fleet_docs').get(); const m = {}; s.forEach(d => { const x = d.data() || {}; if (x.line != null) m[String(x.line)] = x; }); fleetDocs = m; fleetDocsLoaded = true; } catch (e) { reportCloudError('وثائق المركبات', e); }
+            renderOpsTiles();
+        }
+        function fleetDocAlerts() { let n = 0; Object.values(fleetDocs).forEach(d => DOC_FIELDS.forEach(([k]) => { const st = docState(d[k]); if (st === 'ex' || st === 'soon') n++; })); return n; }
+        function openFleetDocs() {
+            if (!OPS_FLEET_VIEW.includes(opsRk())) return;
+            openOpsModal('fa-file-shield', 'وثائق المركبات والصيانة', 'الاستمارة • التأمين • الفحص الدوري • الصيانة — مع تنبيه قبل الانتهاء بشهر', '<div class="text-center p-6 font-black text-slate-500">جارٍ التحميل…</div>');
+            loadFleetDocs(true).then(renderFleetDocs);
+        }
+        function renderFleetDocs(openLine) {
+            const can = OPS_FLEET_EDIT.includes(opsRk()); const alerts = fleetDocAlerts();
+            const head = `<div class="ops-sec ops-row"><span class="ops-h"><i class="fa-solid fa-bell"></i>${alerts ? `يوجد ${alerts} تنبيه (منتهية أو قريبة الانتهاء)` : 'لا توجد وثائق منتهية أو قريبة الانتهاء'}</span></div>`;
+            const order = (fleetVehicles || []).map(v => v.line).sort((a, b) => { const w = l => { const d = fleetDocs[String(l)] || {}; return DOC_FIELDS.some(([k]) => docState(d[k]) === 'ex') ? 0 : DOC_FIELDS.some(([k]) => docState(d[k]) === 'soon') ? 1 : 2; }; return w(a) - w(b) || a - b; });
+            const cards = order.map(l => {
+                const d = fleetDocs[String(l)] || {}; const ed = can && String(openLine) === String(l);
+                const grid = DOC_FIELDS.map(([k, lb]) => `<div><small>${lb}</small>${ed ? `<input type="date" class="ops-in" id="fd_${k}" value="${escHtml(d[k] || '')}">` : `<b class="text-[12px]">${opsDateAr(d[k])}</b>${docChip(d[k])}`}</div>`).join('');
+                const log = (d.log || []).slice(-5).reverse().map(x => `<div><b>${opsDateAr(x.d)}</b><span>${escHtml(x.type)}${x.note ? ' — ' + escHtml(x.note) : ''}</span></div>`).join('');
+                const addLog = ed ? `<div class="ops-grid4" style="grid-template-columns:1fr 1fr 2fr"><div><small>تاريخ الصيانة</small><input type="date" class="ops-in" id="fd_ld" value="${opsToday()}"></div><div><small>النوع</small><select class="ops-in" id="fd_lt">${MAINT_TYPES.map(t => `<option>${t}</option>`).join('')}</select></div><div><small>ملاحظة (اختياري)</small><input class="ops-in" id="fd_ln" maxlength="120" placeholder="مثال: تغيير فحمات"></div></div>` : '';
+                return `<div class="ops-sec"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-car-side"></i>${escHtml(opsVehLabel(l))}</span>
+                    ${can ? (ed ? `<span class="flex gap-2"><button type="button" class="ops-btn pri" onclick="saveFleetDoc(${l}, this)"><i class="fa-solid fa-floppy-disk"></i> حفظ</button><button type="button" class="ops-btn gh" onclick="renderFleetDocs()">إلغاء</button></span>` : `<button type="button" class="ops-btn dk" onclick="renderFleetDocs(${l})"><i class="fa-solid fa-pen"></i> تحديث</button>`) : ''}</div>
+                    <div class="ops-grid4">${grid}</div>${addLog}
+                    ${log ? `<div class="ops-log"><div style="border:0"><b><i class="fa-solid fa-screwdriver-wrench text-amber-600"></i> آخر أعمال الصيانة</b></div>${log}</div>` : ''}</div>`;
+            }).join('');
+            document.getElementById('opsBody').innerHTML = head + cards;
+        }
+        async function saveFleetDoc(line, btn) {
+            if (!OPS_FLEET_EDIT.includes(opsRk())) return; btn.disabled = true;
+            const cur = Object.assign({ line: Number(line), regExp: '', insExp: '', inspExp: '', nextMaint: '', log: [] }, fleetDocs[String(line)] || {});
+            DOC_FIELDS.forEach(([k]) => { const el = document.getElementById('fd_' + k); if (el) cur[k] = el.value || ''; });
+            const ln = (document.getElementById('fd_ln') || {}).value || ''; const lt = (document.getElementById('fd_lt') || {}).value || ''; const ld = (document.getElementById('fd_ld') || {}).value || '';
+            const addLog = !!ln.trim() || (lt && lt !== MAINT_TYPES[0]) ? true : false;
+            const log = (cur.log || []).slice();
+            if (addLog && ld) log.push({ d: ld, type: lt, note: sanitizeHtmlInput(ln.trim()).slice(0, 120), by: opsMe() });
+            const rec = { line: Number(line), regExp: cur.regExp, insExp: cur.insExp, inspExp: cur.inspExp, nextMaint: cur.nextMaint, log: log.slice(-40), byName: opsMe(), atMs: Date.now() };
+            try {
+                if (opsCloud()) await firestoreDb.collection('kah_fleet_docs').doc('v' + line).set(rec);
+                fleetDocs[String(line)] = rec; logCyberEvent(`تحديث وثائق/صيانة السيارة (سطر ${line}).`);
+                showToast('تم الحفظ ✓', opsVehLabel(line), 'fa-file-shield', 'teal'); renderFleetDocs(); renderOpsTiles();
+            } catch (e) { btn.disabled = false; reportCloudError('وثائق المركبات', e); }
+        }
+        function fleetLogAdd(line, type, note) { /* محجوز للتوسعة */ }
+
+        // ---------- 3) الفحص اليومي للمركبة قبل الوردية ----------
+        const CHECK_ITEMS = [['tires', 'الإطارات', 'fa-circle-dot'], ['fuel', 'الوقود', 'fa-gas-pump'], ['oil', 'الزيت والسوائل', 'fa-oil-can'], ['lights', 'الأنوار والإشارات', 'fa-lightbulb'], ['ac', 'التكييف', 'fa-snowflake'], ['clean', 'النظافة', 'fa-broom'], ['safety', 'أدوات السلامة والطفاية', 'fa-fire-extinguisher']];
+        let myCheckToday = null; let myCheckLoadedDay = ''; let checksToday = []; let checksLoadedDay = '';
+        function checkId(day, uid) { return day + '_' + uid; }
+        async function loadMyCheck(force) {
+            const uid = opsUid(); const day = opsToday(); if (!opsCloud() || !uid || opsRk() !== '4050') return;
+            if (myCheckLoadedDay === day && !force) return;
+            try { const d = await firestoreDb.collection('kah_vehicle_checks').doc(checkId(day, uid)).get(); myCheckToday = d && d.exists ? d.data() : null; myCheckLoadedDay = day; } catch (e) { myCheckToday = null; }
+            renderDriverCheckCard();
+        }
+        function renderDriverCheckCard() {
+            const el = document.getElementById('drvCheckCard'); if (!el) return;
+            if (!isAuthenticated || opsRk() !== '4050') { el.innerHTML = ''; el.style.display = 'none'; return; }
+            el.style.display = '';
+            const c = myCheckToday && myCheckToday.day === opsToday() ? myCheckToday : null;
+            el.innerHTML = c ? `<div class="drv-check-card done"><div class="flex items-center gap-3"><div class="ops-hico" style="background:linear-gradient(145deg,#6ee7b7,#059669)"><i class="fa-solid fa-clipboard-check"></i></div><div><b>تم الفحص اليومي ✓</b><small>${escHtml(opsVehLabel(c.line))} — ${c.issues ? `<span style="color:#fda4af">${c.issues} ملاحظة أُبلغ بها مشرف الأسطول</span>` : 'كل البنود سليمة'}</small></div></div><button type="button" class="ops-btn gh" onclick="openDailyCheck()">تعديل</button></div>`
+                : `<div class="drv-check-card"><div class="flex items-center gap-3"><div class="ops-hico"><i class="fa-solid fa-clipboard-list"></i></div><div><b>الفحص اليومي للمركبة</b><small>قبل بدء الوردية — يستغرق دقيقة واحدة</small></div></div><button type="button" class="ops-btn pri" onclick="openDailyCheck()"><i class="fa-solid fa-play"></i> ابدأ الفحص</button></div>`;
+        }
+        function openDailyCheck() {
+            const c = myCheckToday && myCheckToday.day === opsToday() ? myCheckToday : null;
+            const myLine = (() => { try { const d = driversRoster.find(x => x.id === (activeStaffMember || {}).driverId); const m = d && String(d.vehicleLine || '').match(/\d+/); return m ? Number(m[0]) : 1; } catch (e) { return 1; } })();
+            const line = c ? c.line : myLine; const items = c ? c.items || {} : {};
+            const html = `<div class="ops-sec"><small class="font-black text-slate-500">المركبة</small><select id="ckLine" class="ops-in mt-1">${(fleetVehicles || []).map(v => `<option value="${v.line}" ${Number(v.line) === Number(line) ? 'selected' : ''}>${escHtml(opsVehLabel(v.line))}</option>`).join('')}</select></div>
+                <div class="ops-chk">${CHECK_ITEMS.map(([k, lb, ic]) => { const bad = items[k] === false; return `<label class="${bad ? 'bad' : ''}" onclick="ckToggle(this)" data-k="${k}" data-ok="${bad ? '0' : '1'}"><span><i class="fa-solid ${ic}"></i>${lb}</span><span class="tg">${bad ? 'يوجد ملاحظة' : 'سليم'}</span></label>`; }).join('')}</div>
+                <div class="ops-grid4" style="grid-template-columns:1fr 2fr"><div><small>قراءة العداد (كم)</small><input id="ckOdo" inputmode="numeric" class="ops-in" value="${c && c.odo ? c.odo : ''}" placeholder="اختياري"></div><div><small>ملاحظات</small><input id="ckNotes" maxlength="300" class="ops-in" value="${c ? escHtml(c.notes || '') : ''}" placeholder="اكتب الملاحظة إن وجدت"></div></div>
+                <div class="ops-grid4 mt-2" style="grid-template-columns:1fr 1fr"><div><small>هل تمت تعبئة الوقود؟</small><select id="ckFuelRefilled" class="ops-in"><option value="no" ${!c || !c.fuelRefilled ? 'selected' : ''}>لا</option><option value="yes" ${c && c.fuelRefilled ? 'selected' : ''}>نعم</option></select></div><div><small>كمية التعبئة (لتر)</small><input id="ckFuelAmount" type="number" min="0.1" max="10000" step="0.1" class="ops-in" value="${c && c.fuelAmount != null ? c.fuelAmount : ''}" placeholder="الكمية"></div></div>
+                <div class="ops-grid4 mt-2" style="grid-template-columns:1fr 1fr"><div><small>نوع الوقود</small><select id="ckFuelType" class="ops-in"><option value="91" ${!c || c.fuelType !== '95' ? 'selected' : ''}>بنزين 91</option><option value="95" ${c && c.fuelType === '95' ? 'selected' : ''}>بنزين 95</option></select></div><div><small>مرحلة التعبئة</small><select id="ckFuelStage" class="ops-in"><option value="during" ${!c || c.fuelStage !== 'after' ? 'selected' : ''}>أثناء الوردية</option><option value="after" ${c && c.fuelStage === 'after' ? 'selected' : ''}>بعد الوردية</option></select></div></div>
+                <p class="text-[10.5px] font-bold text-slate-500 mt-2">إذا لم تتم تعبئة الوقود، اترك خيار التعبئة على «لا». تُبلَّغ الملاحظات لمشرف الأسطول تلقائياً.</p>
+                <button type="button" class="ops-btn pri w-full mt-3" style="padding:13px" onclick="submitDailyCheck(this)"><i class="fa-solid fa-clipboard-check"></i> حفظ الفحص اليومي</button>`;
+            openOpsModal('fa-clipboard-list', 'الفحص اليومي للمركبة', 'قبل بدء الوردية — ' + opsDateAr(opsToday()), html);
+        }
+        function ckToggle(el) { const ok = el.getAttribute('data-ok') === '1'; el.setAttribute('data-ok', ok ? '0' : '1'); el.classList.toggle('bad', ok); el.querySelector('.tg').textContent = ok ? 'يوجد ملاحظة' : 'سليم'; }
+        async function submitDailyCheck(btn) {
+            const uid = opsUid(); if (!uid) return; btn.disabled = true;
+            const items = {}; document.querySelectorAll('#opsBody .ops-chk label').forEach(l => { items[l.getAttribute('data-k')] = l.getAttribute('data-ok') === '1'; });
+            const issues = Object.values(items).filter(v => !v).length; const day = opsToday();
+            const fuelRefilled = document.getElementById('ckFuelRefilled').value === 'yes';
+            const fuelAmountRaw = Number(document.getElementById('ckFuelAmount').value);
+            const rec = { id: checkId(day, uid), line: Number(document.getElementById('ckLine').value) || 1, day, driverUid: uid, driverName: opsMe(), items, odo: Math.max(0, parseInt((document.getElementById('ckOdo').value || '').replace(/\D/g, ''), 10) || 0), fuelRefilled, fuelStage: fuelRefilled ? document.getElementById('ckFuelStage').value : '', fuelAmount: fuelRefilled ? fuelAmountRaw : null, fuelType: fuelRefilled ? document.getElementById('ckFuelType').value : '', notes: sanitizeHtmlInput((document.getElementById('ckNotes').value || '').trim()).slice(0, 300), issues, atMs: Date.now() };
+            if (fuelRefilled && (!Number.isFinite(fuelAmountRaw) || fuelAmountRaw <= 0 || fuelAmountRaw > 10000)) { btn.disabled = false; showToast('أدخل كمية وقود صحيحة باللتر', '', 'fa-gas-pump', 'amber'); return; }
+            try {
+                if (opsCloud()) await firestoreDb.collection('kah_vehicle_checks').doc(rec.id).set(rec);
+                myCheckToday = rec; myCheckLoadedDay = day; closeOpsModal(); renderDriverCheckCard();
+                logCyberEvent(`الفحص اليومي للسيارة (سطر ${rec.line}) — ${issues ? issues + ' ملاحظة' : 'سليمة'}.`);
+                showToast('تم حفظ الفحص اليومي ✓', issues ? 'أُبلغ مشرف الأسطول بالملاحظات.' : 'كل البنود سليمة — وردية موفقة.', 'fa-clipboard-check', issues ? 'amber' : 'teal');
+            } catch (e) { btn.disabled = false; reportCloudError('الفحص اليومي', e); }
+        }
+        async function loadChecksDay(day) {
+            if (!opsCloud() || !OPS_FLEET_VIEW.includes(opsRk())) return [];
+            try { const s = await firestoreDb.collection('kah_vehicle_checks').where('day', '==', day).limit(200).get(); const a = []; s.forEach(d => a.push(d.data())); return a; } catch (e) { reportCloudError('الفحوصات اليومية', e); return []; }
+        }
+        async function refreshChecksToday() { if (!OPS_FLEET_VIEW.includes(opsRk())) return; checksToday = await loadChecksDay(opsToday()); checksLoadedDay = opsToday(); renderOpsTiles(); }
+        function openChecksBoard(day) {
+            if (!OPS_FLEET_VIEW.includes(opsRk())) return; day = day || opsToday();
+            openOpsModal('fa-clipboard-check', 'الفحص اليومي للمركبات', 'نتائج فحص السائقين قبل الوردية', '<div class="text-center p-6 font-black text-slate-500">جارٍ التحميل…</div>');
+            loadChecksDay(day).then(list => {
+                if (day === opsToday()) { checksToday = list; checksLoadedDay = day; renderOpsTiles(); }
+                list.sort((a, b) => (b.issues || 0) - (a.issues || 0) || (b.atMs || 0) - (a.atMs || 0));
+                const done = new Set(list.map(x => Number(x.line))); const notDone = (fleetVehicles || []).filter(v => fleetAvailabilityStatus(v.line) === 'available' && !done.has(Number(v.line)));
+                const rows = list.map(c => `<div class="ops-sec"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-car-side"></i>${escHtml(opsVehLabel(c.line))}</span><span class="ops-chip ${c.issues ? 'ex' : 'ok'}">${c.issues ? c.issues + ' ملاحظة' : 'سليمة'}</span></div>
+                    <div class="text-[11px] font-bold text-slate-600 mt-1">السائق: ${escHtml(c.driverName || '—')} • ${new Date(c.atMs).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}${c.odo ? ' • العداد: ' + Number(c.odo).toLocaleString('en-US') + ' كم' : ''}</div>
+                    ${c.issues ? `<div class="flex flex-wrap gap-1.5 mt-2">${CHECK_ITEMS.filter(([k]) => c.items && c.items[k] === false).map(([, lb]) => `<span class="ops-chip ex">${lb}</span>`).join('')}</div>` : ''}
+                    ${c.notes ? `<div class="text-[11.5px] font-bold text-slate-800 mt-2 bg-amber-50 border border-amber-200 rounded-xl p-2">${escHtml(c.notes)}</div>` : ''}</div>`).join('');
+                document.getElementById('opsBody').innerHTML = `<div class="ops-sec ops-row"><span class="ops-h"><i class="fa-solid fa-calendar-day"></i>اليوم</span><input type="date" class="ops-in" style="width:auto" value="${day}" onchange="openChecksBoard(this.value)"></div>
+                    <div class="ops-sec ops-row"><span class="ops-h"><i class="fa-solid fa-list-check"></i>تم فحص ${list.length} مركبة${list.filter(x => x.issues).length ? ` — منها ${list.filter(x => x.issues).length} بملاحظات` : ''}</span></div>
+                    ${rows || '<div class="ops-sec text-center font-black text-slate-500">لا توجد فحوصات مسجلة في هذا اليوم.</div>'}
+                    ${notDone.length && day === opsToday() ? `<div class="ops-sec"><div class="ops-h"><i class="fa-solid fa-hourglass-half"></i>لم تُفحص بعد</div><div class="flex flex-wrap gap-1.5 mt-2">${notDone.map(v => `<span class="ops-chip na">سطر ${v.line}</span>`).join('')}</div></div>` : ''}`;
+            });
+        }
+
+        // ---------- 4) الرحلات المجدولة المتكررة ----------
+        let recTrips = []; let recLoadedAt = 0; let recTimer = null;
+        const REC_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+        const REC_KINDS = ['نقل موظفين', 'نقل موظفات', 'مهمة رسمية', 'مراسلات رسمية', 'أخرى'];
+        async function loadRecTrips(force) {
+            if (!opsCloud() || !isAuthenticated) return;
+            if (!force && Date.now() - recLoadedAt < 10 * 60000) return;
+            try { const s = await firestoreDb.collection('kah_recurring').get(); const a = []; s.forEach(d => a.push(d.data())); recTrips = a; recLoadedAt = Date.now(); } catch (e) {}
+            renderOpsTiles();
+        }
+        function startRecurringEngine() {
+            stopRecurringEngine(); if (!OPS_REC_RUN.includes(opsRk())) return;
+            const tick = async () => { try { await loadRecTrips(false); await runRecurring(); } catch (e) {} };
+            setTimeout(tick, 4000); recTimer = setInterval(tick, 60000);
+        }
+        function stopRecurringEngine() { if (recTimer) { clearInterval(recTimer); recTimer = null; } }
+        async function runRecurring() {
+            if (!opsCloud() || !isAuthenticated || !OPS_REC_RUN.includes(opsRk())) return;
+            const now = new Date();
+            for (const t of recTrips) {
+                if (!t || !t.active || !/^\d{2}:\d{2}$/.test(t.time || '')) continue;
+                const [h, m] = t.time.split(':').map(Number);
+                // يُنشأ قبل الموعد بربع ساعة — ويشمل الرحلات بعد منتصف الليل مباشرة (موعد الغد)
+                let occ = null;
+                for (const off of [0, 1, -1]) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + off, h, m, 0, 0); const diff = (d.getTime() - now.getTime()) / 60000; if (diff <= 15 && diff >= -60 && (t.days || []).includes(d.getDay())) { occ = d; break; } }
+                if (!occ) continue;
+                const ymd = dayKeyOf(occ).replace(/-/g, '');
+                const id = 'RC-' + ymd + '-' + String(t.id).replace(/[^A-Za-z0-9]/g, '').slice(-8);
+                if (requests.some(r => r.id === id)) continue;
+                try { const ex = await firestoreDb.collection('kah_requests').doc(id).get(); if (ex && ex.exists) continue; } catch (e) { continue; }
+                const avail = driversRoster.find(d => d.available) || driversRoster[0];
+                const req = { id, title: sanitizeHtmlInput('🔁 ' + (t.title || 'رحلة مجدولة') + ' — ' + t.time), pickup: t.pickup || 'إدارة الحركة والمواصلات', dutyManagerName: '', optionalNote: t.note || '', missionOrderNo: '', assignKind: 'رحلة مجدولة', destination: t.destination || '—', status: 'pending', etaMinutes: 15, etaUrgent: false,
+                    driver: avail ? avail.name : '', driverId: '', driverUid: '', vehicleLine: avail ? avail.vehicleLine : '', requestedAt24: getFormatted24hTimestamp(), createdAtMs: Date.now(), createdByActor: 'رحلة مجدولة — ' + (t.by || ''), createdByUid: opsUid(), extGrp: 'INT', acceptedByActor: '', acceptedByUid: '', lockVersion: 1, ratingStars: 0, recurringId: t.id };
+                requests.unshift(req); saveStateToLocal(id);
+                logCyberEvent(`إنشاء رحلة مجدولة تلقائياً (#${id}) — ${t.title} ${t.time}.`);
+                renderAll();
+            }
+        }
+        function openRecurring(editId) {
+            const can = OPS_REC_EDIT.includes(opsRk());
+            openOpsModal('fa-repeat', 'الرحلات المجدولة المتكررة', 'تُنشأ تلقائياً قبل موعدها بربع ساعة وتصل للسائقين كطلب عادي', '<div class="text-center p-6 font-black text-slate-500">جارٍ التحميل…</div>');
+            loadRecTrips(true).then(() => renderRecurring(editId));
+        }
+        function renderRecurring(editId) {
+            const can = OPS_REC_EDIT.includes(opsRk()); const e = escHtml;
+            const t = editId ? recTrips.find(x => x.id === editId) || {} : {};
+            const form = can ? `<div class="ops-sec"><div class="ops-h mb-2"><i class="fa-solid fa-plus"></i>${editId ? 'تعديل رحلة' : 'إضافة رحلة مجدولة'}</div>
+                <div class="ops-grid4" style="grid-template-columns:1fr 1fr">
+                  <div><small>نوع الرحلة</small><select id="rcKind" class="ops-in">${REC_KINDS.map(k => `<option ${t.title === k ? 'selected' : ''}>${k}</option>`).join('')}</select></div>
+                  <div><small>الموعد</small><input id="rcTime" type="time" class="ops-in" value="${e(t.time || '07:00')}"></div>
+                  <div><small>من (نقطة الانطلاق)</small><input id="rcFrom" maxlength="60" class="ops-in" value="${e(t.pickup || '')}" placeholder="مثال: سكن الموظفات"></div>
+                  <div><small>إلى (الوجهة)</small><input id="rcTo" maxlength="60" class="ops-in" value="${e(t.destination || '')}" placeholder="مثال: البوابة الرئيسية للمستشفى"></div>
+                </div>
+                <div class="mt-2"><small class="font-black text-slate-500">أيام التكرار</small><div class="ops-days mt-1">${REC_DAYS.map((d, i) => `<label><input type="checkbox" class="rcDay" value="${i}" ${(t.days || [0, 1, 2, 3, 4]).includes(i) ? 'checked' : ''}><span>${d}</span></label>`).join('')}</div></div>
+                <div class="mt-2"><small class="font-black text-slate-500">ملاحظة للسائق (اختياري)</small><input id="rcNote" maxlength="150" class="ops-in mt-1" value="${e(t.note || '')}"></div>
+                <div class="flex gap-2 mt-3"><button type="button" class="ops-btn pri" onclick="saveRecTrip('${e(editId || '')}', this)"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>${editId ? `<button type="button" class="ops-btn gh" onclick="renderRecurring()">إلغاء</button>` : ''}</div></div>` : '';
+            const list = recTrips.slice().sort((a, b) => String(a.time).localeCompare(String(b.time))).map(x => `<div class="ops-sec"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-van-shuttle"></i>${e(x.title)} — <span dir="ltr">${e(x.time)}</span></span><span class="ops-chip ${x.active ? 'ok' : 'na'}">${x.active ? 'مفعّلة' : 'موقوفة'}</span></div>
+                <div class="text-[11.5px] font-bold text-slate-600 mt-1">${e(x.pickup || '—')} ← ${e(x.destination || '—')}</div>
+                <div class="text-[11px] font-bold text-slate-500 mt-1">${(x.days || []).map(i => REC_DAYS[i]).join('، ')}${x.note ? ' • ' + e(x.note) : ''}</div>
+                ${can ? `<div class="flex flex-wrap gap-2 mt-2"><button type="button" class="ops-btn gh" onclick="renderRecurring('${e(x.id)}')"><i class="fa-solid fa-pen"></i> تعديل</button><button type="button" class="ops-btn ${x.active ? 'gh' : 'dk'}" onclick="toggleRecTrip('${e(x.id)}')">${x.active ? 'إيقاف' : 'تفعيل'}</button><button type="button" class="ops-btn rd" onclick="deleteRecTrip('${e(x.id)}', this)"><i class="fa-solid fa-trash"></i> حذف</button></div>` : ''}</div>`).join('');
+            document.getElementById('opsBody').innerHTML = form + (list || '<div class="ops-sec text-center font-black text-slate-500">لا توجد رحلات مجدولة بعد.</div>');
+        }
+        async function saveRecTrip(editId, btn) {
+            if (!OPS_REC_EDIT.includes(opsRk())) return;
+            const days = [...document.querySelectorAll('#opsBody .rcDay:checked')].map(x => Number(x.value));
+            const from = sanitizeHtmlInput((document.getElementById('rcFrom').value || '').trim()).slice(0, 60), to = sanitizeHtmlInput((document.getElementById('rcTo').value || '').trim()).slice(0, 60);
+            const time = document.getElementById('rcTime').value || '';
+            if (!from || !to || !/^\d{2}:\d{2}$/.test(time) || !days.length) { showToast('أكمل البيانات', 'حدّد الموعد ونقطة الانطلاق والوجهة ويوماً واحداً على الأقل.', 'fa-pen', 'amber'); return; }
+            btn.disabled = true;
+            const prev = editId ? recTrips.find(x => x.id === editId) || {} : {};
+            const rec = { id: editId || ('rec' + Date.now().toString(36)), title: document.getElementById('rcKind').value, pickup: from, destination: to, time, days, note: sanitizeHtmlInput((document.getElementById('rcNote').value || '').trim()).slice(0, 150), active: editId ? prev.active !== false : true, by: opsMe(), atMs: Date.now() };
+            try { if (opsCloud()) await firestoreDb.collection('kah_recurring').doc(rec.id).set(rec); recTrips = recTrips.filter(x => x.id !== rec.id).concat([rec]); logCyberEvent(`حفظ رحلة مجدولة: ${rec.title} ${rec.time}.`); showToast('تم الحفظ ✓', `${rec.title} — ${rec.time}`, 'fa-repeat', 'teal'); renderRecurring(); renderOpsTiles(); }
+            catch (e) { btn.disabled = false; reportCloudError('الرحلات المجدولة', e); }
+        }
+        async function toggleRecTrip(id) {
+            if (!OPS_REC_EDIT.includes(opsRk())) return; const x = recTrips.find(r => r.id === id); if (!x) return;
+            const rec = Object.assign({}, x, { active: !x.active, by: opsMe(), atMs: Date.now() });
+            try { if (opsCloud()) await firestoreDb.collection('kah_recurring').doc(id).set(rec); Object.assign(x, rec); renderRecurring(); renderOpsTiles(); } catch (e) { reportCloudError('الرحلات المجدولة', e); }
+        }
+        let recDelArm = '';
+        async function deleteRecTrip(id, btn) {
+            if (!OPS_REC_EDIT.includes(opsRk())) return;
+            if (recDelArm !== id) { recDelArm = id; btn.innerHTML = 'اضغط للتأكيد'; setTimeout(() => { if (recDelArm === id) { recDelArm = ''; try { btn.innerHTML = '<i class="fa-solid fa-trash"></i> حذف'; } catch (e) {} } }, 4000); return; }
+            recDelArm = '';
+            try { if (opsCloud()) await firestoreDb.collection('kah_recurring').doc(id).delete(); recTrips = recTrips.filter(x => x.id !== id); logCyberEvent('حذف رحلة مجدولة.'); renderRecurring(); renderOpsTiles(); } catch (e) { reportCloudError('الرحلات المجدولة', e); }
+        }
+
+        // ---------- البطاقات في خانة الأسطول + التنبيهات ----------
+        function renderOpsTiles() {
+            const el = document.getElementById('opsTiles'); if (!el) return;
+            const rk = opsRk(); const show = isAuthenticated && OPS_FLEET_VIEW.includes(rk);
+            el.style.display = show ? '' : 'none'; if (!show) return;
+            const al = fleetDocAlerts(); const ckIss = checksToday.filter(x => x.issues).length; const act = recTrips.filter(x => x.active).length;
+            el.innerHTML = `<button type="button" class="ops-tile" onclick="openFleetDocs()"><span class="ic"><i class="fa-solid fa-file-shield"></i></span><span><b>وثائق المركبات والصيانة</b><small>الاستمارة • التأمين • الفحص الدوري • سجل الصيانة</small></span>${al ? `<span class="cnt">${al} تنبيه</span>` : ''}</button>
+                <button type="button" class="ops-tile" onclick="openChecksBoard()"><span class="ic"><i class="fa-solid fa-clipboard-check"></i></span><span><b>الفحص اليومي للمركبات</b><small>نتائج فحص السائقين قبل الوردية</small></span>${checksLoadedDay === opsToday() ? `<span class="cnt ${ckIss ? '' : 'ok'}">${ckIss ? ckIss + ' بملاحظات' : checksToday.length + ' فحص'}</span>` : ''}</button>
+                <button type="button" class="ops-tile" onclick="openRecurring()"><span class="ic"><i class="fa-solid fa-repeat"></i></span><span><b>الرحلات المجدولة</b><small>نقل الموظفين والموظفات بمواعيد ثابتة</small></span>${act ? `<span class="cnt ok">${act} مفعّلة</span>` : ''}</button>`;
+        }
+        let opsAlertShown = '';
+        async function opsOnLogin() {
+            renderDriverCheckCard(); renderOpsTiles();
+            if (!isAuthenticated) { stopRecurringEngine(); fleetDocs = {}; fleetDocsLoaded = false; myCheckToday = null; myCheckLoadedDay = ''; checksToday = []; checksLoadedDay = ''; recTrips = []; recLoadedAt = 0; opsAlertShown = ''; return; }
+            startRecurringEngine();
+            try { await loadMyCheck(true); } catch (e) {}
+            if (OPS_FLEET_VIEW.includes(opsRk())) {
+                try { await loadFleetDocs(true); await refreshChecksToday(); await loadRecTrips(true); } catch (e) {}
+                const key = opsRk() + '_' + opsToday();
+                if (['1020', '2030', '1010', '6070'].includes(opsRk()) && opsAlertShown !== key) {
+                    opsAlertShown = key; const al = fleetDocAlerts(); const ck = checksToday.filter(x => x.issues).length;
+                    if (al || ck) showToast('🚗 تنبيهات الأسطول', [al ? al + ' وثيقة منتهية أو قريبة الانتهاء' : '', ck ? ck + ' مركبة بملاحظات في فحص اليوم' : ''].filter(Boolean).join(' • '), 'fa-triangle-exclamation', 'amber');
+                }
+            }
+        }
+        // =================================================================
+        // الحضور البديل لنظام «حيّاك»: إثبات العطل + تسجيل الحضور والانصراف البديل + اعتماد المدير ومساعده + كشف للطباعة
+        // =================================================================
+        let hyOpen = null; let hyPending = []; let hyMine = []; let hyHist = []; let hyTab = 'now'; let hyBusy = false;
+        function hyStaff() { return hrStaffOk(); }
+        function hyMgr() { return isAuthenticated && !isVisitorReadOnly() && ['1020', '2030', '1010'].includes(String(activePermissionKey)); }
+        function hyCanClose() { return hyMgr() || (isAuthenticated && String(activePermissionKey) === '5060'); }
+        function hyCloud() { return !!(isFirebaseCloudActive && firestoreDb); }
+        function hyT(ms) { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+        function hyD(ms) { const d = new Date(ms); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; }
+        function hyDT(ms) { return hyD(ms) + ' — ' + hyT(ms); }
+        function hyDur(a, b) { const m = Math.max(0, Math.round(((b || Date.now()) - a) / 60000)); return m < 60 ? m + ' دقيقة' : Math.floor(m / 60) + ' ساعة' + (m % 60 ? ' و' + (m % 60) + ' دقيقة' : ''); }
+        const HY_ST = { pending: ['بانتظار الاعتماد', 'soon', 'fa-hourglass-half'], approved: ['معتمد', 'ok', 'fa-circle-check'], rejected: ['مرفوض', 'ex', 'fa-circle-xmark'] };
+        function hyChip(st) { const s = HY_ST[st] || HY_ST.pending; return `<span class="ops-chip ${s[1]}"><i class="fa-solid ${s[2]}"></i>${s[0]}</span>`; }
+        function startHayakListeners(roleKey) {
+            if (!hyCloud() || ['3040', '9010', '8090'].includes(String(roleKey))) return;
+            try {
+                cloudUnsubs.push(firestoreDb.collection('kah_hayak_outages').where('status', '==', 'open').onSnapshot(snap => {
+                    let o = null; snap.forEach(d => { const x = d.data(); if (!o || x.startMs > o.startMs) o = x; }); hyOpen = o; renderHyBanner(); hyRefreshOpen();
+                }, err => reportCloudError('حالة نظام حيّاك', err)));
+                if (['1020', '2030', '1010'].includes(String(roleKey))) cloudUnsubs.push(firestoreDb.collection('kah_hayak_logs').where('status', '==', 'pending').onSnapshot(snap => {
+                    const a = []; snap.forEach(d => a.push(d.data())); hyPending = a.sort((x, y) => x.atMs - y.atMs); renderHyBanner(); hyBadge(); hyRefreshOpen();
+                }, err => reportCloudError('تسجيلات حيّاك', err)));
+            } catch (e) {}
+        }
+        function hyBadge() { const n = hyMgr() ? hyPending.length : 0; const el = document.getElementById('menuHayakCount'); if (el) { el.textContent = n; el.style.display = n ? '' : 'none'; } }
+        function hyMineFor(o, type) { return o ? hyMine.find(x => x.outageId === o.id && x.type === type) : null; }
+        function renderHyBanner() {
+            const el = document.getElementById('hyBanner'); if (!el) return;
+            if (!isAuthenticated || !hyStaff()) { el.style.display = 'none'; el.innerHTML = ''; return; }
+            let h = '';
+            if (hyOpen) h += `<button type="button" class="hy-banner warn" onclick="openHayak('now')"><span class="hy-pulse"></span><span class="tx"><b>خدمة «حيّاك» غير متاحة الآن</b><small>منذ ${hyT(hyOpen.startMs)} — سجّل حضورك أو انصرافك من هنا ليُعتمد رسمياً</small></span><span class="go">تسجيل <i class="fa-solid fa-chevron-left"></i></span></button>`;
+            if (hyMgr() && hyPending.length) h += `<button type="button" class="hy-banner info" onclick="openHayak('approve')"><i class="fa-solid fa-user-check"></i><span class="tx"><b>${hyPending.length} تسجيل بانتظار اعتمادك</b><small>حضور وانصراف أثناء عدم توفر خدمة حيّاك</small></span><span class="go">مراجعة <i class="fa-solid fa-chevron-left"></i></span></button>`;
+            el.innerHTML = h; el.style.display = h ? '' : 'none';
+        }
+        async function hyLoadMine() {
+            const uid = hrUid(); if (!hyCloud() || !uid) return;
+            try { const s = await firestoreDb.collection('kah_hayak_logs').where('uid', '==', uid).limit(60).get(); const a = []; s.forEach(d => a.push(d.data())); hyMine = a.sort((x, y) => y.atMs - x.atMs); } catch (e) {}
+        }
+        async function hyLoadHist() {
+            if (!hyCloud()) return;
+            try { const s = await firestoreDb.collection('kah_hayak_outages').orderBy('startMs', 'desc').limit(40).get(); const a = []; s.forEach(d => a.push(d.data())); hyHist = a.sort((x, y) => y.startMs - x.startMs); } catch (e) {}
+        }
+        async function openHayak(tab) {
+            if (!hyStaff()) return;
+            hyTab = tab || (hyOpen ? 'now' : 'now');
+            openOpsModal('fa-fingerprint', 'الحضور البديل لنظام «حيّاك»', 'إثبات الحضور والانصراف عند عدم توفر النظام — يُعتمد من المدير ومساعده', '<div class="text-center p-6 font-black text-slate-500">جارٍ التحميل…</div>');
+            await Promise.all([hyLoadMine(), hyLoadHist()]); renderHayak();
+        }
+        function hyRefreshOpen() { try { const m = document.getElementById('opsModal'); if (m && m.style.display !== 'none' && document.getElementById('hyRoot')) renderHayak(); } catch (e) {} }
+        function hyTabs() {
+            const t = [['now', 'fa-fingerprint', 'الحالة والتسجيل'], ['mine', 'fa-list-check', 'سجلّي']];
+            if (hyMgr()) t.push(['approve', 'fa-user-check', 'الاعتماد' + (hyPending.length ? ` (${hyPending.length})` : '')]);
+            if (hyMgr() || hyCanClose()) t.push(['hist', 'fa-clock-rotate-left', 'سجل الأعطال']);
+            return `<div class="hy-tabs">${t.map(([k, ic, lb]) => `<button type="button" class="${hyTab === k ? 'on' : ''}" onclick="hyTab='${k}';renderHayak()"><i class="fa-solid ${ic}"></i>${lb}</button>`).join('')}</div>`;
+        }
+        function renderHayak() {
+            const root = document.getElementById('opsBody'); if (!root) return;
+            let body = '';
+            if (hyTab === 'mine') body = hyMineHtml(); else if (hyTab === 'approve' && hyMgr()) body = hyApproveHtml(); else if (hyTab === 'hist') body = hyHistHtml(); else body = hyNowHtml();
+            root.innerHTML = `<div id="hyRoot">${hyTabs()}${body}</div>`;
+        }
+        function hyNowHtml() {
+            const e = escHtml; const now = Date.now();
+            const steps = `<div class="hy-steps"><div><b>1</b><span>إثبات العطل في المنصة (اليوم والوقت)</span></div><div><b>2</b><span>كل موظف يسجّل حضوره أو انصرافه — الاسم والوقت تلقائياً</span></div><div><b>3</b><span>يعتمدها المدير أو المساعد ويُطبع كشف رسمي لمراقبة الدوام</span></div></div>`;
+            if (!hyOpen) return `<div class="hy-state ok"><div class="ic"><i class="fa-solid fa-circle-check"></i></div><div><b>نظام «حيّاك» يعمل</b><small>لا يوجد عطل مسجّل حالياً. سجّل حضورك وانصرافك في حيّاك كالمعتاد.</small></div></div>
+                <div class="ops-sec"><div class="ops-h mb-2"><i class="fa-solid fa-triangle-exclamation"></i>هل نظام حيّاك لا يعمل الآن؟</div>
+                <p class="text-[11.5px] font-bold text-slate-600 leading-6 mb-2">أبلِغ عن العطل ليُسجَّل بتاريخه ووقته، فيتمكن جميع منسوبي الإدارة من إثبات حضورهم وانصرافهم من المنصة.</p>
+                <select id="hyCause" class="ops-in mb-2"><option>النظام خارج الخدمة</option><option>النظام تحت الصيانة</option><option>جهاز البصمة لا يعمل</option><option>انقطاع الشبكة في موقع الجهاز</option><option>أخرى</option></select>
+                <input id="hyNote" maxlength="150" class="ops-in mb-2" placeholder="ملاحظة (اختياري) — مثال: رسالة الخطأ الظاهرة">
+                <div class="text-[11px] font-black text-slate-600 mb-1">الدليل: صورة أو تسجيل فيديو من شاشة نظام حيّاك <span class="text-rose-600">*</span></div>
+                <label class="hy-drop mb-2"><input type="file" accept="image/*,video/*" onchange="hyEvPick(this)" style="display:none"><i class="fa-solid fa-camera"></i><span id="hyEvName">اضغط لالتقاط صورة أو اختيار فيديو (حتى 9 ميغابايت)</span></label>
+                <div id="hyEvPrev" class="mb-3"></div>
+                <button type="button" class="ops-btn pri w-full" style="padding:13px" onclick="hyReport(this)"><i class="fa-solid fa-bullhorn"></i> إثبات عدم توفر «حيّاك» الآن</button></div>${steps}`;
+            const inR = hyMineFor(hyOpen, 'in'), outR = hyMineFor(hyOpen, 'out');
+            const btn = (type, r, lb, ic) => r ? `<div class="hy-done"><i class="fa-solid fa-circle-check"></i><div><b>تم تسجيل ${lb}</b><small>${hyT(r.atMs)} • ${HY_ST[r.status] ? HY_ST[r.status][0] : ''}</small></div></div>` : `<button type="button" class="hy-reg ${type}" onclick="hyRegister('${type}', this)"><i class="fa-solid ${ic}"></i><b>تسجيل ${lb}</b><small>${hyT(now)} — يُسجَّل الوقت تلقائياً</small></button>`;
+            return `<div class="hy-state warn"><div class="ic"><i class="fa-solid fa-triangle-exclamation"></i></div><div><b>خدمة «حيّاك» غير متاحة منذ ${hyT(hyOpen.startMs)}</b><small>${e(hyOpen.cause || '')}${hyOpen.note ? ' — ' + e(hyOpen.note) : ''} • أُثبت بواسطة: ${e(hyOpen.reportedBy || '—')} • ${hyD(hyOpen.startMs)}${hyOpen.evidence ? ` • <button type="button" class="hy-evlink" onclick="hyEvShow('${e(hyOpen.id)}')"><i class="fa-solid fa-image"></i> عرض الدليل</button>` : ''}</small></div></div>
+                <div class="hy-me"><span><i class="fa-solid fa-user"></i>${e(hrMyName())}</span>${hrMyJob() ? `<span>${e(hrMyJob())}</span>` : ''}</div>
+                <div class="hy-regs">${btn('in', inR, 'الحضور', 'fa-right-to-bracket')}${btn('out', outR, 'الانصراف', 'fa-right-from-bracket')}</div>
+                <p class="text-[10.5px] font-bold text-slate-500 leading-6 mt-2"><i class="fa-solid fa-lock text-amber-600"></i> الوقت يُسجَّل تلقائياً ولا يمكن تعديله، ويُرفع للمدير ومساعده للاعتماد.</p>
+                ${hyCanClose() ? `<button type="button" class="ops-btn dk w-full mt-3" onclick="hyClose(this)"><i class="fa-solid fa-plug-circle-check"></i> عاد نظام حيّاك للعمل — إنهاء العطل</button>` : ''}${steps}`;
+        }
+        function hyMineHtml() {
+            const e = escHtml;
+            if (!hyMine.length) return '<div class="ops-sec text-center font-black text-slate-500">لا توجد تسجيلات لك أثناء عدم توفر خدمة حيّاك.</div>';
+            return hyMine.map(r => `<div class="ops-sec ops-row"><div><div class="ops-h"><i class="fa-solid ${r.type === 'in' ? 'fa-right-to-bracket' : 'fa-right-from-bracket'}"></i>${r.type === 'in' ? 'حضور' : 'انصراف'} — <span dir="ltr">${hyT(r.atMs)}</span></div><div class="text-[11px] font-bold text-slate-500 mt-1">${hyD(r.atMs)}${r.decidedBy ? ' • ' + (r.status === 'approved' ? 'اعتمده' : 'رفضه') + ': ' + e(r.decidedBy) : ''}${r.reason ? ' • السبب: ' + e(r.reason) : ''}</div></div>${hyChip(r.status)}</div>`).join('');
+        }
+        function hyApproveHtml() {
+            const e = escHtml;
+            if (!hyPending.length) return '<div class="hy-state ok"><div class="ic"><i class="fa-solid fa-circle-check"></i></div><div><b>لا توجد تسجيلات بانتظار الاعتماد</b><small>تظهر هنا تسجيلات الحضور والانصراف أثناء الأعطال.</small></div></div>';
+            const groups = {}; hyPending.forEach(r => { (groups[r.outageId] = groups[r.outageId] || []).push(r); });
+            return Object.entries(groups).map(([oid, rows]) => { const o = hyHist.find(x => x.id === oid) || (hyOpen && hyOpen.id === oid ? hyOpen : null);
+                return `<div class="ops-sec"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-triangle-exclamation"></i>عطل ${o ? hyDT(o.startMs) : ''}</span><button type="button" class="ops-btn pri" onclick="hyDecideAll('${e(oid)}', this)"><i class="fa-solid fa-check-double"></i> اعتماد الكل (${rows.length})</button></div>
+                ${rows.map(r => `<div class="hy-row"><div><b>${e(r.name)}</b><small>${e(r.job || '')} • ${r.type === 'in' ? 'حضور' : 'انصراف'} <span dir="ltr">${hyT(r.atMs)}</span></small></div><div class="flex gap-1.5"><button type="button" class="ops-btn gh" onclick="hyDecide('${e(r.id)}','approved',this)"><i class="fa-solid fa-check text-emerald-600"></i> اعتماد</button><button type="button" class="ops-btn rd" onclick="hyReject('${e(r.id)}',this)"><i class="fa-solid fa-xmark"></i> رفض</button></div></div>`).join('')}</div>`; }).join('');
+        }
+        function hyHistHtml() {
+            const e = escHtml;
+            if (!hyHist.length) return '<div class="ops-sec text-center font-black text-slate-500">لا توجد أعطال مسجّلة.</div>';
+            return hyHist.map(o => `<div class="ops-sec"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-calendar-day"></i>${hyD(o.startMs)} — <span dir="ltr">${hyT(o.startMs)}${o.endMs ? ' → ' + hyT(o.endMs) : ''}</span></span><span class="ops-chip ${o.status === 'open' ? 'ex' : 'ok'}">${o.status === 'open' ? 'العطل قائم' : 'انتهى — ' + hyDur(o.startMs, o.endMs)}</span></div>
+                <div class="text-[11px] font-bold text-slate-600 mt-1">${e(o.cause || '')}${o.note ? ' — ' + e(o.note) : ''} • أُثبت بواسطة: ${e(o.reportedBy || '—')}${o.evidence ? ` • <button type="button" class="hy-evlink" onclick="hyEvShow('${e(o.id)}')"><i class="fa-solid fa-image"></i> عرض الدليل</button>` : ''}</div>
+                <div class="flex flex-wrap gap-2 mt-2">${hyMgr() ? `<button type="button" class="ops-btn dk" onclick="hyPrint('${e(o.id)}', this)"><i class="fa-solid fa-file-arrow-down"></i> كشف الحضور والانصراف (PDF)</button>` : ''}${o.status === 'open' && hyCanClose() ? `<button type="button" class="ops-btn gh" onclick="hyClose(this,'${e(o.id)}')">إنهاء العطل</button>` : ''}</div></div>`).join('');
+        }
+        let hyEv = null; const HY_EV_MAX = 9 * 1024 * 1024, HY_EV_CHUNK = 900000;
+        async function hyEvPick(inp) {
+            const f = inp.files && inp.files[0]; if (!f) return; const pv = document.getElementById('hyEvPrev'); const nm = document.getElementById('hyEvName');
+            try {
+                if (/^image\//.test(f.type)) {
+                    const url = URL.createObjectURL(f); const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+                    const sc = Math.min(1, 1600 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+                    const d = c.toDataURL('image/jpeg', 0.82); hyEv = { mime: 'image/jpeg', b64: d.split(',')[1], size: Math.round(d.length * 0.75) };
+                    if (pv) pv.innerHTML = `<img src="${d}" style="max-height:200px;border-radius:12px;border:1px solid #e2e8f0;margin:0 auto">`;
+                } else if (/^video\//.test(f.type)) {
+                    if (f.size > HY_EV_MAX) { showToast('الفيديو أكبر من 9 ميغابايت', 'قصّر التسجيل إلى ثوانٍ قليلة تُظهر العطل.', 'fa-film', 'amber'); inp.value = ''; return; }
+                    hyEv = { mime: f.type || 'video/mp4', b64: await readAsB64(f), size: f.size };
+                    if (pv) pv.innerHTML = `<video src="${URL.createObjectURL(f)}" controls playsinline style="max-height:200px;border-radius:12px;margin:0 auto"></video>`;
+                } else { showToast('نوع الملف غير مدعوم', 'اختر صورة أو فيديو.', 'fa-file', 'amber'); return; }
+                if (nm) nm.textContent = f.name + ' — ' + fmtSize(hyEv.size);
+            } catch (e) { showToast('تعذّر قراءة الملف', '', 'fa-triangle-exclamation', 'amber'); }
+        }
+        async function hyEvUpload(id, btn) {
+            const n = Math.max(1, Math.ceil(hyEv.b64.length / HY_EV_CHUNK)); const done = [];
+            try {
+                for (let i = 0; i < n; i++) { const cid = id + '_' + i; await firestoreDb.collection('kah_hayak_files').doc(cid).set({ fileId: id, i, ownerUid: hrUid(), data: hyEv.b64.slice(i * HY_EV_CHUNK, (i + 1) * HY_EV_CHUNK) }); done.push(cid); if (btn) btn.innerHTML = 'جارٍ رفع الدليل… ' + Math.round((i + 1) / n * 100) + '%'; }
+            } catch (e) { for (const c of done) { try { await firestoreDb.collection('kah_hayak_files').doc(c).delete(); } catch (x) {} } throw e; }
+            const ev = { mime: hyEv.mime, size: hyEv.size, chunks: n }; hyEv = null; return ev;
+        }
+        async function hyEvShow(id) {
+            const o = (hyOpen && hyOpen.id === id) ? hyOpen : hyHist.find(x => x.id === id); if (!o || !o.evidence || !hyCloud()) return;
+            const box = document.createElement('div'); box.className = 'hy-ev'; box.innerHTML = '<div class="hy-ev-in"><button type="button" class="hy-ev-x" onclick="this.closest(\'.hy-ev\').remove()"><i class="fa-solid fa-xmark"></i></button><div class="text-center text-white font-black p-6">جارٍ تحميل الدليل…</div></div>'; document.body.appendChild(box);
+            try {
+                let b64 = ''; for (let i = 0; i < (Number(o.evidence.chunks) || 1); i++) { const d = await firestoreDb.collection('kah_hayak_files').doc(o.id + '_' + i).get(); if (!d.exists) throw new Error('missing'); b64 += (d.data() || {}).data || ''; }
+                const src = 'data:' + o.evidence.mime + ';base64,' + b64;
+                box.querySelector('.hy-ev-in').innerHTML = `<button type="button" class="hy-ev-x" onclick="this.closest('.hy-ev').remove()"><i class="fa-solid fa-xmark"></i></button>` + (/^video/.test(o.evidence.mime) ? `<video src="${src}" controls playsinline autoplay style="max-width:100%;max-height:75vh;border-radius:14px;margin:0 auto"></video>` : `<img src="${src}" style="max-width:100%;max-height:75vh;border-radius:14px;margin:0 auto">`) + `<div class="text-center text-slate-200 font-bold text-[11.5px] mt-2">دليل عطل حيّاك — أُثبت بواسطة ${escHtml(o.reportedBy || '')} • ${hyDT(o.startMs)}</div>`;
+            } catch (e) { box.remove(); showToast('تعذّر تحميل الدليل', '', 'fa-triangle-exclamation', 'amber'); }
+        }
+        async function hyReport(btn) {
+            if (!hyStaff() || !hyCloud()) { hrNoDb(); return; }
+            if (hyOpen) { renderHayak(); return; }
+            if (!hyEv) { showToast('أرفق الدليل', 'صورة أو فيديو من شاشة نظام حيّاك إلزامي لإثبات العطل.', 'fa-camera', 'amber'); return; }
+            btn.disabled = true;
+            const now = Date.now(); const id = 'HY-' + dayKeyOf(new Date(now)).replace(/-/g, '') + '-' + hyT(now).replace(':', '') + '-' + Math.random().toString(36).slice(2, 6);
+            const rec = { id, startMs: now, endMs: 0, day: dayKeyOf(new Date(now)), cause: (document.getElementById('hyCause') || {}).value || 'النظام خارج الخدمة', note: hrClean((document.getElementById('hyNote') || {}).value, 150), reportedBy: hrMyName(), reportedByUid: hrUid(), status: 'open', closedBy: '', closedAtMs: 0, certified: false, certifiedBy: '', certifiedRole: '', certifiedAtMs: 0 };
+            try { rec.evidence = await hyEvUpload(id, btn); } catch (e) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-bullhorn"></i> إثبات عدم توفر «حيّاك» الآن'; reportCloudError('رفع الدليل', e); return; }
+            try { await firestoreDb.collection('kah_hayak_outages').doc(id).set(rec); hyOpen = rec; hyHist.unshift(rec); logCyberEvent(`إثبات عدم توفر حيّاك (${rec.cause}) بواسطة ${rec.reportedBy}.`); showToast('تم إثبات عدم توفر «حيّاك» ✓', 'يمكن الآن لمنسوبي الإدارة تسجيل الحضور والانصراف من المنصة.', 'fa-bullhorn', 'amber'); renderHyBanner(); renderHayak(); }
+            catch (e) { btn.disabled = false; reportCloudError('إثبات العطل', e); }
+        }
+        async function hyRegister(type, btn) {
+            if (!hyStaff() || !hyOpen || hyBusy) return; if (!hyCloud()) { hrNoDb(); return; }
+            if (hyMineFor(hyOpen, type)) { renderHayak(); return; }
+            hyBusy = true; btn.disabled = true;
+            const now = Date.now(); const uid = hrUid();
+            const rec = { id: hyOpen.id + '_' + uid + '_' + type, outageId: hyOpen.id, uid, name: hrMyName(), job: hrMyJob(), type, atMs: now, day: dayKeyOf(new Date(now)), status: 'pending', decidedBy: '', decidedAtMs: 0, reason: '' };
+            try { await firestoreDb.collection('kah_hayak_logs').doc(rec.id).set(rec); hyMine.unshift(rec); logCyberEvent(`تسجيل ${type === 'in' ? 'حضور' : 'انصراف'} أثناء عدم توفر حيّاك: ${rec.name} ${hyT(now)}.`); showToast(`تم تسجيل ${type === 'in' ? 'حضورك' : 'انصرافك'} ✓`, `الساعة ${hyT(now)} — بانتظار اعتماد المدير أو المساعد`, 'fa-fingerprint', 'teal'); renderHayak(); }
+            catch (e) { btn.disabled = false; reportCloudError('تسجيل الحضور/الانصراف', e); }
+            finally { hyBusy = false; }
+        }
+        async function hyClose(btn, oid) {
+            if (!hyCanClose()) return; const o = oid ? hyHist.find(x => x.id === oid) : hyOpen; if (!o) return;
+            if (!btn.dataset.arm) { btn.dataset.arm = '1'; const t = btn.innerHTML; btn.innerHTML = 'اضغط مرة أخرى للتأكيد'; setTimeout(() => { if (btn.dataset.arm) { delete btn.dataset.arm; try { btn.innerHTML = t; } catch (e) {} } }, 4000); return; }
+            btn.disabled = true;
+            const upd = Object.assign({}, o, { status: 'closed', endMs: Date.now(), closedBy: hrMyName(), closedAtMs: Date.now() });
+            try { await firestoreDb.collection('kah_hayak_outages').doc(o.id).set(upd); Object.assign(o, upd); if (hyOpen && hyOpen.id === o.id) hyOpen = null; logCyberEvent(`إنهاء عطل نظام حيّاك (مدته ${hyDur(upd.startMs, upd.endMs)}).`); showToast('تم إنهاء العطل ✓', 'عاد التسجيل عبر نظام حيّاك.', 'fa-plug-circle-check', 'teal'); renderHyBanner(); renderHayak(); }
+            catch (e) { btn.disabled = false; reportCloudError('إنهاء العطل', e); }
+        }
+        async function hyDecide(id, status, btn, reason) {
+            if (!hyMgr()) return; const r = hyPending.find(x => x.id === id); if (!r) return; if (btn) btn.disabled = true;
+            const upd = Object.assign({}, r, { status, decidedBy: hrMyName(), decidedAtMs: Date.now(), reason: reason || '' });
+            try { await firestoreDb.collection('kah_hayak_logs').doc(id).set(upd); hyPending = hyPending.filter(x => x.id !== id); hyBadge(); renderHyBanner(); renderHayak(); }
+            catch (e) { if (btn) btn.disabled = false; reportCloudError('اعتماد التسجيل', e); }
+        }
+        function hyReject(id, btn) {
+            const row = btn.closest('.hy-row'); if (!row) return;
+            if (row.querySelector('.hy-rej')) return;
+            row.insertAdjacentHTML('beforeend', `<div class="hy-rej"><input class="ops-in" maxlength="120" placeholder="سبب الرفض (مطلوب)"><button type="button" class="ops-btn rd" onclick="const v=this.previousElementSibling.value.trim(); if(v.length<3){this.previousElementSibling.focus();return;} hyDecide('${escHtml(id)}','rejected',this,hrClean(v,120))">تأكيد الرفض</button></div>`);
+        }
+        async function hyDecideAll(oid, btn) {
+            if (!hyMgr()) return; btn.disabled = true;
+            const rows = hyPending.filter(x => x.outageId === oid);
+            for (const r of rows) { try { await firestoreDb.collection('kah_hayak_logs').doc(r.id).set(Object.assign({}, r, { status: 'approved', decidedBy: hrMyName(), decidedAtMs: Date.now(), reason: '' })); hyPending = hyPending.filter(x => x.id !== r.id); } catch (e) { reportCloudError('اعتماد التسجيلات', e); break; } }
+            logCyberEvent(`اعتماد ${rows.length} تسجيل حضور/انصراف أثناء عدم توفر حيّاك.`);
+            showToast('تم الاعتماد ✓', `${rows.length} تسجيل`, 'fa-check-double', 'teal'); hyBadge(); renderHyBanner(); renderHayak();
+        }
+        async function hyPrint(oid, btn) {
+            if (!hyMgr() || !hyCloud()) return; const o = hyHist.find(x => x.id === oid); if (!o) return; btn.disabled = true;
+            let rows = [];
+            try { const s = await firestoreDb.collection('kah_hayak_logs').where('outageId', '==', oid).limit(300).get(); s.forEach(d => rows.push(d.data())); } catch (e) { reportCloudError('كشف الحضور', e); btn.disabled = false; return; }
+            // اعتماد الكشف: يُثبَّت عند طباعته من المدير أو المساعد — ويظهر التوقيع فقط إن اعتمده مدير الإدارة
+            if (!o.certified && rows.length && rows.every(r => r.status !== 'pending')) {
+                const upd = Object.assign({}, o, { certified: true, certifiedBy: hrMyName(), certifiedRole: String(activePermissionKey), certifiedAtMs: Date.now() });
+                try { await firestoreDb.collection('kah_hayak_outages').doc(o.id).set(upd); Object.assign(o, upd); } catch (e) {}
+            }
+            btn.disabled = false;
+            const e = escHtml; const byName = (a, b) => String(a.name).localeCompare(String(b.name), 'ar');
