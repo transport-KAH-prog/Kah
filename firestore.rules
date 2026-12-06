@@ -31,7 +31,7 @@ service cloud.firestore {
       return hasProfile() && role() in ['1020', '2030', '1010', '5060'];
     }
     function canEditFleet() {
-      return hasProfile() && role() in ['1020', '2030', '1010', '5060', '6070'];
+      return hasProfile() && role() in ['1020', '2030', '1010', '6070'];
     }
     function canManageDriverRoster() {
       return hasProfile() && role() in ['1020','2030','1010','5060'];
@@ -521,7 +521,7 @@ service cloud.firestore {
         ]) &&
         request.resource.data.accId is string &&
         request.resource.data.accId.size() <= 32 &&
-        request.resource.data.roleKey in ['3040','4050','5060','6070','7080','8090','9010','1010'] &&
+        request.resource.data.roleKey in ['3040','4050','5060','6070','7080','8090','9010','1010','1020'] &&
         canGrant(request.resource.data.roleKey) &&
         canSetRole(request.resource.data.roleKey) &&
         request.resource.data.driverId in [null,'d1','d2','d3','d4','d5','d6','d7','d8','d9','d10'] &&
@@ -889,6 +889,15 @@ service cloud.firestore {
     // ------------------------------------------------------------------
     // Scheduling and leave records
     // ------------------------------------------------------------------
+    function validDutySlot(x) {
+      return x is map &&
+        x.keys().hasOnly(['k','fromMs','toMs','name','phone']) &&
+        x.get('k','') in ['morning','evening','night'] &&
+        x.get('fromMs',0) is int && x.get('toMs',0) is int &&
+        isShortString(x.get('name',''), 100) &&
+        isShortString(x.get('phone',''), 30);
+    }
+
     match /kah_schedule/{docId} {
       allow read: if hasProfile() &&
         (
@@ -912,11 +921,20 @@ service cloud.firestore {
         ) ||
         (
           docId == 'duty' &&
-          isInternal() &&
+          hasProfile() && role() in ['1020','2030','1010','5060','6070'] &&
           request.resource.data.keys().hasOnly(['slots','sup','atMs']) &&
           request.resource.data.slots is list &&
-          request.resource.data.slots.size() <= 4 &&
+          // Up to one full 21-day cycle (21 x 3 shifts) so the ER device stays current without daily logins.
+          request.resource.data.slots.size() <= 66 &&
+          (request.resource.data.slots.size() < 1 || validDutySlot(request.resource.data.slots[request.resource.data.slots.size() - 1])) &&
+          (request.resource.data.slots.size() < 1 || validDutySlot(request.resource.data.slots[0])) &&
+          (request.resource.data.slots.size() < 2 || validDutySlot(request.resource.data.slots[1])) &&
+          (request.resource.data.slots.size() < 3 || validDutySlot(request.resource.data.slots[2])) &&
+          (request.resource.data.slots.size() < 4 || validDutySlot(request.resource.data.slots[3])) &&
           request.resource.data.sup is map &&
+          request.resource.data.sup.keys().hasOnly(['name','phone']) &&
+          isShortString(request.resource.data.sup.get('name',''), 100) &&
+          isShortString(request.resource.data.sup.get('phone',''), 30) &&
           isNearNow(request.resource.data.atMs)
         );
       allow delete: if isFounder() && docId == 'contacts';
@@ -1685,6 +1703,16 @@ service cloud.firestore {
     function mrRole() {
       return hasProfile() && role() in ['1020','2030','1010','7080'];
     }
+    // Report approval: director, assistant director or founder; the approver's role is recorded.
+    function mrNewApproval() {
+      return isDirector() &&
+        request.resource.data.approvedAtMs is int &&
+        isNearNow(request.resource.data.approvedAtMs) &&
+        request.resource.data.approvedBy is string &&
+        request.resource.data.approvedBy.size() <= 100 &&
+        request.resource.data.approvedByUid == request.auth.uid &&
+        request.resource.data.get('approvedRole','') == role();
+    }
 
     match /kah_mr/{id} {
       allow read: if mrRole();
@@ -1702,16 +1730,22 @@ service cloud.firestore {
           id != 'config' &&
           mrRole() &&
           request.resource.data.keys().hasOnly([
-            'key','notes','notesBy','notesAtMs','approvedAtMs','approvedBy','approvedByUid'
+            'key','notes','notesBy','notesAtMs','approvedAtMs','approvedBy','approvedByUid','approvedRole'
           ]) &&
           request.resource.data.key == id &&
           request.resource.data.notes is string &&
           request.resource.data.notes.size() <= 4000 &&
           request.resource.data.notesBy is string &&
           request.resource.data.notesAtMs is int &&
-          request.resource.data.approvedAtMs == 0 &&
-          request.resource.data.approvedBy == '' &&
-          request.resource.data.approvedByUid == ''
+          (
+            (
+              request.resource.data.get('approvedRole','') == '' &&
+              request.resource.data.approvedAtMs == 0 &&
+              request.resource.data.approvedBy == '' &&
+              request.resource.data.approvedByUid == ''
+            ) ||
+            mrNewApproval()
+          )
         );
       allow update: if
         (
@@ -1727,7 +1761,7 @@ service cloud.firestore {
           id != 'config' &&
           mrRole() &&
           request.resource.data.keys().hasOnly([
-            'key','notes','notesBy','notesAtMs','approvedAtMs','approvedBy','approvedByUid'
+            'key','notes','notesBy','notesAtMs','approvedAtMs','approvedBy','approvedByUid','approvedRole'
           ]) &&
           request.resource.data.key == id &&
           request.resource.data.notes is string &&
@@ -1735,11 +1769,12 @@ service cloud.firestore {
           request.resource.data.notesBy is string &&
           request.resource.data.notesAtMs is int &&
           (
-            role() == '1020' ||
+            mrNewApproval() ||
             (
               request.resource.data.approvedAtMs == resource.data.approvedAtMs &&
               request.resource.data.approvedBy == resource.data.approvedBy &&
-              request.resource.data.approvedByUid == resource.data.approvedByUid
+              request.resource.data.approvedByUid == resource.data.approvedByUid &&
+              request.resource.data.get('approvedRole','') == resource.data.get('approvedRole','')
             )
           )
         );
@@ -1749,6 +1784,15 @@ service cloud.firestore {
     // ------------------------------------------------------------------
     // Silent security telemetry. Public event intake is tightly bounded.
     // ------------------------------------------------------------------
+    function optStr(m, k, n) {
+      return !m.keys().hasAny([k]) || (m[k] is string && m[k].size() <= n);
+    }
+    function validTelemetryBase(m) {
+      return optStr(m,'day',20) && optStr(m,'ip',60) && optStr(m,'country',60) &&
+        optStr(m,'city',60) && optStr(m,'isp',100) && optStr(m,'ua',300) &&
+        optStr(m,'os',30) && optStr(m,'br',30) && optStr(m,'dv',20) && optStr(m,'dev',100);
+    }
+
     match /kah_visitor_logs/{id} {
       allow create: if request.resource.data.keys().hasOnly([
         'atMs','day','ip','country','city','isp','ua','os','br','dv',
@@ -1757,7 +1801,13 @@ service cloud.firestore {
       request.resource.data.atMs is int &&
       isNearNow(request.resource.data.atMs) &&
       request.resource.data.kind is string &&
-      request.resource.data.kind.size() <= 20;
+      request.resource.data.kind.size() <= 20 &&
+      validTelemetryBase(request.resource.data) &&
+      optStr(request.resource.data,'st',20) && optStr(request.resource.data,'known',120) &&
+      optStr(request.resource.data,'ref',300) && optStr(request.resource.data,'src',100) &&
+      optStr(request.resource.data,'shr',100) && optStr(request.resource.data,'lang',10) &&
+      optStr(request.resource.data,'scr',20) && optStr(request.resource.data,'note',200) &&
+      (!request.resource.data.keys().hasAny(['pwa']) || request.resource.data.pwa is bool);
       allow read, delete: if isFounder();
       allow update: if false;
     }
@@ -1775,7 +1825,8 @@ service cloud.firestore {
       request.resource.data.cnt >= 0 &&
       request.resource.data.cnt <= 10000 &&
       request.resource.data.why is string &&
-      request.resource.data.why.size() <= 40;
+      request.resource.data.why.size() <= 40 &&
+      validTelemetryBase(request.resource.data);
       allow read, delete: if isFounder();
       allow update: if false;
     }
@@ -1811,7 +1862,8 @@ service cloud.firestore {
         request.resource.data.dev is string &&
         request.resource.data.dev.size() <= 100 &&
         request.resource.data.firstMs is int &&
-        isNearNow(request.resource.data.firstMs) &&
+        request.resource.data.firstMs > 1600000000000 &&
+        request.resource.data.firstMs <= request.time.toMillis() + 300000 &&
         request.resource.data.lastMs is int &&
         isNearNow(request.resource.data.lastMs);
       allow update: if hasProfile() &&
@@ -1820,7 +1872,6 @@ service cloud.firestore {
           'dev','uid','acc','name','rk','title','os','br','dv','firstMs','lastMs'
         ]) &&
         request.resource.data.uid == request.auth.uid &&
-        resource.data.uid == request.auth.uid &&
         request.resource.data.acc is string &&
         request.resource.data.acc.size() <= 40 &&
         request.resource.data.dev is string &&
