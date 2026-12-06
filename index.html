@@ -3157,12 +3157,31 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             cloudSyncedJson = {};
         }
 
+        function startDriverRosterListener() {
+            if (!isFirebaseCloudActive || !firestoreDb ||
+                !['1020','2030','1010','5060','6070','7080','4050'].includes(String(activePermissionKey))) return;
+            cloudUnsubs.push(firestoreDb.collection('kah_driver_roster').onSnapshot(snap => {
+                const updates = {};
+                snap.forEach(doc => {
+                    const row = doc.data() || {};
+                    if (row.id) updates[String(row.id)] = row;
+                });
+                driversRoster = driversRoster.map(driver =>
+                    Object.assign({}, driver, updates[String(driver.id)] || {})
+                );
+                if (isAuthenticated) renderAll();
+            }, err => reportCloudError('سجل السائقين', err)));
+        }
+
         function startCloudListeners(roleKey) {
             stopCloudListeners();
             // الزائر لا يملك صلاحية قراءة مجموعات الأسطول والجداول والطلبات التشغيلية.
             if (!isFirebaseCloudActive || !firestoreDb || String(roleKey) === '8090') return;
             const extReq = ['3040', '9010'].includes(String(roleKey));
-            if (!extReq) startFleetListener();
+            if (!extReq) {
+                startFleetListener();
+                startDriverRosterListener();
+            }
             startScheduleListeners();
             try { startHayakListeners(roleKey); } catch (e) {}
             startVehicleRequestsListener();
@@ -8997,34 +9016,70 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             `;
         }
 
+        function canManageDriverRosterSession() {
+            const perm = permissionMatrix[String(activePermissionKey)] || {};
+            return isAuthenticated && !isVisitorReadOnly() && Boolean(perm.canManageDrivers);
+        }
+
+        async function saveDriverRosterEntry(driver, changes, successTitle, successDetail) {
+            if (!canManageDriverRosterSession() || !driver || !driver.id) {
+                showToast('لا تملك صلاحية إدارة السائقين', '', 'fa-lock', 'rose');
+                renderAll();
+                return false;
+            }
+            if (!isFirebaseCloudActive || !firestoreDb) {
+                showToast('تعذّر الاتصال بقاعدة البيانات', 'لم يتم حفظ التعديل. تحقق من الاتصال ثم أعد المحاولة.', 'fa-triangle-exclamation', 'amber');
+                renderAll();
+                return false;
+            }
+            const next = Object.assign({}, driver, changes || {});
+            const payload = {
+                id: String(driver.id),
+                name: String(next.name || '').slice(0, 80),
+                enName: String(next.enName || '').slice(0, 100),
+                shift: String(next.shift || '').slice(0, 80),
+                available: Boolean(next.available),
+                vehicleLine: String(next.vehicleLine || '').slice(0, 160),
+                updatedAtMs: Date.now(),
+                updatedBy: String(activeStaffMember ? activeStaffMember.arName : '').slice(0, 100)
+            };
+            try {
+                await firestoreDb.collection('kah_driver_roster').doc(payload.id).set(payload);
+                Object.assign(driver, changes || {});
+                renderAll();
+                showToast(successTitle || 'تم حفظ بيانات السائق ✓', successDetail || driver.name, 'fa-user-check', 'teal');
+                return true;
+            } catch (e) {
+                reportCloudError('حفظ بيانات السائق', e);
+                renderAll();
+                return false;
+            }
+        }
+
         function assignManualVehicleToDriver(driverId, val) {
-            if (isVisitorReadOnly()) {
-                showVisitorReadOnlyAlert();
+            if (!canManageDriverRosterSession()) {
+                if (isVisitorReadOnly()) showVisitorReadOnlyAlert();
+                else showToast('لا تملك صلاحية إدارة السائقين', '', 'fa-lock', 'rose');
+                renderAll();
+                return;
+            }
+            const d = driversRoster.find(x => x.id === driverId);
+            if (!d || typeof val !== 'string' || val.length > 160) return;
+            saveDriverRosterEntry(d, { vehicleLine: val },
+                'تم حفظ تخصيص المركبة ✓', `${d.name} ← ${val}`);
+        }
+
+        function toggleDriverDutyStatus(driverId) {
+            if (!canManageDriverRosterSession()) {
+                if (isVisitorReadOnly()) showVisitorReadOnlyAlert();
+                else showToast('لا تملك صلاحية إدارة السائقين', '', 'fa-lock', 'rose');
                 renderAll();
                 return;
             }
             const d = driversRoster.find(x => x.id === driverId);
             if (!d) return;
-            d.vehicleLine = val;
-            saveStateToLocal();
-            showToast(
-                currentLang === 'ar' ? 'تم تخصيص سطر المركبة يدوياً ✓' : 'Vehicle Line Assigned ✓',
-                `${d.name} ← ${val}`,
-                'fa-car-side',
-                'teal'
-            );
-            renderAll();
-        }
-
-        function toggleDriverDutyStatus(driverId) {
-            if (isVisitorReadOnly()) {
-                showVisitorReadOnlyAlert();
-                return;
-            }
-            const d = driversRoster.find(x => x.id === driverId);
-            if (!d) return;
-            d.available = !d.available;
-            renderAll();
+            saveDriverRosterEntry(d, { available: !d.available },
+                'تم تحديث حالة السائق ✓', d.name);
         }
 
         function toggleFleetVehicleStatus(lineNum) {
@@ -9036,8 +9091,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function renderAdminView() {
             const isVisitor = isVisitorReadOnly();
             const perm = permissionMatrix[activePermissionKey] || {};
-            const canEditDrivers = Boolean(perm.canManageDrivers);
-            const canEditFleet = Boolean(perm.canManageFleet);
+            const canEditDrivers = canManageDriverRosterSession();
+            const canEditFleet = Boolean(perm.canManageFleet) && isAuthenticated && !isVisitor;
 
             document.getElementById('kpiTotalVehicles').textContent = `${fleetVehicles.filter(v => fleetAvailabilityStatus(v.line) === 'available').length} / 16`;
             document.getElementById('kpiTotalDrivers').textContent = `${driversRoster.filter(d => d.available).length} / 10`;
