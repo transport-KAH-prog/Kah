@@ -1,0 +1,536 @@
+// WADDIHA app.js review segment 12/16
+// Original source lines: 5853-6384
+// Read in order. Review copy only; not a standalone executable module.
+
+
+        function buildFullPdfScheduleHtml(badgeTitle, subTitle, weeks, staffSummary, officialNotice) {
+            const isVisitor = isVisitorReadOnly();
+            return `
+            <div class="premium-card rounded-3xl overflow-hidden space-y-4">
+                <div class="luxury-Command-card text-white p-5">
+                    <span class="bg-amber-400 text-slate-950 text-[11px] font-black px-3 py-0.5 rounded-full">${badgeTitle}</span>
+                    <h3 class="text-sm sm:text-base font-black mt-2">${subTitle}</h3>
+                </div>
+
+                <!-- Quick Direct Contact Cards (Fix #6: Masked for Visitor 8090) -->
+                <div class="px-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    ${staffSummary.map(s => {
+                        const displayPhone = isVisitor ? '05•••••••• (محمي للزائر)' : (s.p || (s.masked ? '05•••••••• — ' + (currentLang === 'ar' ? 'يظهر وقت نوبته' : 'shown during shift') : '—'));
+                        return `
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="font-black text-slate-900 text-xs sm:text-sm">${escHtml(s.n)}</div>
+                                <div class="font-mono font-bold text-cyan-700 text-xs mt-0.5" dir="ltr">${displayPhone}</div>
+                            </div>
+                            ${(!isVisitor && s.p) ? `
+                            <div class="flex items-center gap-1.5">
+                                <a href="tel:${s.p}" class="w-8 h-8 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white flex items-center justify-center shadow" title="اتصال مباشر"><i class="fa-solid fa-phone text-xs"></i></a>
+                                <a href="https://wa.me/966${s.p.substring(1)}" target="_blank" rel="noopener noreferrer" class="w-8 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center shadow" title="واتساب مباشر"><i class="fa-brands fa-whatsapp text-sm"></i></a>
+                            </div>` : `<span class="text-[10px] bg-slate-200 text-slate-600 px-2 py-1 rounded-lg font-bold"><i class="fa-solid fa-lock"></i></span>`}
+                        </div>
+                    `}).join('')}
+                </div>
+
+                <!-- Full 4-Week Daily Table -->
+                <div class="overflow-x-auto px-5">
+                    <table class="w-full text-xs text-center border-collapse rounded-2xl overflow-hidden">
+                        <thead class="bg-slate-900 text-white font-black">
+                            <tr>
+                                <th class="py-3 px-2 border border-slate-700">الأسبوع / Week</th>
+                                <th class="py-3 px-2 border border-slate-700">الأحد Sun</th>
+                                <th class="py-3 px-2 border border-slate-700">الاثنين Mon</th>
+                                <th class="py-3 px-2 border border-slate-700">الثلاثاء Tue</th>
+                                <th class="py-3 px-2 border border-slate-700">الأربعاء Wed</th>
+                                <th class="py-3 px-2 border border-slate-700">الخميس Thu</th>
+                                <th class="py-3 px-2 border border-slate-700">الجمعة Fri</th>
+                                <th class="py-3 px-2 border border-slate-700">السبت Sat</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${weeks.map(w => `
+                                <tr class="hover:bg-cyan-50/40">
+                                    <td class="py-3 px-2 border border-slate-200 font-black bg-slate-100 text-slate-900">${w.label}</td>
+                                    ${w.days.map(day => `
+                                        <td class="py-2.5 px-1.5 border border-slate-200 ${day.today ? 'bg-amber-50 ring-2 ring-amber-400 ring-inset' : ''}">
+                                            <div class="font-mono text-[11px] font-black ${day.today ? 'text-amber-900 bg-amber-200' : 'text-cyan-800 bg-cyan-50'} inline-block px-1.5 rounded">${day.d}${day.today ? (currentLang === 'ar' ? ' • اليوم' : ' • today') : ''}</div>
+                                            ${day.leave ? `<div class="text-[10px] text-rose-700 font-black mt-1"><s>${escHtml(day.leave.orig)}</s> — ${currentLang === 'ar' ? 'إجازة' : 'leave'}${isDirectorSession() ? ' ' + escHtml(leaveLabel(day.leave.type)) : ''}</div>${day.leave.sub ? `<div class="text-[10px] text-indigo-700 font-black">${currentLang === 'ar' ? 'البديل:' : 'Substitute:'}</div>` : `<div class="text-[10px] text-amber-700 font-black">${currentLang === 'ar' ? 'بدون بديل' : 'No substitute'}</div>`}` : ''}
+                                            <div class="font-black text-slate-900 my-1">${escHtml(day.n)}</div>
+                                            ${(!isVisitor && day.p) ? `
+                                            <div class="flex items-center justify-center gap-1 mt-1">
+                                                <a href="tel:${day.p}" class="bg-slate-100 hover:bg-cyan-100 text-slate-800 border border-slate-300 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold" dir="ltr">${day.p}</a>
+                                                <a href="https://wa.me/966${day.p.substring(1)}" target="_blank" rel="noopener noreferrer" class="text-emerald-600 hover:text-emerald-700 text-sm"><i class="fa-brands fa-whatsapp"></i></a>
+                                            </div>` : (day.masked ? `<div class="text-[10px] mt-1">${PHONE_MASK_HTML}</div>` : '')}
+                                        </td>
+                                    `).join('')}
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Official Executive Footnote -->
+                <div class="mx-5 mb-5 p-4 rounded-2xl bg-amber-50/90 border border-amber-300 text-xs font-bold text-amber-950 leading-relaxed">
+                    <i class="fa-solid fa-circle-check text-amber-600 ml-1"></i>
+                    <span>${officialNotice}</span>
+                </div>
+            </div>
+            `;
+        }
+
+        // =================================================================
+        // 12. RENDER ALL VIEWS (HEADER, CONTROL, ER, ADMIN)
+        // =================================================================
+        // ===== التنقل السفلي: يغلق أي نافذة أو قائمة مفتوحة وينتقل مباشرة =====
+        function closeAllOverlays() {
+            try { toggleMoreMenu(false); } catch (e) {}
+            try { const iv = document.getElementById('introVideoPlayer'); if (iv) iv.pause(); } catch (e) {}
+            document.querySelectorAll('.fixed.inset-0[id$="Modal"]').forEach(m => {
+                if (m.id === 'incomingOrderCenterModal') return;
+                if (m.style.display && m.style.display !== 'none') m.style.display = 'none';
+                if (!m.classList.contains('hidden') && !m.style.display) { m.classList.add('hidden'); m.classList.remove('flex'); }
+            });
+            try { document.body.classList.remove('overflow-hidden'); } catch (e) {}
+        }
+        function navGo(role) { closeAllOverlays(); switchRole(role); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } }
+        // على الجوال: نقل الشريط السفلي خارج الترويسة ليبقى فوق كل النوافذ
+        function placeRoleNav() {
+            try {
+                const nav = document.getElementById('roleNavBar'); if (!nav) return;
+                if (!placeRoleNav.home) placeRoleNav.home = { parent: nav.parentElement, next: nav.nextElementSibling };
+                const mobile = window.matchMedia('(max-width: 639px)').matches;
+                if (mobile && nav.parentElement !== document.body) document.body.appendChild(nav);
+                else if (!mobile && nav.parentElement === document.body) placeRoleNav.home.parent.insertBefore(nav, placeRoleNav.home.next);
+            } catch (e) {}
+        }
+        placeRoleNav(); window.addEventListener('resize', placeRoleNav);
+        function switchRole(role) {
+            try { const mp = document.getElementById('moreMenuPanel'); if (mp && !mp.classList.contains('hidden')) toggleMoreMenu(false); } catch (e) {}
+            if (isErReq() && role !== 'requester') role = 'requester'; // الجداول والأسطول من شؤون الإدارة الداخلية
+            currentRole = role;
+            ['driver', 'requester', 'schedules', 'admin'].forEach(r => {
+                const v = document.getElementById(`view-${r}`);
+                const t = document.getElementById(`tab-${r}`);
+                if (!v || !t) return;
+                if (r === role) {
+                    v.classList.remove('hidden');
+                    t.className = 'role-tab px-3 py-1.5 rounded-lg text-xs font-extrabold bg-cyan-600 text-white shadow cursor-pointer whitespace-nowrap flex items-center gap-1.5';
+                } else {
+                    v.classList.add('hidden');
+                    t.className = 'role-tab px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white cursor-pointer whitespace-nowrap flex items-center gap-1.5';
+                }
+            });
+            renderAll();
+            setTimeout(() => {
+                if (driverMapInstance) driverMapInstance.invalidateSize();
+                if (requesterMapInstance) requesterMapInstance.invalidateSize();
+            }, 150);
+        }
+
+        function toggleMoreMenu(force) {
+            const el = document.getElementById('moreMenuPanel');
+            if (!el) return;
+            const show = (typeof force === 'boolean') ? force : el.classList.contains('hidden');
+            el.classList.toggle('hidden', !show);
+            document.body.classList.toggle('mm-open', show);
+            if (show) { updateMenuSections(); menuBack(); }
+        }
+        function openMenuSec(id) {
+            const el = document.getElementById('moreMenuPanel'); if (!el) return;
+            document.querySelectorAll('#menuSections .menu-sec').forEach(sec => sec.classList.toggle('open', sec.id === 'menuSec-' + id));
+            el.classList.add('mm-in-sec');
+            const sec = document.getElementById('menuSec-' + id); const t = document.getElementById('mmTitle');
+            if (t && sec) t.textContent = sec.getAttribute(currentLang === 'ar' ? 'data-title-ar' : 'data-title-en');
+            const b = document.getElementById('mmBackBtn'); if (b) b.style.visibility = 'visible';
+            const body = el.querySelector('.mm-body'); if (body) body.scrollTop = 0;
+        }
+        function menuBack() {
+            const el = document.getElementById('moreMenuPanel'); if (!el) return;
+            el.classList.remove('mm-in-sec');
+            document.querySelectorAll('#menuSections .menu-sec').forEach(sec => sec.classList.remove('open'));
+            const t = document.getElementById('mmTitle'); if (t) t.textContent = currentLang === 'ar' ? 'القائمة' : 'Menu';
+            const b = document.getElementById('mmBackBtn'); if (b) b.style.visibility = 'hidden';
+        }
+        function updateMenuSections() {
+            document.querySelectorAll('#menuSections .menu-sec').forEach(sec => {
+                const vis = [...sec.querySelectorAll('.menu-item')].filter(b => b.style.display !== 'none' && !b.classList.contains('hidden')).length;
+                const tile = document.querySelector('#mmHome .mm-tile[data-sec="' + sec.id.replace('menuSec-', '') + '"]');
+                if (tile) tile.style.display = vis ? '' : 'none';
+            });
+        }
+        // نقل القائمة خارج الترويسة لتظهر كنافذة مستقلة فوق كل المحتوى
+        (function () { try { const mp = document.getElementById('moreMenuPanel'); if (mp && mp.parentElement !== document.body) document.body.appendChild(mp); } catch (e) {} })();
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { const el = document.getElementById('moreMenuPanel'); if (el && !el.classList.contains('hidden')) toggleMoreMenu(false); } });
+
+        function renderHeaderState() {
+            const perm = permissionMatrix[activePermissionKey];
+            if (!perm) return;
+            const isVisitor = isVisitorReadOnly();
+
+            const photoBtnLabel = currentLang === 'ar' ? '📷 صورة المستخدم' : '📷 User Photo';
+            document.getElementById('activeRoleText').innerHTML = `
+                <div class="flex items-center gap-2">
+                    ${isVisitor
+                        ? `<div class="w-8 h-8 rounded-xl bg-slate-800 text-amber-300 flex items-center justify-center text-xs font-black border border-amber-400/40 shrink-0"><i class="fa-solid fa-eye"></i></div>`
+                        : getUserProfileAvatarHtml(activePermissionKey, 'w-8 h-8')
+                    }
+                    ${(() => { if (ELITE_TITLE_AR[String(activePermissionKey)]) { const who = cleanPersonName(activeStaffMember ? (currentLang === 'ar' ? activeStaffMember.arName : activeStaffMember.enName) : '') || ''; return `<span class="flex flex-col leading-tight gap-1">${who ? `<span>${escHtml(who)}</span>` : ''}${eliteBoxHtml(activePermissionKey, 'sm')}</span>`; } const nm = currentLang === 'ar' ? perm.arName : perm.enName; const m = String(nm || '').match(/^(.*?)\s*\((.+)\)\s*$/); return m ? `<span class="flex flex-col leading-tight"><span>${m[1]}</span><span class="text-[9.5px] font-bold opacity-70">${m[2]}</span></span>` : `<span>${nm}</span>`; })()}
+                    ${isVisitor ? `<span class="text-[10px] bg-slate-800 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded-lg font-black">${currentLang === 'ar' ? 'اطلاع فقط' : 'View Only'}</span>` : ''}
+                </div>
+            `;
+
+            // Hide action/create/photo buttons when in Visitor mode
+            const driverCreateBtn = document.getElementById('driverViewCreateReqBtn');
+            const erCreateBtn = document.getElementById('erCreateOrderBtn');
+            const footerPhotoBtn = document.getElementById('footerUploadDevicePhotoBtn');
+            const supportBtn = document.getElementById('headerSupportBtn');
+            const menuPhotoBtn = document.getElementById('menuPhotoBtn');
+            if (menuPhotoBtn) menuPhotoBtn.classList.toggle('hidden', isVisitor);
+            refreshMenuByRole();
+
+            if (driverCreateBtn) driverCreateBtn.classList.add('hidden'); // إنشاء الطلب مكانه خانة «الطلبات» فقط
+            if (erCreateBtn) erCreateBtn.classList.toggle('hidden', isVisitor);
+            if (footerPhotoBtn) footerPhotoBtn.classList.toggle('hidden', isVisitor);
+            if (supportBtn) supportBtn.classList.toggle('hidden', isVisitor);
+
+
+            const inboxBtn = document.getElementById('headerInboxBtn');
+            if (perm.canViewInbox) {
+                inboxBtn.classList.remove('hidden');
+                inboxBtn.classList.add('flex');
+                document.getElementById('headerInboxCount').textContent = supportTickets.filter(t => !t.resolved).length;
+            } else {
+                inboxBtn.classList.add('hidden');
+            }
+
+            const badgeCount = document.getElementById('badgeDriverCount');
+            if (badgeCount) { const bc = requests.filter(r => r.status !== 'delivered').length; badgeCount.textContent = String(bc); badgeCount.style.display = bc > 0 ? '' : 'none'; }
+        }
+
+
+        function supervisorBoxesHtml() {
+            if (!['5060', '1020', '2030', '1010'].includes(String(activePermissionKey))) return '';
+            const ar = currentLang === 'ar';
+            const acc = requests.filter(r => r.acceptedByActor).slice().sort((x, y) => (y.acceptedAtMs || 0) - (x.acceptedAtMs || 0)).slice(0, 6);
+            const dec = [];
+            requests.forEach(r => (r.declines || []).forEach(d => dec.push(Object.assign({ rid: r.id, title: r.title }, d))));
+            dec.sort((x, y) => (y.atMs || 0) - (x.atMs || 0));
+            const accHtml = acc.length ? acc.map(r => `<div class="rounded-xl bg-white border border-emerald-200 p-2.5 text-[11.5px]"><div class="font-black text-emerald-900">#${escHtml(r.id)} — ${escHtml(r.driver || '')}</div><div class="text-slate-500 font-bold">${escHtml(r.title || '')} · ${fmtClock(r.acceptedAtMs)}</div></div>`).join('') : `<div class="text-[11.5px] text-slate-400 font-bold">${ar ? 'لا توجد طلبات مقبولة بعد.' : 'No accepted orders yet.'}</div>`;
+            const decHtml = dec.length ? dec.slice(0, 8).map(d => `<div class="rounded-xl bg-white border border-rose-200 p-2.5 text-[11.5px]"><div class="font-black text-rose-900">#${escHtml(d.rid)} — ${escHtml(d.by || '')}</div><div class="text-slate-700 font-bold">${ar ? 'السبب:' : 'Reason:'} ${escHtml(d.reason || '')}</div><div class="flex items-center justify-between gap-2 mt-1"><span class="text-slate-400 font-bold">${fmtClock(d.atMs)}</span>${isVisitorReadOnly() ? '' : `<button type="button" onclick="openAttModal('issue', {kind:'rejected', name:'${escHtml(hrPlainName(d.by)).replace(/'/g, '')}', rid:'${escHtml(d.rid)}'})" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10.5px] font-black cursor-pointer"><i class="fa-solid fa-file-pen ml-1"></i>${ar ? 'إصدار إفادة' : 'Issue statement'}</button>`}</div></div>`).join('') : `<div class="text-[11.5px] text-slate-400 font-bold">${ar ? 'لا توجد طلبات مرفوضة.' : 'No declined orders.'}</div>`;
+            return `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="rounded-3xl bg-emerald-50 border-2 border-emerald-300 p-3 space-y-2"><div class="font-black text-emerald-900 text-sm"><i class="fa-solid fa-circle-check ml-1"></i>${ar ? 'صندوق القبول' : 'Accepted box'} (${acc.length})</div>${accHtml}</div><div class="rounded-3xl bg-rose-50 border-2 border-rose-300 p-3 space-y-2"><div class="font-black text-rose-900 text-sm"><i class="fa-solid fa-circle-xmark ml-1"></i>${ar ? 'صندوق الرفض بالشرح' : 'Declined box (with reasons)'} (${dec.length})</div>${decHtml}</div></div>`;
+        }
+
+        function renderDriverControlView() {
+            const countEl = document.getElementById('activeQueueCount');
+            if (countEl) countEl.textContent = currentLang === 'ar' ? `${requests.length} طلبات` : `${requests.length} Orders`;
+
+            const listEl = document.getElementById('driverRequestsList');
+            if (!listEl) return;
+
+            if (viewRequestsForDriverList().length === 0) {
+                listEl.innerHTML = `
+                <div class="premium-card rounded-3xl p-8 text-center space-y-2">
+                    <div class="w-14 h-14 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-2xl mx-auto shadow-inner">
+                        <i class="fa-solid fa-shield-check"></i>
+                    </div>
+                    <h4 class="font-black text-base">${currentLang === 'ar' ? 'النظام جاهز تماماً — 0 طلبات حالياً' : 'System Ready — 0 Active Orders'}</h4>
+                    <p class="text-xs text-slate-500 max-w-md mx-auto">${currentLang === 'ar' ? 'لا توجد طلبات حالياً. سيظهر أي طلب جديد فوراً بملء شاشة الجوال.' : 'No trial or fake orders. Any new order will appear immediately in full-screen view.'}</p>
+                </div>`;
+                return;
+            }
+
+            listEl.innerHTML = supervisorBoxesHtml() + viewRequestsForDriverList().map(req => {
+                const statusBadge = `<span class="px-3 py-1 rounded-xl text-xs font-black ${statusColor(req.status)}">${statusLabel(req.status)}</span>`;
+
+                return `
+                <div class="premium-card rounded-3xl p-5 border-2 ${req.status === 'pending' ? 'border-amber-400' : 'border-slate-200'} space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-mono font-black text-xs text-cyan-700">#${req.id}</span>
+                                <span class="text-[11px] text-slate-400 font-mono">${req.requestedAt24}</span>
+                                ${req.ratingStars > 0 ? `<span class="bg-amber-100 text-amber-800 text-[11px] font-black px-2 py-0.5 rounded-lg">${'★'.repeat(req.ratingStars)} (${req.ratingStars}/5)</span>` : ''}
+                            </div>
+                            <h4 class="font-black text-sm sm:text-base mt-1">${req.title}</h4>
+                        </div>
+                        ${statusBadge}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                        <div><span class="text-slate-400 block text-[10px]">${currentLang === 'ar' ? 'من (المرسل):' : 'From:'}</span><strong>${req.pickup}</strong></div>
+                        <div><span class="text-slate-400 block text-[10px]">${currentLang === 'ar' ? 'إلى (المستلم):' : 'To:'}</span><strong class="text-cyan-900">${req.destination}</strong></div>
+                    </div>
+                    ${req.missionOrderNo ? `<div class="text-xs bg-sky-50 text-sky-900 p-2 rounded-xl border border-sky-200 font-black"><i class="fa-solid fa-file-signature ml-1"></i>${currentLang === 'ar' ? 'أمر المهمة رقم: ' : 'Mission order No.: '}${escHtml(req.missionOrderNo)}</div>` : ''}
+                    ${req.optionalNote ? `<div class="text-xs bg-amber-50 text-amber-900 p-2.5 rounded-xl border border-amber-200 font-bold"><i class="fa-solid fa-comment-dots ml-1"></i>${req.optionalNote}</div>` : ''}
+                    ${podLineHtml(req)}
+                    ${requestControlHtml(req)}
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                        <div class="flex items-center gap-2.5 text-xs font-extrabold">
+                            ${getDriverAvatarHtml(req.driver, 'w-11 h-11')}
+                            <div>
+                                <span class="text-[10px] text-slate-400 block">${currentLang === 'ar' ? 'السائق والمركبة:' : 'Driver & Vehicle:'}</span>
+                                <strong class="text-cyan-800 block">${req.driver}</strong>
+                                <span class="text-[11px] text-slate-500">${req.vehicleLine || ''}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${isVisitorReadOnly()
+                                ? `<span class="text-[11px] text-slate-400 font-bold bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200"><i class="fa-solid fa-eye ml-1"></i>${currentLang === 'ar' ? 'وضع الاطلاع فقط' : 'View Only'}</span>`
+                                : (req.status === 'pending' || req.status === 'declined_needs_supervisor')
+                                ? `<span class="text-[11px] text-amber-800 font-black bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200"><i class="fa-solid fa-bell ml-1"></i>${currentLang === 'ar' ? 'يرنّ على أجهزة السائقين بملء الشاشة' : 'Ringing on drivers\' devices'}</span>`
+                                : (req.status !== 'delivered' && !canActOnDriverRequest(req))
+                                ? `<span class="text-[11px] text-slate-500 font-black bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">${statusLabel(req.status)}</span>`
+                                : req.status === 'accepted'
+                                ? `<button type="button" onclick="driverGoToPickup('${req.id}')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow cursor-pointer"><i class="fa-solid fa-play ml-1"></i>${currentLang === 'ar' ? 'بدء التوجه للاستلام' : 'Start heading to pickup'}</button>`
+                                : req.status === 'en_route_er'
+                                ? `<div class="flex flex-wrap gap-2"><button type="button" onclick="driverGoToPickup('${req.id}')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow cursor-pointer"><i class="fa-solid fa-diamond-turn-right ml-1"></i>${currentLang === 'ar' ? 'الذهاب إلى جهة الاستلام' : 'Go to pickup'}</button><button type="button" onclick="driverArrivedPickup('${req.id}')" class="bg-violet-600 hover:bg-violet-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow cursor-pointer"><i class="fa-solid fa-location-dot ml-1"></i>${currentLang === 'ar' ? 'تسجيل وصول' : 'I have arrived'}</button></div>`
+                                : req.status === 'arrived_pickup'
+                                ? `<div class="flex flex-wrap items-center gap-2"><span class="text-[11px] font-black text-violet-800 bg-violet-50 border border-violet-200 px-3 py-1.5 rounded-xl"><i class="fa-solid fa-hourglass-half ml-1"></i>${currentLang === 'ar' ? 'عدّاد الانتظار' : 'Waiting'} <b class="kah-wait font-mono" data-since="${req.arrivedPickupAtMs || 0}">00:00</b></span><button type="button" onclick="driverGoToDestination('${req.id}')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow cursor-pointer"><i class="fa-solid fa-diamond-turn-right ml-1"></i>${currentLang === 'ar' ? 'الذهاب إلى جهة التسليم' : 'Go to destination'}</button></div>`
+                                : req.status === 'en_route_dest'
+                                ? `<div class="flex flex-wrap gap-2"><button type="button" onclick="driverGoToDestination('${req.id}')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow cursor-pointer"><i class="fa-solid fa-map-location-dot ml-1"></i>${currentLang === 'ar' ? 'فتح خريطة التسليم' : 'Open destination map'}</button><button type="button" onclick="driverArrivedDestination('${req.id}')" class="bg-violet-600 hover:bg-violet-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow cursor-pointer"><i class="fa-solid fa-location-dot ml-1"></i>${currentLang === 'ar' ? 'تسجيل الوصول للتسليم' : 'Confirm arrival at destination'}</button></div>`
+                                : req.status === 'arrived_destination'
+                                ? `<button type="button" onclick="markOrderDelivered('${req.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow cursor-pointer"><i class="fa-solid fa-file-signature ml-1"></i>${currentLang === 'ar' ? 'إثبات استلام المستلم وإغلاق الطلب' : 'Capture proof and close order'}</button>`
+                                : (String(activePermissionKey) === '4050'
+                                    ? `<div class="flex flex-col items-end gap-1"><span class="text-[10.5px] font-black text-slate-500">${currentLang === 'ar' ? 'قيّم طالب الخدمة:' : 'Rate the requester:'}</span><div class="flex gap-1" dir="ltr">${[1, 2, 3, 4, 5].map(st => `<button type="button" ${req.requesterRatingStars > 0 ? 'disabled' : ''} onclick="rateRequester('${req.id}', ${st})" class="w-8 h-8 rounded-lg font-black ${req.requesterRatingStars >= st ? 'bg-amber-400 text-slate-950' : 'bg-slate-200 text-slate-500 hover:bg-amber-200'} ${req.requesterRatingStars > 0 ? 'cursor-not-allowed' : 'cursor-pointer'}">★</button>`).join('')}</div></div>`
+                                    : (req.requesterRatingStars > 0 ? `<span class="bg-amber-100 text-amber-800 text-[11px] font-black px-2 py-0.5 rounded-lg">${currentLang === 'ar' ? 'تقييم السائق للطالب' : 'Driver→Requester'}: ${'★'.repeat(req.requesterRatingStars)}</span>` : ''))
+                            }
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderErRequesterView() {
+            const card = document.getElementById('erActiveOrderCard');
+            if (!card) return;
+            const ownReqs = viewRequestsForRequester();
+            if (ownReqs.length === 0) {
+                card.innerHTML = `
+                <div class="text-center py-8 space-y-2">
+                    <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl mx-auto">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </div>
+                    <h3 class="font-black text-base">${currentLang === 'ar' ? 'لا توجد طلبات نشطة حالياً (0 طلبات)' : 'No Active Orders (0 Orders)'}</h3>
+                    <p class="text-xs text-slate-500">${isVisitorReadOnly() ? (currentLang === 'ar' ? 'أنت تتصفح البوابة بوضع الزائر (للاطلاع فقط).' : 'Browsing in Visitor Mode (View Only).') : (currentLang === 'ar' ? 'اضغط على «إنشاء طلب نقل جديد الآن» لرفع طلبك ومتابعته.' : 'Click "Submit New Transport Order Now" to create a request.')}</p>
+                </div>`;
+                return;
+            }
+            const req = ownReqs.find(r => r.id === selectedRequestId) || ownReqs[0];
+            const isVisitor = isVisitorReadOnly();
+            card.innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                        <div>
+                            <span class="text-[11px] text-slate-400 font-bold">${currentLang === 'ar' ? 'متابعة طلب القسم الحالي' : 'Current Department Order'} (#${req.id})</span>
+                            <h3 class="text-base sm:text-lg font-black mt-0.5">${req.title}</h3>
+                            <p class="text-xs text-cyan-700 font-extrabold mt-0.5">${req.pickup} ← ${req.destination}</p>
+                        </div>
+                        <span class="bg-cyan-600 text-white text-xs font-black px-3.5 py-1.5 rounded-xl">
+                            ${statusLabel(req.status)}
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div class="p-4 rounded-2xl bg-cyan-50/70 border-2 border-cyan-500 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                ${getDriverAvatarHtml(req.driver, 'w-12 h-12')}
+                                <div>
+                                    <div class="text-[11px] text-cyan-800 font-extrabold">${currentLang === 'ar' ? 'السائق المتجه لاستلام طلبك:' : 'Assigned Driver:'}</div>
+                                    <div class="text-sm font-black text-slate-950">${req.driver}</div>
+                                    <div class="text-[10.5px] text-slate-600 font-bold">${req.vehicleLine || ''}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-300 flex items-center justify-between">
+                            <div>
+                                <div class="text-[11px] text-amber-900 font-extrabold">${currentLang === 'ar' ? 'المدة المتوقعة للوصول:' : 'Expected Arrival Time:'}</div>
+                                <div class="text-xl font-black ${req.etaUrgent ? 'text-rose-600' : 'text-amber-700'} mt-0.5">${fmtEta(req)}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    ${req.status === 'arrived_pickup' ? `<div class="p-3.5 rounded-2xl bg-violet-50 border-2 border-violet-400 flex items-center justify-between gap-3"><div class="text-sm font-black text-violet-900"><i class="fa-solid fa-location-dot ml-1"></i>${currentLang === 'ar' ? 'وصل السائق إليكم — يرجى تجهيز العينة/المريض' : 'The driver has arrived — please get ready'}</div><div class="text-xs font-black text-violet-800">${currentLang === 'ar' ? 'مدة الانتظار' : 'Waiting'} <b class="kah-wait font-mono text-base" data-since="${req.arrivedPickupAtMs || 0}">00:00</b></div></div>` : ''}
+                    ${renderEscalationBox(req)}
+                    ${podLineHtml(req)}
+                    ${requestControlHtml(req)}
+                    <!-- Service Rating Box (1 to 5 Stars) by Service Requester -->
+                    ${(req.status === 'delivered' && String(activePermissionKey) !== '4050') ? `<div class="p-4 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div>
+                            <span class="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-md">⭐ ${currentLang === 'ar' ? 'تقييم الخدمة من قِبل طالب الخدمة' : 'Service Rating by Requester'}</span>
+                            <h4 class="text-xs sm:text-sm font-black mt-1">${currentLang === 'ar' ? 'كيف تقيّم سرعة وجودة استجابة إدارة الحركة والمواصلات؟' : 'How do you rate the transport service speed & quality?'}</h4>
+                        </div>
+                        <div class="flex items-center gap-1.5" dir="ltr">
+                            ${[1, 2, 3, 4, 5].map(st => `
+                                <button type="button" ${(isVisitor || req.ratingStars > 0) ? 'disabled' : ''} onclick="rateRequestService('${req.id}', ${st})" class="w-9 h-9 rounded-xl font-black text-base transition ${(isVisitor || req.ratingStars > 0) ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'} ${req.ratingStars >= st ? 'bg-amber-400 text-slate-950 shadow-lg scale-105' : 'bg-slate-800 text-slate-400 hover:text-amber-300'}">★</button>
+                            `).join('')}
+                        </div>
+                    </div>` : ''}
+                </div>
+            `;
+        }
+
+        function assignManualVehicleToDriver(driverId, val) {
+            if (isVisitorReadOnly()) {
+                showVisitorReadOnlyAlert();
+                renderAll();
+                return;
+            }
+            const d = driversRoster.find(x => x.id === driverId);
+            if (!d) return;
+            d.vehicleLine = val;
+            saveStateToLocal();
+            showToast(
+                currentLang === 'ar' ? 'تم تخصيص سطر المركبة يدوياً ✓' : 'Vehicle Line Assigned ✓',
+                `${d.name} ← ${val}`,
+                'fa-car-side',
+                'teal'
+            );
+            renderAll();
+        }
+
+        function toggleDriverDutyStatus(driverId) {
+            if (isVisitorReadOnly()) {
+                showVisitorReadOnlyAlert();
+                return;
+            }
+            const d = driversRoster.find(x => x.id === driverId);
+            if (!d) return;
+            d.available = !d.available;
+            renderAll();
+        }
+
+        function toggleFleetVehicleStatus(lineNum) {
+            if (isVisitorReadOnly()) { showVisitorReadOnlyAlert(); return; }
+            const next = fleetAvailabilityStatus(lineNum) === 'available' ? 'unavailable' : 'available';
+            setFleetAvailabilityStatus(lineNum, next);
+        }
+
+        function renderAdminView() {
+            const isVisitor = isVisitorReadOnly();
+            const perm = permissionMatrix[activePermissionKey] || {};
+            const canEditDrivers = Boolean(perm.canManageDrivers);
+            const canEditFleet = Boolean(perm.canManageFleet);
+
+            document.getElementById('kpiTotalVehicles').textContent = `${fleetVehicles.filter(v => fleetAvailabilityStatus(v.line) === 'available').length} / 16`;
+            document.getElementById('kpiTotalDrivers').textContent = `${driversRoster.filter(d => d.available).length} / 10`;
+            document.getElementById('kpiTotalRequests').textContent = String(requests.length);
+
+            const ratedReqs = requests.filter(r => r.ratingStars > 0);
+            const avg = ratedReqs.length > 0
+                ? (ratedReqs.reduce((acc, r) => acc + r.ratingStars, 0) / ratedReqs.length).toFixed(1)
+                : '5.0';
+            const avgEl = document.getElementById('kpiAvgRating');
+            if (avgEl) avgEl.textContent = `${avg} ★`;
+
+            // Fix #15: Populate Permanent Archive Table
+            const archBadge = document.getElementById('archiveTotalBadge');
+            if (archBadge) archBadge.textContent = `${requests.length} طلب`;
+            const archBody = document.getElementById('permanentArchiveTableBody');
+            if (archBody) {
+                if (requests.length === 0) {
+                    archBody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400 font-bold">لا توجد طلبات مسجلة في السجل الدائم حالياً (0 طلبات).</td></tr>`;
+                } else {
+                    archBody.innerHTML = requests.map(r => `
+                        <tr class="hover:bg-slate-50/80">
+                            <td class="py-2.5 px-3 font-mono font-black text-cyan-800">#${sanitizeHtmlInput(r.id)}</td>
+                            <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500">${sanitizeHtmlInput(r.requestedAt24)}</td>
+                            <td class="py-2.5 px-3 font-black">${sanitizeHtmlInput(r.title)}</td>
+                            <td class="py-2.5 px-3 text-[11px] font-bold">${sanitizeHtmlInput(r.pickup)} ← ${sanitizeHtmlInput(r.destination)}</td>
+                            <td class="py-2.5 px-3 text-[11px] font-bold text-cyan-900">${sanitizeHtmlInput(r.driver)}<br><span class="text-slate-500">${sanitizeHtmlInput(r.vehicleLine || '')}</span></td>
+                            <td class="py-2.5 px-3 text-[11px] font-extrabold text-indigo-700">${sanitizeHtmlInput(r.acceptedByActor || r.createdByActor || 'النظام')}</td>
+                            <td class="py-2.5 px-3 font-black">
+                                <span class="px-2 py-0.5 rounded-lg text-[10.5px] ${r.status === 'delivered' ? 'bg-emerald-100 text-emerald-800' : r.status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-cyan-100 text-cyan-800'}">
+                                    ${statusLabel(r.status)}
+                                </span>
+                                ${r.ratingStars > 0 ? `<span class="text-amber-500 mr-1">${'★'.repeat(r.ratingStars)}</span>` : ''}
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            }
+
+            const availVehicles = fleetVehicles.filter(v => fleetAvailabilityStatus(v.line) === 'available');
+
+            document.getElementById('driversTableBody').innerHTML = driversRoster.map((d, i) => {
+                const vOpts = availVehicles.map(v => {
+                    const lbl = `سطر ${v.line}: ${v.name} ${v.type} (${v.plate})`;
+                    return `<option value="${lbl}" ${d.vehicleLine === lbl ? 'selected' : ''}>${lbl}</option>`;
+                }).join('');
+                const decodedPhone = getAuthorizedDriverPhone(d);
+                const canThisUserUploadDriverPhoto = (activePermissionKey === '1020' || activePermissionKey === '2030' || activePermissionKey === '1010' || (activePermissionKey === '4050' && activeStaffMember && activeStaffMember.driverId === d.id));
+
+                return `
+                <tr class="hover:bg-slate-50/80">
+                    <td class="py-3 px-4 font-mono font-bold text-slate-400">${i + 1}</td>
+                    <td class="py-3 px-4">
+                        <div class="flex items-center gap-2.5">
+                            ${d.photo ? `<img src="${d.photo}" class="w-11 h-11 rounded-xl object-cover border-2 border-cyan-500 shadow shrink-0">` : `<div class="w-11 h-11 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center font-black border border-cyan-200"><i class="fa-solid fa-car-side"></i></div>`}
+                            <div>
+                                <div class="font-black">${currentLang === 'ar' ? d.name : d.enName}</div>
+                                ${canThisUserUploadDriverPhoto ? `
+                                <button type="button" onclick="openDriverPhotoPicker('${d.id}')" class="text-[10px] text-cyan-700 hover:underline font-extrabold flex items-center gap-1 mt-0.5 cursor-pointer">
+                                    <i class="fa-solid fa-camera"></i>
+                                    <span>${currentLang === 'ar' ? 'رفع صورتي الشخصية' : 'Upload My Photo'}</span>
+                                </button>` : ''}
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-3 px-4 font-bold text-slate-600">${d.shift}</td>
+                    <td class="py-3 px-4">
+                        ${(!isVisitor && decodedPhone.indexOf('•') < 0) ? `
+                        <div class="flex items-center gap-1.5 font-mono font-bold">
+                            <a href="tel:${decodedPhone}" class="text-cyan-700 hover:underline" dir="ltr">${decodedPhone}</a>
+                            <a href="https://wa.me/966${decodedPhone.substring(1)}" target="_blank" rel="noopener noreferrer" class="text-emerald-600 text-sm"><i class="fa-brands fa-whatsapp"></i></a>
+                        </div>` : `<span class="text-slate-400 font-mono text-xs" dir="ltr"><i class="fa-solid fa-lock text-[9px]"></i> 05•••••••• (${currentLang === 'ar' ? 'يظهر وقت نوبته' : 'shown during shift'})</span>`}
+                    </td>
+                    <td class="py-3 px-4">
+                        <select ${(!canEditDrivers || isVisitor) ? 'disabled' : ''} onchange="assignManualVehicleToDriver('${d.id}', this.value)" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-extrabold text-slate-900 ${(!canEditDrivers || isVisitor) ? 'opacity-70 cursor-not-allowed' : ''}">
+                            ${vOpts}
+                        </select>
+                    </td>
+                    <td class="py-3 px-4">
+                        <button type="button" ${(!canEditDrivers || isVisitor) ? 'disabled' : ''} onclick="toggleDriverDutyStatus('${d.id}')" class="px-3 py-1.5 rounded-xl text-xs font-black ${(!canEditDrivers || isVisitor) ? 'opacity-75 cursor-not-allowed' : 'cursor-pointer'} ${d.available ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                            ${d.available ? (currentLang === 'ar' ? 'متاح في النوبة ✓' : 'Available ✓') : (currentLang === 'ar' ? 'خارج النوبة' : 'Off Duty')}
+                        </button>
+                    </td>
+                </tr>`;
+            }).join('');
+
+            try { const fs = document.getElementById('fleetSummaryBox'); if (fs) fs.innerHTML = fleetSummaryHtml(); } catch (e) {}
+            document.getElementById('fleetTableBody').innerHTML = fleetVehicles.map(v => `
+                <tr class="hover:bg-slate-50/80">
+                    <td class="py-3 px-4 font-mono font-black text-cyan-800">${currentLang === 'ar' ? `سطر ${v.line}` : `Line ${v.line}`}</td>
+                    <td class="py-3 px-4 font-black">${v.name}</td>
+                    <td class="py-3 px-4">${fleetHealthCell(v)}</td>
+                    <td class="py-3 px-4 font-bold text-slate-600">${v.type}</td>
+                    <td class="py-3 px-4 font-mono font-bold text-slate-600">${v.model}</td>
+                    <td class="py-3 px-4">
+                        <div class="saudi-plate">
+                            <div class="saudi-plate-ksa"><span>🇸🇦</span><span>KSA</span></div>
+                            <span class="font-mono font-black text-sm text-slate-950 tracking-wider">${v.plate}</span>
+                        </div>
+                    </td>
+                    <td class="py-3 px-4 min-w-[210px]">${vehicleInfoCell(v)}</td>
+                    <td class="py-3 px-4">${fleetAvailabilityControl(v, canEditFleet && !isVisitor)}</td>
+                </tr>
+            `).join('');
+        }
+
+        // =================================================================
+        // 13. WADDIHA MAP EXPERIENCE — OSM STREET + ESRI IMAGERY / TOPO
+        // The existing GPS and Firestore tracking pipeline remains unchanged.
+        // =================================================================
+        let driverMapInstance = null;
+        let requesterMapInstance = null;
+        let driverTileLayer = null;
+        let requesterTileLayer = null;
+        let activeMapStyle = 'street';
+
+        // Basemap sources and visible attribution. Keep provider credits visible.
+        const LICENSED_MAP_TILES = {
+            street: {
+                url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+            },
+            satellite: {
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
