@@ -8907,8 +8907,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 inboxBtn.classList.add('hidden');
             }
 
+            // شارة «التحكم»: الطلبات المفتوحة فقط — لا يُحسب المسلَّم ولا الملغى
             const badgeCount = document.getElementById('badgeDriverCount');
-            if (badgeCount) { const bc = requests.filter(r => r.status !== 'delivered').length; badgeCount.textContent = String(bc); badgeCount.style.display = bc > 0 ? '' : 'none'; }
+            if (badgeCount) { const bc = requests.filter(r => r && r.status !== 'delivered' && r.status !== 'cancelled').length; badgeCount.textContent = String(bc); badgeCount.style.display = bc > 0 ? '' : 'none'; }
         }
 
 
