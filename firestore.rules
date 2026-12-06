@@ -31,7 +31,7 @@ service cloud.firestore {
       return hasProfile() && role() in ['1020', '2030', '1010', '5060'];
     }
     function canEditFleet() {
-      return hasProfile() && role() in ['1020', '2030', '1010', '5060', '6070'];
+      return hasProfile() && role() in ['1020', '2030', '1010', '6070'];
     }
     function canViewFleet() {
       return hasProfile() && role() in ['1020', '2030', '1010', '5060', '6070', '7080'];
@@ -1247,6 +1247,21 @@ service cloud.firestore {
           request.resource.data.byName.size() <= 100 &&
           isNearNow(request.resource.data.atMs);
       }
+      function validAvailability() {
+        return request.resource.data.availabilityStatus in ['available','unavailable'] &&
+          request.resource.data.availabilityBy is string &&
+          request.resource.data.availabilityBy.size() <= 100 &&
+          request.resource.data.availabilityAtMs is int &&
+          isNearNow(request.resource.data.availabilityAtMs);
+      }
+      function validAvailabilityChanges() {
+        let changed = request.resource.data.diff(resource.data).affectedKeys();
+        return
+          (!changed.hasAny(['availabilityStatus']) || request.resource.data.availabilityStatus in ['available','unavailable']) &&
+          (!changed.hasAny(['availabilityBy']) || (request.resource.data.availabilityBy is string && request.resource.data.availabilityBy.size() <= 100)) &&
+          (!changed.hasAny(['availabilityAtMs']) || (request.resource.data.availabilityAtMs is int && isNearNow(request.resource.data.availabilityAtMs))) &&
+          (request.resource.data.status != 'broken' || request.resource.data.get('availabilityStatus','unavailable') == 'unavailable');
+      }
       function validTechnicalReport() {
         return request.resource.data.reportDataUrl is string &&
           request.resource.data.reportDataUrl.size() <= 900000 &&
@@ -1265,10 +1280,19 @@ service cloud.firestore {
         (
           canEditFleet() &&
           request.resource.data.keys().hasOnly([
-            'line','status','byName','atMs'
+            'line','status','byName','atMs',
+            'availabilityStatus','availabilityBy','availabilityAtMs'
           ]) &&
           request.resource.data.line is int &&
-          validFleetStatus()
+          validFleetStatus() &&
+          (
+            !request.resource.data.keys().hasAny(['availabilityStatus','availabilityBy','availabilityAtMs']) ||
+            (
+              request.resource.data.keys().hasAll(['availabilityStatus','availabilityBy','availabilityAtMs']) &&
+              validAvailability() &&
+              (request.resource.data.status != 'broken' || request.resource.data.availabilityStatus == 'unavailable')
+            )
+          )
         ) ||
         (
           canManageFleetRegistry() &&
@@ -1281,15 +1305,32 @@ service cloud.firestore {
           request.resource.data.byName is string &&
           request.resource.data.byName.size() <= 100 &&
           isNearNow(request.resource.data.atMs)
+        ) ||
+        (
+          canManageFleetRegistry() &&
+          request.resource.data.keys().hasOnly([
+            'line','availabilityStatus','availabilityBy','availabilityAtMs'
+          ]) &&
+          request.resource.data.line is int &&
+          validAvailability()
         );
       allow update: if
         (
           canEditFleet() &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'status','byName','atMs'
+            'status','byName','atMs','availabilityStatus','availabilityBy','availabilityAtMs'
           ]) &&
           request.resource.data.diff(resource.data).affectedKeys().hasAny(['status']) &&
-          validFleetStatus()
+          validFleetStatus() &&
+          validAvailabilityChanges()
+        ) ||
+        (
+          canManageFleetRegistry() &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'availabilityStatus','availabilityBy','availabilityAtMs'
+          ]) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasAny(['availabilityStatus']) &&
+          validAvailability()
         ) ||
         (
           canManageFleetRegistry() &&
