@@ -6288,8 +6288,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                         const fleetRec = fleetSnap.exists ? (fleetSnap.data() || {}) : {};
                         if (status === 'approved') {
                             if (fleetRec.availabilityStatus && fleetRec.availabilityStatus !== 'available') throw new Error('VEHICLE_NOT_AVAILABLE');
+                            if (fleetRec.loanRequestId && String(fleetRec.loanRequestId).trim()) throw new Error('VEHICLE_NOT_AVAILABLE');
                             if ((fleetRec.status || (VEHICLE_INFO[String(line)] || {}).base) === 'broken') throw new Error('VEHICLE_BROKEN');
-                            tx.set(fleetRef, { line, availabilityStatus: 'loaned', loanRequestId: id, loanDept: freshReq.dept || r.dept || '', loanStartedAtMs: Date.now(), availabilityBy: activeStaffMember ? activeStaffMember.arName : '', availabilityAtMs: Date.now() }, { merge: true });
+                            // Loan status is derived from the approved request; the fleet registry stores the supported unavailable state.
+                            tx.set(fleetRef, { line, availabilityStatus: 'unavailable', loanRequestId: id, loanDept: freshReq.dept || r.dept || '', loanStartedAtMs: Date.now(), availabilityBy: activeStaffMember ? activeStaffMember.arName : '', availabilityAtMs: Date.now() }, { merge: true });
                         } else {
                             if (fleetRec.loanRequestId && String(fleetRec.loanRequestId) !== String(id)) throw new Error('VEHICLE_LOAN_MISMATCH');
                             tx.set(fleetRef, { line, availabilityStatus: fleetRec.status === 'broken' ? 'unavailable' : 'available', loanRequestId: '', loanDept: '', loanStartedAtMs: 0, loanReturnedAtMs: Date.now(), availabilityBy: activeStaffMember ? activeStaffMember.arName : '', availabilityAtMs: Date.now() }, { merge: true });
