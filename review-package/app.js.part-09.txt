@@ -1,0 +1,536 @@
+// WADDIHA app.js review segment 9/16
+// Original source lines: 4257-4788
+// Read in order. Review copy only; not a standalone executable module.
+
+            if (!all.length) { box.innerHTML = head + `<div class="text-center py-8 font-bold text-slate-400">${ar ? 'لا توجد إفادات حتى الآن.' : 'No reports yet.'}</div>`; return; }
+            box.innerHTML = head + all.slice(0, 200).map(({ r, e }) => {
+                const m = e.resolved ? Math.max(0, Math.round(((e.resolvedAtMs || 0) - (e.atMs || 0)) / 60000)) : 0;
+                const st = e.resolved
+                    ? `<span class="esc-tag bg-emerald-100 text-emerald-800">${ar ? `عولجت بواسطة ${escHtml(escPlainName(e.resolvedBy))} خلال ${m} دقيقة` : `Handled by ${escHtml(escPlainName(e.resolvedBy))} in ${m} min`}</span>`
+                    : (escIsUp(e) ? `<span class="esc-tag bg-violet-100 text-violet-800">${ar ? 'مرفوعة للإدارة — بانتظار المعالجة' : 'Escalated — open'}</span>` : `<span class="esc-tag bg-amber-100 text-amber-900">${ar ? 'لدى المناوب — بانتظار المعالجة' : 'With shift duty — open'}</span>`);
+                const recv = (e.tier1 && e.tier1.length) ? escNames(e.tier1) : (ar ? 'الإدارة مباشرة' : 'Management directly');
+                return `<div class="border border-slate-200 rounded-2xl p-3 mb-2 grid gap-1"><div class="flex flex-wrap items-center gap-1.5"><span class="esc-tag ${e.type === 'no_show' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900'}">${e.type === 'no_show' ? (ar ? 'لم يصل السائق' : "Driver didn't arrive") : (ar ? 'لم يُقبل الطلب' : 'Not accepted')}</span>${st}</div>
+                    <div class="font-black text-slate-900">${escHtml(r.title)} <span class="text-slate-400 font-bold" dir="ltr">#${escHtml(r.id)}</span></div>
+                    <div class="font-bold text-slate-600">${ar ? 'أرسلها' : 'By'}: <b class="text-slate-900">${escHtml(e.byName)}</b> • <span dir="ltr">${escHtml(e.at24 || '')}</span></div>
+                    <div class="font-bold text-slate-600">${ar ? 'استلمها' : 'Received by'}: <b class="text-slate-900">${escHtml(recv)}</b>${r.driver && e.type === 'no_show' ? ` • ${ar ? 'السائق' : 'Driver'}: <b class="text-slate-900">${escHtml(r.driver)}</b>` : ''}</div>
+                    ${e.note ? `<div class="font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">${escHtml(e.note)}</div>` : ''}
+                    ${attKindsICanIssue().includes(e.type === 'no_show' ? 'late_deliver' : 'no_accept') ? `<div><button type="button" class="hr-btn sec sm" onclick="escToAtt('${escHtml(r.id)}','${e.type === 'no_show' ? 'late_deliver' : 'no_accept'}')"><i class="fa-solid fa-file-pen"></i>${ar ? 'إصدار إفادة للموظف المعني' : 'Issue a statement'}</button></div>` : ''}</div>`;
+            }).join('');
+        }
+        function escToAtt(rid, kind) {
+            const r = (requests || []).find(x => x.id === rid); if (!r) return;
+            const e = (r.escalations || []).slice().reverse().find(x => (kind === 'late_deliver') === (x.type === 'no_show')) || {};
+            const name = kind === 'late_deliver' ? (r.driver || '') : (e.dutyName || '');
+            attPrefill = { kind, rid, name }; attKind = kind; attTab = 'issue'; attOpen = ''; renderAtt();
+        }
+        let escDueSig = '';
+        setInterval(() => {
+            if (!isAuthenticated) return;
+            const sig = requests.map(r => { const st = escState(r); return st && st.due ? r.id + st.type : ''; }).join('|');
+            if (sig !== escDueSig) { escDueSig = sig; try { renderErRequesterView(); } catch (e) {} }
+            try { renderEscalationAlerts(); } catch (e) {}
+        }, 20000);
+        function notifyRequesterIfNeeded(prevMap, list) {
+            if (!activeStaffMember) return;
+            list.forEach(r => {
+                const pv = prevMap[r.id];
+                if (pv && pv !== r.status && r.status === 'arrived_pickup' && r.createdByActor === activeStaffMember.arName) {
+                    playQuickSendConfirmationBeep();
+                    showToast(currentLang === 'ar' ? '📍 وصل السائق لجهة الاستلام' : '📍 The driver has arrived', (r.driver || '') + ' — #' + r.id, 'fa-location-dot', 'amber');
+                    try { triggerNativeBackgroundNotification('📍 وصل السائق', (r.driver || '') + ' — #' + r.id); } catch (e) {}
+                }
+                if (activePermissionKey === '5060' && r.declines && r.declines.length && (prevMap['d_' + r.id] || 0) < r.declines.length && prevMap['d_' + r.id] !== undefined) {
+                    const d = r.declines[r.declines.length - 1];
+                    playQuickSendConfirmationBeep();
+                    showToast(currentLang === 'ar' ? '❌ رفض طلب #' + r.id : '❌ Order #' + r.id + ' declined', (d.by || '') + ': ' + (d.reason || ''), 'fa-ban', 'amber');
+                }
+            });
+        }
+
+
+        // =================================================================
+        // شؤون الموظفين: (1) إفادات الدوام — غياب/تأخير/انسحاب/عدم إثبات البصمة
+        //                 (2) ملفات الموظفين — شهادات/دورات/سيرة ذاتية
+        // =================================================================
+        let kahMyProf = {};
+        // من يُصدر الإفادات: المدير والمساعد (الدوام) — مشرف وحدة السائقين (الطلبات المرفوضة)
+        const ATT_DIR_ROLES = ['1020', '2030', '1010'], ATT_SUP_ROLE = '5060';
+        const ATT_TYPES = {
+            rejected: { ar: 'رفض طلب إسناد مهمة', en: 'Declined order', ic: 'fa-ban', box: '#e11d48', tag: 'bg-rose-100 text-rose-800' },
+            absence: { ar: 'غياب', en: 'Absence', ic: 'fa-user-xmark', box: '#dc2626', tag: 'bg-red-100 text-red-800' },
+            late: { ar: 'تأخير', en: 'Lateness', ic: 'fa-clock', box: '#d97706', tag: 'bg-amber-100 text-amber-900' },
+            early: { ar: 'انسحاب', en: 'Early leave', ic: 'fa-person-walking-arrow-right', box: '#7c3aed', tag: 'bg-violet-100 text-violet-800' },
+            nofp: { ar: 'عدم إثبات البصمة (حضور / خروج)', en: 'Missed fingerprint (in/out)', ic: 'fa-fingerprint', box: '#0284c7', tag: 'bg-sky-100 text-sky-800' },
+            no_accept: { ar: 'عدم قبول طلب إسناد مهمة', en: 'Order not accepted', ic: 'fa-bell-slash', box: '#be123c', tag: 'bg-rose-100 text-rose-800' },
+            late_accept: { ar: 'التأخر في قبول طلب إسناد مهمة', en: 'Late order acceptance', ic: 'fa-hourglass-end', box: '#c2410c', tag: 'bg-orange-100 text-orange-800' },
+            no_deliver: { ar: 'عدم تسليم العيّنة أو المستلزم أو الدواء', en: 'Item not delivered', ic: 'fa-box-open', box: '#9f1239', tag: 'bg-rose-100 text-rose-900' },
+            late_deliver: { ar: 'التأخر في التسليم لجهة الاستلام', en: 'Late delivery', ic: 'fa-truck-fast', box: '#b45309', tag: 'bg-amber-100 text-amber-900' },
+            no_show: { ar: 'قبول الطلب وعدم الوصول لموقع الاستلام', en: 'Accepted but no-show at pickup', ic: 'fa-location-dot', box: '#9d174d', tag: 'bg-pink-100 text-pink-800' },
+            no_platform: { ar: 'عدم تنفيذ المهمة عبر منصة ودّيها', en: 'Task not run through Waddiha', ic: 'fa-mobile-screen-button', box: '#0e7490', tag: 'bg-cyan-100 text-cyan-800' },
+            no_instr: { ar: 'عدم الالتزام بتوجيهات المشرفين والإدارة', en: 'Not following instructions', ic: 'fa-user-shield', box: '#4338ca', tag: 'bg-indigo-100 text-indigo-800' },
+            left_post: { ar: 'ترك موقع العمل أثناء المناوبة دون إذن', en: 'Left post during shift', ic: 'fa-door-open', box: '#7e22ce', tag: 'bg-purple-100 text-purple-800' },
+            no_check: { ar: 'عدم إجراء الفحص اليومي للمركبة', en: 'Daily vehicle check not done', ic: 'fa-clipboard-list', box: '#a16207', tag: 'bg-yellow-100 text-yellow-900' },
+            traffic: { ar: 'مخالفة التعليمات المرورية أثناء تنفيذ المهمة', en: 'Traffic violation during a task', ic: 'fa-traffic-light', box: '#ca8a04', tag: 'bg-yellow-100 text-yellow-900' },
+            conduct: { ar: 'سوء التعامل مع المراجعين أو الزملاء', en: 'Misconduct with staff or visitors', ic: 'fa-comments', box: '#b91c1c', tag: 'bg-red-100 text-red-800' },
+            other: { ar: 'أخرى', en: 'Other', ic: 'fa-pen-to-square', box: '#475569', tag: 'bg-slate-100 text-slate-800' }
+        };
+        // مخالفات المهام (إسناد المهمة والتسليم) — يصدرها المدير ومساعده ومشرف وحدة السائقين، وتُعالج داخلياً (رد ثم قرار)
+        const ATT_TASK_KINDS = ['no_accept', 'rejected', 'late_accept', 'no_show', 'no_deliver', 'late_deliver', 'no_platform'];
+        // الانضباط والالتزام — تُعالج داخلياً
+        const ATT_CONDUCT_KINDS = ['no_instr', 'traffic', 'left_post', 'no_check', 'conduct'];
+        const ATT_SUP_EXTRA = ['no_instr', 'traffic', 'no_check']; // يصدرها مشرف وحدة السائقين أيضاً
+        const ATT_DUTY_KINDS = ['absence', 'late', 'early', 'nofp'];
+        function attInternal(k) { return ATT_TASK_KINDS.includes(k) || ATT_CONDUCT_KINDS.includes(k) || k === 'other'; }
+        function attDated(k) { return ATT_CONDUCT_KINDS.includes(k) || k === 'no_platform'; }
+        function attSupKinds() { return ATT_TASK_KINDS.concat(ATT_SUP_EXTRA); }
+        function attTaskReq(k) { return ['no_accept', 'late_accept', 'no_show', 'no_deliver', 'late_deliver'].includes(k); }
+        const ATT_STATUS = {
+            issued: { ar: 'بانتظار ردّ الموظف', en: 'Awaiting employee reply', tag: 'bg-amber-100 text-amber-900', ic: 'fa-hourglass-half' },
+            replied: { ar: 'ردّ الموظف — بانتظار رأي الرئيس المباشر', en: 'Replied — awaiting supervisor', tag: 'bg-sky-100 text-sky-800', ic: 'fa-reply' },
+            reviewed: { ar: 'تمت المراجعة — جاهزة للطباعة', en: 'Reviewed — ready to print', tag: 'bg-indigo-100 text-indigo-800', ic: 'fa-file-signature' },
+            sent: { ar: 'رُفعت لإدارة مراقبة الدوام', en: 'Sent to attendance office', tag: 'bg-emerald-100 text-emerald-800', ic: 'fa-paper-plane' },
+            closed: { ar: 'أُغلقت', en: 'Closed', tag: 'bg-emerald-100 text-emerald-800', ic: 'fa-circle-check' }
+        };
+        let attRows = [], attTab = '', attKind = 'absence', attOpen = '', attBusy = false, attPendingN = 0, attPendingSeen = -1, attStaff = null, attPrefill = null;
+        function hrUid() { try { return (firebaseAuth && firebaseAuth.currentUser && firebaseAuth.currentUser.uid) || ''; } catch (e) { return ''; } }
+        function hrStaffOk() { return isAuthenticated && !isVisitorReadOnly() && !['8090', '3040', '9010'].includes(String(activePermissionKey)); } // المدير المناوب (الطوارئ) ليس من منسوبي الإدارة
+        function isErReq() { return isAuthenticated && ['3040', '9010'].includes(String(activePermissionKey)); } // طالبو الخدمة من خارج الإدارة (الطوارئ وحسابات الأقسام): يرون طلباتهم فقط
+        function isErDuty() { return isAuthenticated && String(activePermissionKey) === '3040'; }
+        function isDeptAcc() { return isAuthenticated && String(activePermissionKey) === '9010'; }
+        function myExtGrp() { const rk = String(activePermissionKey || ''); if (rk === '3040') return 'ER'; if (rk === '9010') { try { const u = firebaseAuth && firebaseAuth.currentUser; return u ? u.uid : 'X'; } catch (e) { return 'X'; } } return 'INT'; }
+        function attIsDir() { return isAuthenticated && !isVisitorReadOnly() && ATT_DIR_ROLES.includes(String(activePermissionKey)); }
+        function attIsSup() { return isAuthenticated && !isVisitorReadOnly() && String(activePermissionKey) === ATT_SUP_ROLE; }
+        function hrReviewer() { return attIsDir() || attIsSup(); }
+        function attKindsICanIssue() { return attIsDir() ? ATT_DUTY_KINDS.concat(ATT_TASK_KINDS, ATT_CONDUCT_KINDS, ['other']) : attIsSup() ? attSupKinds() : []; }
+        function attCanManage(r) { return attIsDir() || (attIsSup() && attSupKinds().includes(r.kind)); }
+        function hrPlainName(s) { return String(s || '').replace(/\s*\(.*\)\s*$/, '').replace(/^(أ\.|د\.|م\.)\s*/, '').trim(); }
+        function hrJobOf(s) { const m = String(s || '').match(/\(([^)]+)\)\s*$/); return m ? m[1].trim() : ''; }
+        function hrMyName() { return (kahMyProf && kahMyProf.name) || hrPlainName(activeStaffMember && activeStaffMember.arName); }
+        function hrMyJob() { return (kahMyProf && kahMyProf.jobTitle) || hrJobOf(activeStaffMember && activeStaffMember.arName) || ''; }
+        function hrDate(v) { if (!v) return '—'; const p = String(v).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : v; }
+        function hrNum(v, max) { const n = parseInt(v, 10); return isNaN(n) || n < 0 ? 0 : Math.min(n, max || 99999); }
+        function hrClean(v, n) { return sanitizeHtmlInput(String(v || '').trim()).slice(0, n || 120); }
+        function hrNoDb() { showToast(currentLang === 'ar' ? 'تعذّر الاتصال بقاعدة البيانات' : 'Database unavailable', currentLang === 'ar' ? 'تأكد من الاتصال بالإنترنت ونشر القواعد الجديدة.' : '', 'fa-triangle-exclamation', 'amber'); }
+        function attBox(kind, big) { const t = ATT_TYPES[kind] || ATT_TYPES.absence; const ar = currentLang === 'ar'; return `<span class="att-kbox${big ? ' big' : ''}" style="--k:${t.box}"><i class="fa-solid ${t.ic}"></i><span>${ar ? t.ar : t.en}</span></span>`; }
+
+        // ---------- (1) الإفادات ----------
+        function openAttModal(tab, prefill) {
+            if (!hrStaffOk()) { if (isVisitorReadOnly()) showVisitorReadOnlyAlert(); return; }
+            attPrefill = prefill || null; attOpen = '';
+            if (prefill && attKindsICanIssue().includes(prefill.kind)) { attKind = prefill.kind; attTab = 'issue'; }
+            else attTab = tab || (hrReviewer() ? 'follow' : 'mine');
+            setDisplay('attModal', true, 'flex'); renderAtt(); loadAtt();
+        }
+        async function loadAtt() {
+            if (!firestoreDb || !hrUid()) { attRows = []; renderAtt(); return; }
+            try {
+                const rows = []; const seen = {};
+                const add = s => s.forEach(d => { if (!seen[d.id]) { seen[d.id] = 1; rows.push(Object.assign({ id: d.id }, d.data())); } });
+                if (attIsDir()) add(await firestoreDb.collection('kah_att_reports').orderBy('issuedAtMs', 'desc').limit(400).get());
+                else if (attIsSup()) add(await firestoreDb.collection('kah_att_reports').where('kind', 'in', attSupKinds()).get());
+                add(await firestoreDb.collection('kah_att_reports').where('uid', '==', hrUid()).get());
+                rows.sort((a, b) => (b.issuedAtMs || 0) - (a.issuedAtMs || 0)); attRows = rows; attRecount();
+            } catch (e) { attRows = null; }
+            renderAtt();
+        }
+        function attRecount() {
+            const me = hrUid(); const rows = attRows || [];
+            const mine = rows.filter(r => r.uid === me && r.status === 'issued').length;
+            const rev = rows.filter(r => r.status === 'replied' && attCanManage(r)).length;
+            attPendingN = mine + rev; hrBadges();
+        }
+        async function loadAttStaff() {
+            if (attStaff || !firestoreDb) return;
+            try {
+                const us = await firestoreDb.collection('users').get(); const list = [];
+                (us.docs || []).forEach(d => { const u = d.data() || {}; const rk = String(u.roleKey || ''); if (['3040', '9010', '8090', '1020'].includes(rk) || u.status === 'blocked' || d.id === hrUid()) return; if (attIsSup() && rk !== '4050') return; const dir = staffAccountsDirectory[u.accId] || {}; list.push({ uid: d.id, name: u.name || hrPlainName(dir.arName) || u.accId, job: u.jobTitle || hrJobOf(dir.arName) || '', rk, dept: u.dept || '' }); });
+                list.sort((a, b) => a.name.localeCompare(b.name, 'ar')); attStaff = list;
+            } catch (e) { attStaff = []; }
+        }
+        function attTabsHtml() {
+            const ar = currentLang === 'ar'; const me = hrUid(); const rows = attRows || [];
+            const newMine = rows.filter(r => r.uid === me && r.status === 'issued').length; const allMine = rows.filter(r => r.uid === me).length;
+            const rev = rows.filter(r => r.status === 'replied' && attCanManage(r)).length;
+            const t = (k, ic, lab, n, red) => `<button type="button" class="hr-tab ${attTab === k ? 'on' : ''}" onclick="attTab='${k}';attOpen='';renderAtt()"><i class="fa-solid ${ic}"></i>${lab}${n ? `<span class="hr-cnt" style="${red ? '' : 'background:#64748b'}">${n}</span>` : ''}</button>`;
+            let h = '';
+            if (hrReviewer()) h += t('issue', 'fa-pen-to-square', ar ? 'إصدار إفادة' : 'Issue', 0) + t('follow', 'fa-list-check', ar ? 'متابعة الإفادات' : 'Follow-up', rev, true);
+            if (escLogAllowed()) { const escOpen = (requests || []).reduce((n, r) => n + (r.escalations || []).filter(e => !e.resolved).length, 0); h += t('esc', 'fa-bullhorn', ar ? 'بلاغات الطلبات' : 'Order reports', escOpen, true); }
+            if (String(activePermissionKey) !== '1020') h += t('mine', 'fa-inbox', ar ? 'إفاداتي' : 'My statements', newMine, true) + t('track', 'fa-route', ar ? 'متابعة إفاداتي' : 'Track mine', 0);
+            return `<div class="hr-tabs">${h}</div>`;
+        }
+        function renderAtt() {
+            const box = document.getElementById('attBody'); if (!box) return; const ar = currentLang === 'ar';
+            if (!hrReviewer() && (attTab === 'issue' || attTab === 'follow')) attTab = 'mine';
+            if (attTab === 'esc') { if (!escLogAllowed()) attTab = 'mine'; else { box.innerHTML = attTabsHtml() + `<div class="hr-note mb-3"><i class="fa-solid fa-circle-info"></i><span>${ar ? 'بلاغات طالبي الخدمة عن عدم قبول الطلب أو تأخر السائق. ومن كل بلاغ يمكنك إصدار إفادة للموظف المعني مباشرة.' : 'Requester reports; issue a statement from any report.'}</span></div><div id="attEscBox"></div>`; renderEscLog(document.getElementById('attEscBox')); return; } }
+            if (attTab === 'issue') { box.innerHTML = attTabsHtml() + `<div id="attIssueBox"><div class="hr-empty"><i class="fa-solid fa-spinner fa-spin"></i>${ar ? 'جارٍ تحميل الموظفين…' : 'Loading…'}</div></div>`; loadAttStaff().then(() => { const b = document.getElementById('attIssueBox'); if (b && attTab === 'issue') { b.innerHTML = attIssueHtml(); attSyncKind(); attFillFromEmp(true); } }); return; }
+            if (attRows === null) { box.innerHTML = attTabsHtml() + `<div class="hr-empty"><i class="fa-solid fa-plug-circle-xmark"></i>${ar ? 'تعذّر تحميل الإفادات — تأكد من الاتصال ونشر القواعد الجديدة.' : 'Could not load statements.'}</div>`; return; }
+            const me = hrUid(); let list; let intro = '';
+            if (attTab === 'mine') { list = attRows.filter(r => r.uid === me && r.status === 'issued'); intro = `<div class="hr-note mb-3"><i class="fa-solid fa-circle-info"></i><span>${ar ? 'هذه إفادات صادرة لك من الإدارة وتنتظر ردّك. اكتب إفادتك بوضوح ثم اضغط «إرسال ردّي».' : 'Statements issued to you that await your reply.'}</span></div>`; }
+            else if (attTab === 'track') list = attRows.filter(r => r.uid === me);
+            else {
+                list = attRows.filter(r => attCanManage(r));
+                const f = window.attFilter || 'all'; const ks = ['all', 'issued', 'replied', 'reviewed', 'sent', 'closed'];
+                intro = `<div class="flex flex-wrap gap-1.5 mb-3">${ks.map(k => `<button type="button" onclick="attFilter='${k}';renderAtt()" class="hr-tag ${f === k ? 'bg-slate-900 text-white' : 'bg-white border border-slate-300 text-slate-700'}" style="padding:6px 12px">${k === 'all' ? (ar ? 'الكل' : 'All') : (ar ? ATT_STATUS[k].ar.split(' — ')[0] : ATT_STATUS[k].en)}</button>`).join('')}</div>`;
+                if (f !== 'all') list = list.filter(r => r.status === f);
+            }
+            const empty = attTab === 'mine' ? (ar ? 'لا توجد إفادات بانتظار ردّك ✓' : 'Nothing awaiting your reply ✓') : (ar ? 'لا توجد إفادات.' : 'No statements.');
+            box.innerHTML = attTabsHtml() + intro + (list.length ? `<div class="grid gap-2.5">${list.map(attCardHtml).join('')}</div>` : `<div class="hr-empty"><i class="fa-regular fa-folder-open"></i>${empty}</div>`);
+        }
+        function attSummary(r) {
+            const ar = currentLang === 'ar';
+            if (r.kind === 'rejected') return ar ? `رفض الطلب #${r.reqId || '—'}${r.reqTitle ? ' — ' + r.reqTitle : ''}${r.declineAt ? ' — ' + r.declineAt : ''}` : `Declined order #${r.reqId}`;
+            if (attTaskReq(r.kind)) return ar ? `الطلب #${r.reqId || '—'}${r.reqTitle ? ' — ' + r.reqTitle : ''}${r.taskMin ? ' — ' + r.taskMin + ' دقيقة' : ''}` : `Order #${r.reqId}${r.taskMin ? ' — ' + r.taskMin + ' min' : ''}`;
+            if (attDated(r.kind)) return ar ? `بتاريخ ${hrDate(r.cDate)}${r.cTime ? ' — الساعة ' + r.cTime : ''}${r.mgmtNote ? ' — ' + String(r.mgmtNote).slice(0, 60) : ''}` : `On ${hrDate(r.cDate)}`;
+            if (r.kind === 'other') return ar ? `${r.otherTitle || '—'}${r.otherDate ? ' — بتاريخ ' + hrDate(r.otherDate) : ''}` : `${r.otherTitle || ''}`;
+            if (r.kind === 'absence') return ar ? `${r.absDays || '—'} ${hrNum(r.absDays) === 1 ? 'يوم' : 'أيام'} — من ${hrDate(r.absFrom)} إلى ${hrDate(r.absTo)}` : `${r.absDays} day(s) ${hrDate(r.absFrom)} → ${hrDate(r.absTo)}`;
+            if (r.kind === 'late') return ar ? `${r.lateMin || '—'} دقيقة — بتاريخ ${hrDate(r.lateDate)}` : `${r.lateMin} min on ${hrDate(r.lateDate)}`;
+            if (r.kind === 'early') return ar ? `من الساعة ${r.earlyFrom || '—'} إلى ${r.earlyTo || '—'} — بتاريخ ${hrDate(r.earlyDate)}` : `${r.earlyFrom}–${r.earlyTo} on ${hrDate(r.earlyDate)}`;
+            return ar ? `${r.fpKind === 'out' ? 'الانصراف' : 'الحضور'} — بتاريخ ${hrDate(r.fpDate)}` : `${r.fpKind === 'out' ? 'Departure' : 'Arrival'} on ${hrDate(r.fpDate)}`;
+        }
+        function attCardHtml(r) {
+            const ar = currentLang === 'ar'; const st = ATT_STATUS[r.status] || ATT_STATUS.issued;
+            const me = hrUid(); const mine = r.uid === me; const mgr = attCanManage(r); const id = escHtml(r.id); const open = attOpen === r.id;
+            const reply = mine && r.status === 'issued';
+            const steps = attInternal(r.kind) ? ['issued', 'replied', 'closed'] : ['issued', 'replied', 'reviewed', 'sent'];
+            const si = steps.indexOf(r.status);
+            const stepLab = { issued: ar ? 'صدرت' : 'Issued', replied: ar ? 'ردّ الموظف' : 'Replied', reviewed: ar ? 'رأي الرئيس' : 'Reviewed', sent: ar ? 'رُفعت للدوام' : 'Sent', closed: ar ? 'أُغلقت' : 'Closed' };
+            const track = `<div class="att-steps">${steps.map((k, i) => `<span class="${i <= si ? 'on' : ''}">${i < si || (i === si && (k === 'sent' || k === 'closed')) ? '<i class="fa-solid fa-check"></i>' : i + 1} ${stepLab[k]}</span>`).join('<b></b>')}</div>`;
+            return `<div class="hr-card att-card" style="--k:${(ATT_TYPES[r.kind] || ATT_TYPES.absence).box}">
+                <div class="flex items-start gap-2.5">${attBox(r.kind, true)}
+                  <div class="flex-1 min-w-0"><div class="flex flex-wrap items-center gap-1.5"><span class="hr-tag ${st.tag}"><i class="fa-solid ${st.ic}"></i>${ar ? st.ar : st.en}</span><span class="text-[10.5px] font-bold text-slate-400" dir="ltr">${escHtml(r.issuedAt24 || '')}</span></div>
+                  <div class="font-black text-slate-900 text-[13px] mt-1">${escHtml(r.empName || '')} <span class="text-slate-500 font-bold text-[11.5px]">${r.jobTitle ? '— ' + escHtml(r.jobTitle) : ''}</span></div>
+                  <div class="font-bold text-slate-600">${escHtml(attSummary(r))}</div></div></div>
+                ${track}
+                ${r.mgmtNote ? `<div class="rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-1.5"><div class="text-[10.5px] font-black text-amber-800"><i class="fa-solid fa-building-user ml-1"></i>${ar ? 'من الإدارة' : 'From management'} — ${escHtml(hrPlainName(r.issuedBy))}</div><div class="font-bold text-slate-800 leading-7">${escHtml(r.mgmtNote)}</div></div>` : ''}
+                ${r.declineReason ? `<div class="text-[11px] font-bold text-rose-700"><i class="fa-solid fa-ban ml-1"></i>${ar ? 'سبب الرفض المسجّل' : 'Recorded reason'}: ${escHtml(r.declineReason)}</div>` : ''}
+                ${r.statement ? `<div class="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5"><div class="text-[10.5px] font-black text-slate-600"><i class="fa-solid fa-comment-dots ml-1"></i>${ar ? 'إفادة الموظف' : 'Employee statement'}${r.stmtAt24 ? ` — <span dir="ltr">${escHtml(r.stmtAt24)}</span>` : ''}</div><div class="font-bold text-slate-800 leading-7">${escHtml(r.statement)}</div>${r.attach ? `<div class="text-[10.5px] font-bold text-slate-500 mt-1"><i class="fa-solid fa-paperclip ml-1"></i>${escHtml(r.attach)}</div>` : ''}</div>` : ''}
+                ${r.supOpinion ? `<div class="rounded-xl border border-sky-200 bg-sky-50 px-2.5 py-1.5"><div class="text-[10.5px] font-black text-sky-800"><i class="fa-solid fa-user-tie ml-1"></i>${attInternal(r.kind) ? (ar ? 'القرار بعد الاطلاع على الإفادة' : 'Decision') : (ar ? 'رأي الرئيس المباشر' : 'Supervisor opinion')} — ${escHtml(hrPlainName(r.supName))}</div><div class="font-bold text-slate-800 leading-7">${escHtml(r.supOpinion)}</div></div>` : ''}
+                ${reply ? `<div class="hr-box"><label class="hr-lbl"><i class="fa-solid fa-pen"></i>${ar ? 'إفادتك (السبب)' : 'Your statement'} <span class="req">*</span></label><textarea id="attSt-${id}" maxlength="1200" class="hr-in" placeholder="${ar ? 'اكتب إفادتك بوضوح…' : 'Write your statement…'}"></textarea>
+                    ${!attInternal(r.kind) && !r.empNo ? `<input id="attNo-${id}" class="hr-in" maxlength="20" inputmode="numeric" placeholder="${ar ? 'رقمك الوظيفي' : 'Employee no.'}">` : ''}
+                    <input id="attAt-${id}" class="hr-in" maxlength="120" placeholder="${ar ? 'المرفقات (اختياري) — مثال: تقرير طبي' : 'Attachments (optional)'}">
+                    <button type="button" class="hr-btn pri" ${attBusy ? 'disabled' : ''} onclick="replyAtt('${id}')"><i class="fa-solid fa-paper-plane"></i>${ar ? 'إرسال ردّي' : 'Send my reply'}</button></div>` : ''}
+                ${open ? `<div class="hr-box"><label class="hr-lbl"><i class="fa-solid fa-user-tie"></i>${attInternal(r.kind) ? (ar ? 'قرار المشرف بعد الاطلاع على الإفادة' : 'Decision') : (ar ? 'رأي الرئيس المباشر وتأثير المخالفة على سير العمل' : 'Supervisor opinion')}</label><textarea id="attOp-${id}" maxlength="800" class="hr-in">${escHtml(r.supOpinion || '')}</textarea><div class="flex gap-2"><button type="button" class="hr-btn ok sm" ${attBusy ? 'disabled' : ''} onclick="saveAttOpinion('${id}')"><i class="fa-solid fa-check"></i>${attInternal(r.kind) ? (ar ? 'حفظ وإغلاق الإفادة' : 'Save & close') : (ar ? 'حفظ الرأي' : 'Save')}</button><button type="button" class="hr-btn sec sm" onclick="attOpen='';renderAtt()">${ar ? 'إلغاء' : 'Cancel'}</button></div></div>` : ''}
+                <div class="flex flex-wrap gap-1.5">
+                    ${!attInternal(r.kind) ? `<button type="button" class="hr-btn sec sm" onclick="openAttPrint('${id}')"><i class="fa-solid fa-print"></i>${ar ? 'عرض النموذج' : 'View form'}</button>` : ''}
+                    ${mgr && !open && r.status === 'replied' ? `<button type="button" class="hr-btn pri sm" onclick="attOpen='${id}';renderAtt()"><i class="fa-solid fa-user-tie"></i>${attInternal(r.kind) ? (ar ? 'اتخاذ القرار' : 'Decide') : (ar ? 'إضافة رأي الرئيس المباشر' : 'Add opinion')}</button>` : ''}
+                    ${mgr && !open && r.status === 'reviewed' ? `<button type="button" class="hr-btn sec sm" onclick="attOpen='${id}';renderAtt()"><i class="fa-solid fa-pen"></i>${ar ? 'تعديل الرأي' : 'Edit'}</button><button type="button" class="hr-btn ok sm" ${attBusy ? 'disabled' : ''} onclick="markAttSent('${id}')"><i class="fa-solid fa-paper-plane"></i>${ar ? 'تم الرفع لإدارة الدوام' : 'Mark as sent'}</button>` : ''}
+                    ${mgr && (isDirectorSession() || r.issuedByUid === me) && r.status === 'issued' ? `<button type="button" class="hr-btn del sm" ${attBusy ? 'disabled' : ''} onclick="deleteAtt('${id}')"><i class="fa-solid fa-trash-can"></i>${ar ? 'سحب الإفادة' : 'Withdraw'}</button>` : ''}
+                </div></div>`;
+        }
+        function attIssueHtml() {
+            const ar = currentLang === 'ar'; const today = dayKeyOf(new Date()); const kinds = attKindsICanIssue(); const pf = attPrefill || {};
+            if (!kinds.includes(attKind)) attKind = kinds[0];
+            const staff = attStaff || [];
+            const opt = (n, v, lab, ic, chk) => `<label class="hr-opt"><input type="radio" name="${n}" value="${v}" ${chk ? 'checked' : ''} ${n === 'attKind' ? 'onchange="setAttKind(this.value)"' : ''}><span>${ic ? `<i class="fa-solid ${ic}"></i>` : ''}${lab}</span></label>`;
+            const L = (ic, t, req) => `<div class="hr-lbl"><i class="fa-solid ${ic}"></i>${t}${req ? ' <span class="req">*</span>' : ''}</div>`;
+            const pfU = pf.uid || ((staff.find(s => pf.name && samePerson(s.name, pf.name)) || {}).uid) || '';
+            return `<form id="attForm" class="hr-f" onsubmit="event.preventDefault();issueAtt()">
+              <div class="hr-box">
+                <div>${L('fa-triangle-exclamation', ar ? 'نوع الإفادة' : 'Type', 1)}${[[ar ? 'الدوام' : 'Attendance', ATT_DUTY_KINDS], [ar ? 'مهام إسناد الطلبات والتسليم' : 'Task orders & delivery', ATT_TASK_KINDS], [ar ? 'الانضباط والالتزام' : 'Conduct & compliance', ATT_CONDUCT_KINDS.concat(['other'])]].map(([g, ks]) => { const kk = ks.filter(k => kinds.includes(k)); return kk.length ? `<div class="att-grp">${g}</div><div class="hr-seg grid-cols-2">${kk.map(k => opt('attKind', k, ar ? ATT_TYPES[k].ar : ATT_TYPES[k].en, ATT_TYPES[k].ic, attKind === k)).join('')}</div>` : ''; }).join('')}</div>
+                <div>${L('fa-user', ar ? 'الموظف' : 'Employee', 1)}<select id="atEmp" class="hr-in" onchange="attFillFromEmp()"><option value="">${ar ? '— اختر الموظف —' : '— Choose —'}</option>${staff.map(s => `<option value="${escHtml(s.uid)}" ${s.uid === pfU ? 'selected' : ''}>${escHtml(s.name)}${s.job ? ' — ' + escHtml(s.job) : ''}</option>`).join('')}</select>${staff.length ? '' : `<div class="text-[11px] font-bold text-rose-600 mt-1">${ar ? 'تعذّر تحميل قائمة الموظفين — تأكد من نشر القواعد الجديدة.' : 'Could not load staff.'}</div>`}</div>
+                <div data-k="att" class="hr-row2"><div>${L('fa-briefcase', ar ? 'المسمى الوظيفي' : 'Job title', 0)}<input id="atJob" class="hr-in" maxlength="60"></div><div>${L('fa-hashtag', ar ? 'الرقم الوظيفي' : 'Employee no.', 0)}<input id="atNo" class="hr-in" maxlength="20" inputmode="numeric" placeholder="${ar ? 'إن كان معروفاً' : 'If known'}"></div></div>
+                <div data-k="att" class="hr-row2"><div>${L('fa-building', ar ? 'الإدارة / القسم' : 'Department', 0)}<input id="atDept" class="hr-in" maxlength="60" value="${ar ? 'إدارة الحركة والمواصلات' : 'Transportation & Mobility'}"></div><div>${L('fa-file-contract', ar ? 'نوع العقد' : 'Contract', 0)}<div class="hr-seg grid-cols-2">${opt('atContract', 'MOH', 'MOH', '', 1)}${opt('atContract', 'HOP', 'HOP', '', 0)}</div></div></div>
+              </div>
+              <div class="hr-box">
+                <div data-k="rejected">${L('fa-ban', ar ? 'الطلب المرفوض' : 'Declined order', 1)}<select id="atReq" class="hr-in" onchange="attFillReq()"></select><div id="atReqInfo" class="text-[11px] font-bold text-slate-500 mt-1"></div></div>
+                <div data-k="taskreq">${L('fa-clipboard-list', ar ? 'الطلب المعني' : 'Related order', 1)}<select id="atTaskReq" class="hr-in" onchange="attFillTask()">${attTaskReqOptions(pf.rid)}</select><div id="atTaskInfo" class="text-[11px] font-bold text-slate-500 mt-1"></div></div>
+                <div data-k="taskmin">${L('fa-hourglass-half', ar ? 'مدة التأخير (بالدقائق)' : 'Delay (minutes)', 0)}<input id="atTaskMin" type="number" min="0" max="1440" class="hr-in" placeholder="${ar ? 'تُحسب تلقائياً من الطلب' : 'Auto-calculated'}"></div>
+                <div data-k="other" class="hr-row2"><div>${L('fa-heading', ar ? 'موضوع الإفادة' : 'Subject', 1)}<input id="atOtherTitle" class="hr-in" maxlength="100" placeholder="${ar ? 'مثال: عدم الالتزام بتعليمات السلامة' : 'Subject'}"></div><div>${L('fa-calendar-day', ar ? 'التاريخ' : 'Date', 1)}<input id="atOtherDate" type="date" class="hr-in" value="${today}"></div></div>
+                <div data-k="cdate" class="hr-row2"><div>${L('fa-calendar-day', ar ? 'تاريخ الواقعة' : 'Date', 1)}<input id="atCDate" type="date" class="hr-in" value="${today}"></div><div>${L('fa-clock', ar ? 'الوقت (اختياري)' : 'Time (optional)', 0)}<input id="atCTime" type="time" class="hr-in"></div></div>
+                <div data-k="absence" class="hr-row2"><div>${L('fa-calendar-day', ar ? 'من تاريخ' : 'From', 1)}<input id="atAbsFrom" type="date" class="hr-in" value="${today}" onchange="attCalcDays()"></div><div>${L('fa-calendar-check', ar ? 'إلى تاريخ' : 'To', 1)}<input id="atAbsTo" type="date" class="hr-in" value="${today}" onchange="attCalcDays()"></div><div>${L('fa-list-ol', ar ? 'عدد أيام الغياب' : 'Days', 1)}<input id="atAbsDays" type="number" min="1" max="365" class="hr-in" value="1"></div></div>
+                <div data-k="late" class="hr-row2"><div>${L('fa-hourglass-half', ar ? 'مدة التأخير (بالدقائق)' : 'Minutes late', 1)}<input id="atLateMin" type="number" min="1" max="600" class="hr-in" placeholder="${ar ? 'مثال: 25' : 'e.g. 25'}"></div><div>${L('fa-calendar-day', ar ? 'تاريخ التأخير' : 'Date', 1)}<input id="atLateDate" type="date" class="hr-in" value="${today}"></div></div>
+                <div data-k="early" class="hr-row2"><div>${L('fa-clock', ar ? 'من الساعة' : 'From', 1)}<input id="atEarlyFrom" type="time" class="hr-in"></div><div>${L('fa-clock', ar ? 'إلى الساعة' : 'To', 0)}<input id="atEarlyTo" type="time" class="hr-in"></div><div>${L('fa-calendar-day', ar ? 'تاريخ الانسحاب' : 'Date', 1)}<input id="atEarlyDate" type="date" class="hr-in" value="${today}"></div></div>
+                <div data-k="nofp" class="hr-row2"><div>${L('fa-fingerprint', ar ? 'البصمة غير المثبتة' : 'Missed', 1)}<div class="hr-seg grid-cols-2">${opt('atFp', 'in', ar ? 'حضور' : 'Arrival', 'fa-right-to-bracket', 1)}${opt('atFp', 'out', ar ? 'انصراف' : 'Departure', 'fa-right-from-bracket', 0)}</div></div><div>${L('fa-calendar-day', ar ? 'بتاريخ' : 'Date', 1)}<input id="atFpDate" type="date" class="hr-in" value="${today}"></div></div>
+                <div>${L('fa-comment', ar ? 'ملاحظة الإدارة للموظف (اختياري)' : 'Note to employee (optional)', 0)}<textarea id="atNote" class="hr-in" maxlength="500" style="min-height:70px" placeholder="${ar ? 'مثال: نأمل إفادتنا بسبب الرفض خلال 24 ساعة.' : 'e.g. please reply within 24 hours.'}"></textarea></div>
+              </div>
+              <div class="hr-note"><i class="fa-solid fa-circle-info"></i><span>${ar ? 'تصل الإفادة للموظف في «إفاداتي» مع تنبيه، فيكتب ردّه، ثم تعود إليك في «متابعة الإفادات» لإضافة الرأي' + (attIsDir() ? ' والطباعة والرفع لإدارة مراقبة الدوام.' : ' وإغلاقها.') : 'The employee replies, then it returns to you for review.'}</span></div>
+              <button type="submit" class="hr-btn pri w-full" ${attBusy ? 'disabled' : ''}><i class="fa-solid fa-paper-plane"></i>${ar ? 'إصدار الإفادة وإرسالها للموظف' : 'Issue statement'}</button>
+            </form>`;
+        }
+        function setAttKind(v) { if (ATT_TYPES[v]) attKind = v; attSyncKind(); attFillReq(true); }
+        function attSyncKind() { document.querySelectorAll('#attForm [data-k]').forEach(el => { const k = el.getAttribute('data-k'); el.style.display = (k === attKind || (k === 'att' && !attInternal(attKind)) || (k === 'taskreq' && attTaskReq(attKind)) || (k === 'taskmin' && (attKind === 'late_accept' || attKind === 'late_deliver')) || (k === 'cdate' && attDated(attKind))) ? '' : 'none'; }); attFillTask(); }
+        function attTaskReqOptions(sel) {
+            const ar = currentLang === 'ar'; const list = (requests || []).slice().sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)).slice(0, 80);
+            if (!list.length) return `<option value="">${ar ? 'لا توجد طلبات مسجلة' : 'No orders'}</option>`;
+            return `<option value="">${ar ? '— اختر الطلب —' : '— Choose —'}</option>` + list.map(r => `<option value="${escHtml(r.id)}" ${sel === r.id ? 'selected' : ''}>#${escHtml(r.id)} — ${escHtml(String(r.title || '').slice(0, 40))} (${r.createdAtMs ? fmtDateTime(r.createdAtMs) : ''})</option>`).join('');
+        }
+        function attFillTask() {
+            const sel = document.getElementById('atTaskReq'); const info = document.getElementById('atTaskInfo'); const mn = document.getElementById('atTaskMin'); if (!sel) return;
+            const ar = currentLang === 'ar'; const r = (requests || []).find(x => x.id === sel.value);
+            if (info) info.innerHTML = r ? `${ar ? 'السائق' : 'Driver'}: <b>${escHtml(r.driver || '—')}</b> • ${ar ? 'من' : 'From'}: ${escHtml(String(r.pickup || '').slice(0, 40))} ← ${escHtml(String(r.destination || '').slice(0, 40))} • ${ar ? 'الحالة' : 'Status'}: <b>${escHtml(statusLabel(r.status))}</b>` : '';
+            if (mn && r && !mn.value) { let m = 0; if (attKind === 'late_accept' && r.acceptedAtMs && r.createdAtMs) m = Math.round((r.acceptedAtMs - r.createdAtMs) / 60000); if (attKind === 'late_deliver' && r.deliveredAtMs && r.createdAtMs) m = Math.round((r.deliveredAtMs - r.createdAtMs) / 60000); if (m > 0) mn.value = m; }
+        }
+        function attCalcDays() { const a = document.getElementById('atAbsFrom'), b = document.getElementById('atAbsTo'), d = document.getElementById('atAbsDays'); if (!a || !b || !d || !a.value || !b.value) return; const n = Math.round((new Date(b.value) - new Date(a.value)) / 864e5) + 1; if (n >= 1) d.value = n; }
+        function attEmp() { const v = (document.getElementById('atEmp') || {}).value; return (attStaff || []).find(s => s.uid === v) || null; }
+        function attFillFromEmp(first) { const s = attEmp(); const j = document.getElementById('atJob'); if (j && s) j.value = s.job || ''; attFillReq(first); }
+        function attDeclinesFor(name) {
+            const out = [];
+            requests.forEach(r => (r.declines || []).forEach(d => { if (name && samePerson(hrPlainName(d.by), name)) out.push({ rid: r.id, title: r.title, reason: d.reason || '', atMs: d.atMs || 0 }); }));
+            return out.sort((a, b) => b.atMs - a.atMs).slice(0, 40);
+        }
+        function attFillReq(first) {
+            const sel = document.getElementById('atReq'); if (!sel) return; const ar = currentLang === 'ar'; const s = attEmp();
+            const list = s ? attDeclinesFor(s.name) : []; const pf = attPrefill || {};
+            sel.innerHTML = list.length ? list.map(d => `<option value="${escHtml(d.rid + '|' + d.atMs)}" ${first && pf.rid === d.rid ? 'selected' : ''}>#${escHtml(d.rid)} — ${escHtml(d.title || '')} (${d.atMs ? fmtDateTime(d.atMs) : ''})</option>`).join('') : `<option value="">${s ? (ar ? 'لا توجد طلبات مرفوضة مسجّلة لهذا الموظف' : 'No declined orders') : (ar ? 'اختر الموظف أولاً' : 'Choose employee first')}</option>`;
+            const info = document.getElementById('atReqInfo'); const d = list.find(x => (x.rid + '|' + x.atMs) === sel.value);
+            if (info) info.innerHTML = d ? `${ar ? 'سبب الرفض المسجّل' : 'Recorded reason'}: <b class="text-rose-700">${escHtml(d.reason || '—')}</b>` : '';
+        }
+        async function issueAtt() {
+            const ar = currentLang === 'ar'; if (attBusy || !hrReviewer()) return; if (!firestoreDb || !hrUid()) { hrNoDb(); return; }
+            if (!attKindsICanIssue().includes(attKind)) return;
+            const v = id => ((document.getElementById(id) || {}).value || '').trim(); const radio = n => ((document.querySelector(`input[name="${n}"]:checked`) || {}).value || '');
+            const s = attEmp(); const need = [];
+            if (!s) need.push(ar ? 'الموظف' : 'employee');
+            const r = { kind: attKind, mgmtNote: hrClean(v('atNote'), 500) };
+            if (attTaskReq(attKind)) {
+                const q = (requests || []).find(x => x.id === v('atTaskReq'));
+                if (!q) need.push(ar ? 'الطلب المعني' : 'order'); else Object.assign(r, { reqId: q.id, reqTitle: hrClean(q.title, 120), reqAt: q.createdAtMs ? fmtDateTime(q.createdAtMs) : '' });
+                if (attKind === 'late_accept' || attKind === 'late_deliver') r.taskMin = hrNum(v('atTaskMin'), 1440);
+            } else if (attDated(attKind)) {
+                r.cDate = v('atCDate'); r.cTime = v('atCTime'); if (!r.cDate) need.push(ar ? 'تاريخ الواقعة' : 'date');
+            } else if (attKind === 'other') {
+                r.otherTitle = hrClean(v('atOtherTitle'), 100); r.otherDate = v('atOtherDate'); if (!r.otherTitle || !r.otherDate) need.push(ar ? 'موضوع الإفادة وتاريخها' : 'subject & date');
+            } else if (attKind === 'rejected') {
+                const d = s ? attDeclinesFor(s.name).find(x => (x.rid + '|' + x.atMs) === v('atReq')) : null;
+                if (!d) need.push(ar ? 'الطلب المرفوض' : 'declined order'); else Object.assign(r, { reqId: d.rid, reqTitle: hrClean(d.title, 120), declineReason: hrClean(d.reason, 200), declineAt: d.atMs ? fmtDateTime(d.atMs) : '' });
+            } else {
+                Object.assign(r, { jobTitle: hrClean(v('atJob'), 60), empNo: hrClean(v('atNo'), 20), dept: hrClean(v('atDept'), 60), contract: radio('atContract') === 'HOP' ? 'HOP' : 'MOH' });
+                if (attKind === 'absence') { r.absFrom = v('atAbsFrom'); r.absTo = v('atAbsTo'); r.absDays = hrNum(v('atAbsDays'), 365); if (!r.absFrom || !r.absTo || !r.absDays) need.push(ar ? 'تواريخ الغياب' : 'dates'); else if (r.absTo < r.absFrom) need.push(ar ? '«إلى تاريخ» قبل «من تاريخ»' : 'date order'); }
+                if (attKind === 'late') { r.lateMin = hrNum(v('atLateMin'), 600); r.lateDate = v('atLateDate'); if (!r.lateMin || !r.lateDate) need.push(ar ? 'مدة التأخير وتاريخه' : 'minutes & date'); }
+                if (attKind === 'early') { r.earlyFrom = v('atEarlyFrom'); r.earlyTo = v('atEarlyTo'); r.earlyDate = v('atEarlyDate'); if (!r.earlyFrom || !r.earlyDate) need.push(ar ? 'وقت الانسحاب وتاريخه' : 'time & date'); }
+                if (attKind === 'nofp') { r.fpKind = radio('atFp') === 'out' ? 'out' : 'in'; r.fpDate = v('atFpDate'); if (!r.fpDate) need.push(ar ? 'التاريخ' : 'date'); }
+            }
+            if (need.length) { showToast(ar ? 'أكمل الحقول المطلوبة' : 'Complete required fields', need.join('، '), 'fa-pen', 'amber'); return; }
+            const id = generateCollisionFreeId('AT');
+            const doc = Object.assign({ jobTitle: s.job || '', dept: '', empNo: '', contract: 'MOH' }, r, { id, uid: s.uid, empName: hrClean(s.name, 60), issuedBy: activeStaffMember ? activeStaffMember.arName : '', issuedByUid: hrUid(), issuedAtMs: Date.now(), issuedAt24: getFormatted24hTimestamp(), status: 'issued', statement: '', attach: '', stmtAtMs: 0, stmtAt24: '', supOpinion: '', supName: '', supAtMs: 0, sentAtMs: 0 });
+            attBusy = true;
+            try {
+                await firestoreDb.collection('kah_att_reports').doc(id).set(doc);
+                logCyberEvent(`إصدار إفادة (${ATT_TYPES[attKind].ar}) للموظف ${doc.empName}.`);
+                try { playQuickSendConfirmationBeep(); } catch (e) {}
+                showToast(ar ? 'صدرت الإفادة ✓' : 'Statement issued ✓', ar ? `وصلت إلى ${doc.empName} في «إفاداتي».` : '', 'fa-paper-plane', 'teal');
+                attBusy = false; attPrefill = null; attTab = 'follow'; await loadAtt();
+            } catch (e) { attBusy = false; hrNoDb(); }
+        }
+        async function replyAtt(id) {
+            const ar = currentLang === 'ar'; const r = (attRows || []).find(x => x.id === id); if (!r || attBusy || r.uid !== hrUid() || r.status !== 'issued') return;
+            const st = hrClean((document.getElementById('attSt-' + id) || {}).value, 1200);
+            if (st.length < 5) { showToast(ar ? 'اكتب إفادتك أولاً' : 'Write your statement first', '', 'fa-pen', 'amber'); return; }
+            const upd = { statement: st, attach: hrClean((document.getElementById('attAt-' + id) || {}).value, 120), stmtAtMs: Date.now(), stmtAt24: getFormatted24hTimestamp(), status: 'replied' };
+            const no = document.getElementById('attNo-' + id); if (no && no.value.trim()) upd.empNo = hrClean(no.value, 20);
+            attBusy = true;
+            try { await firestoreDb.collection('kah_att_reports').doc(id).update(upd); Object.assign(r, upd); logCyberEvent(`ردّ الموظف ${r.empName} على إفادة (${(ATT_TYPES[r.kind] || {}).ar}).`); try { playQuickSendConfirmationBeep(); } catch (e) {} showToast(ar ? 'تم إرسال ردّك ✓' : 'Reply sent ✓', ar ? 'تابع حالتها في «متابعة إفاداتي».' : '', 'fa-paper-plane', 'teal'); }
+            catch (e) { hrNoDb(); }
+            attBusy = false; attRecount(); renderAtt();
+        }
+        async function saveAttOpinion(id) {
+            const ar = currentLang === 'ar'; const r = (attRows || []).find(x => x.id === id); if (attBusy || !r || !attCanManage(r)) return;
+            const op = hrClean((document.getElementById('attOp-' + id) || {}).value, 800);
+            if (op.length < 3) { showToast(ar ? 'اكتب الرأي أولاً' : 'Write it first', '', 'fa-pen', 'amber'); return; }
+            attBusy = true;
+            try {
+                const upd = { supOpinion: op, supName: activeStaffMember ? activeStaffMember.arName : '', supAtMs: Date.now(), status: attInternal(r.kind) ? 'closed' : (r.status === 'sent' ? 'sent' : 'reviewed') };
+                await firestoreDb.collection('kah_att_reports').doc(id).update(upd); Object.assign(r, upd);
+                logCyberEvent(`${attInternal(r.kind) ? 'إغلاق' : 'رأي الرئيس المباشر على'} إفادة (${r.empName}).`);
+                showToast(ar ? 'تم الحفظ ✓' : 'Saved ✓', attInternal(r.kind) ? (ar ? 'أُغلقت الإفادة.' : '') : (ar ? 'الإفادة جاهزة للطباعة والرفع.' : ''), 'fa-check', 'teal');
+            } catch (e) { hrNoDb(); }
+            attBusy = false; attOpen = ''; attRecount(); renderAtt();
+        }
+        async function markAttSent(id) {
+            if (attBusy || !attIsDir()) return; const r = (attRows || []).find(x => x.id === id); if (!r) return; attBusy = true;
+            try { const upd = { status: 'sent', sentAtMs: Date.now() }; await firestoreDb.collection('kah_att_reports').doc(id).update(upd); Object.assign(r, upd); logCyberEvent(`رفع إفادة (${r.empName}) لإدارة مراقبة الدوام.`); } catch (e) { hrNoDb(); }
+            attBusy = false; renderAtt();
+        }
+        async function deleteAtt(id) {
+            const ar = currentLang === 'ar'; const r = (attRows || []).find(x => x.id === id); if (!r || attBusy || !attCanManage(r)) return;
+            if (!confirm(ar ? 'سحب هذه الإفادة وحذفها؟' : 'Withdraw this statement?')) return; attBusy = true;
+            try { await firestoreDb.collection('kah_att_reports').doc(id).delete(); attRows = attRows.filter(x => x.id !== id); logCyberEvent(`سحب إفادة (${r.empName}).`); } catch (e) { hrNoDb(); }
+            attBusy = false; attRecount(); renderAtt();
+        }
+        // ---------- نموذج «إفادة موظف» للطباعة ----------
+        let attPrintRow = null;
+        function openAttPrint(id) {
+            const r = (attRows || []).find(x => x.id === id); if (!r || attInternal(r.kind)) return; attPrintRow = r;
+            const ck = b => `<span class="ck">${b ? '✓' : ''}</span>`; const k = r.kind; const e = escHtml;
+            const supNm = hrPlainName(r.supName);
+            document.getElementById('attSheet').innerHTML = `
+              <div class="ah"><div class="org">إدارة الحركة والمواصلات<br><span style="font-weight:700;font-size:10.5px">منصة ودّيها — نموذج إلكتروني</span></div>
+                <table><tr><td>رقم المعاملة:</td></tr><tr><td>تاريخ المعاملة:</td></tr></table></div>
+              <div class="ttl">إفـــادة موظـــف</div>
+              <table class="at">
+                <tr><th>اسم الموظف الثلاثي</th><td>${e(r.empName)}</td><th>المسمى الوظيفي</th><td>${e(r.jobTitle)}</td></tr>
+                <tr><th>الرقم الوظيفي</th><td dir="ltr" style="text-align:right">${e(r.empNo || '')}</td><th>نوع العقد</th><td>${ck(r.contract !== 'HOP')} خدمة مدنية (MOH) &nbsp; ${ck(r.contract === 'HOP')} تشغيل ذاتي (HOP)</td></tr>
+                <tr><th>رقم الهوية</th><td><span class="idb" id="attIdBoxes">${'<b></b>'.repeat(10)}</span></td><th>الإدارة / القسم</th><td>${e(r.dept || '')}</td></tr>
+                <tr><th colspan="4" style="text-align:center">نوع المخالفة</th></tr>
+                <tr><td colspan="4">${ck(k === 'absence')} <b>الغياب</b> — عدد أيام الغياب: <b>${k === 'absence' ? e(r.absDays) : '……'}</b> &nbsp; من تاريخ: <b>${k === 'absence' ? hrDate(r.absFrom) : '…/…/……'}</b> &nbsp; إلى تاريخ: <b>${k === 'absence' ? hrDate(r.absTo) : '…/…/……'}</b></td></tr>
+                <tr><td colspan="4">${ck(k === 'late')} <b>تأخير</b> — المدة بالدقائق: <b>${k === 'late' ? e(r.lateMin) : '……'}</b> &nbsp; تاريخ التأخير: <b>${k === 'late' ? hrDate(r.lateDate) : '…/…/……'}</b></td></tr>
+                <tr><td colspan="4">${ck(k === 'early')} <b>انسحاب</b> — من الساعة: <b dir="ltr">${k === 'early' ? e(r.earlyFrom) : '…:…'}</b> &nbsp; إلى الساعة: <b dir="ltr">${k === 'early' ? e(r.earlyTo || '—') : '…:…'}</b> &nbsp; تاريخ الانسحاب: <b>${k === 'early' ? hrDate(r.earlyDate) : '…/…/……'}</b></td></tr>
+                <tr><td colspan="4">${ck(k === 'nofp')} <b>عدم إثبات البصمة</b> — ${ck(k === 'nofp' && r.fpKind !== 'out')} حضور &nbsp; ${ck(k === 'nofp' && r.fpKind === 'out')} انصراف &nbsp; في يوم بتاريخ: <b>${k === 'nofp' ? hrDate(r.fpDate) : '…/…/……'}</b></td></tr>
+              </table>
+              <div class="sec"><h5>إفادة الموظف:</h5><div class="txt">${e(r.statement || '')}</div>
+                <div class="sig"><span>اسم الموظف: ${e(r.empName)}</span><span>التوقيع:</span><span>التاريخ: ${r.stmtAtMs ? hrDate(dayKeyOf(new Date(r.stmtAtMs))) : ''}</span></div>
+                <div style="font-size:10.5px;margin-top:5px">• إرفاق الإجازات والمستندات المتعلقة بالمخالفة: ${e(r.attach || '—')} &nbsp; — الملف الوظيفي: (&nbsp;&nbsp;&nbsp;&nbsp;)</div></div>
+              <div class="sec"><h5>رأي الرئيس المباشر وتأثير المخالفة على سير العمل:</h5><div class="txt">${e(r.supOpinion || '')}</div>
+                <div class="sig"><span>الاسم: ${e(supNm)}</span><span>التوقيع:</span><span>التاريخ: ${r.supAtMs ? hrDate(dayKeyOf(new Date(r.supAtMs))) : ''}</span></div></div>
+              <div class="sec"><h5>توصيات إدارة مراقبة الدوام:</h5><div class="lines"><div></div><div></div><div></div></div>
+                <div style="margin-top:8px;font-weight:900;font-size:11px">مدير إدارة مراقبة انتظام الموارد البشرية</div><div style="height:26px"></div></div>
+              <div class="foot"><span>تُرفع إلى: إدارة مراقبة انتظام الموارد البشرية — JED-KAH-Attendance@moh.gov.sa</span><span>رقم الإفادة في المنصة: ${e(r.id)}</span></div>`;
+            const inp = document.getElementById('apvId'); if (inp) inp.value = '';
+            document.getElementById('attPrintView').style.display = 'block';
+        }
+        function fillAttId(v) { const bs = document.querySelectorAll('#attIdBoxes b'); bs.forEach((b, i) => { b.textContent = v[i] || ''; }); }
+        function closeAttPrint() { document.getElementById('attPrintView').style.display = 'none'; const inp = document.getElementById('apvId'); if (inp) inp.value = ''; fillAttId(''); document.body.classList.remove('att-printing'); }
+        function printAttSheet() {
+            document.body.classList.add('att-printing');
+            const done = () => { document.body.classList.remove('att-printing'); window.removeEventListener('afterprint', done); };
+            window.addEventListener('afterprint', done);
+            try { logCyberEvent(`طباعة نموذج إفادة موظف (${attPrintRow ? attPrintRow.empName : ''}).`); } catch (e) {}
+            setTimeout(() => { window.print(); setTimeout(done, 1500); }, 60);
+        }
+        // تنبيه الموظف بالإفادات الجديدة، وتنبيه الإدارة بالردود (كل دقيقة)
+        async function pollAttPending() {
+            if (!hrStaffOk() || !firestoreDb || !hrUid()) { attPendingN = 0; hrBadges(); return; }
+            try {
+                const ar = currentLang === 'ar'; let mine = 0, rev = 0;
+                const s1 = await firestoreDb.collection('kah_att_reports').where('uid', '==', hrUid()).get(); s1.forEach(d => { if ((d.data() || {}).status === 'issued') mine++; });
+                if (attIsDir()) { const s2 = await firestoreDb.collection('kah_att_reports').where('status', '==', 'replied').get(); s2.forEach(() => rev++); }
+                else if (attIsSup()) { const s2 = await firestoreDb.collection('kah_att_reports').where('kind', '==', 'rejected').get(); s2.forEach(d => { if ((d.data() || {}).status === 'replied') rev++; }); }
+                const n = mine + rev;
+                if (attPendingSeen >= 0 && n > attPendingSeen) {
+                    const t = mine && !rev ? (ar ? '📝 إفادة جديدة صادرة لك' : '📝 New statement for you') : (ar ? '📝 ردّ جديد على إفادة' : '📝 New reply');
+                    const b = mine && !rev ? (ar ? 'افتح «شؤون الموظفين ← الإفادات ← إفاداتي» واكتب ردّك.' : 'Open My statements to reply.') : (ar ? 'بانتظار رأيك في «متابعة الإفادات».' : 'Awaiting your review.');
+                    try { playQuickSendConfirmationBeep(); } catch (e) {} showToast(t, b, 'fa-file-pen', 'amber'); try { sysNotify(t, b, 'waddiha-att'); } catch (e) {}
+                }
+                attPendingSeen = n; attPendingN = n; hrBadges();
+            } catch (e) {}
+        }
+        setInterval(() => { if (isAuthenticated) pollAttPending(); }, 60000);
+        function hrBadges() {
+            const n = attPendingN || 0;
+            ['menuAttCount', 'mmStaffCount'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = n; el.style.display = n ? '' : 'none'; } });
+        }
+
+        // ---------- (2) ملفات الموظفين ----------
+        const FILE_CATS = {
+            cv: { ar: 'السيرة الذاتية', en: 'CV', ic: 'fa-id-card', c: '#0e7490' },
+            cert: { ar: 'شهادة', en: 'Certificate', ic: 'fa-graduation-cap', c: '#7c3aed' },
+            course: { ar: 'دورة تدريبية', en: 'Course', ic: 'fa-chalkboard-user', c: '#b45309' },
+            other: { ar: 'مستند آخر', en: 'Other', ic: 'fa-file-lines', c: '#475569' }
+        };
+        const FILE_MAX = 4 * 1024 * 1024, FILE_CHUNK = 900000;
+        let fileStaff = [], fileRows = [], fileOpen = '', fileBusy = false, fileQ = '', filePick = {};
+        function filesAdmin() { return isDirectorSession(); }
+        async function openFilesModal() {
+            if (!hrStaffOk()) { if (isVisitorReadOnly()) showVisitorReadOnlyAlert(); return; }
+            fileOpen = filesAdmin() ? '' : hrUid(); fileQ = '';
+            setDisplay('filesModal', true, 'flex');
+            document.getElementById('filesBody').innerHTML = `<div class="hr-empty"><i class="fa-solid fa-spinner fa-spin"></i>${currentLang === 'ar' ? 'جارٍ التحميل…' : 'Loading…'}</div>`;
+            await loadFiles(); renderFiles();
+        }
+        async function loadFiles() {
+            const me = { uid: hrUid(), name: hrMyName(), job: hrMyJob(), roleKey: String(activePermissionKey) };
+            if (!firestoreDb || !me.uid) { fileStaff = null; return; }
+            try {
+                fileRows = [];
+                if (filesAdmin()) {
+                    const us = await firestoreDb.collection('users').get(); const list = [];
+                    (us.docs || []).forEach(d => { const u = d.data() || {}; const rk = String(u.roleKey || ''); if (['3040', '9010', '8090'].includes(rk) || u.status === 'blocked') return; const dir = staffAccountsDirectory[u.accId] || {}; list.push({ uid: d.id, name: u.name || hrPlainName(dir.arName) || u.accId, job: u.jobTitle || hrJobOf(dir.arName) || '', roleKey: rk }); });
+                    if (!list.find(x => x.uid === me.uid)) list.push(me);
+                    list.sort((a, b) => String(a.roleKey).localeCompare(String(b.roleKey)) || a.name.localeCompare(b.name, 'ar'));
+                    fileStaff = list;
+                    const fs = await firestoreDb.collection('kah_staff_files').get(); fs.forEach(d => fileRows.push(Object.assign({ id: d.id }, d.data())));
+                } else {
+                    fileStaff = [me];
+                    const fs = await firestoreDb.collection('kah_staff_files').where('ownerUid', '==', me.uid).get(); fs.forEach(d => fileRows.push(Object.assign({ id: d.id }, d.data())));
+                }
+                fileRows.sort((a, b) => (b.atMs || 0) - (a.atMs || 0));
+            } catch (e) { console.warn('loadFiles', e); window.__lfErr = String(e && (e.stack || e.message || e)); fileStaff = null; }
+        }
+        function fmtSize(n) { n = Number(n) || 0; return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+        function hrInitials(n) { const p = String(n || '').split(/\s+/).filter(Boolean); return (p[0] || '؟').charAt(0) + (p[1] ? ' ' + p[1].charAt(0) : ''); }
+        function renderFiles() {
+            const box = document.getElementById('filesBody'); if (!box) return; const ar = currentLang === 'ar';
+            if (fileStaff === null) { box.innerHTML = `<div class="hr-empty"><i class="fa-solid fa-plug-circle-xmark"></i>${ar ? 'تعذّر تحميل الملفات — تأكد من الاتصال ونشر القواعد الجديدة.' : 'Could not load files.'}</div>`; return; }
+            const q = fileQ.trim(); const staff = fileStaff.filter(s => !q || s.name.includes(q) || (s.job || '').includes(q));
+            const total = fileRows.length;
+            const head = filesAdmin() ? `<div class="flex flex-wrap items-center gap-2 mb-3"><div class="relative flex-1 min-w-[180px]"><i class="fa-solid fa-magnifying-glass absolute top-1/2 -translate-y-1/2 right-3 text-slate-400"></i><input class="hr-in" style="padding-right:36px" placeholder="${ar ? 'ابحث باسم الموظف أو المسمى…' : 'Search…'}" value="${escHtml(fileQ)}" oninput="fileQ=this.value;renderFilesList()"></div><span class="hr-tag bg-slate-900 text-white" style="padding:8px 12px">${ar ? 'الموظفون' : 'Staff'}: ${fileStaff.length} • ${ar ? 'الملفات' : 'Files'}: ${total}</span></div>` : `<div class="hr-note mb-3"><i class="fa-solid fa-lock"></i><span>${ar ? 'ملفك الوظيفي خاص بك ويطّلع عليه مدير الإدارة ومساعده فقط. ارفع شهاداتك ودوراتك وسيرتك الذاتية (PDF أو صورة أو Word — حتى 4 ميغابايت للملف).' : 'Your file is visible only to you and the directors.'}</span></div>`;
+            box.innerHTML = head + `<div id="filesList" class="grid gap-2.5"></div>`; renderFilesList();
+        }
+        function renderFilesList() {
+            const el = document.getElementById('filesList'); if (!el) return; const ar = currentLang === 'ar';
+            const q = fileQ.trim(); const staff = (fileStaff || []).filter(s => !q || s.name.includes(q) || (s.job || '').includes(q));
+            if (!staff.length) { el.innerHTML = `<div class="hr-empty"><i class="fa-solid fa-user-slash"></i>${ar ? 'لا يوجد موظف بهذا الاسم.' : 'No match.'}</div>`; return; }
+            el.innerHTML = staff.map(s => {
+                const fl = fileRows.filter(f => f.ownerUid === s.uid); const open = fileOpen === s.uid; const u = escHtml(s.uid);
+                const chips = Object.keys(FILE_CATS).map(k => { const n = fl.filter(f => f.cat === k).length; return n ? `<span class="hr-tag" style="background:${FILE_CATS[k].c}1a;color:${FILE_CATS[k].c}"><i class="fa-solid ${FILE_CATS[k].ic}"></i>${ar ? FILE_CATS[k].ar : FILE_CATS[k].en}${n > 1 ? ' ' + n : ''}</span>` : ''; }).join('');
+                return `<div class="hr-emp"><div class="hr-emp-h" onclick="fileOpen=fileOpen==='${u}'?'':'${u}';renderFilesList()">
+                    <div class="hr-av">${escHtml(hrInitials(s.name))}</div>
+                    <div class="flex-1 min-w-0"><div class="font-black text-slate-900 text-[13px] truncate">${escHtml(s.name)}</div><div class="text-[11px] font-bold text-slate-500 truncate">${escHtml(s.job || '—')}</div>${chips ? `<div class="flex flex-wrap gap-1 mt-1">${chips}</div>` : ''}</div>
+                    <span class="hr-tag ${fl.length ? 'bg-cyan-100 text-cyan-800' : 'bg-slate-100 text-slate-500'}" style="padding:6px 10px"><i class="fa-solid fa-paperclip"></i>${fl.length}</span><i class="fa-solid fa-chevron-${open ? 'up' : 'down'} text-slate-400"></i></div>
+                    ${open ? `<div class="hr-emp-b">${fl.length ? fl.map(f => fileRowHtml(f)).join('') : `<div class="text-center font-bold text-slate-400 py-2">${ar ? 'لا توجد ملفات مرفوعة بعد.' : 'No files yet.'}</div>`}${fileUpHtml(s)}</div>` : ''}</div>`;
+            }).join('');
+        }
+        function fileRowHtml(f) {
+            const ar = currentLang === 'ar'; const c = FILE_CATS[f.cat] || FILE_CATS.other; const id = escHtml(f.id);
+            const canDel = filesAdmin() || f.ownerUid === hrUid();
+            return `<div class="hr-file"><div class="fi" style="background:${c.c}"><i class="fa-solid ${c.ic}"></i></div>
+                <div class="flex-1 min-w-0"><div class="font-black text-slate-900 truncate">${escHtml(f.title || f.fileName)}</div><div class="text-[10.5px] font-bold text-slate-500 truncate">${ar ? c.ar : c.en} • ${fmtSize(f.size)} • <span dir="ltr">${escHtml(f.at24 || '')}</span></div></div>
+                <button type="button" class="hr-btn pri sm" ${fileBusy ? 'disabled' : ''} onclick="downloadStaffFile('${id}')" title="${ar ? 'تحميل' : 'Download'}"><i class="fa-solid fa-download"></i><span class="hidden sm:inline">${ar ? 'تحميل' : 'Download'}</span></button>
+                ${canDel ? `<button type="button" class="hr-btn del sm" ${fileBusy ? 'disabled' : ''} onclick="deleteStaffFile('${id}')" title="${ar ? 'حذف' : 'Delete'}"><i class="fa-solid fa-trash-can"></i></button>` : ''}</div>`;
+        }
+        function fileUpHtml(s) {
+            const ar = currentLang === 'ar'; const u = escHtml(s.uid); const pk = filePick[s.uid];
+            return `<div class="hr-up"><div class="font-black text-slate-800"><i class="fa-solid fa-cloud-arrow-up text-cyan-600 ml-1"></i>${ar ? 'رفع ملف جديد' : 'Upload a file'}</div>
+                <div class="hr-row2"><select id="fuCat-${u}" class="hr-in">${Object.keys(FILE_CATS).map(k => `<option value="${k}">${ar ? FILE_CATS[k].ar : FILE_CATS[k].en}</option>`).join('')}</select>
+                <input id="fuTitle-${u}" class="hr-in" maxlength="80" placeholder="${ar ? 'عنوان الملف (مثال: دورة الإسعافات الأولية)' : 'File title'}"></div>
+                <label class="hr-pick"><input type="file" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onchange="pickStaffFile('${u}', this)"><i class="fa-solid fa-paperclip"></i><span id="fuName-${u}">${pk ? escHtml(pk.name) + ' (' + fmtSize(pk.size) + ')' : (ar ? 'اختر ملفاً — PDF أو صورة أو Word (حتى 4 ميغابايت)' : 'Choose a file (max 4 MB)')}</span></label>
+                <button type="button" class="hr-btn ok" ${fileBusy ? 'disabled' : ''} onclick="uploadStaffFile('${u}')"><i class="fa-solid fa-upload"></i><span id="fuBtn-${u}">${ar ? 'رفع الملف' : 'Upload'}</span></button></div>`;
+        }
+        function pickStaffFile(uid, inp) {
+            const f = inp.files && inp.files[0]; if (!f) return; const ar = currentLang === 'ar';
+            if (f.size > FILE_MAX) { showToast(ar ? 'حجم الملف أكبر من 4 ميغابايت' : 'File larger than 4 MB', ar ? 'اضغط الملف أو صوّره بدقة أقل.' : '', 'fa-file-circle-xmark', 'amber'); inp.value = ''; return; }
+            filePick[uid] = f; const n = document.getElementById('fuName-' + uid); if (n) n.textContent = f.name + ' (' + fmtSize(f.size) + ')';
+            const t = document.getElementById('fuTitle-' + uid); if (t && !t.value) t.value = f.name.replace(/\.[^.]+$/, '').slice(0, 80);
+        }
+        function readAsB64(f) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(f); }); }
+        async function uploadStaffFile(uid) {
+            const ar = currentLang === 'ar'; if (fileBusy) return;
+            if (!(filesAdmin() || uid === hrUid())) return;
+            const f = filePick[uid]; if (!f) { showToast(ar ? 'اختر ملفاً أولاً' : 'Choose a file first', '', 'fa-paperclip', 'amber'); return; }
+            if (!firestoreDb) { hrNoDb(); return; }
+            const cat = (document.getElementById('fuCat-' + uid) || {}).value || 'other';
+            const title = hrClean((document.getElementById('fuTitle-' + uid) || {}).value || f.name, 80);
+            const s = (fileStaff || []).find(x => x.uid === uid) || {};
+            fileBusy = true; const btn = document.getElementById('fuBtn-' + uid); if (btn) btn.textContent = ar ? 'جارٍ الرفع…' : 'Uploading…';
+            const id = generateCollisionFreeId('SF'); const written = [];
+            try {
+                const b64 = await readAsB64(f); const n = Math.max(1, Math.ceil(b64.length / FILE_CHUNK));
+                for (let i = 0; i < n; i++) {
+                    const cid = id + '_' + i; await firestoreDb.collection('kah_staff_file_chunks').doc(cid).set({ fileId: id, i, ownerUid: uid, data: b64.slice(i * FILE_CHUNK, (i + 1) * FILE_CHUNK) }); written.push(cid);
+                    if (btn) btn.textContent = (ar ? 'جارٍ الرفع… ' : 'Uploading… ') + Math.round((i + 1) / n * 100) + '%';
+                }
+                const meta = { id, ownerUid: uid, ownerName: hrClean(s.name, 60), cat: FILE_CATS[cat] ? cat : 'other', title, fileName: hrClean(f.name, 120), mime: String(f.type || 'application/octet-stream').slice(0, 100), size: f.size, chunks: n, byName: activeStaffMember ? activeStaffMember.arName : '', atMs: Date.now(), at24: getFormatted24hTimestamp() };
+                await firestoreDb.collection('kah_staff_files').doc(id).set(meta); fileRows.unshift(meta); delete filePick[uid];
+                logCyberEvent(`رفع ملف (${FILE_CATS[meta.cat].ar}: ${title}) لملف الموظف ${meta.ownerName}.`);
+                showToast(ar ? 'تم رفع الملف ✓' : 'File uploaded ✓', title, 'fa-cloud-arrow-up', 'teal');
+            } catch (e) { for (const c of written) { try { await firestoreDb.collection('kah_staff_file_chunks').doc(c).delete(); } catch (x) {} } hrNoDb(); }
+            fileBusy = false; renderFilesList();
+        }
+        async function downloadStaffFile(id) {
+            const ar = currentLang === 'ar'; const f = fileRows.find(x => x.id === id); if (!f || fileBusy || !firestoreDb) return;
+            fileBusy = true; showToast(ar ? 'جارٍ تجهيز الملف…' : 'Preparing file…', f.title || f.fileName, 'fa-download', 'teal');
+            try {
+                let b64 = ''; for (let i = 0; i < (Number(f.chunks) || 1); i++) { const d = await firestoreDb.collection('kah_staff_file_chunks').doc(id + '_' + i).get(); if (!d.exists) throw new Error('missing'); b64 += (d.data() || {}).data || ''; }
+                const bin = atob(b64); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+                const url = URL.createObjectURL(new Blob([u8], { type: f.mime || 'application/octet-stream' }));
+                const a = document.createElement('a'); a.href = url; a.download = f.fileName || ((f.title || 'file') + ''); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+                logCyberEvent(`تحميل ملف (${f.title}) من ملف الموظف ${f.ownerName}.`);
+            } catch (e) { showToast(ar ? 'تعذّر تحميل الملف' : 'Download failed', '', 'fa-triangle-exclamation', 'amber'); }
+            fileBusy = false; renderFilesList();
+        }
+        async function deleteStaffFile(id) {
+            const ar = currentLang === 'ar'; const f = fileRows.find(x => x.id === id); if (!f || fileBusy) return;
+            if (!(filesAdmin() || f.ownerUid === hrUid())) return;
+            if (!confirm((ar ? 'حذف الملف «' : 'Delete «') + (f.title || f.fileName) + (ar ? '» نهائياً؟' : '»?'))) return;
+            fileBusy = true;
+            try { await firestoreDb.collection('kah_staff_files').doc(id).delete(); for (let i = 0; i < (Number(f.chunks) || 1); i++) { try { await firestoreDb.collection('kah_staff_file_chunks').doc(id + '_' + i).delete(); } catch (x) {} } fileRows = fileRows.filter(x => x.id !== id); logCyberEvent(`حذف ملف (${f.title}) من ملف الموظف ${f.ownerName}.`); }
