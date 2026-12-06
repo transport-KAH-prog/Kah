@@ -1389,7 +1389,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     <div class="menu-sec" id="menuSec-settings" data-title-ar="الإعدادات" data-title-en="Settings"><div class="menu-grid">
                       <button type="button" onclick="enablePushNotificationsAndWakeLock(); toggleMoreMenu(false)" id="btnEnablePush" class="menu-item menu-cyan">
                         <span class="mi-ico"><i class="fa-solid fa-bell"></i></span>
-                        <span class="flex flex-col leading-tight text-right"><span id="uiBtnEnablePushText">تفعيل إشعارات الخلفية</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="تنبيه الطلبات حتى والشاشة مقفلة" data-en="Order alerts even with the screen locked">تنبيه الطلبات حتى والشاشة مقفلة</span></span>
+                        <span class="flex flex-col leading-tight text-right"><span id="uiBtnEnablePushText">تفعيل إشعارات الخلفية</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="صوت ونافذة تنبيه أثناء تشغيل المنصة" data-en="In-app sound and full-screen order alert">صوت ونافذة تنبيه أثناء تشغيل المنصة</span></span>
                     </button>
                       <button type="button" id="menuMapBtn" style="display:none" onclick="toggleMapsVisibility()" class="menu-item menu-sky">
                         <span class="mi-ico"><i class="fa-solid fa-map-location-dot"></i></span><span class="flex flex-col leading-tight text-right"><span id="menuMapBtnText">إخفاء الخريطة</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="إظهار أو إخفاء الخريطة" data-en="Show/hide the map">إظهار أو إخفاء الخريطة</span></span>
@@ -3836,7 +3836,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             ar: {
                 uiTrialModeBadge: 'الإصدار التجريبي المعتمد — التشغيل الأولي',
                 uiPrivacyNoPatientBadge: 'الطلبات تحتوي المهمة والمكان فقط (دون أي بيانات مرضى)',
-                uiBtnEnablePushText: 'تفعيل إشعارات الخلفية',
+                uiBtnEnablePushText: 'تفعيل تنبيهات الطلبات',
                 uiStaffAccountLabel: 'رقم المستخدم (يسلّمه لك مدير الإدارة):',
                 uiLockShieldStatus: 'الدخول الآمن مفعّل',
                 uiLockClusterBadge: 'تجمع جدة الصحي الأول • مستشفى الملك عبدالعزيز بجدة',
@@ -3922,7 +3922,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             en: {
                 uiTrialModeBadge: 'Approved pilot release — initial operation',
                 uiPrivacyNoPatientBadge: 'Orders contain Task & Location only (Zero Patient PII)',
-                uiBtnEnablePushText: 'Enable Push Alerts',
+                uiBtnEnablePushText: 'Enable Order Alerts',
                 uiStaffAccountLabel: 'User number (given to you by the Director):',
                 uiLockShieldStatus: 'Secure sign-in enabled',
                 uiLockClusterBadge: 'Jeddah First Health Cluster • King Abdulaziz Hospital',
@@ -9799,22 +9799,42 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
 
         async function enablePushNotificationsAndWakeLock() {
+            const ar = currentLang === 'ar';
+            let permission = 'unsupported';
             try {
-                if ('Notification' in window) {
-                    const perm = await Notification.requestPermission();
-                    if (perm === 'granted') {
-                        showToast(
-                            currentLang === 'ar' ? '🔔 تم تفعيل إشعارات النظام والخلفية بنجاح ✓' : '🔔 Background Push Notifications Enabled ✓',
-                            currentLang === 'ar' ? 'ستصلك تنبيهات الطلبات الجديدة حتى عند تصغير المتصفح.' : 'You will receive order alerts even when browser is minimized.',
-                            'fa-bell',
-                            'teal'
-                        );
-                    }
-                }
-                if ('wakeLock' in navigator && !screenWakeLockSentinel) {
+                if ('Notification' in window) permission = await Notification.requestPermission();
+            } catch (e) {
+                permission = 'error';
+            }
+            try { unlockAudioOnce(); } catch (e) {}
+            try {
+                if ('wakeLock' in navigator && (!screenWakeLockSentinel || screenWakeLockSentinel.released)) {
                     screenWakeLockSentinel = await navigator.wakeLock.request('screen').catch(() => null);
                 }
             } catch (e) {}
+            try { renderDutyCard(); } catch (e) {}
+            if (permission === 'granted') {
+                showToast(
+                    ar ? '🔔 تم تفعيل تنبيهات الطلبات على هذا الجهاز' : '🔔 Order alerts enabled on this device',
+                    ar ? 'يعمل الصوت وفتح شاشة الطلب داخل ودّيها أثناء تشغيل المنصة. التنبيه عند إغلاق التطبيق بالكامل يحتاج ربط خدمة FCM.' : 'In-app sound and the full-screen order alert work while Waddiha is running. Push when the app is fully closed requires FCM setup.',
+                    'fa-bell',
+                    'teal'
+                );
+            } else if (permission === 'denied') {
+                showToast(
+                    ar ? 'إشعارات النظام محظورة لهذا الموقع' : 'System notifications are blocked for this site',
+                    ar ? 'يمكنك السماح بها من إعدادات المتصفح. سيظل تنبيه الصوت والنافذة داخل المنصة متاحاً أثناء فتحها.' : 'Allow them in browser settings. In-app sound and the full-screen alert remain available while the app is open.',
+                    'fa-bell-slash',
+                    'amber'
+                );
+            } else {
+                showToast(
+                    ar ? 'تنبيهات ودّيها داخل المنصة' : 'Waddiha in-app alerts',
+                    ar ? 'الصوت والنافذة يعملان أثناء فتح المنصة. إشعار النظام أو التنبيه بعد إغلاق التطبيق يعتمد على دعم الجهاز وربط خدمة FCM.' : 'Sound and the full-screen alert work while the app is open. System or closed-app push depends on device support and FCM setup.',
+                    'fa-bell',
+                    'amber'
+                );
+            }
         }
 
         function triggerNativeBackgroundNotification(title, body) {
