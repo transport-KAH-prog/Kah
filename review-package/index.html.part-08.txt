@@ -1,0 +1,742 @@
+<!-- WADDIHA index.html review segment 8/20
+Source branch: security/firestore-rules-hardening
+Source SHA: c51767c534d1e3381771219ac3853d20a6ddb63c
+Source UTF-16 character range: 518015-592016
+Review-only text segment. Read in numeric order; not a standalone HTML page.
+-->
+lack cursor-pointer"><i class="fa-solid fa-share-nodes"></i> <span class="i18n" data-ar="مشاركة" data-en="Share">مشاركة</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="guideModal" style="display:none" class="fixed inset-0 z-[175] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto text-slate-900">
+            <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-violet-500/25 border border-violet-300/40 flex items-center justify-center text-violet-200"><i class="fa-solid fa-book-open"></i></div>
+                    <div>
+                        <h3 id="guideTitle" class="font-black text-sm sm:text-base">شرح النظام وطريقة التثبيت</h3>
+                        <p class="text-[11px] text-slate-300">دليل سريع لكل مستخدم</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeGuideModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="guideBody" class="p-4 space-y-2.5 max-h-[72vh] overflow-y-auto"></div>
+            <div class="px-4 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap gap-2 justify-end">
+                <button type="button" onclick="closeGuideModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-black cursor-pointer">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 2: CREATE NEW TRANSPORT REQUEST                             -->
+    <!-- ================================================================= -->
+    <div id="newRequestModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[90] hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden my-auto">
+            <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/30 flex items-center justify-center text-cyan-300"><i class="fa-solid fa-paper-plane"></i></div>
+                    <div>
+                        <h3 id="uiModalNewReqTitle" class="font-black text-sm sm:text-base">إنشاء طلب نقل جديد</h3>
+                        <p id="uiModalNewReqSub" class="text-[11px] text-slate-300">يُرسل بنغمة تأكيد خفيفة للمرسل ويفتح شاشة استلام متواصلة للمستقبل</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeNewRequestModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form id="newReqForm" data-cat="assign" onsubmit="submitNewRequest(event)" class="p-5 space-y-3.5 text-xs sm:text-sm text-slate-800">
+                <div class="flex gap-2">
+                    <button type="button" id="reqCatBtn-assign" onclick="setReqCategory('assign')" class="flex-1 px-3 py-2.5 rounded-xl text-xs font-black cursor-pointer transition bg-slate-900 text-white shadow"><i class="fa-solid fa-right-left"></i> طلبات الإسناد</button>
+                    <button type="button" id="reqCatBtn-vehicle" onclick="setReqCategory('vehicle')" class="flex-1 px-3 py-2.5 rounded-xl text-xs font-black cursor-pointer transition bg-slate-100 text-slate-700"><i class="fa-solid fa-car-side"></i> طلبات تأمين المركبات</button>
+                </div>
+                <div class="assign-only">
+                    <div class="nr-lbl"><i class="fa-solid fa-right-left"></i><span>نوع المهمة:</span></div>
+                    <div class="nr-seg grid-cols-2">
+                        <label class="nr-opt"><input type="radio" name="assignKind" value="تسليم مهمة" checked><span><i class="fa-solid fa-hand-holding-medical"></i> تسليم مهمة</span></label>
+                        <label class="nr-opt"><input type="radio" name="assignKind" value="استلام مهمة"><span><i class="fa-solid fa-inbox"></i> استلام مهمة</span></label>
+                    </div>
+                </div>
+                <div class="vehicle-only space-y-2.5 rounded-2xl border-2 border-violet-300 bg-violet-50/40 p-3">
+                    <div class="text-[11px] font-black text-violet-900"><i class="fa-solid fa-circle-info"></i> يصل هذا الطلب إلى مشرف وحدة أسطول السيارات لاعتماده وتأمين المركبة.</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <label class="block text-xs font-black text-slate-700">الإدارة / الجهة الطالبة:<input id="vqDept" maxlength="60" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"></label>
+                        <label class="block text-xs font-black text-slate-700">الغرض:<select id="vqPurpose" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"><option value="mission">مهمة عمل رسمية</option><option value="staff">نقل منسوبين</option><option value="mail">مراسلات</option><option value="event">مناسبة / زيارة رسمية</option><option value="trip">رحلة / برنامج</option><option value="airport">مطار</option><option value="other">أخرى</option></select></label>
+                        <label class="block text-xs font-black text-slate-700 sm:col-span-2">الوجهة:<input id="vqDest" maxlength="80" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"></label>
+                        <label class="block text-xs font-black text-slate-700">التاريخ:<input id="vqDate" type="date" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"></label>
+                        <div class="grid grid-cols-2 gap-2"><label class="block text-xs font-black text-slate-700">من الساعة:<input id="vqFrom" type="time" class="mt-1 w-full rounded-xl border border-slate-300 px-2 py-2 font-bold"></label><label class="block text-xs font-black text-slate-700">إلى الساعة:<input id="vqTo" type="time" class="mt-1 w-full rounded-xl border border-slate-300 px-2 py-2 font-bold"></label></div>
+                        <label class="block text-xs font-black text-slate-700">عدد الركاب:<input id="vqPax" type="number" min="0" max="99" inputmode="numeric" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"></label>
+                        <label class="block text-xs font-black text-slate-700">نوع المركبة:<select id="vqType" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"><option value="any">أي مركبة متاحة</option><option value="car">سيارة صغيرة</option><option value="suv">جيب</option><option value="van">فان</option><option value="bus">باص</option><option value="pickup">بكب / ثلاجة</option></select></label>
+                        <label class="block text-xs font-black text-slate-700">المسؤول ورقم التواصل:<input id="vqContact" maxlength="60" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"></label>
+                    </div>
+                </div>
+                <div class="assign-only">
+                    <label id="uiLblSender" class="nr-lbl" for="formSenderType"><i class="fa-solid fa-building-user"></i><span>من (جهة الطلب / المرسل):</span></label>
+                    <select id="formSenderType" onchange="onSenderTypeChange(this.value)" class="nr-in">
+                        <option value="الطوارئ - المدير المناوب">🏥 الطوارئ - المدير المناوب</option>
+                        <option value="طلبات أفراد">👤 طلبات أفراد</option>
+                        <option value="إدارة الحركة والمواصلات">🏢 إدارة الحركة والمواصلات</option>
+                    </select>
+                </div>
+
+                <div id="dutyManagerNameBox" class="assign-only">
+                    <label id="uiLblDutyManagerName" class="nr-lbl" for="formDutyManagerName"><i class="fa-solid fa-user-doctor"></i><span>اسم المدير المناوب (قسم الطوارئ):</span></label>
+                    <input id="formDutyManagerName" type="text" placeholder="اكتب اسم المدير المناوب في قسم الطوارئ..." class="nr-in">
+                </div>
+
+                <div id="individualRequesterBox" class="assign-only hidden">
+                    <label id="individualRequesterLabel" class="nr-lbl" for="formIndividualName"><i class="fa-solid fa-id-badge"></i><span>تفاصيل جهة الاستلام / اسم صاحب الطلب:</span></label>
+                    <input id="formIndividualName" type="text" placeholder="اكتب اسم الموظف أو القسم..." class="nr-in">
+                </div>
+
+                <div class="assign-only">
+                    <label id="uiLblSampleType" class="nr-lbl" for="formType"><i class="fa-solid fa-box-open"></i><span>نوع العينة أو المستلزم / الطلب:</span></label>
+                    <select id="formType" onchange="onTypeSelectChange(this.value)" class="nr-in">
+                            <option value="عينات دم وغازات دم حرجة (STAT)">عينات دم وغازات دم حرجة (STAT)</option>
+                            <option value="عينات سموم وكيمياء شرعية عاجلة">عينات سموم وكيمياء شرعية عاجلة</option>
+                            <option value="طلب استلام طرد / مستلزمات طبية">طلب استلام طرد / مستلزمات طبية</option>
+                            <option value="أدوية">أدوية</option>
+                            <option value="وحدات دم وبلازما (بنك الدم)">وحدات دم وبلازما (بنك الدم)</option>
+                            <option value="مستلزمات طبية وجراحية عاجلة">مستلزمات طبية وجراحية عاجلة</option>
+                            <option value="طلب نقل أفراد / مهمة رسمية">طلب نقل أفراد / مهمة رسمية</option>
+                            <option value="مراسلات خارجية رسمية">مراسلات خارجية رسمية</option>
+                            <option value="نقل فنيي عينات الدم">نقل فنيي عينات الدم</option>
+                            <option value="مواصلات للمطار (ساكنو سكن المستشفى)">مواصلات للمطار (ساكنو سكن المستشفى)</option>
+                            <option value="رحلة / برنامج لمنسوبي المستشفى">رحلة / برنامج لمنسوبي المستشفى</option>
+                            <option value="__other__">أخرى…</option>
+                        </select>
+                    <input id="formTypeOther" type="text" maxlength="80" placeholder="حدّد العينة أو المستلزم أو الطلب..." class="nr-in hidden mt-2">
+                </div>
+
+                <div class="assign-only">
+                    <label id="uiLblDestination" class="nr-lbl" for="formDestSelect"><i class="fa-solid fa-location-dot"></i><span>إلى (الجهة المستلمة):</span></label>
+                    <select id="formDestSelect" onchange="onDestSelectChange(this.value)" class="nr-in">
+                            <option value="مختبر السموم والكيمياء الطبية">مختبر السموم والكيمياء الطبية</option>
+                            <option value="مستشفى شرق جدة">مستشفى شرق جدة</option>
+                            <option value="مستشفى الثغر بجدة">مستشفى الثغر بجدة</option>
+                            <option value="مدينة الملك عبدالعزيز الطبية بجدة">مدينة الملك عبدالعزيز الطبية بجدة</option>
+                            <option value="مستشفى الملك فيصل التخصصي بجدة">مستشفى الملك فيصل التخصصي بجدة</option>
+                            <option value="مستشفى القوات المسلحة بالحرس الوطني بجدة">مستشفى القوات المسلحة بالحرس الوطني بجدة</option>
+                            <option value="مستشفى الملك فهد العسكري بجدة">مستشفى الملك فهد العسكري بجدة</option>
+                            <option value="مستشفى الملك فهد العام (تجمع جدة الصحي الأول) بجدة">مستشفى الملك فهد العام (تجمع جدة الصحي الأول) بجدة</option>
+                            <option value="تجمع جدة الصحي الثاني بجدة">تجمع جدة الصحي الثاني بجدة</option>
+                            <option value="مجمع الملك عبدالله الطبي بجدة">مجمع الملك عبدالله الطبي بجدة</option>
+                            <option value="مدينة الملك عبدالله الطبية بمكة المكرمة">مدينة الملك عبدالله الطبية بمكة المكرمة</option>
+                            <option value="مركز الأسنان التخصصي بحي النزهة">مركز الأسنان التخصصي بحي النزهة</option>
+                            <option value="مركز الأسنان التخصصي بالسليمانية">مركز الأسنان التخصصي بالسليمانية</option>
+                            <option value="مطار الملك عبدالعزيز بجدة">مطار الملك عبدالعزيز بجدة</option>
+                            <option value="__other__">جهات أخرى…</option>
+                        </select>
+                    <input id="formDest" type="text" placeholder="اكتب اسم الجهة المستلمة..." class="nr-in hidden mt-2">
+                    <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2" id="waddihaGeoTargetsControls">
+                      <button type="button" class="wad-geo-btn" onclick="openRequestGeoPicker('pickup')"><i class="fa-solid fa-map-pin ml-1"></i>تحديد نقطة الاستلام على الخريطة</button>
+                      <button type="button" class="wad-geo-btn" onclick="openRequestGeoPicker('destination')"><i class="fa-solid fa-location-dot ml-1"></i>تحديد نقطة التسليم على الخريطة</button>
+                    </div>
+                    <div id="waddihaGeoTargetsStatus" class="text-[10px] text-slate-500 font-bold mt-1">اختياري: تحديد الموقع يساعد في التحقق الجغرافي من الوصول.</div>
+                </div>
+
+                <div class="assign-only">
+                    <div id="uiLblDuration" class="nr-lbl"><i class="fa-solid fa-stopwatch"></i><span>المدة الزمنية المتوقعة:</span></div>
+                    <div class="nr-seg grid-cols-5">
+                        <label class="nr-opt nr-urgent"><input type="radio" name="etaPick" value="urgent" checked><span><i class="fa-solid fa-bolt"></i> عاجل</span></label>
+                        <label class="nr-opt"><input type="radio" name="etaPick" value="15"><span>ربع ساعة</span></label>
+                        <label class="nr-opt"><input type="radio" name="etaPick" value="30"><span>نصف ساعة</span></label>
+                        <label class="nr-opt"><input type="radio" name="etaPick" value="45"><span>45 دقيقة</span></label>
+                        <label class="nr-opt"><input type="radio" name="etaPick" value="60"><span>ساعة</span></label>
+                    </div>
+                </div>
+
+                <div class="assign-only nr-note"><i class="fa-solid fa-circle-info"></i><span class="i18n" data-ar="إذا لم يُقبل طلبك أو لم يصل السائق خلال 30 دقيقة من إنشاء الطلب (أو بعد انتهاء المدة التي اخترتها إن كانت أطول)، تظهر لك خانة في بطاقة طلبك لإرسال إفادة تصل فوراً إلى مناوب الوردية المسؤول، والتواصل المباشر مع المسؤولين." data-en="If your request is not accepted, or the driver has not arrived, within 30 minutes of creating it (or after the duration you chose, if longer), a box will appear on your request card to send a report and contact the driver, drivers supervisor, assistant director and director directly.">إذا لم يُقبل طلبك أو لم يصل السائق خلال 30 دقيقة من إنشاء الطلب (أو بعد انتهاء المدة التي اخترتها إن كانت أطول)، تظهر لك خانة في بطاقة طلبك لإرسال إفادة تصل فوراً إلى مناوب الوردية المسؤول، والتواصل المباشر مع المسؤولين.</span></div>
+
+                <!-- Expandable Optional Note Box Before Sending -->
+                <div class="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50">
+                    <button type="button" onclick="togglePreSendOptionalBox()" class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-black text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                        <span class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-pen-to-square text-cyan-600"></i>
+                            <span id="uiLblOptionalBoxBtn">فتح مربع اختياري قبل إرسال الطلب (ملاحظات / رقم تحويلة)</span>
+                        </span>
+                        <i id="optionalBoxChevron" class="fa-solid fa-chevron-down text-slate-400 transition-transform"></i>
+                    </button>
+                    <div id="preSendOptionalBoxBody" class="hidden p-3 border-t border-slate-200 bg-white">
+                        <input id="formMissionOrder" type="text" maxlength="30" placeholder="رقم أمر المهمة (إن وُجد)" class="w-full mb-2 rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold focus:outline-none">
+                        <textarea id="formOptionalNote" rows="2" placeholder="اكتب أي ملاحظة اختيارية أو توجيه للسائق قبل إرسال الطلب..." class="w-full rounded-xl border border-slate-300 p-2.5 text-xs font-bold text-slate-800 focus:outline-none"></textarea>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeNewRequestModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 text-xs font-extrabold cursor-pointer">إلغاء</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-500 hover:to-teal-500 text-white text-xs font-black shadow-lg flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span id="uiBtnSubmitOrderNow">إرسال الطلب الآن</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 3: SYSTEM INTRODUCTION (ONLY PLACE WITH SMALL CREATOR NAME) -->
+    <!-- ================================================================= -->
+    <!-- تأسيس المنصة -->
+    <div id="foundingModal" class="fd-overlay" onclick="if(event.target===this)closeFoundingModal()">
+      <div class="fd-card" role="dialog" aria-modal="true" aria-labelledby="fdTitle">
+        <div class="fd-top">
+          <button type="button" class="fd-x" onclick="closeFoundingModal()" aria-label="إغلاق">✕</button>
+          <img data-brand-logo="full" alt="ودّيها" class="fd-logo">
+          <div class="fd-kicker i18n" data-ar="منصة ودّيها لإدارة الحركة والمواصلات" data-en="Waddiha transport &amp; mobility platform">منصة ودّيها لإدارة الحركة والمواصلات</div>
+          <div id="fdTitle" class="fd-h i18n" data-ar="تأسيس المنصة" data-en="Platform founding">تأسيس المنصة</div>
+        </div>
+        <img id="fdPhoto" class="fd-photo" alt="فهد بن عطاالله القرشي">
+        <div class="fd-body">
+          <div class="fd-name i18n" data-ar="فهد بن عطاالله القرشي" data-en="Fahad bin Atallah Al-Qurashi">فهد بن عطاالله القرشي</div>
+          <div style="margin-top:8px"><span class="elite-box elite-diamond"><i class="fa-solid fa-gem"></i><span class="i18n" data-ar="المؤسس والرئيس التنفيذي لمنصة ودّيها" data-en="Founder &amp; CEO of Waddiha">المؤسس والرئيس التنفيذي لمنصة ودّيها</span></span></div>
+          <p id="fdText" class="fd-txt i18n" data-ar="أُسّست وتُدار منصة ودّيها بقيادة مؤسسها ورئيسها التنفيذي فهد بن عطاالله القرشي، انطلاقاً من رؤية تهدف إلى أتمتة إدارة الحركة والمواصلات في القطاعات الصحية، وتقديم حلول تقنية موثوقة تسهّل عمل الفرق الميدانية وتدعم التحول الرقمي." data-en="Waddiha was founded and is led by its founder and CEO, Fahad bin Atallah Al-Qurashi, driven by a vision to automate transport and mobility management in the health sector and to deliver reliable technical solutions that make field teams’ work easier and support digital transformation.">أُسّست وتُدار منصة ودّيها بقيادة مؤسسها ورئيسها التنفيذي فهد بن عطاالله القرشي، انطلاقاً من رؤية تهدف إلى أتمتة إدارة الحركة والمواصلات في القطاعات الصحية، وتقديم حلول تقنية موثوقة تسهّل عمل الفرق الميدانية وتدعم التحول الرقمي.</p>
+          <div class="fd-foot">© 2026 ودّيها™ — جميع الحقوق محفوظة</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- لوحة المؤسس الماسية: السجل الرقابي الصامت (للمؤسس وحده) -->
+    <div id="secDashModal" class="sd-overlay" style="display:none">
+      <div class="sd-panel" role="dialog" aria-modal="true" aria-labelledby="sdH1">
+        <div class="sd-head">
+          <div class="sd-title"><span class="sd-gem"><i class="fa-solid fa-gem"></i></span><div class="min-w-0"><div id="sdH1" class="sd-h1">لوحة المؤسس الماسية</div></div></div>
+          <button type="button" class="sd-x" onclick="closeSecDash()" aria-label="إغلاق"><b>✕</b> إغلاق</button>
+        </div>
+        <div class="sd-tabs">
+          <button type="button" id="sdTab-vis" class="sd-tab sd-on" onclick="secDashTab('vis')"><i class="fa-solid fa-user-secret"></i> سجل الزوار ومحاولات الدخول</button>
+          <button type="button" id="sdTab-act" class="sd-tab" onclick="secDashTab('act')"><i class="fa-solid fa-list-check"></i> سجل الإجراءات</button>
+          <button type="button" id="sdTab-dev" class="sd-tab" onclick="secDashTab('dev')"><i class="fa-solid fa-mobile-screen"></i> الأجهزة المعروفة</button>
+          <button type="button" id="sdTab-contracts" class="sd-tab" onclick="secDashTab('contracts')"><i class="fa-solid fa-file-signature"></i> عقودي التشغيلية</button>
+        </div>
+        <div class="sd-body">
+          <div id="sdTop">
+            <div class="sd-bar">
+              <label>من<input type="date" id="sdFrom" class="sd-in"></label>
+              <label>إلى<input type="date" id="sdTo" class="sd-in"></label>
+              <button type="button" class="sd-btn" onclick="secDashLoad()"><i class="fa-solid fa-rotate"></i> تحديث</button>
+              <button type="button" class="sd-btn alt" onclick="secDashExport()"><i class="fa-solid fa-file-csv"></i> تصدير Excel</button>
+              <label class="sd-chk"><input type="checkbox" id="sdHideMine" checked onchange="secDashRender()"> إخفاء جهازي وإجراءاتي</label>
+              <span id="sdStatus" class="sd-mut"></span>
+            </div>
+            <div class="sd-stats">
+              <div class="sd-stat"><b id="sdStVis">0</b><span>إجمالي زوار اليوم</span></div>
+              <div class="sd-stat"><b id="sdStNew">0</b><span>الزوار الجدد اليوم</span></div>
+              <div class="sd-stat"><b id="sdStKnown">0</b><span>الأجهزة المعروفة</span></div>
+              <div class="sd-stat fail"><b id="sdStFail">0</b><span>المحاولات الفاشلة اليوم</span></div>
+            </div>
+            <div id="sdAlerts"></div>
+          </div>
+          <div id="sdPane-vis">
+            <div class="sd-bar">
+              <label>المدينة<select id="sdCity" class="sd-in" onchange="secDashRender()"><option value="">كل المدن</option></select></label>
+              <label>الحالة<select id="sdState" class="sd-in" onchange="secDashRender()"><option value="">الكل</option><option value="new">زائر جديد</option><option value="known">جهاز معروف</option><option value="return">زائر عائد</option><option value="fail">محاولة فاشلة</option><option value="pre">نشاط قبل الدخول</option></select></label>
+              <label style="flex:1;min-width:160px">بحث<input type="search" id="sdQ" class="sd-in" placeholder="IP، رقم مستخدم، جهاز، مزود…" oninput="secDashRender()"></label>
+              <span id="sdVisCount" class="sd-mut"></span>
+            </div>
+            <div class="sd-tw"><table class="sd-t"><thead><tr><th>الوقت</th><th>الحالة</th><th>الزائر / الحساب</th><th>الموقع التقريبي</th><th>IP</th><th>مزود الخدمة</th><th>الجهاز</th><th>المصدر</th></tr></thead><tbody id="sdVisBody"></tbody></table></div>
+            <div id="sdVisMore"></div>
+          </div>
+          <div id="sdPane-act" style="display:none">
+            <div class="sd-bar">
+              <label>المستخدم<select id="sdUser" class="sd-in" onchange="secDashRender()"><option value="">كل المستخدمين</option></select></label>
+              <label>الإجراء<select id="sdType" class="sd-in" onchange="secDashRender()"><option value="">كل الإجراءات</option></select></label>
+              <label style="flex:1;min-width:160px">بحث<input type="search" id="sdQ2" class="sd-in" placeholder="اسم، تفاصيل، IP…" oninput="secDashRender()"></label>
+              <span id="sdActCount" class="sd-mut"></span>
+            </div>
+            <div class="sd-tw"><table class="sd-t"><thead><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th><th>التفاصيل</th><th>الجهاز</th><th>IP</th></tr></thead><tbody id="sdActBody"></tbody></table></div>
+            <div id="sdActMore"></div>
+          </div>
+          <div id="sdPane-dev" style="display:none">
+            <div class="sd-tw"><table class="sd-t"><thead><tr><th>المستخدم</th><th>رقم المستخدم</th><th>الجهاز</th><th>أول تسجيل</th><th>آخر دخول</th><th>معرّف الجهاز</th></tr></thead><tbody id="sdDevBody"></tbody></table></div>
+          </div>
+          <div id="sdPane-contracts" style="display:none">
+            <div class="sd-card" style="background:linear-gradient(135deg,#0b2638,#124b63 58%,#b18a43);color:#fff;border:1px solid #d6b56d;padding:16px">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <span style="display:inline-flex;width:42px;height:42px;align-items:center;justify-content:center;border-radius:13px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);font-size:19px"><i class="fa-solid fa-file-contract"></i></span>
+                <div style="flex:1;min-width:180px"><div style="font-size:16px;font-weight:1000">عقودي التشغيلية</div><div style="font-size:10.5px;font-weight:800;color:#e7d8b6">مساحة خاصة بالمؤسس لحفظ وإدارة التراخيص والاتفاقيات التشغيلية</div></div>
+              </div>
+              <div style="font-size:11px;line-height:1.9;font-weight:700;color:#f8fafc;margin-top:12px">أنشئ سجلًا لكل تعاقد مع مستشفى أو مختبر أو منشأة أو جهة أخرى، واحتفظ بنسخة نصية من نطاق الترخيص ومدته ومقابله وحالته. لا تُعد المسودات عقدًا نافذًا قبل مراجعتها واعتمادها وتوقيعها من أصحاب الصلاحية.</div>
+            </div>
+
+            <div class="sd-card">
+              <h4><i class="fa-solid fa-shield-halved" style="color:#b18a43"></i> إطار الملكية الفكرية والترخيص</h4>
+              <div style="border:1px solid #ead9b4;background:linear-gradient(135deg,#fffaf0,#fff);border-radius:14px;padding:12px;color:#334155;font-size:11.5px;line-height:1.95;font-weight:800">
+                منصة «ودّيها» مصنف برمجي أصلي أسسه وصممه وطوره المؤلف <b>فهد بن عطالله القرشي</b>. ويظل حق الملكية الفكرية والشفرة المصدرية والتصميم والبنية والهوية البرمجية للمؤلف، ولا ينتقل أي منها إلى الجهة المستفيدة لمجرد منحها حق الاستخدام. ويكون كل ترخيص محدد الجهة والغرض والنطاق والمدة، ولا يمنح حق البيع أو إعادة النشر أو التنازل أو الترخيص من الباطن أو التعديل إلا بموافقة كتابية مستقلة.
+              </div>
+              <div class="sd-note">المسودات هنا أدوات تنظيمية أولية وليست استشارة قانونية. راجع بيانات الجهة والمفوض بالتوقيع والالتزامات والأنظمة ذات الصلة قبل اعتماد أي اتفاق.</div>
+            </div>
+
+            <div class="sd-card" style="border-color:#d6b56d;background:linear-gradient(180deg,#fffdf7,#fff)">
+              <h4><i class="fa-solid fa-tags" style="color:#b18a43"></i> باقات الأسعار المقترحة — مرجع تفاوض داخلي</h4>
+              <div class="sd-note" style="margin-top:0">الأرقام التالية أسعار بيع مقترحة لمنصة ودّيها وليست أسعارًا منشورة أو عروضًا ملزمة. صُممت على أساس أن ودّيها نظام متخصص لدورة طلبات النقل والتشغيل الصحي، لا مجرد جهاز تتبع GPS. جميع الأسعار بالريال السعودي وقبل ضريبة القيمة المضافة، وتخضع لتحديد النطاق النهائي.</div>
+              <div class="sd-grid2" style="margin-top:10px">
+                <div style="border:1px solid #dbeafe;border-radius:15px;padding:12px;background:linear-gradient(145deg,#eff6ff,#fff)"><div style="font-size:12px;font-weight:1000;color:#1e3a8a">الأساسية — Essential</div><div style="font-size:23px;font-weight:1000;color:#0f172a;margin:5px 0">590 <small style="font-size:10px">ر.س / شهر</small></div><div style="font-size:10.5px;line-height:1.8;color:#475569;font-weight:800">منشأة واحدة • حتى 15 مركبة • حتى 50 مستخدمًا • الطلبات والإسناد والسائق وإثبات التسليم والتقارير الأساسية.</div><div style="font-size:10px;color:#64748b;font-weight:900;margin-top:6px">تهيئة مقترحة: 1,500 ر.س • سنويًا: 5,900 ر.س</div><div style="font-size:10px;color:#1d4ed8;font-weight:900;margin-top:4px">هدف الإغلاق: 520 • حد تفاوضي داخلي: 450</div><button type="button" class="sd-btn" style="width:100%;margin-top:8px;background:#1d4ed8" onclick="secContractApplyPackage('essential')">تطبيق الباقة على العقد</button></div>
+                <div style="border:1px solid #a5f3fc;border-radius:15px;padding:12px;background:linear-gradient(145deg,#ecfeff,#fff)"><div style="font-size:12px;font-weight:1000;color:#155e75">الاحترافية — Professional</div><div style="font-size:23px;font-weight:1000;color:#0f172a;margin:5px 0">1,190 <small style="font-size:10px">ر.س / شهر</small></div><div style="font-size:10.5px;line-height:1.8;color:#475569;font-weight:800">حتى موقعين • حتى 50 مركبة • حتى 150 مستخدمًا • إدارة الأسطول والمناوبات والوثائق والتقارير المتقدمة وسجل التدقيق.</div><div style="font-size:10px;color:#64748b;font-weight:900;margin-top:6px">تهيئة مقترحة: 4,500 ر.س • سنويًا: 11,900 ر.س</div><div style="font-size:10px;color:#0e7490;font-weight:900;margin-top:4px">هدف الإغلاق: 990 • حد تفاوضي داخلي: 850</div><button type="button" class="sd-btn" style="width:100%;margin-top:8px;background:#0e7490" onclick="secContractApplyPackage('professional')">تطبيق الباقة على العقد</button></div>
+                <div style="border:1px solid #ddd6fe;border-radius:15px;padding:12px;background:linear-gradient(145deg,#f5f3ff,#fff)"><div style="font-size:12px;font-weight:1000;color:#5b21b6">المؤسسية — Enterprise</div><div style="font-size:23px;font-weight:1000;color:#0f172a;margin:5px 0">2,490 <small style="font-size:10px">ر.س / شهر</small></div><div style="font-size:10.5px;line-height:1.8;color:#475569;font-weight:800">حتى 3 مواقع • حتى 150 مركبة • حتى 500 مستخدم • لوحات متابعة موسعة وإدارة مركزية وتدريب ودعم أولوية.</div><div style="font-size:10px;color:#64748b;font-weight:900;margin-top:6px">تهيئة مقترحة: 9,500 ر.س • سنويًا: 24,900 ر.س</div><div style="font-size:10px;color:#6d28d9;font-weight:900;margin-top:4px">هدف الإغلاق: 2,190 • حد تفاوضي داخلي: 1,790</div><button type="button" class="sd-btn" style="width:100%;margin-top:8px;background:#6d28d9" onclick="secContractApplyPackage('enterprise')">تطبيق الباقة على العقد</button></div>
+                <div style="border:1px solid #e7e5e4;border-radius:15px;padding:12px;background:linear-gradient(145deg,#f5f5f4,#fff)"><div style="font-size:12px;font-weight:1000;color:#44403c">شبكة مستشفيات — Network</div><div style="font-size:21px;font-weight:1000;color:#0f172a;margin:5px 0">من 48,000 <small style="font-size:10px">ر.س / سنة</small></div><div style="font-size:10.5px;line-height:1.8;color:#475569;font-weight:800">عدة منشآت أو تجمع صحي • تحديد السعة والمستخدمين والتكاملات والاستضافة الخاصة وفق دراسة نطاق ومخاطر وتشغيل.</div><div style="font-size:10px;color:#64748b;font-weight:900;margin-top:6px">تهيئة مبدئية: من 12,000 ر.س</div><div style="font-size:10px;color:#57534e;font-weight:900;margin-top:4px">لا يُعتمد سعر نهائي قبل ورشة تحليل ونطاق عمل.</div><button type="button" class="sd-btn" style="width:100%;margin-top:8px;background:#44403c" onclick="secContractApplyPackage('network')">تطبيق عرض مبدئي</button></div>
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 mt-3"><div style="font-weight:1000;font-size:11.5px;color:#0f172a;margin-bottom:6px">كيف تتفاوض عندما لا يكون لديك مفاوض؟</div><ol style="padding-right:18px;font-size:10.5px;line-height:1.95;color:#475569;font-weight:800"><li>ابدأ بالسعر المعلن للحزمة، ولا تعرض الحد الأدنى الداخلي على العميل.</li><li>اسأل أولًا عن عدد المواقع والمركبات والمستخدمين، وعدد الطلبات الشهري، والتكاملات، ومستوى الدعم المطلوب.</li><li>إذا طلب العميل تخفيضًا، اربط التخفيض بمقابل: سداد سنوي مقدم، مدة أطول، نطاق أقل، أو إطلاق مرحلي.</li><li>لا تمنح خصمًا على الاشتراك ورسوم التهيئة والدعم جميعها في آن واحد. افصل كل بند في العرض المالي.</li><li>اجعل عرضك صالحًا 15 يومًا، ولا تبدأ التهيئة قبل توقيع العقد وتحديد مسؤول الجهة وجدول التنفيذ.</li></ol><div style="background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:9px;margin-top:8px;font-size:10.5px;line-height:1.9;color:#334155"><b>عبارة افتتاح تفاوض مقترحة:</b> «قبل تقديم السعر النهائي، نحدد نطاق التشغيل وعدد المواقع والمركبات والمستخدمين واحتياج التكامل والدعم. بعدها نقدم عرضًا واضحًا يفصل رسوم التهيئة عن الاشتراك، ويحدد ما يشمله الترخيص وما لا يشمله».</div><div style="font-size:10px;color:#64748b;font-weight:800;margin-top:8px">ملاحظة: الحد التفاوضي الداخلي للاستخدام الشخصي ولا يوضع في العرض المرسل للعميل. يمكن منح مستشفى الملك عبدالعزيز بجدة ترخيصًا مجانيًا استثنائيًا بعقد مستقل؛ ولا يُتخذ هذا الاستثناء مرجعًا لتسعير الجهات الأخرى.</div></div>
+              <div class="rounded-xl border border-rose-200 bg-rose-50 p-2.5 mt-2 text-[10.5px] leading-6 font-black text-rose-900">شرط قبل بيع التراخيص لجهات متعددة: يجب أن يكون لكل جهة مشروع Firebase وقاعدة بيانات مستقلة أو يُنفّذ عزل متعدد المستأجرين على مستوى البيانات والصلاحيات ويُختبر أمنيًا. لا تشغّل جهات قانونية مستقلة على قاعدة مشتركة اعتمادًا على إخفاء الواجهة فقط. كذلك تُسعّر أجهزة GPS والشرائح والخرائط المدفوعة والرسائل والتكاملات والاستضافة الخاصة والتطوير المخصص خارج الاشتراك ما لم تُذكر صراحة في العرض.</div>
+              <div class="text-[9.5px] text-slate-500 font-bold leading-6 mt-2">مراجع استرشادية منشورة لسوق حلول إدارة الأساطيل في السعودية: <a href="https://masaratco.tech/en/products/product-cc0d7b27-003f-4eda-bb75-c39a02a199b4" target="_blank" rel="noopener" style="color:#0369a1;text-decoration:underline">Masarat Fleet</a> (399 و899 ر.س شهريًا حسب السعة)، <a href="https://app.athrya.net/en" target="_blank" rel="noopener" style="color:#0369a1;text-decoration:underline">Asateel</a> (299 و799 ر.س شهريًا وخطة مؤسسية سنوية)، و<a href="https://nml.sa/en/pricing/" target="_blank" rel="noopener" style="color:#0369a1;text-decoration:underline">NML</a> (240 ر.س للمركبة سنويًا للمنصة الأساسية). هذه حلول مقارنة مرجعية وليست منتجات مطابقة لودّيها؛ الأسعار المنشورة قد تتغير ويجب التحقق منها عند إعداد كل عرض. الأسعار المقترحة أعلاه لكل بيئة تشغيل/جهة واحدة، ولا تعني أن النسخة الحالية متعددة المستأجرين أو تعزل تلقائيًا بيانات جهات مستقلة.</div>
+            </div>
+
+            <div class="sd-card">
+              <h4><i class="fa-solid fa-layer-group" style="color:#b18a43"></i> قوالب ترخيص واتفاقيات جاهزة</h4>
+              <div class="sd-grid2">
+                <button type="button" class="sd-btn" style="text-align:right;line-height:1.8;background:linear-gradient(135deg,#0e7490,#155e75)" onclick="secContractChooseTemplate('kah_free')"><i class="fa-solid fa-hospital"></i> ترخيص مجاني — مستشفى الملك عبدالعزيز بجدة <span style="display:block;font-size:10px;color:#dff6fa">ترخيص استخدام مؤسسي محدود دون مقابل مالي</span></button>
+                <button type="button" class="sd-btn" style="text-align:right;line-height:1.8;background:linear-gradient(135deg,#334155,#475569)" onclick="secContractChooseTemplate('entity_license')"><i class="fa-solid fa-building"></i> ترخيص جهة أخرى <span style="display:block;font-size:10px;color:#e2e8f0">مستشفى أو مختبر أو منشأة وفق شروط مستقلة</span></button>
+                <button type="button" class="sd-btn" style="text-align:right;line-height:1.8;background:linear-gradient(135deg,#8a6427,#b18a43)" onclick="secContractChooseTemplate('service_agreement')"><i class="fa-solid fa-handshake"></i> اتفاق تعاون / خدمات تشغيلية <span style="display:block;font-size:10px;color:#fff2d6">نطاق الخدمة والمسؤوليات والمقابل ومستوى الخدمة</span></button>
+              </div>
+            </div>
+
+            <div class="sd-card" id="sdContractFormCard">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+                <h4 style="margin:0"><i class="fa-solid fa-pen-to-square" style="color:#0e7490"></i> إنشاء سجل تعاقد / تحريره</h4>
+                <button type="button" class="sd-btn alt" onclick="secContractResetForm()"><i class="fa-solid fa-plus"></i> سجل جديد</button>
+              </div>
+              <input type="hidden" id="sdContractId">
+              <div class="sd-grid2">
+                <label class="sd-lbl">نوع القالب<select id="sdContractTemplate" class="sd-in" onchange="secContractGenerateText()"><option value="kah_free">ترخيص مجاني لمستشفى الملك عبدالعزيز بجدة</option><option value="entity_license">ترخيص استخدام لجهة أخرى</option><option value="service_agreement">اتفاق تعاون / خدمات تشغيلية</option></select></label>
+                <label class="sd-lbl">اسم الجهة المتعاقدة<input id="sdContractParty" class="sd-in" maxlength="160" placeholder="اسم المستشفى أو المختبر أو الجهة"></label>
+                <label class="sd-lbl">تصنيف الجهة<select id="sdContractPartyType" class="sd-in"><option value="hospital">مستشفى / منشأة صحية</option><option value="lab">مختبر</option><option value="company">شركة</option><option value="government">جهة حكومية</option><option value="other">جهة أخرى</option></select></label>
+                <label class="sd-lbl">رقم العقد / المرجع (اختياري)<input id="sdContractNo" class="sd-in" maxlength="80" placeholder="رقم العقد أو خطاب الموافقة"></label>
+                <label class="sd-lbl">الخدمة أو نطاق الاستخدام<input id="sdContractPurpose" class="sd-in" maxlength="1200" placeholder="مثال: استخدام ودّيها لإدارة الحركة والنقل"></label>
+                <label class="sd-lbl">المقابل المالي<input id="sdContractFee" class="sd-in" maxlength="80" placeholder="مجاني / 0 ريال / حسب الاتفاق"></label>
+                <label class="sd-lbl">بداية المدة<input id="sdContractStart" class="sd-in" type="date"></label>
+                <label class="sd-lbl">نهاية المدة<input id="sdContractEnd" class="sd-in" type="date"></label>
+                <label class="sd-lbl">حالة السجل<select id="sdContractStatus" class="sd-in"><option value="draft">مسودة</option><option value="active">ساري</option><option value="paused">معلق</option><option value="ended">منتهٍ</option></select></label>
+              </div>
+              <label class="sd-lbl" style="margin-top:10px">نص المسودة — قابل للتحرير<textarea id="sdContractText" class="sd-in" rows="13" maxlength="14000" style="width:100%;line-height:1.9;white-space:pre-wrap"></textarea></label>
+              <label class="sd-lbl" style="margin-top:8px">ملاحظات داخلية للمؤسس فقط<textarea id="sdContractNotes" class="sd-in" rows="2" maxlength="1200" style="width:100%" placeholder="ملاحظات أو متطلبات أو متابعة"></textarea></label>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">
+                <button type="button" class="sd-btn" onclick="secContractGenerateText()"><i class="fa-solid fa-wand-magic-sparkles"></i> توليد نص القالب</button>
+                <button type="button" class="sd-btn alt" onclick="secContractCopyText()"><i class="fa-regular fa-copy"></i> نسخ المسودة</button>
+                <button type="button" class="sd-btn alt" onclick="secContractPrintText()"><i class="fa-solid fa-print"></i> طباعة المسودة</button>
+                <button type="button" class="sd-btn" style="background:#166534" onclick="secContractSave()"><i class="fa-solid fa-floppy-disk"></i> حفظ السجل</button>
+              </div>
+              <div id="sdContractMsg" class="sd-note" role="status" aria-live="polite"></div>
+            </div>
+
+            <div class="sd-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <h4 style="margin:0"><i class="fa-solid fa-folder-open" style="color:#b18a43"></i> سجلات العقود التشغيلية</h4>
+                <button type="button" class="sd-btn alt" onclick="secContractsLoad(true)"><i class="fa-solid fa-rotate"></i> تحديث</button>
+              </div>
+              <div id="sdContractsStatus" class="sd-note">جارٍ تحميل السجلات…</div>
+              <div id="sdContractsList" style="display:grid;gap:8px;margin-top:10px"></div>
+            </div>
+
+            <div class="sd-card" style="border-color:#e6d8bd;background:#fffdf8">
+              <h4><i class="fa-solid fa-circle-info" style="color:#9a6a24"></i> صلاحية تعديل أو إيقاف الميزة</h4>
+              <div style="font-size:11.5px;line-height:1.95;color:#475569;font-weight:800">ميزة «عقودي التشغيلية» أداة تنظيمية داخل لوحة المؤسس، وليست التزامًا بتوفير الميزة أو دعمها إلى أجل غير محدد. يحتفظ مؤسس المنصة بحق تعديلها أو تعليقها أو إيقاف إتاحتها أو إزالتها كليًا أو جزئيًا بحسب ما يراه مناسبًا. ولا يترتب على ذلك بذاته إلغاء عقد مستقل سبق توقيعه أو إسقاط حق نشأ بموجبه؛ وتخضع آثار أي إنهاء أو تعليق لترخيص أو اتفاق نافذ لشروطه المكتوبة والأنظمة ذات العلاقة.</div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="introModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[95] hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-cyan-500/40 overflow-hidden my-auto">
+            <div class="luxury-Command-card text-white px-6 py-5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <img data-brand-logo="full" src="" alt="ودّيها" class="h-14 sm:h-16 w-auto">
+                    <img id="introModalAppIconImg" src="" alt="KAH" class="hidden">
+                    <div class="border-r border-white/15 pr-3">
+                        <span class="text-[10px] text-amber-300 font-black uppercase">تجمع جدة الصحي الأول • مستشفى الملك عبدالعزيز</span>
+                        <h3 class="font-black text-base sm:text-lg text-white">مقدمة منصة ودّيها</h3>
+                    </div>
+                </div>
+                <button type="button" onclick="closeIntroModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-4 text-xs sm:text-sm leading-relaxed text-slate-700">
+                <div class="font-bold text-slate-900 bg-cyan-50/80 p-4 rounded-2xl border-r-4 border-cyan-600">
+                    تُعد «منصة ودّيها لإدارة الحركة والمواصلات» بمستشفى الملك عبدالعزيز بجدة (تجمع جدة الصحي الأول) نقلة نوعية في أتمتة وحوكمة عمليات نقل العينات المخبرية الحرجة، ووحدات الدم، وعينات السموم، والمستلزمات الطبية، وطلبات الاستلام والأفراد على مدار الساعة (24/7).
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="font-black text-slate-900 mb-1">⚡ استجابة فورية وتقييم الخدمة</div>
+                        <p class="text-slate-600">تنبيه فوري عند استقبال الطلب مع احتساب المدة الزمنية وإمكانية تقييم جودة الخدمة من قِبل طالب الخدمة.</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                        <div class="font-black text-slate-900 mb-1">🛡️ حوكمة الصلاحيات والأمان</div>
+                        <p class="text-slate-600">دخول بحساب شخصي لكل موظف، وصلاحيات تُفرض من الخادم، وسجل تدقيق للعمليات.</p>
+                    </div>
+                </div>
+                <div id="introLeadershipAr"><div style="border:1px solid #e0b24a;border-radius:16px;padding:12px 14px;margin:0 0 10px;background:linear-gradient(145deg,#fffaf0,#fff)"><div style="font-weight:900;color:#9a6a00;font-size:12.5px;margin-bottom:6px">كلمة مدير إدارة الحركة والمواصلات</div><p style="margin:0 0 8px">انطلاقاً من حرصنا الدائم على تطوير منظومة العمل والارتقاء بمستوى الخدمات اللوجستية، نواصل سعينا نحو تبني الحلول الرقمية المبتكرة التي ترفع من كفاءة الأداء وتضمن سرعة الاستجابة ودقة التنفيذ في جميع عمليات النقل الطبي.</p><p style="margin:0 0 8px">وبهذه المناسبة، أتقدم بخالص الشكر والتقدير للأستاذ فهد بن عطاالله القرشي، مؤسس «منصة ودّيها لإدارة الحركة والمواصلات»؛ وذلك على رؤيته الطموحة لتأسيس هذه المنظومة الإلكترونية المتكاملة لإدارة وتنظيم عمليات النقل الطبي واللوجستي بإدارة الحركة والمواصلات، وما أظهره من تخطيط استراتيجي واحترافية وكفاءة عالية في الأداء.</p><div style="text-align:left;margin-top:6px;font-weight:900;color:#1c1303">الأستاذ/ يوسف محمد خيري<div style="font-weight:700;font-size:11px;color:#6b5320">مدير إدارة الحركة والمواصلات</div></div></div><div style="border:1px solid #e0b24a;border-radius:16px;padding:12px 14px;margin:0 0 10px;background:linear-gradient(145deg,#fffaf0,#fff)"><div style="font-weight:900;color:#9a6a00;font-size:12.5px;margin-bottom:6px">كلمة المؤسس والمشرف العام على المنصة</div><p style="margin:0 0 8px">تُمثّل «منصة ودّيها لإدارة الحركة والمواصلات» خطوة نوعية نحو التحول الرقمي الشامل في إدارة وتنظيم عمليات النقل الطبي واللوجستي. لقد حرصنا عند تصميم هذه المنظومة الإلكترونية المتكاملة على توظيف أحدث التقنيات الذكية لرفع كفاءة التشغيل، وتسهيل إجراءات المتابعة، وضمان أعلى معايير الدقة والموثوقية.</p><p style="margin:0 0 8px">كما أتقدم بجزيل الشكر والامتنان لإدارة الحركة والمواصلات، ممثلةً بمديرها الأستاذ يوسف محمد خيري، على دعمهم اللامحدود وتعاونهم المثمر الذي كان له الأثر الأكبر في تحويل هذه الرؤية إلى واقع ملموس يخدم المنظومة الصحية بأعلى مستويات الجودة والاحترافية.</p><div style="text-align:left;margin-top:6px;font-weight:900;color:#1c1303">فهد بن عطاالله القرشي<div style="font-weight:700;font-size:11px;color:#6b5320">مؤسس منصة ودّيها</div></div></div></div>
+                <div id="introLeadershipEn" class="hidden" dir="ltr" style="text-align:left"><div style="border:1px solid #e0b24a;border-radius:16px;padding:12px 14px;margin:0 0 10px;background:linear-gradient(145deg,#fffaf0,#fff)"><div style="font-weight:900;color:#9a6a00;font-size:12.5px;margin-bottom:6px">Message from the Director of Transport & Mobility</div><p style="margin:0 0 8px">In line with our constant commitment to developing our work system and raising the level of logistics services, we continue to adopt innovative digital solutions that improve performance, speed up response and ensure accuracy in all medical transport operations.</p><p style="margin:0 0 8px">On this occasion, I extend my sincere thanks and appreciation to Mr. Fahad bin Atallah Al-Qurashi, founder of the “Waddiha — Transportation & Mobility Management Platform”, for his ambitious vision in establishing this integrated electronic system to manage and organize medical and logistics transport in the Transport & Mobility Department, and for the strategic planning, professionalism and high efficiency he has shown.</p><div style="text-align:left;margin-top:6px;font-weight:900;color:#1c1303">Mr. Yousef Mohammed Khairi<div style="font-weight:700;font-size:11px;color:#6b5320">Director, Transport & Mobility Department</div></div></div><div style="border:1px solid #e0b24a;border-radius:16px;padding:12px 14px;margin:0 0 10px;background:linear-gradient(145deg,#fffaf0,#fff)"><div style="font-weight:900;color:#9a6a00;font-size:12.5px;margin-bottom:6px">Message from the Founder of Waddiha of the Platform</div><p style="margin:0 0 8px">The “Waddiha — Transportation & Mobility Management Platform” represents a qualitative step toward comprehensive digital transformation in managing and organizing medical and logistics transport. In designing this integrated system we made sure to use the latest smart technologies to raise operating efficiency, simplify follow-up procedures and ensure the highest standards of accuracy and reliability.</p><p style="margin:0 0 8px">I also extend my deepest thanks and gratitude to the Transport & Mobility Department, represented by its director Mr. Yousef Mohammed Khairi, for their unlimited support and fruitful cooperation, which had the greatest impact in turning this vision into a tangible reality serving the health system with the highest levels of quality and professionalism.</p><div style="text-align:left;margin-top:6px;font-weight:900;color:#1c1303">Fahad bin Atallah Al-Qurashi<div style="font-weight:700;font-size:11px;color:#6b5320">Founder of Waddiha</div></div></div></div>
+                <div class="pt-3 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-900 text-white p-4 rounded-2xl">
+                    <div>
+                        <div class="text-[11px] text-slate-400">الجهة المشرفة والمشغلة للنظام:</div>
+                        <div class="text-xs sm:text-sm font-black text-amber-400">إدارة الحركة والمواصلات — مستشفى الملك عبدالعزيز بجدة</div>
+                    </div>
+                    <button type="button" onclick="closeIntroModal()" class="px-5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer shrink-0">إغلاق المقدمة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 4: APP ICON PREVIEW & CUSTOMIZATION MODAL                   -->
+    <!-- ================================================================= -->
+    <div id="appIconPreviewModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[160] hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-cyan-500/40 overflow-hidden my-auto text-slate-800">
+            <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-icons text-amber-400 text-lg"></i>
+                    <div>
+                        <h3 class="font-black text-sm sm:text-base">أيقونة التطبيق الرسمية</h3>
+                        <p class="text-[11px] text-cyan-200">ودّيها — منصة إدارة الحركة والمواصلات</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAppIconPreviewModal()" class="text-slate-300 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 text-center space-y-4">
+                <div class="w-48 h-48 mx-auto relative">
+                    <img id="modalLargeAppIconPreview" src="" alt="App Icon" class="w-full h-full app-icon-exact shadow-2xl">
+                </div>
+                <div class="space-y-1">
+                    <div class="brand-plate mx-auto"><img data-brand-logo="full" src="" alt="ودّيها Waddiha — منصة إدارة الحركة والمواصلات" class="w-full h-auto"></div>
+                    <div class="text-xs font-bold text-slate-500">تجمع جدة الصحي الأول • مستشفى الملك عبدالعزيز بجدة</div>
+                    <div class="text-[11px] font-bold text-amber-600">نقل آمن .. خدمة متميزة .. صحة أفضل</div>
+                </div>
+                <a id="downloadAppIconLink" href="#" onclick="this.href=OFFICIAL_APP_ICON_URL" download="Waddiha-icon.jpg" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-black"><i class="fa-solid fa-download"></i> تحميل الأيقونة</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 5: CYBERSECURITY SHIELD & AUDIT LOG                         -->
+    <!-- ================================================================= -->
+    <div id="cyberSecurityModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[160] hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-900 text-white rounded-3xl max-w-lg w-full shadow-2xl border-2 border-emerald-500/50 overflow-hidden my-auto">
+            <div class="bg-gradient-to-r from-slate-950 via-emerald-950 to-slate-950 px-6 py-4 flex items-center justify-between border-b border-emerald-500/30">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 text-xl">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] bg-emerald-400 text-slate-950 font-black px-2 py-0.5 rounded-full">PROTECTION ACTIVE 100%</span>
+                        <h3 class="font-black text-sm sm:text-base text-white mt-0.5">الحماية والأمان في المنصة</h3>
+                    </div>
+                </div>
+                <button type="button" onclick="closeCyberSecurityModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-5 space-y-3.5 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="p-3.5 rounded-2xl bg-slate-950 border border-emerald-500/30">
+                        <div class="text-emerald-400 font-black mb-1"><i class="fa-solid fa-lock ml-1"></i>حماية البوابة ضد التخمين</div>
+                        <p class="text-slate-300 leading-relaxed">قفل تلقائي للبوابة لمدة 60 ثانية مع إنذار صوتي عند إدخال الرمز السري خطأ 3 مرات متتالية.</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-slate-950 border border-cyan-500/30">
+                        <div class="text-cyan-400 font-black mb-1"><i class="fa-solid fa-code-shield ml-1"></i>فلترة وتعقيم المدخلات (XSS Shield)</div>
+                        <p class="text-slate-300 leading-relaxed">فحص وتعقيم جميع الحقول النصية لمنع حقن الأكواد الخبيثة أو التلاعب ببيانات الطلبات.</p>
+                    </div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                    <div class="font-black text-amber-400 flex items-center justify-between">
+                        <span>📋 سجل الرصد الأمني (Security Audit Log):</span>
+                        <span id="cyberFailedCountBadge" class="text-[10px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded">محاولات خاطئة: 0</span>
+                    </div>
+                    <div id="cyberAuditLogList" class="space-y-1.5 max-h-36 overflow-y-auto font-mono text-[11px] text-slate-300"></div>
+                </div>
+                <div class="flex justify-end">
+                    <button type="button" onclick="closeCyberSecurityModal()" class="px-5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs cursor-pointer">إغلاق</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 6: TECHNICAL SUPPORT & COMPLAINTS                           -->
+    <!-- ================================================================= -->
+    <div id="supportModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[95] hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-indigo-500/40 overflow-hidden my-auto text-slate-800">
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-indigo-300"><i class="fa-solid fa-headset"></i></div>
+                    <div>
+                        <h3 class="font-black text-sm sm:text-base">مركز الدعم الفني والبلاغات</h3>
+                        <p class="text-[11px] text-indigo-200">تصل إلى صندوق الشكاوى لدى المدير ومساعده داخل المنصة</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSupportModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="submitSupportTicket(event)" class="p-5 space-y-3.5 text-xs">
+                <div>
+                    <label class="block font-black text-slate-700 mb-1">اسم المرسل / القسم:</label>
+                    <input id="supportSenderName" type="text" required placeholder="اكتب اسمك أو القسم..." class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold focus:outline-none">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-black text-slate-700 mb-1">تصنيف الطلب:</label>
+                        <select id="supportCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+                            <option value="دعم فني في النظام">🛠️ دعم فني في النظام</option>
+                            <option value="مشكلة في الخريطة أو GPS">📍 مشكلة في الخريطة أو GPS</option>
+                            <option value="شكوى تشغيلية">⚠️ شكوى تشغيلية</option>
+                            <option value="استفسار أو مقترح">💡 استفسار أو مقترح</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-black text-slate-700 mb-1">الأهمية:</label>
+                        <select id="supportPriority" class="w-full rounded-xl border border-slate-300 px-3 py-2 font-bold">
+                            <option value="عاجل">🚨 عاجل</option>
+                            <option value="متوسط" selected>⚡ متوسط</option>
+                            <option value="اعتيادي">📋 اعتيادي</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-black text-slate-700 mb-1">تفاصيل الرسالة / البلاغ:</label>
+                    <textarea id="supportMessage" rows="3" required placeholder="اشرح تفاصيل طلب الدعم أو الشكوى أو الاستفسار..." class="w-full rounded-xl border border-slate-300 p-3 font-bold focus:outline-none"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeSupportModal()" class="px-4 py-2 rounded-xl border border-slate-200 font-bold text-slate-600 cursor-pointer">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black shadow flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-paper-plane"></i><span>إرسال للمدير</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- MODAL 7: DIRECTOR & ASSISTANT INBOX (0 FAKE MESSAGES)             -->
+    <!-- ================================================================= -->
+    <div id="inboxModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[95] hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-amber-400/50 overflow-hidden my-auto text-slate-800">
+            <div class="luxury-Command-card text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-300 text-lg"><i class="fa-solid fa-envelope-open-text"></i></div>
+                    <div>
+                        <span class="text-[10px] bg-amber-400 text-slate-950 font-black px-2 py-0.5 rounded-full">خاص بمدير الإدارة ومساعده فقط</span>
+                        <h3 class="font-black text-sm sm:text-base text-white mt-0.5">صندوق البريد واستقبال الشكاوى والاستفسارات الحقيقية</h3>
+                    </div>
+                </div>
+                <button type="button" onclick="closeInboxModal()" class="text-slate-400 hover:text-white text-lg cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+                <div id="inboxMessagesContainer" class="space-y-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toastContainer" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 z-[220] flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- ================================================================= -->
+    <!-- COMPLETE JAVASCRIPT ENGINE (17 AUDIT FIXES + FIREBASE SPARK)      -->
+    <!-- ================================================================= -->
+    <script>
+        // =================================================================
+        // 0. UNIFIED FIREBASE CONFIGURATION (PASTE YOUR SPARK PROJECT KEYS)
+        // =================================================================
+        // ضع إعدادات مشروع Firebase المجاني (Spark) هنا في مكان واحد فقط لنقل المشروع بسهولة بعد اعتماد الإدارة:
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBfWKlWyNGd112eqiuDSMBwV3UVdtQY7Us",
+            authDomain: "transportation-system-kah.firebaseapp.com",
+            projectId: "transportation-system-kah",
+            storageBucket: "transportation-system-kah.firebasestorage.app",
+            messagingSenderId: "377376498954",
+            appId: "1:377376498954:web:97b2fb1829559797bb86f3",
+            measurementId: "G-76KJDC5CS5"
+        };
+
+        let firebaseApp = null;
+        let firestoreDb = null;
+        let firebaseAuth = null;
+        let firebaseMessaging = null;
+        let isFirebaseCloudActive = false;
+
+        // =================================================================
+        // 1. GLOBAL STATE, INDIVIDUAL ACCOUNTS & RBAC (FIXES #1-#7)
+        // =================================================================
+        let currentLang = 'ar';
+        let currentRole = 'driver';
+        let isAuthenticated = false;
+        let activePermissionKey = null;
+        let activeStaffMember = null; // Fix #5: Tracks exact individual staff member
+        let activeScheduleShift = 'morning';
+        let activeColorThemeIndex = 0;
+        let selectedRequestId = null;
+        let radarActiveReqId = null;
+        let isRingingContinuously = false;
+        let continuousRingInterval = null;
+        let screenWakeLockSentinel = null;
+
+        // Fix #4 & #7: Persistent Brute-Force Lockout & Permanent Audit Log
+        let failedPinAttempts = 0;
+        let lockoutUntilTimestamp = 0;
+        let lockoutIntervalId = null;
+        let cyberAuditLog = [];
+
+        // Photo Upload State (Fix #10: Compressed < 18KB)
+        let roleProfilePhotos = {};
+        let targetPhotoUploadType = 'role';
+        let targetRoleKeyForPhoto = '1020';
+        let targetDriverIdForPhoto = null;
+
+        // Fix #5: Individual Staff Directory mapped to Role Permissions
+        const staffAccountsDirectory = {
+            'director_yousef':   { id: 'director_yousef',   arName: 'أ. يوسف خيري (مدير الإدارة)',            enName: 'Mr. Yousef Khairi (Director)',          roleKey: '1020', driverId: null },
+            'assistant_fahad':   { id: 'assistant_fahad',   arName: 'فهد القرشي (مؤسس النظام)', enName: 'Fahad Al-Qurashi (System Founder)', roleKey: '2030', driverId: null },
+            'er_manager':        { id: 'er_manager',        arName: 'المدير المناوب — قسم الطوارئ',           enName: 'ER On-Duty Manager',                    roleKey: '3040', driverId: null },
+            'er_manager_ali_alghamdi':     { id: 'er_manager_ali_alghamdi',     arName: 'د. علي الغامدي (المدير المناوب)',   enName: 'Dr. Ali Al-Ghamdi (Duty Manager)',     roleKey: '3040', driverId: null },
+            'er_manager_abdullah_albaqami':{ id: 'er_manager_abdullah_albaqami',arName: 'د. عبدالله البقمي (المدير المناوب)', enName: 'Dr. Abdullah Al-Baqami (Duty Manager)', roleKey: '3040', driverId: null },
+            'er_manager_ahmed_alsulami':   { id: 'er_manager_ahmed_alsulami',   arName: 'أحمد السلمي (المدير المناوب)',       enName: 'Ahmed Al-Sulami (Duty Manager)',       roleKey: '3040', driverId: null },
+            'driver_khaled':     { id: 'driver_khaled',     arName: 'خالد الزهراني (سائق مناوب)',             enName: 'Khaled Al-Zahrani (Driver)',            roleKey: '4050', driverId: 'd1' },
+            'driver_mohammed':   { id: 'driver_mohammed',   arName: 'محمد المشعلي (سائق مناوب)',              enName: 'Mohammed Al-Mashali (Driver)',          roleKey: '4050', driverId: 'd2' },
+            'driver_abdulaziz_m':{ id: 'driver_abdulaziz_m',arName: 'عبد العزيز المالكي (سائق مناوب)',        enName: 'Abdulaziz Al-Malki (Driver)',           roleKey: '4050', driverId: 'd3' },
+            'driver_ali_q':      { id: 'driver_ali_q',      arName: 'علي القرشي (سائق مناوب)',                enName: 'Ali Al-Qurashi (Driver)',               roleKey: '4050', driverId: 'd4' },
+            'driver_saad':       { id: 'driver_saad',       arName: 'سعد الغامدي (سائق مناوب)',               enName: 'Saad Al-Ghamdi (Driver)',               roleKey: '4050', driverId: 'd5' },
+            'driver_abdulaziz_a':{ id: 'driver_abdulaziz_a',arName: 'عبد العزيز العامري (سائق مناوب)',        enName: 'Abdulaziz Al-Amri (Driver)',            roleKey: '4050', driverId: 'd6' },
+            'driver_ayedh':      { id: 'driver_ayedh',      arName: 'عايض القرني (سائق مناوب)',               enName: 'Ayedh Al-Qarni (Driver)',               roleKey: '4050', driverId: 'd7' },
+            'driver_fahad_n':    { id: 'driver_fahad_n',    arName: 'فهد القرشي (سائق الوردية الليلية)',      enName: 'Fahad Al-Qurashi (Night Driver)',       roleKey: '4050', driverId: 'd8' },
+            'driver_yassin':     { id: 'driver_yassin',     arName: 'ياسين البارقي (سائق الوردية الليلية)',   enName: 'Yassin Al-Bariqi (Night Driver)',       roleKey: '4050', driverId: 'd9' },
+            'driver_hassan':     { id: 'driver_hassan',     arName: 'حسن حداد (سائق الوردية الليلية)',        enName: 'Hassan Haddad (Night Driver)',          roleKey: '4050', driverId: 'd10' },
+            'sup_drivers_ayedh': { id: 'sup_drivers_ayedh', arName: 'أ. عائض القرني (مشرف وحدة السائقين)',    enName: 'Mr. Ayedh Al-Qarni (Drivers Sup.)',     roleKey: '5060', driverId: null },
+            'sup_fleet_ali':     { id: 'sup_fleet_ali',     arName: 'أ. علي القرني (مشرف أسطول السيارات)',    enName: 'Mr. Ali Al-Qarni (Fleet Sup.)',         roleKey: '6070', driverId: null },
+            'admin_khaled':      { id: 'admin_khaled',      arName: 'أ. خالد المولد (الإداري والإحصائيات)',   enName: 'Mr. Khaled Al-Mawlid (Admin & Stats)',  roleKey: '7080', driverId: null },
+            'visitor_account':   { id: 'visitor_account',   arName: 'زائر / مستعرض (اطلاع فقط)',              enName: 'Visitor / Viewer (Read-Only)',          roleKey: '8090', driverId: null }
+        };
+
+        const LEGACY_LOGIN_CODES = {};
+        Object.keys(staffAccountsDirectory).forEach((k, i) => { LEGACY_LOGIN_CODES[String(1001 + i)] = k; });
+        function loginCodeOf(accId) { const k = Object.keys(LEGACY_LOGIN_CODES).find(c => LEGACY_LOGIN_CODES[c] === accId); return k || (/^u\d{5}$/.test(accId) ? accId.slice(1) : accId); }
+        function normDigits(x) { return String(x || '').replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660)).replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0)); }
+        function resolveAccId(raw) {
+            const v = normDigits(raw).replace(/\s+/g, '').toLowerCase();
+            if (LEGACY_LOGIN_CODES[v]) return LEGACY_LOGIN_CODES[v];
+            if (/^\d{5}$/.test(v)) return 'u' + v;
+            return v;
+        }
+
+        // الدخول يتم عبر Firebase Authentication (التحقق من الرمز على الخادم) — لا توجد رموز أو تجزئات داخل الصفحة.
+
+        // Official Permission Matrix
+        const permissionMatrix = {
+            '1020': {
+                key: '1020',
+                arName: 'مدير الإدارة (أ. يوسف خيري — صلاحية كاملة)',
+                enName: 'Department Director (Mr. Yousef Khairi — Full Access)',
+                defaultTab: 'driver',
+                canResetRequests: true,
+                canViewInbox: true,
+                canManageFleet: true,
+                canManageDrivers: true
+            },
+            '2030': {
+                key: '2030',
+                arName: 'مؤسس النظام (فهد القرشي — الصلاحية الماسية)',
+                enName: 'System Founder (Fahad Al-Qurashi — diamond access)',
+                defaultTab: 'driver',
+                canResetRequests: true,
+                canViewInbox: true,
+                canManageFleet: true,
+                canManageDrivers: true
+            },
+            '1010': {
+                key: '1010',
+                arName: 'مساعد المشرف العام للشؤون الإدارية والتشغيلية (صلاحية كاملة)',
+                enName: 'Assistant General Supervisor, Administrative Affairs & Operations (full access)',
+                defaultTab: 'driver',
+                canResetRequests: true,
+                canViewInbox: true,
+                canManageFleet: true,
+                canManageDrivers: true
+            },
+            '3040': {
+                key: '3040',
+                arName: 'المدير المناوب — قسم الطوارئ (إنشاء ومتابعة وتقييم الطلبات)',
+                enName: 'ER On-Duty Manager (Create, Track & Rate Orders)',
+                defaultTab: 'requester',
+                canResetRequests: false,
+                canViewInbox: false,
+                canManageFleet: false,
+                canManageDrivers: false
+            },
+            '9010': {
+                key: '9010',
+                arName: 'طالب خدمة — قسم من خارج الإدارة (إنشاء ومتابعة طلبات القسم)',
+                enName: 'Service requester — external department (create & track department orders)',
+                defaultTab: 'requester',
+                canResetRequests: false,
+                canViewInbox: false,
+                canManageFleet: false,
+                canManageDrivers: false
+            },
+            '4050': {
+                key: '4050',
+                arName: 'السائق المناوب (استقبال وتنفيذ الطلبات الميدانية)',
+                enName: 'On-Duty Driver (Receive & Execute Field Orders)',
+                defaultTab: 'driver',
+                canResetRequests: false,
+                canViewInbox: false,
+                canManageFleet: false,
+                canManageDrivers: false
+            },
+            '5060': {
+                key: '5060',
+                arName: 'مشرف وحدة السائقين (أ. عائض القرني)',
+                enName: 'Drivers Unit Supervisor (Mr. Ayedh Al-Qarni)',
+                defaultTab: 'admin',
+                canResetRequests: false,
+                canViewInbox: false,
+                canManageFleet: false,
+                canManageDrivers: true
+            },
+            '6070': {
+                key: '6070',
+                arName: 'مشرف أسطول السيارات (أ. علي القرني)',
+                enName: 'Fleet Supervisor (Mr. Ali Al-Qarni)',
+                defaultTab: 'admin',
+                canResetRequests: false,
+                canViewInbox: false,
+                canManageFleet: true,
+                canManageDrivers: false
+            },
+            '7080': {
+                key: '7080',
+                arName: 'الإداري والإحصائيات (أ. خالد المولد)',
+                enName: 'Administration & Statistics (Mr. Khaled Al-Mawlid)',
+                defaultTab: 'admin',
+                canResetRequests: false,
+                canViewInbox: false,
+                canManageFleet: false,
+                canManageDrivers: false
+            },
+            '8090': {
+                key: '8090',
+                arName: 'زائر / مستعرض (اطلاع على الجداول والمنظومة دون أرقام شخصية)',
+                enName: 'Visitor / Viewer (Read-Only Access - Masked Contacts)',
+                defaultTab: 'schedules',
+                canResetRequests: false,
+                canViewInbox: false,
+                canManageFleet: false,
+                canManageDrivers: false
+            }
+        };
+
+        // Official 16 Hospital Fleet Vehicles
+        let fleetVehicles = [
+            { line: 1, name: 'هونداي', type: 'فان', model: '2016', plate: 'ح ق س 4949', available: true },
+            { line: 2, name: 'مازدا', type: 'اكس', model: '2009', plate: 'أ ع س 3356', available: true },
+            { line: 3, name: 'فورد', type: 'اكسبدشين', model: '2013', plate: 'ب ي ق 5319', available: true },
+            { line: 4, name: 'شفرلايت', type: 'كروز', model: '2013', plate: 'ح ب ل 4759', available: true },
+            { line: 5, name: 'ونيت غماره', type: 'ميستوبيشي', model: '2013', plate: 'أ ن ل 3097', available: true },
+            { line: 6, name: 'جيب', type: 'هونداي', model: '2018', plate: 'د ط ط 1282', available: true },
+            { line: 7, name: 'دباب', type: 'سوزوكي', model: '2010', plate: 'أ و ق 3397', available: true },
+            { line: 8, name: 'جيب', type: 'دايهاتسو', model: '2010', plate: 'أ و و 1696', available: true },
+            { line: 9, name: 'اكس بلور', type: 'فورد', model: '2010', plate: 'ا هـ ن 8187', available: true },
+            { line: 10, name: 'باص', type: 'نيسان', model: '2011', plate: 'ا ك ط 4254', available: true },
+            { line: 11, name: 'جيب', type: 'سوزوكي', model: '2009', plate: 'ا ع د 6485', available: true },
+            { line: 12, name: 'جيب', type: 'سوزوكي', model: '2009', plate: 'ا ع د 5702', available: true },
+            { line: 13, name: 'شاسيه', type: 'هونداي', model: '2013', plate: 'ا ن هـ 7320', available: true },
+            { line: 14, name: 'برداه', type: 'ميستوبيشي', model: '2004', plate: 'ا س ق 2421', available: true },
+            { line: 15, name: 'بكب ثلاجه', type: 'ايسوزو', model: '2014', plate: 'ا ي ق 7690', available: true },
+            { line: 16, name: 'بكب ثلاجه', type: 'ايسوزو', model: '2014', plate: 'ا ي ق 7689', available: true }
+        ];
+
+        // أرقام السائقين لا تُخزَّن في الصفحة: تُجلب من Firestore (driver_private) بعد الدخول فقط، ولا تُجلب للزائر (8090)
+        let d
