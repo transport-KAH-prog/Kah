@@ -1,0 +1,536 @@
+// WADDIHA app.js review segment 8/16
+// Original source lines: 3725-4256
+// Read in order. Review copy only; not a standalone executable module.
+
+                    <div class="flex gap-1.5"><button type="button" onclick="restoreTrips(['${escHtml(r.id)}'])" ${trashBusy ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black cursor-pointer"><i class="fa-solid fa-rotate-left"></i> ${ar ? 'استرداد' : 'Restore'}</button><button type="button" onclick="purgeTrip('${escHtml(r.id)}')" class="px-3 py-1.5 rounded-lg font-black cursor-pointer ${trashArm === r.id ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${trashArm === r.id ? (ar ? 'تأكيد الحذف النهائي' : 'Confirm delete') : (ar ? 'حذف نهائي' : 'Delete forever')}</button></div></div></div>`; }).join('')}</div>`
+                : `<div class="text-center py-10"><div class="text-4xl">🧺</div><div class="font-black text-slate-600 mt-2">${ar ? 'سجل المحذوفات فارغ' : 'The Trash is empty'}</div><div class="font-bold text-slate-400 mt-1">${ar ? 'الرحلات المحذوفة تظهر هنا لمدة 30 يوماً' : 'Deleted trips appear here for 30 days'}</div></div>`;
+        }
+        async function restoreTrips(ids) {
+            if (trashBusy || !isDirectorSession() || !firestoreDb || !ids.length) return; const ar = currentLang === 'ar';
+            trashBusy = true; renderTrash(false); let done = 0;
+            for (const id of ids) {
+                const r = trashRows.find(x => x.id === id); if (!r) continue;
+                const rec = Object.assign({}, r); delete rec.deletedAtMs; delete rec.deletedBy; delete rec.purgeAtMs;
+                try { await firestoreDb.collection('kah_requests').doc(id).set(rec); await firestoreDb.collection('kah_trash').doc(id).delete(); trashRows = trashRows.filter(x => x.id !== id); done++; } catch (e) {}
+            }
+            trashBusy = false;
+            if (done) { try { logCyberEvent('استرداد ' + done + ' رحلة من سجل المحذوفات.'); } catch (e) {} }
+            showToast(ar ? (done ? '♻️ تم الاسترداد' : '⚠️ تعذّر الاسترداد') : (done ? '♻️ Restored' : '⚠️ Restore failed'), ar ? `أُعيدت ${done} رحلة إلى سجل الرحلات` : `${done} trip(s) restored to the log`, done ? 'fa-rotate-left' : 'fa-triangle-exclamation', done ? 'teal' : 'rose');
+            renderTrash(false);
+        }
+        async function purgeTrip(id) {
+            if (trashArm !== id) { trashArm = id; renderTrash(false); setTimeout(() => { if (trashArm === id) { trashArm = ''; renderTrash(false); } }, 4000); return; }
+            trashArm = '';
+            try { await firestoreDb.collection('kah_trash').doc(id).delete(); trashRows = trashRows.filter(x => x.id !== id); try { logCyberEvent('حذف نهائي للرحلة #' + id + ' من سجل المحذوفات.'); } catch (e) {} } catch (e) {}
+            renderTrash(false);
+        }
+
+        // ===== الفيديو التعريفي (ملف waddiha-intro.mp4 بجانب index.html في GitHub) =====
+        function openIntroVideo() {
+            setDisplay('introVideoModal', true, 'flex');
+            const v = document.getElementById('introVideoPlayer'); const miss = document.getElementById('introVideoMissing');
+            if (!v) return;
+            v.onerror = null; const src = v.querySelector('source'); if (src) src.onerror = () => { if (miss) miss.classList.remove('hidden'); };
+            try { if (v.readyState === 0) v.load(); const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+        }
+        function closeIntroVideo() { const v = document.getElementById('introVideoPlayer'); try { if (v) v.pause(); } catch (e) {} setDisplay('introVideoModal', false); }
+        function introVideoFullscreen() { const v = document.getElementById('introVideoPlayer'); if (!v) return; try { if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); else if (v.requestFullscreen) v.requestFullscreen(); } catch (e) {} }
+        async function shareIntroVideo() {
+            const url = new URL('waddiha-intro.mp4?v=20261201a', location.href).href; const ar = currentLang === 'ar';
+            const text = ar ? 'الفيديو التعريفي لمنصة ودّيها لإدارة الحركة والمواصلات' : 'Waddiha platform intro video';
+            try { if (navigator.share) { await navigator.share({ title: 'ودّيها | Waddiha', text, url }); return; } } catch (e) { return; }
+            try { await navigator.clipboard.writeText(url); showToast(ar ? '🔗 تم نسخ رابط الفيديو' : '🔗 Video link copied', url, 'fa-link', 'teal'); } catch (e) {}
+        }
+        let selfWatchUnsub = null;
+        function startSelfStatusWatch() {
+            try { if (selfWatchUnsub) selfWatchUnsub(); } catch (e) {}
+            selfWatchUnsub = null;
+            try {
+                const u = firebaseAuth && firebaseAuth.currentUser; if (!u) return;
+                selfWatchUnsub = firestoreDb.collection('users').doc(u.uid).onSnapshot(snap => {
+                    if (!isAuthenticated) return;
+                    const d = snap.exists ? snap.data() : null;
+                    if (!d || d.status === 'blocked' || (Number(d.suspendedUntilMs) || 0) > Date.now()) {
+                        showToast(!d ? 'تم إلغاء هذا الحساب' : (d.status === 'blocked' ? 'تم حظر حسابك' : 'تم إيقاف حسابك مؤقتاً'), 'راجع مدير الإدارة', 'fa-ban', 'rose');
+                        logoutAllUsers();
+                    }
+                }, () => {});
+            } catch (e) {}
+        }
+
+        function logoutAllUsers() {
+            try { if (selfWatchUnsub) selfWatchUnsub(); } catch (e) {}
+            clearPortalMode();
+            selfWatchUnsub = null;
+            if (isAuthenticated && activeStaffMember) {
+                logCyberEvent(`تسجيل خروج آمن للموظف: ${activeStaffMember.arName}`);
+            }
+            try { secFlush(); } catch (e) {}
+            try { markLocationOffline(); } catch (e) {}
+            const offlineP = markPresenceOfflineAndGetPromise();
+            stopCloudListeners();
+            const outAt = Date.now(); const doSignOut = () => { if ((window.__kahLoginAt || 0) > outAt || authInFlight) return; /* لا تُخرج جلسة دخول جديدة تمت خلال الثواني التالية */ try { if (firebaseAuth) firebaseAuth.signOut().catch(() => {}); } catch (e) {} };
+            if (offlineP && offlineP.then) { offlineP.then(doSignOut, doSignOut); setTimeout(doSignOut, 3000); } else { doSignOut(); }
+            presenceDocs = {}; feedbackDocs = []; fleetHealth = {}; vehicleRequests = []; window.__vreqLoaded = false;
+            ['presenceModal', 'guestbookModal', 'guideModal', 'usersModal', 'scheduleAdminModal', 'vehicleInfoModal', 'policyModal', 'archiveModal'].forEach(id => setDisplay(id, false));
+            const mp = document.getElementById('moreMenuPanel'); if (mp) mp.classList.add('hidden'); document.body.classList.remove('mm-open');
+            // لا تبقى أي بيانات طلبات أو أرقام في الذاكرة بعد الخروج
+            requests = [];
+            supportTickets = [];
+            driverPhones = {};
+            selectedRequestId = null;
+            radarActiveReqId = null;
+            isAuthenticated = false;
+            activePermissionKey = null;
+            activeStaffMember = null;
+            enteredPinBuffer = '';
+            updatePinDotsAndInput();
+            stopContinuousRingtone();
+
+            const radar = document.getElementById('incomingOrderCenterModal');
+            if (radar) { radar.classList.add('hidden'); radar.classList.remove('flex'); }
+            document.getElementById('securityLockGate').classList.remove('hidden');
+            document.getElementById('appMainHeader').classList.add('hidden');
+            document.getElementById('appMainWorkspace').classList.add('hidden');
+            document.getElementById('appMainFooter').classList.add('hidden');
+        }
+
+        // =================================================================
+        // 10. ORDERS WORKFLOW, SENDER vs RECEIVER TONE & SERVICE RATING
+        // =================================================================
+        function sanitizeHtmlInput(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
+        }
+
+        function onSenderTypeChange(val) {
+            const box = document.getElementById('individualRequesterBox');
+            const dutyBox = document.getElementById('dutyManagerNameBox');
+            if (val === 'الطوارئ - المدير المناوب') {
+                if (dutyBox) dutyBox.classList.remove('hidden');
+                if (box) box.classList.add('hidden');
+            } else {
+                if (dutyBox) dutyBox.classList.add('hidden');
+                if (box) box.classList.remove('hidden');
+            }
+        }
+
+        function togglePreSendOptionalBox() {
+            document.getElementById('preSendOptionalBoxBody').classList.toggle('hidden');
+            document.getElementById('optionalBoxChevron').classList.toggle('rotate-180');
+        }
+
+        // حساب القسم: «من» ثابت على اسم القسم، ويُكتب اسم صاحب الطلب إلزامياً
+        function applyDeptSenderLock() {
+            const sel = document.getElementById('formSenderType'); if (!sel) return;
+            const old = sel.querySelector('option[data-dept]');
+            const lbl = document.querySelector('#individualRequesterLabel span');
+            const inp = document.getElementById('formIndividualName');
+            if (isDeptAcc()) {
+                const dn = String((kahMyProf && kahMyProf.name) || (activeStaffMember && hrPlainName(activeStaffMember.arName)) || 'قسم').slice(0, 60);
+                let o = old; if (!o) { o = document.createElement('option'); o.setAttribute('data-dept', '1'); sel.insertBefore(o, sel.firstChild); }
+                o.value = dn; o.textContent = '🏬 ' + dn; sel.value = dn; sel.disabled = true;
+                onSenderTypeChange(dn);
+                if (lbl) lbl.textContent = currentLang === 'ar' ? 'اسم صاحب الطلب في القسم (إلزامي):' : 'Requester name in the department (required):';
+                if (inp) inp.placeholder = currentLang === 'ar' ? 'اكتب اسم الموظف الذي يطلب الخدمة…' : 'Employee requesting the service…';
+            } else {
+                if (old) old.remove(); sel.disabled = false;
+                if (lbl) lbl.textContent = currentLang === 'ar' ? 'تفاصيل جهة الاستلام / اسم صاحب الطلب:' : 'Receiving entity / requester name:';
+                if (inp) inp.placeholder = currentLang === 'ar' ? 'اكتب اسم الموظف أو القسم...' : 'Employee or department name...';
+            }
+        }
+        function openNewRequestModal() {
+            if (!isAuthenticated) return;
+            if (isVisitorReadOnly()) {
+                showVisitorReadOnlyAlert();
+                return;
+            }
+            if (String(activePermissionKey) === '4050') return; // السائق يستقبل الطلبات ولا يُنشئها
+            document.getElementById('newRequestModal').classList.remove('hidden');
+            document.getElementById('newRequestModal').classList.add('flex');
+            try { setReqCategory(reqCategory); } catch (e) {}
+            try { applyDeptSenderLock(); } catch (e) {}
+            try {
+                const dm = document.getElementById('formDutyManagerName');
+                if (dm && !dm.value && activeStaffMember && String(activeStaffMember.id).indexOf('er_manager_') === 0) {
+                    dm.value = String(activeStaffMember.arName).replace(/\s*\(.*?\)\s*$/, '');
+                }
+            } catch (e) {}
+        }
+
+        function closeNewRequestModal() {
+            document.getElementById('newRequestModal').classList.add('hidden');
+            document.getElementById('newRequestModal').classList.remove('flex');
+        }
+
+        function submitNewRequest(e) {
+            e.preventDefault();
+            if (isVisitorReadOnly()) {
+                showVisitorReadOnlyAlert();
+                return;
+            }
+            if (reqCategory === 'vehicle') { submitVehicleRequest(); return; }
+            const assignKind = ((document.querySelector('input[name="assignKind"]:checked') || {}).value) || 'تسليم مهمة';
+            const senderType = sanitizeHtmlInput(document.getElementById('formSenderType').value);
+            const dutyManagerName = sanitizeHtmlInput(document.getElementById('formDutyManagerName').value.trim());
+            const indivName = sanitizeHtmlInput(document.getElementById('formIndividualName').value.trim());
+            const optionalNote = sanitizeHtmlInput(document.getElementById('formOptionalNote').value.trim());
+            const missionOrderNo = sanitizeHtmlInput(((document.getElementById('formMissionOrder') || {}).value || '').trim()).slice(0, 30);
+
+            let senderFinal = senderType;
+            if (isDeptAcc() && indivName.length < 3) {
+                showToast(currentLang === 'ar' ? 'اكتب اسم صاحب الطلب في القسم' : 'Enter the requester name', currentLang === 'ar' ? 'حساب القسم مشترك، فيلزم اسم الموظف الذي طلب الخدمة.' : 'Department account is shared.', 'fa-id-badge', 'amber');
+                try { document.getElementById('formIndividualName').focus(); } catch (e2) {}
+                return;
+            }
+            if (senderType === 'الطوارئ - المدير المناوب' && dutyManagerName) {
+                senderFinal = `${senderType} (${dutyManagerName})`;
+            } else if (indivName) {
+                senderFinal = `${senderType} (${indivName})`;
+            }
+
+            const etaPickVal = ((document.querySelector('input[name="etaPick"]:checked') || {}).value) || 'urgent';
+            const etaUrgent = etaPickVal === 'urgent';
+            const etaMinutes = etaUrgent ? 10 : (parseInt(etaPickVal, 10) || 15);
+            const typeSelVal = document.getElementById('formType').value;
+            const typeFinal = typeSelVal === '__other__' ? sanitizeHtmlInput(((document.getElementById('formTypeOther') || {}).value || '').trim()).slice(0, 80) : typeSelVal;
+            if (!typeFinal) {
+                showToast(currentLang === 'ar' ? 'حدّد العينة أو المستلزم أو الطلب' : 'Specify the sample, supply or request', '', 'fa-pen', 'amber');
+                try { document.getElementById('formTypeOther').focus(); } catch (e2) {}
+                return;
+            }
+            const title = sanitizeHtmlInput(assignKind + ' — ' + typeFinal);
+            const destSelEl = document.getElementById('formDestSelect');
+            const destRaw = (destSelEl && destSelEl.value === '__other__') ? document.getElementById('formDest').value.trim() : (destSelEl ? destSelEl.value : '');
+            if (destSelEl && destSelEl.value === '__other__' && !destRaw) {
+                showToast(currentLang === 'ar' ? 'اكتب اسم الجهة المستلمة' : 'Enter the receiving entity', '', 'fa-pen', 'amber');
+                return;
+            }
+            const destination = sanitizeHtmlInput(destRaw) || 'مختبر السموم والكيمياء الطبية';
+            // Fix #9: Collision-free Order ID
+            const newId = generateCollisionFreeId('TR');
+
+            const availDriver = driversRoster.find(d => d.available) || driversRoster[0];
+            const actorName = activeStaffMember ? activeStaffMember.arName : senderFinal;
+
+            const newReq = {
+                id: newId,
+                title,
+                pickup: senderFinal,
+                dutyManagerName,
+                optionalNote,
+                missionOrderNo,
+                assignKind,
+                destination,
+                status: 'pending',
+                etaMinutes,
+                etaUrgent,
+                driver: '',
+                driverId: '',
+                driverUid: '',
+                vehicleLine: '',
+                requestedAt24: getFormatted24hTimestamp(),
+                createdAtMs: Date.now(),
+                createdByActor: actorName,
+                createdByUid: (() => { try { const u = firebaseAuth && firebaseAuth.currentUser; return u ? u.uid : ''; } catch (e) { return ''; } })(),
+                extGrp: isErReq() ? myExtGrp() : (senderType === 'الطوارئ - المدير المناوب' ? 'ER' : 'INT'),
+                acceptedByActor: '',
+                acceptedByUid: '',
+                acceptedAtMs: 0,
+                lockVersion: 1,
+                ratingStars: 0,
+                pickupGeo: (newRequestGeoTargets && newRequestGeoTargets.pickup) ? newRequestGeoTargets.pickup : null,
+                destinationGeo: (newRequestGeoTargets && newRequestGeoTargets.destination) ? newRequestGeoTargets.destination : null
+            };
+
+            requests.unshift(newReq);
+            selectedRequestId = newId;
+            document.getElementById('formOptionalNote').value = '';
+            try { document.getElementById('formMissionOrder').value = ''; } catch (e) {}
+            closeNewRequestModal();
+            saveStateToLocal(newId);
+            logCyberEvent(`إنشاء طلب نقل جديد (#${newId}) من ${senderFinal} إلى ${destination}.`);
+
+            // Trigger OS / Background Notification if permitted (Fix #14)
+            triggerNativeBackgroundNotification(
+                `🚨 طلب نقل جديد #${newId}`,
+                `${title} — من: ${senderFinal} ← إلى: ${destination}`
+            );
+
+            if (isErReq()) {
+                playQuickSendConfirmationBeep();
+                showToast(
+                    currentLang === 'ar' ? `تم إرسال الطلب #${newId} إلى السائق المناوب ✓` : `Order #${newId} Sent to On-Duty Driver ✓`,
+                    currentLang === 'ar' ? 'يظهر الطلب الآن بملء الشاشة لدى السائق المناوب مع نغمة الاستقبال.' : 'Order is now ringing full-screen on the on-duty driver device.',
+                    'fa-paper-plane',
+                    'teal'
+                );
+            } else {
+                playQuickSendConfirmationBeep();
+                showToast(
+                    currentLang === 'ar' ? `تم إرسال الطلب #${newId} ✓` : `Order #${newId} sent ✓`,
+                    currentLang === 'ar' ? 'يظهر الآن بملء الشاشة عند السائقين مع نغمة الاستقبال.' : 'Now ringing full-screen on drivers\' devices.',
+                    'fa-paper-plane',
+                    'teal'
+                );
+            }
+
+            renderAll();
+        }
+
+
+        // ===== مراحل الطلب + الخرائط + عدّاد الانتظار =====
+        function statusLabel(st) {
+            const ar = currentLang === 'ar';
+            const m = {
+                pending: ar ? '🔔 بانتظار القبول' : '🔔 Awaiting acceptance',
+                declined_needs_supervisor: ar ? '⚠️ بانتظار سائق' : '⚠️ Awaiting a driver',
+                en_route_er: ar ? '🚗 السائق في الطريق للاستلام' : '🚗 Driver heading to pickup',
+                arrived_pickup: ar ? '📍 السائق وصل جهة الاستلام' : '📍 Driver arrived at pickup',
+                en_route_dest: ar ? '🚚 في الطريق لجهة التسليم' : '🚚 Heading to destination',
+                delivered: ar ? '✓ تم التسليم' : '✓ Delivered'
+            };
+            return m[st] || m.en_route_er;
+        }
+        function statusColor(st) {
+            return st === 'delivered' ? 'bg-emerald-100 text-emerald-900' : (st === 'pending' || st === 'declined_needs_supervisor') ? 'bg-amber-100 text-amber-900 animate-pulse' : st === 'arrived_pickup' ? 'bg-violet-100 text-violet-900' : 'bg-cyan-100 text-cyan-900';
+        }
+        function openMapsTo(place, kind) {
+            const base = String(place || '').trim();
+            const q = kind === 'pickup' ? (base + '، مستشفى الملك عبدالعزيز، جدة') : (/مكة|جدة|Jeddah|Makkah/i.test(base) ? base : base + '، جدة');
+            try { window.open('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q) + '&travelmode=driving', '_blank', 'noopener'); } catch (e) {}
+        }
+        function canOperateOrders() { return ['4050', '1020', '2030', '1010', '5060'].includes(String(activePermissionKey)); }
+        function fmtWait(sec) { sec = Math.max(0, Math.floor(sec)); return pad2(Math.floor(sec / 60)) + ':' + pad2(sec % 60); }
+        function driverGoToPickup(reqId) {
+            const req = requests.find(r => r.id === reqId); if (!req || !canOperateOrders()) return;
+            if (!req.navPickupAtMs) { req.navPickupAtMs = Date.now(); saveStateToLocal(); }
+            openMapsTo(req.pickup, 'pickup');
+        }
+        function driverArrivedPickup(reqId) {
+            const req = requests.find(r => r.id === reqId); if (!req || !canOperateOrders() || req.status !== 'en_route_er') return;
+            req.status = 'arrived_pickup'; req.arrivedPickupAtMs = Date.now();
+            saveStateToLocal(); playQuickSendConfirmationBeep();
+            logCyberEvent('وصول السائق لجهة الاستلام (#' + req.id + ')');
+            showToast(currentLang === 'ar' ? '📍 تم تسجيل الوصول وإشعار طالب الخدمة' : '📍 Arrival recorded — requester notified', currentLang === 'ar' ? 'بدأ عدّاد الانتظار.' : 'Waiting timer started.', 'fa-location-dot', 'teal');
+            renderAll();
+        }
+        function driverGoToDestination(reqId) {
+            const req = requests.find(r => r.id === reqId); if (!req || !canOperateOrders()) return;
+            if (req.status === 'arrived_pickup') {
+                req.waitSeconds = Math.round((Date.now() - (req.arrivedPickupAtMs || Date.now())) / 1000);
+                req.status = 'en_route_dest'; req.departedAtMs = Date.now();
+                saveStateToLocal(); renderAll();
+            }
+            openMapsTo(req.destination, 'dest');
+        }
+        function tickWaitTimers() {
+            document.querySelectorAll('.kah-wait').forEach(el => {
+                const since = Number(el.getAttribute('data-since')) || 0; if (since) el.textContent = fmtWait((Date.now() - since) / 1000);
+            });
+        }
+        setInterval(tickWaitTimers, 1000);
+
+        // ===== إفادة عدم وصول السائق / عدم قبول الطلب — تصل لمشرف وحدة السائقين والمساعد والمدير =====
+        const ESC_ROLES = ['1020', '2030', '1010', '5060'];
+        const ESC_CONTACT_IDS = ['sup_drivers_ayedh', 'assistant_fahad', 'director_yousef'];
+        // التوجيه المتدرّج: المستوى الأول = مناوب الوردية الحالية (حسب جدول المهمات) + مشرف وحدة السائقين خلال دوامه الرسمي
+        // المستوى الثاني = مساعد المدير والمدير: تنبيه فوري إذا لم يوجد مستلم، أو بعد 10 دقائق دون معالجة
+        const ESC_SUP_ID = 'sup_drivers_ayedh', ESC_TIER2_ROLES = ['1020', '2030', '1010'], ESC_UP_MIN = 10;
+        function escSupOnDuty(ms) { const d = new Date(ms || Date.now()); const wd = d.getDay(), m = d.getHours() * 60 + d.getMinutes(); return wd <= 4 && m >= 450 && m < 930; } // الأحد–الخميس 07:30–15:30
+        function escShiftDuty() { try { if (isErReq()) { const x = extDutyNow(); return x ? (x.name || '') : ''; } const k = currentShiftKey(); return assignCell(k, shiftDutyDay(k)).shown || ''; } catch (e) { return ''; } }
+        function escAccByName(nm) { if (!nm) return null; return Object.values(staffAccountsDirectory).find(a => a && a.roleKey === '4050' && samePerson(escPlainName(a.arName), nm)) || null; }
+        function escRoute(req, type) {
+            const tier1 = []; let dutyName = escShiftDuty();
+            if (dutyName && type === 'no_show' && req.driver && samePerson(req.driver, dutyName)) dutyName = ''; // لا تُوجَّه الإفادة للسائق المعني نفسه
+            const acc = escAccByName(dutyName); if (acc) tier1.push(acc.arName);
+            const supOn = escSupOnDuty(); if (supOn && staffAccountsDirectory[ESC_SUP_ID]) tier1.push(staffAccountsDirectory[ESC_SUP_ID].arName);
+            return { tier1, dutyName, supOn };
+        }
+        function escMe() { return activeStaffMember ? activeStaffMember.arName : ''; }
+        function escMine(e) { const me = escMe(); return !!me && (e.tier1 || []).includes(me); }
+        function escIsUp(e) { return !(e.tier1 && e.tier1.length) || (Date.now() - (Number(e.atMs) || 0)) >= ESC_UP_MIN * 60000; }
+        function escCanSee(e) { const rk = String(activePermissionKey); return escMine(e) || ESC_TIER2_ROLES.includes(rk) || rk === '5060'; }
+        function escAlertFor(e) { const rk = String(activePermissionKey); return escMine(e) || (ESC_TIER2_ROLES.includes(rk) && escIsUp(e)); }
+        function escCanResolve(e) { return escMine(e) || ['1020', '2030', '1010', '5060'].includes(String(activePermissionKey)); }
+        function escNames(list) { return (list || []).map(escPlainName).join('، '); }
+        function escNoShowAfterMin(req) { const eta = req.etaUrgent ? 30 : (Number(req.etaMinutes) || 30); return Math.min(60, Math.max(30, eta)); }
+        function escState(req) {
+            if (!req || !req.createdAtMs) return null;
+            const t0 = Number(req.createdAtMs) || 0, age = (Date.now() - t0) / 60000;
+            if (req.status === 'pending' || req.status === 'declined_needs_supervisor') return { type: 'no_accept', due: age >= 30, atMs: t0 + 30 * 60000 };
+            if (req.status === 'en_route_er') { const m = escNoShowAfterMin(req); return { type: 'no_show', due: age >= m, atMs: t0 + m * 60000 }; }
+            return null;
+        }
+        function escOpen(req, type) { return (req.escalations || []).find(e => e.type === type && !e.resolved); }
+        function escHHMM(ms) { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+        // سياسة إظهار أرقام الجوالات: يظهر رقم الموظف فقط أثناء نوبته الحالية في جدول المهمات، ويظهر رقم مشرف وحدة السائقين دائماً لخدمة المستفيدين
+        // (مدير الإدارة ومؤسس النظام ومشرف وحدة السائقين يطّلعون على كل الأرقام بحكم الإدارة والتنسيق)
+        function phonesFullAccess() { return isAuthenticated && !isErReq() && !isVisitorReadOnly(); } // منسوبو الإدارة يطّلعون على أرقام زملائهم — والقيد على طالبي الخدمة من خارج الإدارة
+        function isSupName(name) { try { const st = staffAccountsDirectory[ESC_SUP_ID]; return !!(name && st && samePerson(escPlainName(st.arName), escPlainName(name))); } catch (e) { return false; } }
+        function isOnDutyNow(name) { try { const d = escShiftDuty(); return !!(name && d && samePerson(d, escPlainName(name))); } catch (e) { return false; } }
+        function phoneAllowed(name, slotNow) {
+            if (!isAuthenticated || isVisitorReadOnly()) return false;
+            if (phonesFullAccess() || isSupName(name)) return true;
+            return slotNow === undefined ? isOnDutyNow(name) : !!slotNow;
+        }
+        const PHONE_MASK_HTML = '<span class="inline-flex items-center gap-1 text-slate-400 font-mono" dir="ltr"><i class="fa-solid fa-lock text-[9px]"></i>05••••••••</span>';
+        function phoneForName(name) {
+            if (!name || isVisitorReadOnly() || !phoneAllowed(name)) return '';
+            try { const d = driversRoster.find(x => samePerson(x.name, name)); if (d && driverPhones[d.id]) return driverPhones[d.id]; } catch (e) {}
+            try { const m = allScheduleStaff(); const k = Object.keys(m).find(n => m[n] && samePerson(n, name)); if (k) return m[k]; } catch (e) {}
+            return '';
+        }
+        function escPlainName(arName) { return String(arName || '').replace(/\s*\(.*\)\s*$/, '').trim(); }
+        function escContactsHtml(req, type) {
+            const ar = currentLang === 'ar';
+            const roles = { sup_drivers_ayedh: ar ? 'مشرف وحدة السائقين' : 'Drivers supervisor', assistant_fahad: ar ? 'مؤسس النظام' : 'System founder', director_yousef: ar ? 'مدير الإدارة' : 'Director' };
+            const rows = [];
+            if (type === 'no_show' && req.driver) rows.push({ nm: req.driver, rl: ar ? 'السائق المكلّف' : 'Assigned driver', ph: phoneForName(req.driver) });
+            const dn = escShiftDuty();
+            if (dn && !(type === 'no_show' && req.driver && samePerson(req.driver, dn))) rows.push({ nm: dn, rl: ar ? 'مناوب الوردية الحالية' : 'Current shift duty', ph: phoneForName(dn) });
+            const supOn = escSupOnDuty();
+            ESC_CONTACT_IDS.forEach(id => { const st = staffAccountsDirectory[id]; if (st) rows.push({ nm: escPlainName(ar ? st.arName : st.enName), rl: roles[id] + (id === ESC_SUP_ID && !supOn ? (ar ? ' — خارج الدوام الآن' : ' — off duty now') : ''), ph: phoneForName(escPlainName(st.arName)) }); });
+            return `<div class="esc-contacts"><div class="ttl"><i class="fa-solid fa-headset text-rose-600"></i> ${ar ? 'التواصل المباشر' : 'Direct contact'}</div>${rows.map(r => `<div class="esc-c"><div><div class="nm">${escHtml(r.nm)}</div><div class="rl">${escHtml(r.rl)}</div></div><div class="flex gap-1.5">${r.ph ? `<a href="tel:${escHtml(r.ph)}" class="bg-cyan-600" title="${ar ? 'اتصال' : 'Call'}"><i class="fa-solid fa-phone"></i></a><a href="https://wa.me/966${escHtml(String(r.ph).replace(/^0/, ''))}" target="_blank" rel="noopener noreferrer" class="bg-emerald-600" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>` : `<span class="text-[10.5px] font-black text-slate-500 self-center">${ar ? 'تصله الإفادة على المنصة' : 'Notified in-app'}</span>`}</div></div>`).join('')}</div>`;
+        }
+        function escResolvedHtml(req) {
+            const ar = currentLang === 'ar';
+            const done = (req.escalations || []).filter(e => e.resolved);
+            if (!done.length) return '';
+            return done.map(e => `<div class="esc-resolved"><i class="fa-solid fa-circle-check"></i><span>${ar
+                ? `تمت معالجة إفادتك (${e.type === 'no_show' ? 'عدم وصول السائق' : 'عدم قبول الطلب'}) بواسطة <b>${escHtml(escPlainName(e.resolvedBy) || 'الإدارة')}</b> الساعة <b dir="ltr">${escHHMM(e.resolvedAtMs || Date.now())}</b>`
+                : `Your report (${e.type === 'no_show' ? "driver didn't arrive" : 'not accepted'}) was handled by <b>${escHtml(escPlainName(e.resolvedBy) || 'management')}</b> at <b>${escHHMM(e.resolvedAtMs || Date.now())}</b>`}</span></div>`).join('');
+        }
+        function renderEscalationBox(req) {
+            const ar = currentLang === 'ar';
+            if (isVisitorReadOnly() || String(activePermissionKey) === '4050') return '';
+            const resolvedHtml = escResolvedHtml(req);
+            const canReport = req.createdByUid === hrUid() || req.driverUid === hrUid() || ['1020', '2030', '1010', '5060'].includes(String(activePermissionKey));
+            if (!canReport) return resolvedHtml;
+            const st = escState(req); if (!st) return resolvedHtml;
+            if (!st.due) return resolvedHtml + `<div class="esc-hint"><i class="fa-regular fa-clock ml-1"></i>${st.type === 'no_show'
+                ? (ar ? `إذا لم يصل السائق حتى الساعة <b dir="ltr">${escHHMM(st.atMs)}</b> تظهر لك هنا خانة لإثبات عدم وصوله وإبلاغ المسؤولين.` : `If the driver hasn't arrived by <b>${escHHMM(st.atMs)}</b>, a box will appear here to report it.`)
+                : (ar ? `إذا لم يُقبل الطلب حتى الساعة <b dir="ltr">${escHHMM(st.atMs)}</b> تظهر لك هنا خانة التواصل المباشر مع المسؤولين.` : `If no driver accepts by <b>${escHHMM(st.atMs)}</b>, direct contact with supervisors will open here.`)}</div>`;
+            const open = escOpen(req, st.type);
+            const title = st.type === 'no_show' ? (ar ? 'لم يصل السائق حتى الآن؟' : "Driver hasn't arrived?") : (ar ? 'لم يُقبل طلبك خلال 30 دقيقة؟' : 'Not accepted within 30 minutes?');
+            const desc = st.type === 'no_show'
+                ? (ar ? 'يمكنك إثبات عدم وصول السائق، وتصل الإفادة فوراً إلى مناوب الوردية المسؤول، وإن لم تُعالج خلال 10 دقائق تُرفع إلى مساعد المدير والمدير.' : 'Confirm the driver has not arrived; the report goes to the responsible shift duty at once, and is escalated to the assistant director and director if not handled within 10 minutes.')
+                : (ar ? 'مضت 30 دقيقة دون قبول الطلب. أرسل الإفادة لتصل فوراً إلى مناوب الوردية المسؤول، أو تواصل مباشرة مع المسؤولين.' : '30 minutes have passed without acceptance. Send a report or contact the supervisors directly.');
+            const body = open
+                ? `<div class="esc-done"><i class="fa-solid fa-circle-check ml-1"></i>${ar ? `تم إرسال الإفادة الساعة <b dir="ltr">${escHHMM(open.atMs)}</b> — بانتظار إجراء المسؤولين.` : `Report sent at <b>${escHHMM(open.atMs)}</b> — awaiting action.`}</div>`
+                : `<textarea id="escNote-${escHtml(req.id)}" maxlength="200" placeholder="${ar ? 'ملاحظة اختيارية (مثال: حاولت الاتصال بالسائق ولم يرد)' : 'Optional note (e.g. tried calling the driver, no answer)'}"></textarea>
+                   <button type="button" class="esc-send" onclick="submitEscalation('${escHtml(req.id)}','${st.type}')"><i class="fa-solid fa-triangle-exclamation"></i>${st.type === 'no_show' ? (ar ? 'تأكيد عدم وصول السائق وإرسال الإفادة' : "Confirm driver didn't arrive & report") : (ar ? 'إرسال إفادة عدم قبول الطلب' : 'Report: order not accepted')}</button>`;
+            return resolvedHtml + `<div class="esc-box"><h4><i class="fa-solid fa-triangle-exclamation"></i>${title}</h4><p>${desc}</p>${body}${escContactsHtml(req, st.type)}</div>`;
+        }
+        function submitEscalation(reqId, type) {
+            const ar = currentLang === 'ar';
+            if (isVisitorReadOnly()) { showVisitorReadOnlyAlert(); return; }
+            const req = requests.find(r => r.id === reqId); if (!req) return;
+            const st = escState(req); if (!st || !st.due || st.type !== type || escOpen(req, type)) { renderAll(); return; }
+            try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+            const note = sanitizeHtmlInput(((document.getElementById('escNote-' + reqId) || {}).value || '').trim()).slice(0, 200);
+            const me = activeStaffMember ? activeStaffMember.arName : 'طالب الخدمة';
+            const rt = escRoute(req, type);
+            const e = { id: generateCollisionFreeId('ES'), type, byName: me, byUid: hrUid(), atMs: Date.now(), at24: getFormatted24hTimestamp(), note, tier1: rt.tier1, dutyName: rt.dutyName || '', resolved: false, resolvedBy: '', resolvedByUid: '', resolvedAtMs: 0 };
+            req.escalations = (req.escalations || []).concat([e]);
+            saveStateToLocal();
+            const cat = type === 'no_show' ? 'إفادة عدم وصول السائق' : 'إفادة عدم قبول الطلب خلال 30 دقيقة';
+            const tk = { id: generateCollisionFreeId('TK'), sender: me, category: cat, message: `الطلب #${req.id} — ${req.title} — ${req.pickup} ← ${req.destination}${req.driver ? ' — السائق: ' + req.driver : ''}${note ? ' — ملاحظة: ' + note : ''}`, createdAt: e.at24, createdAtMs: e.atMs, resolved: false };
+            supportTickets.unshift(tk);
+            if (isFirebaseCloudActive && firestoreDb) firestoreDb.collection('kah_tickets').doc(tk.id).set(tk).catch(() => {});
+            logCyberEvent(`${cat} للطلب #${req.id} بواسطة ${me}.`);
+            playQuickSendConfirmationBeep();
+            showToast(ar ? 'تم إرسال الإفادة ✓' : 'Report sent ✓', rt.tier1.length ? (ar ? 'وصلت إلى: ' + escNames(rt.tier1) + '، وتُرفع للإدارة إن لم تُعالج خلال 10 دقائق.' : 'Sent to: ' + rt.tier1.map(escPlainName).join(', ') + '; escalated if not handled in 10 min.') : (ar ? 'وصلت مباشرة إلى مساعد المدير والمدير.' : 'Sent directly to the assistant director and director.'), 'fa-triangle-exclamation', 'amber');
+            renderAll();
+        }
+        function resolveEscalation(reqId, escId) {
+            if (isVisitorReadOnly()) return;
+            const req = requests.find(r => r.id === reqId); if (!req) return;
+            const rows = (req.escalations || []).slice(); const at = rows.findIndex(x => x.id === escId);
+            if (at < 0 || rows[at].resolved || !escCanResolve(rows[at])) return;
+            const e = rows.splice(at, 1)[0]; e.resolved = true;
+            e.resolvedBy = activeStaffMember ? activeStaffMember.arName : ''; e.resolvedByUid = hrUid(); e.resolvedAtMs = Date.now();
+            rows.push(e); req.escalations = rows; // يضع الإفادة المعالجة في آخر القائمة حتى تتحقق قاعدة Firestore دون إعادة تحرير السجلات السابقة
+            saveStateToLocal();
+            logCyberEvent(`معالجة إفادة (${e.type === 'no_show' ? 'عدم وصول السائق' : 'عدم قبول الطلب'}) للطلب #${req.id} بواسطة ${e.resolvedBy}.`);
+            showToast(currentLang === 'ar' ? 'تم إغلاق الإفادة ✓' : 'Report closed ✓', '', 'fa-circle-check', 'teal');
+            renderAll();
+        }
+        function sysNotify(title, body, tag) {
+            try {
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification(title, { body, tag: tag || 'waddiha-esc', renotify: true, icon: (document.querySelector('link[rel="apple-touch-icon"]') || {}).href || undefined });
+                }
+            } catch (e) {}
+            try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+        }
+        function escNotifiedGet() { try { return JSON.parse(localStorage.getItem('kah_esc_resolved_seen') || '{}') || {}; } catch (e) { return {}; } }
+        function escNotifiedSet(o) { try { localStorage.setItem('kah_esc_resolved_seen', JSON.stringify(o)); } catch (e) {} }
+        function checkEscalationResolvedNotices() {
+            if (!isAuthenticated || isVisitorReadOnly() || !activeStaffMember) return;
+            const ar = currentLang === 'ar';
+            const me = activeStaffMember.arName;
+            const seen = escNotifiedGet(); let changed = false;
+            requests.forEach(r => (r.escalations || []).forEach(e => {
+                if (!e.resolved || seen[e.id] || e.byName !== me) return;
+                seen[e.id] = 1; changed = true;
+                if (Date.now() - (Number(e.resolvedAtMs) || 0) > 12 * 3600000) return;
+                const who = escPlainName(e.resolvedBy) || (ar ? 'الإدارة' : 'management');
+                const t = ar ? '✅ تمت معالجة إفادتك' : '✅ Your report was handled';
+                const b = ar ? `الطلب #${r.id} — عالجها ${who} الساعة ${escHHMM(e.resolvedAtMs || Date.now())}` : `Order #${r.id} — handled by ${who} at ${escHHMM(e.resolvedAtMs || Date.now())}`;
+                try { playQuickSendConfirmationBeep(); } catch (x) {}
+                showToast(t, b, 'fa-circle-check', 'teal');
+                sysNotify(t, b, 'waddiha-esc-' + e.id);
+            }));
+            if (changed) escNotifiedSet(seen);
+        }
+        let escAlertedIds = {};
+        function renderEscalationAlerts() {
+            const box = document.getElementById('escalationAlertsPanel'); if (!box) return;
+            const ar = currentLang === 'ar';
+            if (!isAuthenticated || isVisitorReadOnly()) { box.style.display = 'none'; box.innerHTML = ''; return; }
+            const items = [];
+            requests.forEach(r => (r.escalations || []).forEach(e => { if (!e.resolved && escCanSee(e)) items.push({ r, e, hot: escAlertFor(e) }); }));
+            items.sort((a, b) => (b.hot - a.hot) || ((b.e.atMs || 0) - (a.e.atMs || 0)));
+            if (!items.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+            const fresh = items.filter(x => x.hot && !escAlertedIds[x.e.id]);
+            if (fresh.length) {
+                fresh.forEach(x => { escAlertedIds[x.e.id] = 1; });
+                const f = fresh[0]; const up = !escMine(f.e) && f.e.tier1 && f.e.tier1.length;
+                const t = up ? (ar ? '⏫ إفادة لم تُعالج خلال 10 دقائق' : '⏫ Report not handled in 10 min') : (ar ? '🚨 إفادة جديدة من طالب خدمة' : '🚨 New requester report');
+                const bd = ar ? `${f.e.type === 'no_show' ? 'عدم وصول السائق' : 'عدم قبول الطلب'} — الطلب #${f.r.id}` : `Order #${f.r.id}`;
+                try { playIncomingOrderAlertTone(); } catch (e) {}
+                sysNotify(t, bd, 'waddiha-esc-' + f.e.id);
+                showToast(t, bd, 'fa-triangle-exclamation', 'amber');
+            }
+            const hot = items.filter(x => x.hot), quiet = items.filter(x => !x.hot);
+            const row = (x) => {
+                const { r, e } = x; const ph = e.type === 'no_show' ? phoneForName(r.driver) : '';
+                const waited = Math.max(0, Math.round((Date.now() - (Number(e.atMs) || Date.now())) / 60000));
+                const left = Math.max(0, ESC_UP_MIN - waited);
+                const recv = (e.tier1 && e.tier1.length) ? escNames(e.tier1) : (ar ? 'لا يوجد مناوب متاح — رُفعت مباشرة للإدارة' : 'No duty available — sent to management');
+                const upTag = (e.tier1 && e.tier1.length && escIsUp(e)) ? `<span class="esc-tag bg-violet-100 text-violet-800">${ar ? 'مرفوعة للإدارة' : 'Escalated'}</span>` : '';
+                return `<div class="esc-item"><div class="flex flex-wrap items-center gap-2"><span class="esc-tag ${e.type === 'no_show' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900'}">${e.type === 'no_show' ? (ar ? 'لم يصل السائق' : "Driver didn't arrive") : (ar ? 'لم يُقبل الطلب' : 'Not accepted')}</span>${upTag}<span class="text-[11px] font-black text-slate-500" dir="ltr">#${escHtml(r.id)}</span><span class="text-[11px] font-bold text-slate-500">${ar ? `منذ ${waited} دقيقة` : `${waited} min ago`}</span></div>
+                    <div class="font-black text-slate-900">${escHtml(r.title)}</div>
+                    <div class="text-[11.5px] font-bold text-slate-600">${escHtml(r.pickup)} ← ${escHtml(r.destination)}</div>
+                    <div class="text-[11.5px] font-bold text-slate-600">${ar ? 'طالب الخدمة' : 'Requester'}: <b class="text-slate-900">${escHtml(e.byName)}</b>${r.driver && e.type === 'no_show' ? ` • ${ar ? 'السائق' : 'Driver'}: <b class="text-slate-900">${escHtml(r.driver)}</b>` : ''}</div>
+                    <div class="text-[11.5px] font-bold text-slate-600">${ar ? 'المستلم' : 'Assigned to'}: <b class="text-slate-900">${escHtml(recv)}</b>${!x.hot && e.tier1 && e.tier1.length ? ` • <span class="text-violet-700 font-black">${ar ? `تُرفع إليك بعد ${left} دقيقة إن لم تُعالج` : `escalates to you in ${left} min`}</span>` : ''}</div>
+                    ${e.note ? `<div class="text-[11.5px] font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">${escHtml(e.note)}</div>` : ''}
+                    <div class="esc-act">${ph ? `<a href="tel:${escHtml(ph)}" class="bg-cyan-600 text-white"><i class="fa-solid fa-phone"></i>${ar ? 'اتصال بالسائق' : 'Call driver'}</a>` : ''}${escCanResolve(e) ? `<button type="button" onclick="resolveEscalation('${escHtml(r.id)}','${escHtml(e.id)}')" class="bg-emerald-600 text-white"><i class="fa-solid fa-check"></i>${ar ? 'تمت المعالجة' : 'Mark handled'}</button>` : ''}</div></div>`;
+            };
+            box.style.display = '';
+            box.innerHTML = (hot.length ? `<div class="esc-panel"><div class="esc-head"><span><i class="fa-solid fa-triangle-exclamation ml-1"></i>${ar ? 'إفادات طالبي الخدمة بانتظار إجرائك' : 'Requester reports awaiting your action'}</span><span class="bg-white text-rose-700 rounded-full px-2.5 py-0.5 text-[11px] font-black">${hot.length}</span></div>${hot.map(row).join('')}</div>` : '')
+                + (quiet.length ? `<details class="esc-quiet ${hot.length ? 'mt-3' : ''}"><summary><span><i class="fa-regular fa-eye ml-1"></i>${ar ? 'إفادات لدى المناوب (للاطلاع — دون تنبيه)' : 'Reports with the shift duty (for info)'}</span><span class="cnt">${quiet.length}</span></summary>${quiet.map(row).join('')}</details>` : '');
+        }
+        // ===== سجل الإفادات (للمدير والمساعد ومشرف وحدة السائقين) =====
+        function escLogAllowed() { return isAuthenticated && !isVisitorReadOnly() && ['1020', '2030', '1010', '5060'].includes(String(activePermissionKey)); }
+        function openEscLogModal() { if (!escLogAllowed()) return; try { toggleMoreMenu(false); } catch (e) {} openAttModal('esc'); }
+        function renderEscLog(target) {
+            const box = target || document.getElementById('escLogBody'); if (!box) return; const ar = currentLang === 'ar';
+            const all = []; requests.forEach(r => (r.escalations || []).forEach(e => all.push({ r, e })));
+            all.sort((a, b) => (b.e.atMs || 0) - (a.e.atMs || 0));
+            const done = all.filter(x => x.e.resolved), mins = done.map(x => Math.max(0, Math.round(((x.e.resolvedAtMs || 0) - (x.e.atMs || 0)) / 60000)));
+            const avg = mins.length ? Math.round(mins.reduce((a, b) => a + b, 0) / mins.length) : 0;
+            const upN = all.filter(x => !(x.e.tier1 && x.e.tier1.length) || (x.e.resolved ? ((x.e.resolvedAtMs || 0) - (x.e.atMs || 0)) >= ESC_UP_MIN * 60000 : escIsUp(x.e))).length;
+            const stat = (n, l, c) => `<div class="rounded-2xl border ${c} p-3 text-center"><div class="text-xl font-black">${n}</div><div class="text-[10.5px] font-black opacity-80">${l}</div></div>`;
+            const head = `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">${stat(all.length, ar ? 'إجمالي الإفادات' : 'Total', 'border-slate-200 bg-slate-50')}${stat(all.length - done.length, ar ? 'بانتظار المعالجة' : 'Open', 'border-rose-200 bg-rose-50 text-rose-800')}${stat(upN, ar ? 'رُفعت للإدارة' : 'Escalated', 'border-violet-200 bg-violet-50 text-violet-800')}${stat(mins.length ? avg + (ar ? ' د' : ' m') : '—', ar ? 'متوسط زمن المعالجة' : 'Avg handling', 'border-emerald-200 bg-emerald-50 text-emerald-800')}</div>`;
