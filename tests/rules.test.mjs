@@ -23,6 +23,7 @@ const users = {
   uFleet: { accId: 'u60700', roleKey: '6070', name: 'مشرف الأسطول' },
   uDrv: { accId: 'u55555', roleKey: '4050', name: 'سائق تجربة', driverId: 'd1' },
   uDrv2: { accId: 'u55556', roleKey: '4050', name: 'سائق ثان', driverId: 'd2' },
+  uDrv3: { accId: 'u55557', roleKey: '4050', name: 'سائق ثالث', driverId: 'd3' },
   uEr: { accId: 'u30400', roleKey: '3040', name: 'المدير المناوب' },
   uExt: { accId: 'u99999', roleKey: '9010', name: 'قسم المختبر' },
 };
@@ -94,6 +95,8 @@ await env.withSecurityRulesDisabled(async (c) => {
   await db.collection('kah_requests').doc('M3').set({ ...baseRequest('M3', 'uEr', 'ER'), status: 'en_route_er', driver: 'سائق ثان', driverId: 'd2', driverUid: 'uDrv2', acceptedByUid: 'uDrv2', acceptedByActor: 'سائق ثان', acceptedAtMs: now(), lockVersion: 2, navPickupAtMs: now() });
   await db.collection('kah_driver_active').doc('uDrv2').set({ uid: 'uDrv2', requestId: 'M3', active: true, lockedAtMs: now() });
   await db.collection('kah_requests').doc('M4').set(baseRequest('M4', 'uEr', 'ER'));
+  await db.collection('kah_requests').doc('M5').set({ ...baseRequest('M5', 'uEr', 'ER'), status: 'en_route_er', driver: 'سائق ثالث', driverId: 'd3', driverUid: 'uDrv3', acceptedByUid: 'uDrv3', acceptedByActor: 'سائق ثالث', acceptedAtMs: now(), lockVersion: 2, navPickupAtMs: now() });
+  await db.collection('kah_driver_active').doc('uDrv3').set({ uid: 'uDrv3', requestId: 'M5', active: true, lockedAtMs: now() });
 });
 const sup = as('uSup');
 await check('المشرف: تعديل بيانات طلب معلّق', () => assertSucceeds(sup.collection('kah_requests').doc('M1').update({ title: 'عنوان معدل', pickup: 'الطوارئ', destination: 'المختبر', lastEditedAtMs: now(), lastEditedBy: 'مشرف', lastEditedByUid: 'uSup', lastEditBefore: { title: 'تسليم مهمة — عينات', pickup: 'الطوارئ', destination: 'المختبر' } })));
@@ -104,7 +107,7 @@ await check('المشرف: اعتماد استثناء الموقع', async () =
   await assertSucceeds(sup.collection('kah_requests').doc('M3').update({ status: 'arrived_pickup', arrivedPickupAtMs: now(), geoException: { ...cur.geoException, status: 'approved', approvedBy: 'مشرف', approvedByUid: 'uSup', approvedAtMs: now() }, geoVerified: false, geoVerificationMethod: 'supervisor_exception' }));
 });
 await check('المشرف: إعادة إسناد طلب (إرجاعه معلّقاً وتحرير حجز السائق)', () => assertSucceeds(sup.runTransaction(async (tx) => {
-  const ref = sup.collection('kah_requests').doc('M3'), lock = sup.collection('kah_driver_active').doc('uDrv2'), t = now();
+  const ref = sup.collection('kah_requests').doc('M5'), lock = sup.collection('kah_driver_active').doc('uDrv3'), t = now();
   const cur = (await tx.get(ref)).data(); await tx.get(lock);
   tx.update(ref, { status: 'pending', driver: '', driverId: '', driverUid: '', vehicleLine: '', acceptedByActor: '', acceptedByUid: '', acceptedAtMs: 0, lockVersion: (cur.lockVersion || 1) + 1, reassignedAtMs: t, reassignedByUid: 'uSup', reassignedBy: 'مشرف', drvLoc: null });
   tx.update(lock, { requestId: '', active: false, releasedAtMs: t });
