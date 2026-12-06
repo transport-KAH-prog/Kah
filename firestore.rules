@@ -188,6 +188,22 @@ service cloud.firestore {
         );
     }
 
+    function validManagerRequestMetadataEdit() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let metadataKeys = ['optionalNote','missionOrderNo','dutyManagerName','etaUrgent'];
+      return !changed.hasAny(metadataKeys) || (
+        resource.data.status in ['pending','declined_needs_supervisor'] &&
+        changed.hasOnly(metadataKeys) &&
+        (!changed.hasAny(['optionalNote']) ||
+          (request.resource.data.optionalNote is string && request.resource.data.optionalNote.size() <= 300)) &&
+        (!changed.hasAny(['missionOrderNo']) ||
+          (request.resource.data.missionOrderNo is string && request.resource.data.missionOrderNo.size() <= 30)) &&
+        (!changed.hasAny(['dutyManagerName']) ||
+          (request.resource.data.dutyManagerName is string && request.resource.data.dutyManagerName.size() <= 100)) &&
+        (!changed.hasAny(['etaUrgent']) || request.resource.data.etaUrgent is bool)
+      );
+    }
+
     function validManagerGeoTargets() {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
       return !changed.hasAny(['pickupGeo','destinationGeo']) || (
@@ -609,6 +625,7 @@ service cloud.firestore {
           validManagerAssignmentChange() &&
           validManagerProgressChange() &&
           validManagerRequestEdit() &&
+          validManagerRequestMetadataEdit() &&
           validManagerGeoTargets()
         ) ||
         (
