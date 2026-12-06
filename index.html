@@ -11243,19 +11243,13 @@ async function reassignOperationalRequest(reqId){
   var parts=[];
   if(canManageOperationalRequest(req)){
     if(['pending','declined_needs_supervisor'].includes(req.status)){
-      parts.push('<button type="button" onclick="editOperationalRequest(\\''+escHtml(req.id)+'\\')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-[10px] font-black">تعديل</button>');
-      parts.push('<button type="button" onclick="cancelOperationalRequest(\\''+escHtml(req.id)+'\\')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 text-[10px] font-black">إلغاء</button>');
+      parts.push('<button type="button" onclick="editOperationalRequest(\''+escHtml(req.id)+'\')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white text-[10px] font-black">تعديل</button>');
+      parts.push('<button type="button" onclick="cancelOperationalRequest(\''+escHtml(req.id)+'\')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 text-[10px] font-black">إلغاء</button>');
     }
-    if(['accepted','en_route_er','declined_needs_supervisor'].includes(req.status))parts.push('<button type="button" onclick="reassignOperationalRequest(\\''+escHtml(req.id)+'\\')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-black">إعادة إسناد</button>');
-  } else if(canCancelOwnRequest(req)) parts.push('<button type="button" onclick="cancelOperationalRequest(\\''+escHtml(req.id)+'\\')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 text-[10px] font-black">إلغاء طلبي</button>');
-  if(req.geoException&&req.geoException.status==='pending'&&['1020','2030','1010','5060'].includes(String(activePermissionKey))) parts.push('<button type="button" onclick="approveGeoArrivalException(\\''+escHtml(req.id)+'\\')" class="px-2.5 py-1.5 rounded-lg bg-violet-100 text-violet-900 text-[10px] font-black">اعتماد استثناء الوصول ('+(req.geoException.stage==='pickup'?'استلام':'تسليم')+')</button>');
-  if(!parts.length&&!(req.geoException&&req.geoException.status==='pending'))return '';
-  var exception=req.geoException&&req.geoException.status==='pending'?'<div class="text-[10px] text-amber-800 font-bold bg-amber-50 rounded-lg p-2 mt-1">استثناء موقع بانتظار المشرف: '+escHtml(req.geoException.reason||'')+'</div>':'';
-  return '<div class="mt-2 pt-2 border-t border-slate-200 flex flex-wrap gap-1.5">'+parts.join('')+'</div>'+exception;
-}atus))parts.push('<button type="button" onclick="reassignOperationalRequest(\''+escHtml(req.id)+'\')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-black">إعادة إسناد</button>');
+    if(['accepted','en_route_er','declined_needs_supervisor'].includes(req.status))parts.push('<button type="button" onclick="reassignOperationalRequest(\''+escHtml(req.id)+'\')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-black">إعادة إسناد</button>');
   } else if(canCancelOwnRequest(req)) parts.push('<button type="button" onclick="cancelOperationalRequest(\''+escHtml(req.id)+'\')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 text-[10px] font-black">إلغاء طلبي</button>');
   if(req.geoException&&req.geoException.status==='pending'&&['1020','2030','1010','5060'].includes(String(activePermissionKey))) parts.push('<button type="button" onclick="approveGeoArrivalException(\''+escHtml(req.id)+'\')" class="px-2.5 py-1.5 rounded-lg bg-violet-100 text-violet-900 text-[10px] font-black">اعتماد استثناء الوصول ('+(req.geoException.stage==='pickup'?'استلام':'تسليم')+')</button>');
-  if(!parts.length&&!req.geoException)return '';
+  if(!parts.length&&!(req.geoException&&req.geoException.status==='pending'))return '';
   var exception=req.geoException&&req.geoException.status==='pending'?'<div class="text-[10px] text-amber-800 font-bold bg-amber-50 rounded-lg p-2 mt-1">استثناء موقع بانتظار المشرف: '+escHtml(req.geoException.reason||'')+'</div>':'';
   return '<div class="mt-2 pt-2 border-t border-slate-200 flex flex-wrap gap-1.5">'+parts.join('')+'</div>'+exception;
 }
