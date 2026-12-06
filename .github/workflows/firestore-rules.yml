@@ -26,7 +26,7 @@ jobs:
   deploy:
     name: Publish rules to Firebase
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,6 +36,14 @@ jobs:
       - name: Write service account
         env: { SA: '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' }
         run: printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+      - name: Check the service account key (prints no secret values)
+        run: |
+          node -e '
+            const fs=require("fs"); const raw=fs.readFileSync(process.env.RUNNER_TEMP+"/sa.json","utf8");
+            console.log("bytes:", raw.length);
+            let j; try { j=JSON.parse(raw); } catch(e){ console.log("NOT valid JSON:", e.message); process.exit(1); }
+            console.log("type:", j.type, "| project_id:", j.project_id, "| has private_key:", !!j.private_key, "| client_email domain:", String(j.client_email||"").split("@")[1]);
+            if (j.type!=="service_account") process.exit(1);'
       - name: Deploy firestore.rules
         env: { GOOGLE_APPLICATION_CREDENTIALS: '${{ runner.temp }}/sa.json' }
         run: firebase deploy --only firestore:rules --project transportation-system-kah --non-interactive
