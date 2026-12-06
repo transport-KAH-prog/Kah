@@ -1,0 +1,161 @@
+// Runs the real firestore.rules on the Firestore emulator, using the same reads and writes the app makes.
+// Run: firebase emulators:exec --only firestore --project demo-waddiha "node tests/rules.test.mjs"
+import { readFileSync } from 'node:fs';
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+
+const env = await initializeTestEnvironment({
+  projectId: 'demo-waddiha',
+  firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8') },
+});
+
+const results = [];
+async function check(name, fn) {
+  try { await fn(); results.push([true, name]); console.log('PASS', name); }
+  catch (e) { results.push([false, name]); console.log('FAIL', name, '->', (e && (e.code || e.message)) || e); }
+}
+const now = () => Date.now();
+const LAT = 21.5433, LNG = 39.1728;
+const users = {
+  uFounder: { accId: 'u10020', roleKey: '2030', name: 'المؤسس' },
+  uQ: { accId: 'u43173', roleKey: '1010', name: 'مساعد المشرف العام' },
+  uDir: { accId: 'u10010', roleKey: '1020', name: 'مدير الإدارة' },
+  uSup: { accId: 'u50600', roleKey: '5060', name: 'مشرف السائقين' },
+  uFleet: { accId: 'u60700', roleKey: '6070', name: 'مشرف الأسطول' },
+  uDrv: { accId: 'u55555', roleKey: '4050', name: 'سائق تجربة', driverId: 'd1' },
+  uDrv2: { accId: 'u55556', roleKey: '4050', name: 'سائق ثان', driverId: 'd2' },
+  uDrv3: { accId: 'u55557', roleKey: '4050', name: 'سائق ثالث', driverId: 'd3' },
+  uEr: { accId: 'u30400', roleKey: '3040', name: 'المدير المناوب' },
+  uExt: { accId: 'u99999', roleKey: '9010', name: 'قسم المختبر' },
+};
+function baseRequest(id, by, grp) {
+  return {
+    id, title: 'تسليم مهمة — عينات', pickup: 'الطوارئ', dutyManagerName: '', optionalNote: '', missionOrderNo: '',
+    assignKind: 'تسليم مهمة', destination: 'المختبر', status: 'pending', etaMinutes: 15, etaUrgent: false,
+    driver: '', driverId: '', driverUid: '', vehicleLine: '', requestedAt24: '10:00', createdAtMs: now(),
+    createdByActor: 'طالب الخدمة', createdByUid: by, extGrp: grp, acceptedByActor: '', acceptedByUid: '',
+    lockVersion: 1, ratingStars: 0, pickupGeo: { lat: LAT, lng: LNG }, destinationGeo: { lat: LAT + 0.0003, lng: LNG },
+  };
+}
+
+await env.withSecurityRulesDisabled(async (c) => {
+  const db = c.firestore();
+  for (const [uid, u] of Object.entries(users)) {
+    await db.collection('users').doc(uid).set({ dept: 'قسم', jobTitle: '', status: 'active', suspendedUntilMs: 0, driverId: null, ...u });
+  }
+  await db.collection('kah_requests').doc('R1').set(baseRequest('R1', 'uEr', 'ER'));
+  await db.collection('kah_requests').doc('R2').set(baseRequest('R2', 'uEr', 'ER'));
+  await db.collection('driver_private').doc('d1').set({ phone: '0550000000', name: 'سائق تجربة', updatedAtMs: now() });
+  await db.collection('kah_schedule').doc('duty').set({ slots: [], sup: { name: 'مشرف', phone: '0551111111' }, atMs: now() });
+});
+
+const as = (uid) => env.authenticatedContext(uid).firestore();
+
+// ---------------- driver: listeners and the accept transaction (same code as the app) ----------------
+const drv = as('uDrv');
+await check('السائق: قائمة الطلبات الجديدة (pending)', () => assertSucceeds(drv.collection('kah_requests').where('status', '==', 'pending').where('driverUid', '==', '').limit(100).get()));
+await check('السائق: الطلبات المعادة للمشرف', () => assertSucceeds(drv.collection('kah_requests').where('status', '==', 'declined_needs_supervisor').where('driverUid', '==', '').limit(100).get()));
+await check('السائق: مهامه المسندة', () => assertSucceeds(drv.collection('kah_requests').where('driverUid', '==', 'uDrv').where('driverId', '==', 'd1').limit(100).get()));
+await check('السائق: فحص المهام النشطة قبل القبول', () => assertSucceeds(drv.collection('kah_requests').where('driverUid', '==', 'uDrv').where('driverId', '==', 'd1').get()));
+
+async function acceptAs(db, uid, driverId, reqId) {
+  const docRef = db.collection('kah_requests').doc(reqId), lockRef = db.collection('kah_driver_active').doc(uid), t = now();
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(docRef); await tx.get(lockRef);
+    const cur = snap.data();
+    tx.update(docRef, { status: 'accepted', driver: 'سائق', driverId, driverUid: uid, vehicleLine: 'سطر 1: هونداي فان', acceptedByActor: 'سائق', acceptedByUid: uid, acceptedAtMs: t, lockVersion: (Number(cur.lockVersion) || 1) + 1 });
+    tx.set(lockRef, { uid, requestId: reqId, active: true, lockedAtMs: t });
+  });
+}
+await check('السائق: قبول الطلب (معاملة الطلب + حجز السائق)', () => assertSucceeds(acceptAs(drv, 'uDrv', 'd1', 'R1')));
+await check('سائق آخر لا يستطيع قبول طلب مقبول', () => assertFails(acceptAs(as('uDrv2'), 'uDrv2', 'd2', 'R1')));
+await check('السائق لا يقبل طلباً ثانياً وهو محجوز', () => assertFails(acceptAs(drv, 'uDrv', 'd1', 'R2')));
+
+const r1 = drv.collection('kah_requests').doc('R1');
+await check('السائق: بدء التوجه', () => assertSucceeds(r1.update({ status: 'en_route_er', navPickupAtMs: now() })));
+await check('السائق: مشاركة الموقع أثناء المهمة', () => assertSucceeds(r1.update({ drvLoc: { lat: LAT, lng: LNG, atMs: now() } })));
+await check('السائق: الوصول للاستلام بالتحقق الجغرافي', () => assertSucceeds(r1.update({ status: 'arrived_pickup', arrivedPickupAtMs: now(), geoVerified: true, geoVerificationMethod: 'gps_geofence', pickupGeoCheck: { distanceM: 12, radiusM: 75, accuracyM: 15, atMs: now() } })));
+await check('السائق: الانطلاق للتسليم', () => assertSucceeds(r1.update({ status: 'en_route_dest', waitSeconds: 30, departedAtMs: now() })));
+await check('السائق: الوصول للتسليم', () => assertSucceeds(r1.update({ status: 'arrived_destination', arrivedDestinationAtMs: now(), destinationGeoCheck: { distanceM: 20, radiusM: 75, accuracyM: 15, atMs: now() }, geoVerified: true, geoVerificationMethod: 'gps_geofence' })));
+await check('السائق: إثبات التسليم وتحرير الحجز', () => assertSucceeds(drv.runTransaction(async (tx) => {
+  const lockRef = drv.collection('kah_driver_active').doc('uDrv'), t = now();
+  await tx.get(r1); await tx.get(lockRef);
+  tx.update(r1, { status: 'delivered', deliveredAtMs: t, etaMinutes: 0, pod: { name: 'أحمد المستلم', empNo: '123', sig: 'data:image/png;base64,AAAA', atMs: t, by: 'سائق', byUid: 'uDrv' }, drvLoc: null, locationSharingStoppedAtMs: t, closedByUid: 'uDrv', closedBy: 'سائق' });
+  tx.update(lockRef, { requestId: '', active: false, releasedAtMs: t });
+})));
+await check('السائق: قبول طلب جديد بعد التحرير (الحجز موجود وغير نشط)', () => assertSucceeds(acceptAs(drv, 'uDrv', 'd1', 'R2')));
+await check('طالب الخدمة: تقييم الخدمة بعد التسليم', () => assertSucceeds(as('uEr').collection('kah_requests').doc('R1').update({ ratingStars: 4 })));
+
+await check('السائق: تقييم طالب الخدمة بعد التسليم', () => assertSucceeds(r1.update({ requesterRatingStars: 5 })));
+
+// ---------------- supervisor / manager actions ----------------
+await env.withSecurityRulesDisabled(async (c) => {
+  const db = c.firestore();
+  await db.collection('kah_requests').doc('M1').set(baseRequest('M1', 'uEr', 'ER'));
+  await db.collection('kah_requests').doc('M2').set(baseRequest('M2', 'uEr', 'ER'));
+  await db.collection('kah_requests').doc('M3').set({ ...baseRequest('M3', 'uEr', 'ER'), status: 'en_route_er', driver: 'سائق ثان', driverId: 'd2', driverUid: 'uDrv2', acceptedByUid: 'uDrv2', acceptedByActor: 'سائق ثان', acceptedAtMs: now(), lockVersion: 2, navPickupAtMs: now() });
+  await db.collection('kah_driver_active').doc('uDrv2').set({ uid: 'uDrv2', requestId: 'M3', active: true, lockedAtMs: now() });
+  await db.collection('kah_requests').doc('M4').set(baseRequest('M4', 'uEr', 'ER'));
+  await db.collection('kah_requests').doc('M5').set({ ...baseRequest('M5', 'uEr', 'ER'), status: 'en_route_er', driver: 'سائق ثالث', driverId: 'd3', driverUid: 'uDrv3', acceptedByUid: 'uDrv3', acceptedByActor: 'سائق ثالث', acceptedAtMs: now(), lockVersion: 2, navPickupAtMs: now() });
+  await db.collection('kah_driver_active').doc('uDrv3').set({ uid: 'uDrv3', requestId: 'M5', active: true, lockedAtMs: now() });
+});
+const sup = as('uSup');
+await check('المشرف: تعديل بيانات طلب معلّق', () => assertSucceeds(sup.collection('kah_requests').doc('M1').update({ title: 'عنوان معدل', pickup: 'الطوارئ', destination: 'المختبر', lastEditedAtMs: now(), lastEditedBy: 'مشرف', lastEditedByUid: 'uSup', lastEditBefore: { title: 'تسليم مهمة — عينات', pickup: 'الطوارئ', destination: 'المختبر' } })));
+await check('المشرف: إلغاء طلب معلّق', () => assertSucceeds(sup.collection('kah_requests').doc('M2').update({ status: 'cancelled', cancelledAtMs: now(), cancelledBy: 'مشرف', cancelledByUid: 'uSup', cancelReason: 'إلغاء إداري', drvLoc: null, locationSharingStoppedAtMs: now() })));
+await check('السائق: طلب استثناء موقع عند الاستلام', () => assertSucceeds(as('uDrv2').collection('kah_requests').doc('M3').update({ geoException: { stage: 'pickup', status: 'pending', reason: 'تعذر تحديد الموقع داخل المبنى', requestedByUid: 'uDrv2', requestedBy: 'سائق ثان', requestedAtMs: now(), gpsAccuracy: 120 } })));
+await check('المشرف: اعتماد استثناء الموقع', async () => {
+  const cur = (await sup.collection('kah_requests').doc('M3').get()).data();
+  await assertSucceeds(sup.collection('kah_requests').doc('M3').update({ status: 'arrived_pickup', arrivedPickupAtMs: now(), geoException: { ...cur.geoException, status: 'approved', approvedBy: 'مشرف', approvedByUid: 'uSup', approvedAtMs: now() }, geoVerified: false, geoVerificationMethod: 'supervisor_exception' }));
+});
+await check('المشرف: إعادة إسناد طلب (إرجاعه معلّقاً وتحرير حجز السائق)', () => assertSucceeds(sup.runTransaction(async (tx) => {
+  const ref = sup.collection('kah_requests').doc('M5'), lock = sup.collection('kah_driver_active').doc('uDrv3'), t = now();
+  const cur = (await tx.get(ref)).data(); await tx.get(lock);
+  tx.update(ref, { status: 'pending', driver: '', driverId: '', driverUid: '', vehicleLine: '', acceptedByActor: '', acceptedByUid: '', acceptedAtMs: 0, lockVersion: (cur.lockVersion || 1) + 1, reassignedAtMs: t, reassignedByUid: 'uSup', reassignedBy: 'مشرف', drvLoc: null });
+  tx.update(lock, { requestId: '', active: false, releasedAtMs: t });
+})));
+await check('السائق: الاعتذار عن طلب متاح', () => assertSucceeds(as('uDrv2').collection('kah_requests').doc('M4').update({ declines: [{ by: 'سائق ثان', byUid: 'uDrv2', reason: 'المركبة في الصيانة', atMs: now() }] })));
+await check('الطوارئ: إرسال إفادة عدم قبول', () => assertSucceeds(as('uEr').collection('kah_requests').doc('M4').update({ escalations: [{ id: 'e1', type: 'no_accept', byName: 'المدير المناوب', byUid: 'uEr', atMs: now(), at24: '10:30', note: '', tier1: ['مشرف'], dutyName: '', resolved: false, resolvedBy: '', resolvedByUid: '', resolvedAtMs: 0 }] })));
+await check('المشرف: إغلاق الإفادة', async () => {
+  const cur = (await sup.collection('kah_requests').doc('M4').get()).data();
+  const esc = cur.escalations.map((e) => ({ ...e, resolved: true, resolvedBy: 'مشرف', resolvedByUid: 'uSup', resolvedAtMs: now() }));
+  await assertSucceeds(sup.collection('kah_requests').doc('M4').update({ escalations: esc }));
+});
+await check('السائق لا يغلق إفادة لا تخصه', async () => {
+  await env.withSecurityRulesDisabled(async (c) => { await c.firestore().collection('kah_requests').doc('M4').update({ escalations: [{ id: 'e2', type: 'no_accept', byName: 'x', byUid: 'uEr', atMs: now(), at24: '', note: '', tier1: [], dutyName: '', resolved: false, resolvedBy: '', resolvedByUid: '', resolvedAtMs: 0 }] }); });
+  await assertFails(as('uDrv').collection('kah_requests').doc('M4').update({ escalations: [{ id: 'e2', type: 'no_accept', byName: 'x', byUid: 'uEr', atMs: now(), at24: '', note: '', tier1: [], dutyName: '', resolved: true, resolvedBy: 'سائق', resolvedByUid: 'uDrv', resolvedAtMs: now() }] }));
+});
+
+// ---------------- requesters ----------------
+await check('الطوارئ: إنشاء طلب', () => assertSucceeds(as('uEr').collection('kah_requests').doc('R3').set(baseRequest('R3', 'uEr', 'ER'))));
+await check('القسم: إنشاء طلب بمجموعته', () => assertSucceeds(as('uExt').collection('kah_requests').doc('R4').set(baseRequest('R4', 'uExt', 'uExt'))));
+await check('السائق لا ينشئ طلباً', () => assertFails(drv.collection('kah_requests').doc('R5').set(baseRequest('R5', 'uDrv', 'INT'))));
+await check('الطوارئ: إلغاء طلبه المعلّق', () => assertSucceeds(as('uEr').collection('kah_requests').doc('R3').update({ status: 'cancelled', cancelledAtMs: now(), cancelledBy: 'المدير المناوب', cancelledByUid: 'uEr', cancelReason: 'لم يعد مطلوباً', drvLoc: null, locationSharingStoppedAtMs: now() })));
+await check('الطوارئ: قراءة جدول المناوبة', () => assertSucceeds(as('uEr').collection('kah_schedule').doc('duty').get()));
+
+// ---------------- phones, duty, devices ----------------
+await check('السائق لا يقرأ دليل أرقام السائقين', () => assertFails(drv.collection('driver_private').doc('d1').get()));
+await check('مشرف السائقين يقرأ دليل الأرقام', () => assertSucceeds(as('uSup').collection('driver_private').doc('d1').get()));
+const slots = Array.from({ length: 63 }, (_, i) => ({ k: ['morning', 'evening', 'night'][i % 3], fromMs: now() + i * 8 * 3600000, toMs: now() + (i + 1) * 8 * 3600000, name: 'مناوب', phone: '0550000000' }));
+await check('مشرف السائقين: نشر جدول مناوبة لدورة 21 يوماً', () => assertSucceeds(as('uSup').collection('kah_schedule').doc('duty').set({ slots, sup: { name: 'مشرف', phone: '0551111111' }, atMs: now() })));
+await check('السائق لا ينشر جدول المناوبة', () => assertFails(drv.collection('kah_schedule').doc('duty').set({ slots: slots.slice(0, 3), sup: { name: 'x', phone: '' }, atMs: now() })));
+await check('الأجهزة المعروفة: جهاز قديم الاستخدام', () => assertSucceeds(drv.collection('kah_known_devices').doc('dev-1').set({ dev: 'dev-1', uid: 'uDrv', acc: 'u55555', name: 'سائق', rk: '4050', title: '', os: 'iOS', br: 'Safari', dv: 'جوال', firstMs: now() - 30 * 86400000, lastMs: now() })));
+
+// ---------------- trash restore (founder) ----------------
+await env.withSecurityRulesDisabled(async (c) => {
+  const t = now(); const rec = { ...baseRequest('R9', 'uEr', 'ER'), status: 'delivered', deletedAtMs: t, deletedBy: 'المؤسس', purgeAtMs: t + 2592000000 };
+  await c.firestore().collection('kah_trash').doc('R9').set(rec);
+});
+const fdb = as('uFounder');
+const trashed = (await fdb.collection('kah_trash').doc('R9').get()).data();
+const restored = { ...trashed }; delete restored.deletedAtMs; delete restored.deletedBy; delete restored.purgeAtMs;
+await check('استرداد رحلة معدّلة يُرفض', () => assertFails(fdb.collection('kah_requests').doc('R9').set({ ...restored, status: 'pending' })));
+await check('المؤسس: استرداد رحلة من المحذوفات كما هي', () => assertSucceeds(fdb.collection('kah_requests').doc('R9').set(restored)));
+await check('السائق لا يسترد من المحذوفات', () => assertFails(drv.collection('kah_requests').doc('R9x').set(restored)));
+
+// ---------------- monthly report approval ----------------
+await check('المؤسس: اعتماد التقرير الشهري', () => assertSucceeds(fdb.collection('kah_mr').doc('2026-11').set({ key: '2026-11', notes: '', notesBy: 'المؤسس', notesAtMs: now(), approvedAtMs: now(), approvedBy: 'المؤسس', approvedByUid: 'uFounder', approvedRole: '2030' })));
+await check('مشرف الأسطول لا يعتمد التقرير', () => assertFails(as('uFleet').collection('kah_mr').doc('2026-10').set({ key: '2026-10', notes: '', notesBy: 'x', notesAtMs: now(), approvedAtMs: now(), approvedBy: 'x', approvedByUid: 'uFleet', approvedRole: '6070' })));
+
+await env.cleanup();
+const failed = results.filter((r) => !r[0]);
+console.log(`\nTOTAL ${results.length - failed.length} / ${results.length}`);
+process.exit(failed.length ? 1 : 0);
