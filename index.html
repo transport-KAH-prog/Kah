@@ -13,6 +13,12 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ودّيها">
     <meta name="theme-color" content="#031b2e">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://unpkg.com">
     <link id="dynamicFavicon" rel="icon" type="image/png" href="">
     <link id="dynamicAppleIcon" rel="apple-touch-icon" sizes="512x512" href="">
     <link id="dynamicPwaManifest" rel="manifest" href="">
@@ -5107,7 +5113,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             el.style.backgroundImage = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
             el.style.display = 'block';
         }
-        function wmStart() { if (wmTimer) return; wmUpdate(); wmTimer = setInterval(wmUpdate, 1000); }
+        function wmStart() { if (wmTimer) return; wmUpdate(); wmTimer = setInterval(wmUpdate, 15000); }
         function wmStop() { clearInterval(wmTimer); wmTimer = null; const el = document.getElementById('kahWatermark'); if (el) { el.style.display = 'none'; el.style.backgroundImage = ''; } }
 
         // ===== أرقام التواصل والبريد الرسمي (محفوظة في قاعدة البيانات لا في الكود المنشور) =====
@@ -6845,7 +6851,27 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function escIsUp(e) { return !(e.tier1 && e.tier1.length) || (Date.now() - (Number(e.atMs) || 0)) >= ESC_UP_MIN * 60000; }
         function escCanSee(e) { const rk = String(activePermissionKey); return escMine(e) || ESC_TIER2_ROLES.includes(rk) || rk === '5060'; }
         function escAlertFor(e) { const rk = String(activePermissionKey); return escMine(e) || (ESC_TIER2_ROLES.includes(rk) && escIsUp(e)); }
-        function escCanResolve(e) { return escMine(e) || ['1020', '2030', '1010', '5060'].includes(String(activePermissionKey)); }
+        function escAccountIdsByNames(names) {
+            const ids = [];
+            (names || []).forEach(function (name) {
+                const normalized = escPlainName(name);
+                const found = Object.entries(staffAccountsDirectory).find(function (pair) {
+                    const account = pair[1] || {};
+                    return samePerson(escPlainName(account.arName || ''), normalized) ||
+                        samePerson(escPlainName(account.enName || ''), normalized);
+                });
+                if (found && !ids.includes(found[0])) ids.push(found[0]);
+            });
+            return ids.slice(0, 5);
+        }
+        function escCanResolve(e) {
+            const roleKey = String(activePermissionKey || '');
+            const uid = hrUid();
+            const accId = activeStaffMember && String(activeStaffMember.id || '');
+            return ['1020', '2030', '1010', '5060'].includes(roleKey) ||
+                (!!uid && !!e && e.byUid === uid) ||
+                (!!accId && !!e && Array.isArray(e.tier1AccIds) && e.tier1AccIds.includes(accId));
+        }
         function escNames(list) { return (list || []).map(escPlainName).join('، '); }
         function escNoShowAfterMin(req) { const eta = req.etaUrgent ? 30 : (Number(req.etaMinutes) || 30); return Math.min(60, Math.max(30, eta)); }
         function escState(req) {
@@ -6915,41 +6941,186 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                    <button type="button" class="esc-send" onclick="submitEscalation('${escHtml(req.id)}','${st.type}')"><i class="fa-solid fa-triangle-exclamation"></i>${st.type === 'no_show' ? (ar ? 'تأكيد عدم وصول السائق وإرسال الإفادة' : "Confirm driver didn't arrive & report") : (ar ? 'إرسال إفادة عدم قبول الطلب' : 'Report: order not accepted')}</button>`;
             return resolvedHtml + `<div class="esc-box"><h4><i class="fa-solid fa-triangle-exclamation"></i>${title}</h4><p>${desc}</p>${body}${escContactsHtml(req, st.type)}</div>`;
         }
-        function submitEscalation(reqId, type) {
+        const escalationWriteBusy = Object.create(null);
+        async function submitEscalation(reqId, type) {
             const ar = currentLang === 'ar';
+            const req = requests.find(r => r.id === reqId);
+            if (!req) return;
             if (isVisitorReadOnly()) { showVisitorReadOnlyAlert(); return; }
-            const req = requests.find(r => r.id === reqId); if (!req) return;
-            const st = escState(req); if (!st || !st.due || st.type !== type || escOpen(req, type)) { renderAll(); return; }
-            try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+            const uid = hrUid();
+            const roleKey = String(activePermissionKey || '');
+            const managers = ['1020', '2030', '1010', '5060'];
+            if (!isAuthenticated || !uid || !isFirebaseCloudActive || !firestoreDb) {
+                showToast(ar ? 'تعذر الإبلاغ' : 'Report unavailable', ar ? 'تأكد من تسجيل الدخول والاتصال بقاعدة البيانات.' : 'Sign in and reconnect to the database.', 'fa-wifi', 'rose');
+                return;
+            }
+            if (!(managers.includes(roleKey) || req.createdByUid === uid || req.driverUid === uid)) {
+                showToast(ar ? 'لا تملك صلاحية الإبلاغ عن هذا الطلب' : 'You cannot report this request', ar ? 'الإبلاغ متاح لصاحب الطلب أو السائق المسند أو الإدارة المخولة.' : 'Only the requester, assigned driver, or authorized management can report it.', 'fa-lock', 'rose');
+                return;
+            }
+            const st = escState(req);
+            if (!st || !st.due || st.type !== type || escOpen(req, type)) { renderAll(); return; }
+            const busyKey = String(reqId) + '|' + String(type);
+            if (escalationWriteBusy[busyKey]) return;
             const note = sanitizeHtmlInput(((document.getElementById('escNote-' + reqId) || {}).value || '').trim()).slice(0, 200);
             const me = activeStaffMember ? activeStaffMember.arName : 'طالب الخدمة';
             const rt = escRoute(req, type);
-            const e = { id: generateCollisionFreeId('ES'), type, byName: me, byUid: hrUid(), atMs: Date.now(), at24: getFormatted24hTimestamp(), note, tier1: rt.tier1, dutyName: rt.dutyName || '', resolved: false, resolvedBy: '', resolvedByUid: '', resolvedAtMs: 0 };
-            req.escalations = (req.escalations || []).concat([e]);
-            saveStateToLocal();
-            const cat = type === 'no_show' ? 'إفادة عدم وصول السائق' : 'إفادة عدم قبول الطلب خلال 30 دقيقة';
-            const tk = { id: generateCollisionFreeId('TK'), sender: me, category: cat, message: `الطلب #${req.id} — ${req.title} — ${req.pickup} ← ${req.destination}${req.driver ? ' — السائق: ' + req.driver : ''}${note ? ' — ملاحظة: ' + note : ''}`, createdAt: e.at24, createdAtMs: e.atMs, resolved: false };
-            supportTickets.unshift(tk);
-            if (isFirebaseCloudActive && firestoreDb) firestoreDb.collection('kah_tickets').doc(tk.id).set(tk).catch(() => {});
-            logCyberEvent(`${cat} للطلب #${req.id} بواسطة ${me}.`);
-            playQuickSendConfirmationBeep();
-            showToast(ar ? 'تم إرسال الإفادة ✓' : 'Report sent ✓', rt.tier1.length ? (ar ? 'وصلت إلى: ' + escNames(rt.tier1) + '، وتُرفع للإدارة إن لم تُعالج خلال 10 دقائق.' : 'Sent to: ' + rt.tier1.map(escPlainName).join(', ') + '; escalated if not handled in 10 min.') : (ar ? 'وصلت مباشرة إلى مساعد المدير والمدير.' : 'Sent directly to the assistant director and director.'), 'fa-triangle-exclamation', 'amber');
-            renderAll();
+            const entry = {
+                id: generateCollisionFreeId('ES'),
+                type: type,
+                byName: me,
+                byUid: uid,
+                atMs: Date.now(),
+                at24: getFormatted24hTimestamp(),
+                note: note,
+                tier1: rt.tier1,
+                tier1AccIds: escAccountIdsByNames(rt.tier1),
+                dutyName: rt.dutyName || '',
+                resolved: false,
+                resolvedBy: '',
+                resolvedByUid: '',
+                resolvedAtMs: 0
+            };
+            escalationWriteBusy[busyKey] = true;
+            try {
+                try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+                const ref = firestoreDb.collection('kah_requests').doc(String(req.id));
+                let savedRows = [];
+                let savedDocument = null;
+                await firestoreDb.runTransaction(async function (tx) {
+                    const snap = await tx.get(ref);
+                    if (!snap.exists) throw new Error('ORDER_NOT_FOUND');
+                    const current = snap.data() || {};
+                    const rows = Array.isArray(current.escalations) ? current.escalations.slice() : [];
+                    const ageMinutes = (Date.now() - (Number(current.createdAtMs) || 0)) / 60000;
+                    const due = type === 'no_accept'
+                        ? (['pending', 'declined_needs_supervisor'].includes(current.status) && ageMinutes >= 30)
+                        : (type === 'no_show' && current.status === 'en_route_er' && ageMinutes >= escNoShowAfterMin(current));
+                    if (!due) throw new Error('REPORT_NOT_DUE');
+                    if (rows.some(function (x) { return x && x.type === type && !x.resolved; })) throw new Error('ALREADY_REPORTED');
+                    if (rows.length >= 20) throw new Error('REPORT_LIMIT_REACHED');
+                    const allowed = managers.includes(roleKey) || current.createdByUid === uid || current.driverUid === uid;
+                    if (!allowed) throw new Error('NOT_REPORT_OWNER');
+                    savedRows = rows.concat([entry]);
+                    savedDocument = Object.assign({}, current, { escalations: savedRows });
+                    tx.update(ref, { escalations: savedRows });
+                });
+                req.escalations = savedRows;
+                cloudSyncedJson[String(req.id)] = stableJson(savedDocument || req);
+                const cat = type === 'no_show' ? 'إفادة عدم وصول السائق' : 'إفادة عدم قبول الطلب خلال 30 دقيقة';
+                const tk = {
+                    id: generateCollisionFreeId('TK'),
+                    sender: me,
+                    category: cat,
+                    message: 'الطلب #' + req.id + ' — ' + (req.title || '') + ' — ' + (req.pickup || '') + ' ← ' + (req.destination || '') +
+                        (req.driver ? ' — السائق: ' + req.driver : '') + (note ? ' — ملاحظة: ' + note : ''),
+                    createdAt: entry.at24,
+                    createdAtMs: entry.atMs,
+                    resolved: false
+                };
+                let ticketSaved = false;
+                try {
+                    await firestoreDb.collection('kah_tickets').doc(tk.id).set(tk);
+                    supportTickets.unshift(tk);
+                    ticketSaved = true;
+                } catch (ticketError) {
+                    console.error('[Waddiha] Report saved, ticket creation failed:', ticketError);
+                }
+                logCyberEvent(cat + ' للطلب #' + req.id + ' بواسطة ' + me + '.');
+                playQuickSendConfirmationBeep();
+                showToast(
+                    ar ? 'تم حفظ الإفادة ✓' : 'Report saved ✓',
+                    ticketSaved
+                        ? (rt.tier1.length ? 'وصلت إلى: ' + escNames(rt.tier1) + '، وتُرفع للإدارة إن لم تُعالج خلال 10 دقائق.' : 'وصلت مباشرة إلى الإدارة.')
+                        : 'حُفظت الإفادة على الطلب، لكن تعذر إنشاء تذكرة المتابعة المنفصلة.',
+                    ticketSaved ? 'fa-triangle-exclamation' : 'fa-circle-check',
+                    ticketSaved ? 'amber' : 'teal'
+                );
+                renderAll();
+            } catch (err) {
+                const code = err && (err.code || err.message) || '';
+                const message = code === 'permission-denied'
+                    ? 'رفضت قواعد Firestore حفظ الإفادة لهذا الحساب. تحقق من صلاحية الحساب وتحديث قواعد قاعدة البيانات.'
+                    : code === 'REPORT_NOT_DUE'
+                        ? 'تغيّرت حالة الطلب أو لم تكتمل مدة الإبلاغ بعد.'
+                        : code === 'ALREADY_REPORTED'
+                            ? 'سبق إرسال إفادة مفتوحة لهذا النوع من البلاغ.'
+                            : code === 'REPORT_LIMIT_REACHED'
+                                ? 'وصل الطلب إلى الحد الأعلى للإفادات.'
+                                : code === 'NOT_REPORT_OWNER'
+                                    ? 'هذا الحساب ليس صاحب الطلب أو السائق المسند ولا يملك صلاحية الإدارة.'
+                                    : 'تعذر حفظ الإفادة. تحقق من الاتصال ثم أعد المحاولة.';
+                showToast(ar ? 'تعذر حفظ الإفادة' : 'Report could not be saved', message, 'fa-triangle-exclamation', 'rose');
+                console.error('[Waddiha] submitEscalation failed:', err);
+            } finally {
+                delete escalationWriteBusy[busyKey];
+            }
         }
-        function resolveEscalation(reqId, escId) {
+                async function resolveEscalation(reqId, escId) {
             if (isVisitorReadOnly()) return;
-            const req = requests.find(r => r.id === reqId); if (!req) return;
-            const rows = (req.escalations || []).slice(); const at = rows.findIndex(x => x.id === escId);
-            if (at < 0 || rows[at].resolved || !escCanResolve(rows[at])) return;
-            const e = rows.splice(at, 1)[0]; e.resolved = true;
-            e.resolvedBy = activeStaffMember ? activeStaffMember.arName : ''; e.resolvedByUid = hrUid(); e.resolvedAtMs = Date.now();
-            rows.push(e); req.escalations = rows; // يضع الإفادة المعالجة في آخر القائمة حتى تتحقق قاعدة Firestore دون إعادة تحرير السجلات السابقة
-            saveStateToLocal();
-            logCyberEvent(`معالجة إفادة (${e.type === 'no_show' ? 'عدم وصول السائق' : 'عدم قبول الطلب'}) للطلب #${req.id} بواسطة ${e.resolvedBy}.`);
-            showToast(currentLang === 'ar' ? 'تم إغلاق الإفادة ✓' : 'Report closed ✓', '', 'fa-circle-check', 'teal');
-            renderAll();
+            const req = requests.find(r => r.id === reqId);
+            if (!req) return;
+            const uid = hrUid();
+            if (!isAuthenticated || !uid || !isFirebaseCloudActive || !firestoreDb) {
+                showToast('تعذر معالجة الإفادة', 'تأكد من تسجيل الدخول والاتصال بقاعدة البيانات.', 'fa-wifi', 'rose');
+                return;
+            }
+            const initialRows = Array.isArray(req.escalations) ? req.escalations : [];
+            const initialEntry = initialRows.find(function (x) { return x && x.id === escId; });
+            if (!initialEntry || initialEntry.resolved || !escCanResolve(initialEntry)) return;
+            const busyKey = String(reqId) + '|resolve|' + String(escId);
+            if (escalationWriteBusy[busyKey]) return;
+            escalationWriteBusy[busyKey] = true;
+            try {
+                const ref = firestoreDb.collection('kah_requests').doc(String(req.id));
+                let savedRows = [];
+                let savedDocument = null;
+                await firestoreDb.runTransaction(async function (tx) {
+                    const snap = await tx.get(ref);
+                    if (!snap.exists) throw new Error('ORDER_NOT_FOUND');
+                    const current = snap.data() || {};
+                    const rows = Array.isArray(current.escalations) ? current.escalations.slice() : [];
+                    const at = rows.findIndex(function (x) { return x && x.id === escId; });
+                    if (at < 0 || rows[at].resolved) throw new Error('REPORT_ALREADY_RESOLVED');
+                    const currentEntry = rows[at];
+                    const roleKey = String(activePermissionKey || '');
+                    const accId = activeStaffMember ? String(activeStaffMember.id || '') : '';
+                    const authorized = ['1020', '2030', '1010', '5060'].includes(roleKey) ||
+                        currentEntry.byUid === uid ||
+                        (!!accId && Array.isArray(currentEntry.tier1AccIds) && currentEntry.tier1AccIds.includes(accId));
+                    if (!authorized) throw new Error('NOT_AUTHORIZED');
+                    const resolvedEntry = Object.assign({}, currentEntry, {
+                        resolved: true,
+                        resolvedBy: activeStaffMember ? activeStaffMember.arName : '',
+                        resolvedByUid: uid,
+                        resolvedByAccId: accId,
+                        resolvedAtMs: Date.now()
+                    });
+                    rows.splice(at, 1);
+                    rows.push(resolvedEntry);
+                    savedRows = rows;
+                    savedDocument = Object.assign({}, current, { escalations: savedRows });
+                    tx.update(ref, { escalations: savedRows });
+                });
+                req.escalations = savedRows;
+                cloudSyncedJson[String(req.id)] = stableJson(savedDocument || req);
+                logCyberEvent('معالجة إفادة (' + (initialEntry.type === 'no_show' ? 'عدم وصول السائق' : 'عدم قبول الطلب') + ') للطلب #' + req.id + ' بواسطة ' + (activeStaffMember ? activeStaffMember.arName : '') + '.');
+                showToast('تم إغلاق الإفادة ✓', '', 'fa-circle-check', 'teal');
+                renderAll();
+            } catch (err) {
+                const code = err && (err.code || err.message) || '';
+                const message = code === 'permission-denied'
+                    ? 'لا تسمح قواعد Firestore لهذا الحساب بإغلاق الإفادة. تأكد من نشر قواعد الصلاحيات المحدّثة.'
+                    : code === 'NOT_AUTHORIZED'
+                        ? 'هذا الحساب ليس من مستلمي الإفادة المخولين بمعالجتها.'
+                        : 'تعذر إغلاق الإفادة. تحقق من الاتصال ثم أعد المحاولة.';
+                showToast('تعذر إغلاق الإفادة', message, 'fa-triangle-exclamation', 'rose');
+                console.error('[Waddiha] resolveEscalation failed:', err);
+            } finally {
+                delete escalationWriteBusy[busyKey];
+            }
         }
-        function sysNotify(title, body, tag) {
+                function sysNotify(title, body, tag) {
             try {
                 if ('Notification' in window && Notification.permission === 'granted') {
                     new Notification(title, { body, tag: tag || 'waddiha-esc', renotify: true, icon: (document.querySelector('link[rel="apple-touch-icon"]') || {}).href || undefined });

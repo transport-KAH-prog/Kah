@@ -692,6 +692,13 @@ service cloud.firestore {
               request.resource.data.escalations[request.resource.data.escalations.size() - 1].note.size() <= 200 &&
               request.resource.data.escalations[request.resource.data.escalations.size() - 1].tier1 is list &&
               request.resource.data.escalations[request.resource.data.escalations.size() - 1].tier1.size() <= 5 &&
+              (
+                !request.resource.data.escalations[request.resource.data.escalations.size() - 1].keys().hasAny(['tier1AccIds']) ||
+                (
+                  request.resource.data.escalations[request.resource.data.escalations.size() - 1].tier1AccIds is list &&
+                  request.resource.data.escalations[request.resource.data.escalations.size() - 1].tier1AccIds.size() <= 5
+                )
+              ) &&
               request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolved == false &&
               request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolvedByUid == '' &&
               request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolvedAtMs == 0
@@ -708,6 +715,21 @@ service cloud.firestore {
               isNearNow(request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolvedAtMs)
             )
           )
+        ) ||
+        (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['escalations']) &&
+          request.resource.data.escalations is list &&
+          resource.data.get('escalations', []) is list &&
+          request.resource.data.escalations.size() == resource.data.get('escalations', []).size() &&
+          request.resource.data.escalations.size() > 0 &&
+          request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolved == true &&
+          request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolvedByUid == request.auth.uid &&
+          request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolvedByAccId == profile().get('accId', '') &&
+          profile().get('accId', '') is string &&
+          profile().get('accId', '') != '' &&
+          request.resource.data.escalations[request.resource.data.escalations.size() - 1].tier1AccIds is list &&
+          request.resource.data.escalations[request.resource.data.escalations.size() - 1].tier1AccIds.hasAny([profile().get('accId', '')]) &&
+          isNearNow(request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolvedAtMs)
         )
       );
 
