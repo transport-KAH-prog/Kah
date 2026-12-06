@@ -6146,6 +6146,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const dp = document.getElementById('vqDept'); if (dp && !dp.value) { try { dp.value = (scheduleConfig && activeStaffMember && activeStaffMember.dept) || ''; } catch (e) {} }
         }
         async function submitVehicleRequest() {
+            if (String(activePermissionKey) === '4050' || isVisitorReadOnly()) {
+                showToast(currentLang === 'ar' ? 'غير مصرح بإنشاء طلب تأمين مركبة' : 'You are not allowed to create vehicle requests', '', 'fa-lock', 'rose');
+                return;
+            }
             const g = id => sanitizeHtmlInput(((document.getElementById(id) || {}).value || '').trim());
             const dept = g('vqDept').slice(0, 60), purpose = g('vqPurpose'), dest = g('vqDest').slice(0, 80), date = g('vqDate'), from = g('vqFrom'), to = g('vqTo');
             const pax = Math.max(0, Math.min(99, parseInt(g('vqPax') || '0', 10) || 0)), vtype = g('vqType'), contact = g('vqContact').slice(0, 60);
@@ -6687,6 +6691,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
         function submitNewRequest(e) {
             e.preventDefault();
+            if (String(activePermissionKey) === '4050') {
+                showToast(currentLang === 'ar' ? 'السائق يستقبل الطلبات وينفذها ولا ينشئها' : 'Drivers receive and execute requests; they do not create them', '', 'fa-lock', 'rose');
+                return;
+            }
             if (isVisitorReadOnly()) {
                 showVisitorReadOnlyAlert();
                 return;
