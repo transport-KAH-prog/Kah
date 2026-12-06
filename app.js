@@ -1651,8 +1651,10 @@ try{if(window.L&&L.Control&&L.Control.Attribution){L.Control.Attribution.prototy
         }
         async function setFleetHealth(line, status) {
             if (!canEditFleetHealth()) return;
-            const rec = Object.assign({}, fleetHealth[String(line)] || {}, { line: Number(line), status, byName: activeStaffMember ? activeStaffMember.arName : '', atMs: Date.now() });
-            if (status === 'broken') rec.availabilityStatus = 'unavailable'; // العطل الفني يمنع الإتاحة تلقائيًا؛ وتُعاد الإتاحة يدويًا بعد الإصلاح.
+            const now = Date.now();
+            const actorName = activeStaffMember ? activeStaffMember.arName : '';
+            const rec = Object.assign({}, fleetHealth[String(line)] || {}, { line: Number(line), status, byName: actorName, atMs: now });
+            if (status === 'broken') Object.assign(rec, { availabilityStatus: 'unavailable', availabilityBy: actorName, availabilityAtMs: now }); // العطل الفني يمنع الإتاحة تلقائيًا؛ وتُعاد الإتاحة يدويًا بعد الإصلاح.
             fleetHealth[String(line)] = rec;
             renderAll();
             if (!isFirebaseCloudActive || !firestoreDb) return;
