@@ -11175,7 +11175,7 @@ window.acceptOrderFromRadar = async function(){
     renderAll();
   }catch(e){
     var code=e&&e.message||e&&e.code||'';
-    var msg=code==='DRIVER_ACCOUNT_NOT_UNIQUE'?'حساب السائق غير مرتبط بشكل فريد. راجع ملف المستخدمين.':code==='DRIVER_HAS_ACTIVE_TASK'?'السائق لديه مهمة نشطة بالفعل.':code==='ASSIGNED_TO_OTHER'?'هذا الطلب مسند إلى سائق آخر.':code==='ORDER_ALREADY_TAKEN'?'سبق معالجة الطلب أو قبوله.':code==='FIREBASE_REQUIRED'?'يلزم الاتصال بقاعدة البيانات لتنفيذ الإسناد بأمان.':'تعذر حفظ الإسناد أو القبول في قاعدة البيانات.';
+    var msg=code==='DRIVER_ACCOUNT_NOT_UNIQUE'?'حساب السائق غير مرتبط بشكل فريد. راجع ملف المستخدمين.':code==='DRIVER_HAS_ACTIVE_TASK'?'لديك مهمة نقل نشطة بالفعل؛ أكملها أولاً.':code==='ASSIGNED_TO_OTHER'?'هذا الطلب مسند إلى سائق آخر.':code==='ORDER_ALREADY_TAKEN'?'سبق معالجة الطلب أو قبوله.':code==='FIREBASE_REQUIRED'?'يلزم الاتصال بقاعدة البيانات لتنفيذ الإسناد بأمان.':code==='permission-denied'?'رفضت قواعد Firestore العملية. تحقق من ربط حساب السائق وصلاحياته ثم حدّث الصفحة.':'تعذر حفظ الإسناد أو القبول في قاعدة البيانات.';
     showToast(msg,code,'fa-triangle-exclamation','rose');
   }
 };
