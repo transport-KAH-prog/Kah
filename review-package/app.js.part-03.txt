@@ -1,0 +1,536 @@
+// WADDIHA app.js review segment 3/16
+// Original source lines: 1065-1596
+// Read in order. Review copy only; not a standalone executable module.
+
+                uiThemeBtnText: 'Color Theme',
+                uiBtnLogout: 'Logout',
+                uiTabDriver: 'Control Center & Drivers',
+                uiTabRequester: 'Requests Portal',
+                uiTabSchedules: 'Official Duty Schedules',
+                uiTabAdmin: 'Fleet (16), Drivers & Stats',
+                uiTone1Label: 'Tone 1',
+                uiTone2Label: 'Tone 2',
+                uiVolHighLabel: 'High Vol',
+                uiVolMedLabel: 'Medium',
+                uiVolLowLabel: 'Low',
+                uiBtnQuickTestTone: 'Preview',
+                uiCommandTitle: 'Command & Control Center — Order Dispatch (24/7)',
+                uiCommandDesc: 'Receives orders 24/7 in full-screen mobile view with continuous alert tone upon receipt that stops on Accept/Reject.',
+                uiBtnTestTone: 'Test Order Tone',
+                uiBtnResetAll: 'Wipe All Trial Data & Reset Orders (0)',
+                uiQueueHeading: 'Incoming & Active Orders Queue',
+                uiBtnNewOrder: 'Create New Transport Order',
+                uiMapTitle: 'Map & navigation (your current location)',
+                uiBtnMyGps: 'Update My GPS',
+                uiMapFooterNote: 'King Abdulaziz Hospital → Poison Control Center',
+                uiBtnGmapsNav: 'Google Maps',
+                uiErBadge: 'Emergency Dept — On-Duty Manager',
+                uiErTitle: 'Orders Portal',
+                uiErBtnCreate: 'Submit New Transport Order Now',
+                uiErMapHeader: 'Map & navigation (your current location)',
+                uiSchedMainTitle: 'Approved duty schedules — auto-renewing',
+                uiSchedSubTitle: 'Lab Samples (Poison Center) & Hospital Supplies — Direct Call or WhatsApp',
+                uiKpiVehiclesLabel: 'Available Fleet Vehicles',
+                uiKpiVehiclesSup: 'Fleet Sup: Mr. Ali Al-Qarni',
+                uiKpiDriversLabel: 'Available On-Duty Drivers',
+                uiKpiDriversSup: 'Drivers Sup: Mr. Ayedh Al-Qarni',
+                uiKpiOrdersLabel: 'Total Documented Orders',
+                uiKpiOrdersSup: 'Statistics: Mr. Khaled Al-Mawlid',
+                uiKpiRatingLabel: 'Service Quality Rating',
+                uiKpiRatingSub: 'Requester Department Ratings',
+                uiDriversTableTitle: '👨‍✈️ Drivers Unit, User Photos & Manual Vehicle Assignment (Sup: Mr. Ayedh Al-Qarni)',
+                uiDriversTableSub: 'Each user uploads their own personal photo; Director & Assistant have full photo management access',
+                thDriverNamePhoto: 'User Name & Personal Photo',
+                thDriverShift: 'Shift',
+                thDriverPhone: 'Mobile & Direct Contact',
+                thDriverVehicle: 'Manually Assigned Vehicle Line',
+                thDriverStatus: 'Status',
+                uiFleetTableTitle: '🚗 Official Hospital Fleet Directory (16 Vehicles — Sup: Mr. Ali Al-Qarni)',
+                uiFleetTableSub: 'Clear official Saudi license plates approved for medical sample & supply transport',
+                thVehicleLine: 'Line',
+                thVehicleName: 'Vehicle Make',
+                thVehicleType: 'Type',
+                thVehicleModel: 'Model',
+                thVehiclePlate: 'Official License Plate',
+                thVehicleStatus: 'Availability',
+                thVehicleHealth: 'Vehicle Condition',
+                uiMoreInfoTitle: 'More information (About • App icon • Share)',
+                uiMoreInfoSub: 'Tap to read about the platform and leadership messages, preview the icon and share the link',
+                uiFooterRights: '© 2026 Waddiha™ — All rights reserved to the founder, Fahad bin Atallah Al-Qurashi',
+                uiFooterDept: 'Approved pilot release — initial operation for the Transportation & Mobility Department',
+                uiRadarBadgeText: 'Incoming Delivery Order Now',
+                uiRadarToneBtn: 'Order Tone',
+                uiRadarExpectedLabel: 'Expected Duration:',
+                uiRadarFromLabel: 'From (Requesting Dept & Duty Manager):',
+                uiRadarToLabel: 'To (Receiving Destination):',
+                uiRadarDriverLabel: 'Assigned On-Duty Driver (🚗):',
+                uiRadarVehicleLabel: 'Vehicle Line:',
+                uiRadarBtnAccept: 'Accept Order & Depart Now ✓',
+                uiRadarBtnDecline: 'Decline / Reassign to Another Driver'
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            const root = document.getElementById('htmlRoot');
+            root.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+            root.setAttribute('lang', currentLang);
+
+            const dict = fullTranslations[currentLang];
+            Object.keys(dict).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = dict[id];
+            });
+
+            const nextToggleLabel = currentLang === 'ar' ? 'English' : 'العربية';
+            const l1 = document.getElementById('headerLangToggleText');
+            const l2 = document.getElementById('lockLangToggleText');
+            if (l1) l1.textContent = nextToggleLabel;
+            if (l2) l2.textContent = nextToggleLabel;
+            try { applyInfoHints(); } catch (e) {}
+            document.querySelectorAll('.kah-desc').forEach(e => { e.textContent = e.getAttribute(currentLang === 'ar' ? 'data-ar' : 'data-en'); }); document.querySelectorAll('.i18n').forEach(e => { e.textContent = e.getAttribute(currentLang === 'ar' ? 'data-ar' : 'data-en'); }); document.querySelectorAll('.mob-lbl').forEach(e => { e.textContent = e.getAttribute(currentLang === 'ar' ? 'data-ar' : 'data-en'); });
+
+            renderAll();
+            try { applyGateMode(); if (isAuthenticated) applyPortalMode(); } catch (e) {}
+            try { applyFullLanguage(); } catch (e) {}
+            showToast(
+                currentLang === 'ar' ? 'تم التبديل إلى اللغة العربية ✓' : 'Switched to English Mode ✓',
+                currentLang === 'ar' ? 'تم تعريب كافة القوائم والجداول والأيقونات.' : 'All menus, tables, and icons are now in English.',
+                'fa-globe',
+                'teal'
+            );
+        }
+
+        // =================================================================
+        // 7. COLOR THEME SWITCHER (4 LUXURY EXECUTIVE THEMES)
+        // =================================================================
+        const colorThemes = [
+            { id: 'cyan', arName: 'الأزرق الملكي (تجمع جدة الصحي)', enName: 'Jeddah Cluster Royal Cyan', className: '' },
+            { id: 'sugar', arName: 'السكري الفاخر (فاتح)', enName: 'Luxury Sugar Cream (Light)', className: 'theme-sugar' },
+            { id: 'emerald', arName: 'الزمردي الملكي الفاخر', enName: 'Royal Emerald Luxury', className: 'theme-emerald' },
+            { id: 'dark', arName: 'الوضع الليلي الفاخر (Dark Mode)', enName: 'Executive Obsidian Dark Mode', className: 'theme-dark' },
+            { id: 'gold', arName: 'الذهبي الكلاسيكي الفاخر', enName: 'Classic Royal Gold', className: 'theme-gold' }
+        ];
+
+        function applyColorThemeByIndex(idx, silent) {
+            activeColorThemeIndex = ((idx % colorThemes.length) + colorThemes.length) % colorThemes.length;
+            const theme = colorThemes[activeColorThemeIndex];
+            const body = document.getElementById('appBodyThemeRoot');
+            body.classList.remove('theme-emerald', 'theme-dark', 'theme-gold', 'theme-sugar');
+            if (theme.className) body.classList.add(theme.className);
+            try { localStorage.setItem('kah_theme_id', theme.id); } catch (e) {}
+            const metaTheme = document.querySelector('meta[name="theme-color"]');
+            if (metaTheme) metaTheme.setAttribute('content', theme.id === 'sugar' ? '#f6e4b8' : '#031b2e');
+            if (!silent) {
+                showToast(
+                    currentLang === 'ar' ? `🎨 السمة: ${theme.arName}` : `🎨 Theme: ${theme.enName}`,
+                    '',
+                    'fa-palette',
+                    'teal'
+                );
+            }
+        }
+
+        function cycleAppColorTheme() {
+            applyColorThemeByIndex(activeColorThemeIndex + 1, false);
+        }
+
+        function restoreSavedColorTheme() {
+            try {
+                localStorage.removeItem('kah_theme_id'); // مظهر واحد معتمد يمثل هوية ودّيها
+            } catch (e) {}
+        }
+
+
+        // =================================================================
+        // 12. المتصلون والإحصائيات + سجل الزوار + الخريطة + الدليل
+        // =================================================================
+        const ROLE_SHORT_AR = { '1020': 'مدير الإدارة', '2030': 'مؤسس النظام', '1010': 'مساعد المشرف العام', '3040': 'الطوارئ', '4050': 'سائق', '5060': 'مشرف السائقين', '6070': 'مشرف الأسطول', '7080': 'الإداري والإحصائيات', '8090': 'زائر', '9010': 'قسم خارجي' };
+        const ROLE_SHORT_EN = { '1020': 'Director', '2030': 'Founder', '1010': 'Asst. Gen. Supervisor', '3040': 'ER Manager', '4050': 'Driver', '5060': 'Drivers Sup.', '6070': 'Fleet Sup.', '7080': 'Admin & Stats', '8090': 'Visitor', '9010': 'Department' };
+        const PRESENCE_ONLINE_WINDOW_MS = 5 * 60 * 1000;
+        let presenceDocs = {};
+        let presenceHeartbeatTimer = null;
+        let presenceUiTimer = null;
+        let presenceLoginAtMs = 0;
+        let presenceRefForLogout = null;
+        let presenceTab = 'now';
+        let statsPeriod = 'day';
+        let feedbackDocs = [];
+        let mapsHiddenByManager = false;
+
+        function escHtml(v) {
+            return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        function setDisplay(id, show, disp) {
+            const el = document.getElementById(id);
+            if (el) el.style.display = show ? (disp || 'flex') : 'none';
+        }
+        function pad2(n) { return String(n).padStart(2, '0'); }
+        function dayKeyOf(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+        // ===== مربعات الصلاحيات العليا: ذهبي لمدير الإدارة ومساعد المشرف العام، وماسي لحساب المؤسس =====
+        const ELITE_TITLE_AR = { '1020': 'مدير الإدارة', '1010': 'مساعد المشرف العام للشؤون الإدارية والتشغيلية', '2030': 'حساب المؤسس' };
+        const ELITE_TITLE_EN = { '1020': 'Department Director', '1010': 'Assistant General Supervisor, Administrative Affairs & Operations', '2030': 'Founder Account' };
+        function eliteBoxHtml(rk, size) {
+            rk = String(rk); const ar = currentLang !== 'en';
+            if (!ELITE_TITLE_AR[rk]) return '';
+            const diamond = rk === '2030';
+            const title = (ar ? ELITE_TITLE_AR : ELITE_TITLE_EN)[rk];
+            const lvl = diamond ? (ar ? 'الصلاحية الماسية' : 'Diamond access') : (ar ? 'الصلاحية كاملة' : 'Full access');
+            return `<span class="elite-box ${diamond ? 'elite-diamond' : 'elite-gold'}${size === 'sm' ? ' elite-sm' : ''}"><i class="fa-solid ${diamond ? 'fa-gem' : 'fa-crown'}"></i><span><b>${escHtml(title)}</b> — ${escHtml(lvl)}</span></span>`;
+        }
+        function cleanPersonName(n) { return String(n || '').replace(/(\s*\([^)]*\))+\s*$/, '').trim(); }
+        function isFounderSession() { return isAuthenticated && String(activePermissionKey) === '2030'; }
+        // حسابا مدير الإدارة ومساعد المشرف العام يديرهما المؤسس وحده، وحساب المؤسس لا يُدار من أحد
+        function canManageAcc(u) {
+            const rk = String((u || {}).roleKey);
+            if (rk === '2030') return false;
+            if (rk === '1020' || rk === '1010') return isFounderSession();
+            return MANAGED_ROLES.includes(rk) && isDirectorSession();
+        }
+        function roleShortLabel(rk) { return (currentLang === 'ar' ? ROLE_SHORT_AR : ROLE_SHORT_EN)[String(rk)] || String(rk); }
+        function fmtClock(ms) { if (!ms) return '--'; const d = new Date(ms); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
+        function fmtDateTime(ms) { if (!ms) return '--'; const d = new Date(ms); return `${dayKeyOf(d)} ${fmtClock(ms)}`; }
+        function isDirectorRoleKey(rk) { return rk === '1020' || rk === '2030' || rk === '1010'; }
+        function isDirectorSession() { return isAuthenticated && isDirectorRoleKey(String(activePermissionKey)); }
+        function ago(ms) {
+            const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
+            if (m < 1) return currentLang === 'ar' ? 'الآن' : 'now';
+            if (m < 60) return currentLang === 'ar' ? `قبل ${m} د` : `${m} min ago`;
+            const h = Math.round(m / 60);
+            if (h < 24) return currentLang === 'ar' ? `قبل ${h} س` : `${h} h ago`;
+            const dd = Math.round(h / 24);
+            return currentLang === 'ar' ? `قبل ${dd} يوم` : `${dd} d ago`;
+        }
+
+        // ---------- الحضور وسجل الدخول ----------
+        function presenceDocRef() {
+            const u = firebaseAuth && firebaseAuth.currentUser;
+            return (u && firestoreDb) ? firestoreDb.collection('kah_presence').doc(u.uid) : null;
+        }
+
+        function writePresence(ref, online) {
+            if (!ref || !activeStaffMember) return Promise.resolve();
+            return ref.set({
+                accId: (kahMyProf && kahMyProf.accId) || activeStaffMember.id,
+                name: activeStaffMember.arName,
+                roleKey: String(activePermissionKey),
+                lastSeenMs: Date.now(),
+                loginAtMs: presenceLoginAtMs || Date.now(),
+                online: !!online
+            }).catch(() => {});
+        }
+
+        async function startPresenceAndLogin() {
+            if (!isFirebaseCloudActive || !firestoreDb || !firebaseAuth || !firebaseAuth.currentUser || !activeStaffMember) return;
+            const now = Date.now();
+            const d = new Date(now);
+            const dk = dayKeyOf(d);
+            presenceLoginAtMs = now;
+            try {
+                await firestoreDb.collection('kah_logins').add({
+                    accId: (kahMyProf && kahMyProf.accId) || activeStaffMember.id,
+                    name: activeStaffMember.arName,
+                    roleKey: String(activePermissionKey),
+                    atMs: now,
+                    day: dk,
+                    month: dk.slice(0, 7),
+                    year: String(d.getFullYear())
+                });
+            } catch (e) {
+                reportCloudError(currentLang === 'ar' ? 'سجل الدخول' : 'Login log', e);
+            }
+            const ref = presenceDocRef();
+            presenceRefForLogout = ref;
+            writePresence(ref, true);
+            if (presenceHeartbeatTimer) clearInterval(presenceHeartbeatTimer);
+            presenceHeartbeatTimer = setInterval(() => {
+                if (isAuthenticated) writePresence(presenceDocRef(), true);
+            }, 120000);
+        }
+
+        function markPresenceOfflineAndGetPromise() {
+            if (presenceHeartbeatTimer) { clearInterval(presenceHeartbeatTimer); presenceHeartbeatTimer = null; }
+            const ref = presenceRefForLogout || presenceDocRef();
+            presenceRefForLogout = null;
+            if (!ref || !isAuthenticated) return null;
+            return writePresence(ref, false);
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && isAuthenticated && presenceHeartbeatTimer) writePresence(presenceDocRef(), true);
+        });
+
+        function isPresenceOnline(d) {
+            return !!d && d.online === true && (Date.now() - (d.lastSeenMs || 0)) < PRESENCE_ONLINE_WINDOW_MS;
+        }
+
+        function updatePresenceBadges() {
+            const n = Object.values(presenceDocs).filter(isPresenceOnline).length;
+            const el = document.getElementById('menuPresenceCount');
+            if (el) el.textContent = String(n);
+        }
+
+        function renderPresenceList() {
+            const list = document.getElementById('presenceNowList');
+            if (!list) return;
+            const all = Object.values(presenceDocs).sort((a, b) => {
+                const oa = isPresenceOnline(a) ? 1 : 0, ob = isPresenceOnline(b) ? 1 : 0;
+                if (oa !== ob) return ob - oa;
+                return (b.lastSeenMs || 0) - (a.lastSeenMs || 0);
+            });
+            const online = all.filter(isPresenceOnline).length;
+            const sum = document.getElementById('presenceSummaryLine');
+            if (sum) sum.textContent = currentLang === 'ar'
+                ? `المتصلون الآن: ${online} — إجمالي من دخل النظام سابقاً: ${all.length}`
+                : `Online now: ${online} — Total who have ever signed in: ${all.length}`;
+            if (!all.length) {
+                list.innerHTML = '<div class="text-center text-xs font-bold text-slate-400 py-6">لا توجد بيانات حضور بعد.</div>';
+                return;
+            }
+            list.innerHTML = all.map(d => {
+                const on = isPresenceOnline(d);
+                return `<div class="flex items-center justify-between gap-3 rounded-2xl border ${on ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-white'} px-3.5 py-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-3 h-3 rounded-full shrink-0 ${on ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}"></span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-black text-slate-900 truncate">${escHtml(d.name)}</div>
+                            <div class="text-[10.5px] font-bold text-slate-500">${escHtml(roleShortLabel(d.roleKey))}</div>
+                        </div>
+                    </div>
+                    <div class="text-left text-[10.5px] font-bold ${on ? 'text-emerald-700' : 'text-slate-500'} shrink-0">
+                        <div>${on ? (currentLang === 'ar' ? 'متصل' : 'Online') : (currentLang === 'ar' ? 'غير متصل' : 'Offline')}</div>
+                        <div>${on ? (currentLang === 'ar' ? 'منذ ' : 'since ') + fmtClock(d.loginAtMs) : ago(d.lastSeenMs)}</div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function openPresenceModal() {
+            if (!isDirectorSession()) return;
+            setDisplay('presenceModal', true, 'flex');
+            const ref = document.getElementById('statsRefDate');
+            if (ref && !ref.value) ref.value = dayKeyOf(new Date());
+            switchPresenceTab('now');
+            renderPresenceList();
+            if (presenceUiTimer) clearInterval(presenceUiTimer);
+            presenceUiTimer = setInterval(() => { updatePresenceBadges(); renderPresenceList(); }, 30000);
+        }
+        function closePresenceModal() {
+            setDisplay('presenceModal', false);
+            if (presenceUiTimer) { clearInterval(presenceUiTimer); presenceUiTimer = null; }
+        }
+        function switchPresenceTab(t) {
+            presenceTab = t;
+            setDisplay('presenceTabNow', t === 'now', 'block');
+            setDisplay('presenceTabStats', t === 'stats', 'block');
+            const bn = document.getElementById('presTabBtnNow'), bs = document.getElementById('presTabBtnStats');
+            if (bn) bn.className = 'px-4 py-1.5 rounded-xl text-xs font-black cursor-pointer ' + (t === 'now' ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700');
+            if (bs) bs.className = 'px-4 py-1.5 rounded-xl text-xs font-black cursor-pointer ' + (t === 'stats' ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700');
+            if (t === 'stats') loadLoginStats();
+        }
+        function setStatsPeriod(p) {
+            statsPeriod = p;
+            [['day', 'statsPerDay'], ['month', 'statsPerMonth'], ['year', 'statsPerYear']].forEach(x => {
+                const el = document.getElementById(x[1]);
+                if (el) el.className = 'px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer ' + (statsPeriod === x[0] ? 'bg-emerald-600 text-white' : 'text-slate-600');
+            });
+            loadLoginStats();
+        }
+
+        async function loadLoginStats() {
+            if (!isDirectorSession()) return;
+            if (!isFirebaseCloudActive || !firestoreDb) { showToast('الإحصائيات تحتاج اتصالاً بالخادم', '', 'fa-wifi', 'amber'); return; }
+            const refEl = document.getElementById('statsRefDate');
+            const ref = (refEl && refEl.value) ? refEl.value : dayKeyOf(new Date());
+            const y = ref.slice(0, 4), ym = ref.slice(0, 7);
+            let q = firestoreDb.collection('kah_logins');
+            q = statsPeriod === 'day' ? q.where('day', '==', ref) : statsPeriod === 'month' ? q.where('month', '==', ym) : q.where('year', '==', y);
+            try {
+                const snap = await q.limit(3000).get();
+                const rows = [];
+                snap.forEach(d => rows.push(d.data()));
+                rows.sort((a, b) => (b.atMs || 0) - (a.atMs || 0));
+                renderLoginStats(rows, ref);
+            } catch (e) {
+                reportCloudError(currentLang === 'ar' ? 'إحصائيات الدخول' : 'Login stats', e);
+            }
+        }
+
+        function renderLoginStats(rows, ref) {
+            const uniq = {};
+            rows.forEach(r => {
+                const u = uniq[r.accId] || (uniq[r.accId] = { name: r.name, roleKey: r.roleKey, n: 0, last: 0 });
+                u.n++; if ((r.atMs || 0) > u.last) u.last = r.atMs;
+            });
+            const users = Object.values(uniq).sort((a, b) => b.n - a.n);
+            const sum = document.getElementById('statsSummary');
+            if (sum) sum.innerHTML = [
+                ['إجمالي مرات الدخول', rows.length, 'text-emerald-700'],
+                ['عدد المستخدمين', users.length, 'text-sky-700'],
+                ['الأكثر دخولاً', users[0] ? users[0].name.split('(')[0].trim() : '--', 'text-amber-700']
+            ].map(c => `<div class="rounded-2xl border border-slate-200 bg-white p-3 text-center"><div class="text-[10px] font-bold text-slate-500">${c[0]}</div><div class="text-base font-black ${c[2]} truncate">${escHtml(c[1])}</div></div>`).join('');
+
+            // مخطط التوزيع
+            let buckets = [], labels = [], title = '';
+            if (statsPeriod === 'day') {
+                title = 'الدخول حسب الساعة'; buckets = new Array(24).fill(0); labels = buckets.map((_, i) => String(i));
+                rows.forEach(r => { buckets[new Date(r.atMs).getHours()]++; });
+            } else if (statsPeriod === 'month') {
+                const y = +ref.slice(0, 4), m = +ref.slice(5, 7);
+                const dim = new Date(y, m, 0).getDate();
+                title = 'الدخول حسب اليوم'; buckets = new Array(dim).fill(0); labels = buckets.map((_, i) => String(i + 1));
+                rows.forEach(r => { buckets[new Date(r.atMs).getDate() - 1]++; });
+            } else {
+                title = 'الدخول حسب الشهر'; buckets = new Array(12).fill(0); labels = buckets.map((_, i) => String(i + 1));
+                rows.forEach(r => { buckets[new Date(r.atMs).getMonth()]++; });
+            }
+            const t = document.getElementById('statsChartTitle'); if (t) t.textContent = title;
+            const mx = Math.max(1, ...buckets);
+            const ch = document.getElementById('statsChart');
+            if (ch) ch.innerHTML = buckets.map((v, i) => `<div class="flex flex-col items-center justify-end h-full min-w-[14px] flex-1"><div class="text-[9px] font-black text-slate-500">${v || ''}</div><div class="w-full rounded-t-md" style="height:${Math.max(v ? 6 : 2, Math.round(v / mx * 78))}%;background:${v ? 'linear-gradient(180deg,#10b981,#0d9488)' : '#e2e8f0'}"></div><div class="text-[8.5px] text-slate-400 font-bold">${labels[i]}</div></div>`).join('');
+
+            const ut = document.getElementById('statsUsersTable');
+            if (ut) ut.innerHTML = users.length ? users.map(u => `<div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2"><div class="min-w-0"><div class="text-xs font-black truncate">${escHtml(u.name)}</div><div class="text-[10px] font-bold text-slate-500">${escHtml(roleShortLabel(u.roleKey))} • آخر دخول ${fmtDateTime(u.last)}</div></div><div class="shrink-0 bg-emerald-100 text-emerald-800 text-xs font-black px-2.5 py-0.5 rounded-full">${u.n}</div></div>`).join('')
+                : '<div class="text-center text-xs font-bold text-slate-400 py-4">لا توجد عمليات دخول في هذه الفترة.</div>';
+
+            const ll = document.getElementById('statsLogList');
+            if (ll) ll.innerHTML = rows.slice(0, 120).map(r => `<div class="flex items-center justify-between rounded-lg bg-slate-50 border border-slate-100 px-2.5 py-1.5"><span class="font-bold text-slate-800 truncate">${escHtml(r.name)}</span><span class="font-mono text-slate-500 shrink-0" dir="ltr">${fmtDateTime(r.atMs)}</span></div>`).join('');
+        }
+
+        // ---------- سجل الزوار والآراء ----------
+        function applyMapsVisibility() {
+            const hide = mapsHiddenByManager && isDirectorSession();
+            const set = (id, h) => { const el = document.getElementById(id); if (el) el.style.display = h ? 'none' : ''; };
+            set('driverMapColumnWrapper', hide);
+            set('requesterMapColumnWrapper', hide);
+            [['driverQueueColumn'], ['erQueueColumn']].forEach(a => {
+                const el = document.getElementById(a[0]);
+                if (!el) return;
+                el.classList.toggle('lg:col-span-12', hide);
+                el.classList.toggle('lg:col-span-7', !hide);
+            });
+            const t = document.getElementById('menuMapBtnText');
+            if (t) t.textContent = hide ? (currentLang === 'ar' ? 'إظهار الخريطة' : 'Show map') : (currentLang === 'ar' ? 'إخفاء الخريطة' : 'Hide map');
+            if (!hide) setTimeout(() => {
+                try { if (driverMapInstance) driverMapInstance.invalidateSize(); if (requesterMapInstance) requesterMapInstance.invalidateSize(); } catch (e) {}
+            }, 150);
+        }
+        function toggleMapsVisibility() {
+            if (!isDirectorSession()) return;
+            mapsHiddenByManager = !mapsHiddenByManager;
+            try { localStorage.setItem('kah_maps_hidden', mapsHiddenByManager ? '1' : '0'); } catch (e) {}
+            applyMapsVisibility();
+            toggleMoreMenu(false);
+        }
+        function restoreMapsPreference() {
+            try { mapsHiddenByManager = localStorage.getItem('kah_maps_hidden') === '1'; } catch (e) {}
+        }
+
+        // ---------- شرح النظام وطريقة التثبيت ----------
+        const GUIDE_AR = [
+            ['fa-box-archive', 'الأرشيف السنوي', 'في نهاية كل سنة ميلادية تُنقل طلبات السنة كلها تلقائياً إلى «الأرشيف» في القائمة ☰، وتبدأ التقارير والإحصائيات السنة الجديدة من الصفر. لا يُحذف أي طلب، ويمكن تصدير أرشيف أي سنة إلى Excel. يراه المدير ومساعده والمشرفون والإداري.'],
+            ['fa-route', 'مراحل الطلب والتقييم', '<b>1)</b> المرسل ينشئ الطلب فيرنّ بملء شاشة السائقين حتى يقبل أحدهم أو يرفض بسبب يصل لمشرف وحدة السائقين.<br><b>2)</b> السائق يضغط «الذهاب إلى جهة الاستلام» فتفتح الخريطة، ثم «تسجيل وصول» فيُشعَر طالب الخدمة ويبدأ عدّاد الانتظار.<br><b>3)</b> «الذهاب إلى جهة التسليم» تفتح الخريطة، وعند الوصول «وصول — انتهى الطلب».<br><b>4)</b> يقيّم السائق وطالب الخدمة بعضهما من 1 إلى 5 نجوم دون تعليق.'],
+            ['fa-hospital', 'ما هو هذا النظام؟', 'منصة إدارة الحركة والمواصلات بمستشفى الملك عبدالعزيز بجدة (تجمع جدة الصحي الأول). تُنشأ فيها طلبات النقل (عينات، مستلزمات، مهام ميدانية)، فتصل فوراً لشاشات السائقين بنغمة تنبيه، ويتابعها المدير والمساعد لحظة بلحظة. الطلبات تحتوي المهمة والمكان فقط، دون أي بيانات مرضى.'],
+            ['fa-users-gear', 'الأدوار والصلاحيات', '<b>المدير ومساعده:</b> صلاحية كاملة، رؤية كل ما يحدث، المتصلون والإحصائيات، إخفاء الخريطة، اعتماد تقارير الأعمال.<br><b>الطوارئ:</b> إنشاء ومتابعة وتقييم الطلبات.<br><b>السائق:</b> استقبال الطلب بملء الشاشة وقبوله.<br><b>مشرف السائقين / الأسطول:</b> متابعة السائقين والمركبات.<br><b>الإداري:</b> الإحصائيات والتقارير.'],
+            ['fa-key', 'الدخول', 'اكتب رقم المستخدم الذي سلّمه لك المدير، ثم أدخل رمزك السري (4 أرقام) واضغط «دخول». الرمز شخصي لكل حساب، فلا تشاركه. بعد 3 محاولات خاطئة يُقفل الدخول دقيقة.'],
+            ['fa-paper-plane', 'إنشاء الطلب وقبوله', '1) من «إنشاء طلب نقل جديد» اختر نوع الطلب والجهة والوجهة وأرسل.<br>2) يظهر الطلب بملء شاشة السائقين مع نغمة متواصلة.<br>3) أول سائق يضغط «قبول الطلب» يستلمه، وتتوقف النغمة عند الجميع.<br>4) يتابع الطالب حالة الطلب وصولاً إلى التسليم، ثم يقيّم الخدمة.'],
+            ['fa-bell', 'التنبيهات والنغمات', 'من زر ☰ اختر النغمة (نغمة 1 / نغمة 2) ومستوى الصوت. للتنبيه الفوري: اترك التطبيق مفتوحاً وفعّل «إشعارات الخلفية». الإشعارات التي تصل والتطبيق مغلق تماماً تحتاج خدمة دفع إضافية غير مفعّلة حالياً.'],
+            ['fa-mobile-screen-button', 'تثبيت التطبيق على الآيفون (iPhone)', '1) افتح الرابط في <b>Safari</b> (وليس من داخل واتساب).<br>2) اضغط زر <b>المشاركة</b> (المربع الذي يخرج منه سهم للأعلى) أسفل الشاشة.<br>3) مرّر للأسفل واختر <b>«إضافة إلى الشاشة الرئيسية»</b>.<br>4) اضغط <b>«إضافة»</b>، فتظهر أيقونة التطبيق على شاشتك الرئيسية ويفتح بملء الشاشة.'],
+            ['fa-brands fa-android', 'تثبيت التطبيق على الأندرويد', '1) افتح الرابط في <b>Chrome</b>.<br>2) اضغط ⋮ (القائمة) أعلى الشاشة.<br>3) اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.<br>4) أكّد، وستجد الأيقونة بين تطبيقاتك.'],
+            ['fa-desktop', 'على الكمبيوتر', 'افتح الرابط في Chrome أو Edge، ثم اضغط أيقونة التثبيت في شريط العنوان، أو القائمة ⋮ ثم «تثبيت».'],
+            ['fa-lightbulb', 'نصائح سريعة', '• اترك شاشة الجوال تعمل والتطبيق مفتوحاً أثناء المناوبة ليصلك التنبيه.<br>• إذا لم يظهر شيء، حدّث الصفحة وادخل من جديد.<br>• لتغيير السمة (ومنها السمة السكرية الفاخرة) أو اللغة أو الصوت: زر ☰.<br>• لمشاركة النظام مع زميل: من قسم «لمزيد من المعلومات» أسفل الصفحة الرئيسية.'],
+            ['fa-shield-halved', 'الأمان والخصوصية', 'الدخول يتم عبر خادم آمن، والصلاحيات تُفرض على مستوى قاعدة البيانات نفسها. لا تُحفظ بيانات الطلبات على الجهاز بعد الخروج. سجل الدخول والمتصلون يراهما المدير ومساعده فقط، وتُسجَّل الأنشطة على المنصة، ومنها الزيارات والإجراءات وبيانات الجهاز والشبكة، في سجل أمني لأغراض أمنية فقط، يحمي المنصة من العبث وتسريب البيانات، ولا يطّلع عليه إلا المخوَّلون.']
+        ];
+        const GUIDE_EN = [
+            ['fa-box-archive', 'Yearly archive', 'At the end of each calendar year all orders move automatically to the “Archive” in the ☰ menu, and reports start the new year from zero. Nothing is deleted; any year can be exported to Excel. Visible to the Director, Assistant, supervisors and admin.'],
+            ['fa-route', 'Order stages & rating', '<b>1)</b> The requester creates the order; it rings full-screen on drivers\' devices until one accepts, or declines with a reason sent to the drivers supervisor.<br><b>2)</b> The driver taps “Go to pickup” (opens maps), then “I have arrived” — the requester is notified and the waiting timer starts.<br><b>3)</b> “Go to destination” opens maps; on arrival tap “Arrived — order complete”.<br><b>4)</b> Driver and requester rate each other from 1 to 5 stars, no comments.'],
+            ['fa-hospital', 'What is this system?', 'A transport & mobility platform for King Abdulaziz Hospital, Jeddah (Jeddah First Health Cluster). Requests (specimens, supplies, field tasks) reach drivers instantly with an alert tone while the Director and Assistant follow every step. Requests carry task and location only — no patient data.'],
+            ['fa-users-gear', 'Roles', '<b>Director & Assistant:</b> full access, online users & stats, hide map, approve business reports.<br><b>ER:</b> create/track/rate requests.<br><b>Driver:</b> receives full-screen alert and accepts.<br><b>Supervisors:</b> follow drivers and fleet.<br><b>Admin:</b> statistics.<br><b>Visitor:</b> read-only; can leave a note in the guestbook.'],
+            ['fa-key', 'Sign in', 'Type the user number the Director gave you, enter your 4-digit PIN, tap Sign in. The PIN is personal. Three wrong attempts lock sign-in for one minute.'],
+            ['fa-paper-plane', 'Creating & accepting a request', '1) Tap “New transport request”, choose type, origin and destination.<br>2) It rings full-screen on drivers’ devices.<br>3) The first driver to accept takes it; the tone stops for everyone.<br>4) The requester tracks it until delivery, then rates the service.'],
+            ['fa-bell', 'Alerts & tones', 'Use ☰ to pick a tone and volume. For instant alerts keep the app open and enable background notifications. Alerts while the app is fully closed need an extra push service (not enabled yet).'],
+            ['fa-mobile-screen-button', 'Install on iPhone', '1) Open the link in <b>Safari</b> (not inside WhatsApp).<br>2) Tap the <b>Share</b> button (square with an up arrow).<br>3) Scroll and choose <b>Add to Home Screen</b>.<br>4) Tap <b>Add</b>.'],
+            ['fa-brands fa-android', 'Install on Android', '1) Open the link in <b>Chrome</b>.<br>2) Tap ⋮ menu.<br>3) Choose <b>Install app</b> or <b>Add to Home screen</b>.'],
+            ['fa-desktop', 'On a computer', 'Open in Chrome/Edge and click the install icon in the address bar, or ⋮ then Install.'],
+            ['fa-lightbulb', 'Quick tips', '• Keep the screen on and the app open during your shift.<br>• If nothing shows, refresh and sign in again.<br>• Theme, language and sound live in the ☰ menu.'],
+            ['fa-shield-halved', 'Security & privacy', 'Sign-in is verified by a secure server and permissions are enforced by the database itself. Request data is not kept on the device after sign-out. Only the Director and Assistant see sign-in logs. Platform activity, including visits, actions and device and network details, is recorded in a security log for security purposes only; it protects the platform from misuse and data leaks and is visible only to authorized staff.']
+        ];
+        function openGuideModal() {
+            const data = currentLang === 'ar' ? GUIDE_AR : GUIDE_EN;
+            const body = document.getElementById('guideBody');
+            if (body) body.innerHTML = data.map((g, i) => `<details class="rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden" ${i < 1 ? 'open' : ''}>
+                <summary class="cursor-pointer list-none flex items-center gap-2.5 px-3.5 py-3 text-xs sm:text-sm font-black text-slate-900"><span class="w-8 h-8 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center shrink-0"><i class="fa-solid ${g[0]}"></i></span>${g[1]}</summary>
+                <div class="px-4 pb-3.5 text-[12.5px] leading-7 font-semibold text-slate-700">${g[2]}</div></details>`).join('');
+            setDisplay('guideModal', true, 'flex');
+        }
+        function closeGuideModal() { setDisplay('guideModal', false); }
+
+        // ---------- إظهار عناصر القائمة حسب الدور ----------
+        function refreshMenuByRole() {
+            const dir = isDirectorSession();
+            const visitor = isAuthenticated && String(activePermissionKey) === '8090';
+            setDisplay('menuPresenceBtn', dir, 'flex');
+            setDisplay('menuMapBtn', dir, 'flex');
+            setDisplay('menuUsersBtn', dir, 'flex');
+            setDisplay('founderGemBtn', isFounderSession(), 'flex'); if (!isFounderSession()) { try { closeSecDash(); } catch (e) {} }
+            try { if (isAuthenticated) wmStart(); else wmStop(); } catch (e) {}
+            try { loadContacts(); } catch (e) {}
+            setDisplay('menuArchiveBtn', isAuthenticated && ARCHIVE_ROLES.includes(String(activePermissionKey)), 'flex');
+            try { updateNetworkStatusBanner(navigator.onLine !== false); } catch (e) {}
+            setDisplay('menuTripDeleteBtn', dir, 'flex');
+            setDisplay('menuTrashBtn', dir, 'flex');
+            setDisplay('menuEscLogBtn', false, 'flex'); // دُمجت في «الإفادات» ضمن شؤون الموظفين
+            setDisplay('menuAttBtn', hrStaffOk(), 'flex');
+            try { if (isAuthenticated && !isVisitorReadOnly() && !isErReq()) startDriverAutoLocation(); else stopDriverAutoLocation(); } catch (e) {} // طلب الموقع الفعلي عند الدخول لكل المستخدمين
+            try { if (isAuthenticated && isErReq() && !isVisitorReadOnly()) startRequesterLocation(); else stopRequesterLocation(); } catch (e) {}
+            setDisplay('menuLiveMapBtn', isDirectorSession(), 'flex');
+            if (!isDirectorSession()) { try { closeLiveMapModal(); } catch (e) {} }
+            setDisplay('menuFilesBtn', hrStaffOk(), 'flex');
+            setDisplay('menuHayakBtn', hrStaffOk(), 'flex'); if (!isAuthenticated) { hyOpen = null; hyPending = []; hyMine = []; hyHist = []; } try { renderHyBanner(); hyBadge(); } catch (e) {}
+            setDisplay('mmReportsTile', mrAllowed(), 'flex'); setDisplay('admMrBtn', mrAllowed(), 'flex'); mrBadge(); if (!mrAllowed()) { try { setDisplay('mrModal', false); closeMrPrint(); } catch (e) {} }
+            try { const sig = isAuthenticated + '_' + activePermissionKey + '_' + opsUid(); if (sig !== window.__opsSig) { window.__opsSig = sig; opsOnLogin(); } } catch (e) {}
+            document.body.classList.toggle('er-req', isErReq()); document.body.classList.toggle('drv-role', isAuthenticated && String(activePermissionKey) === '4050'); setDisplay('menuPolicyBtn', !isErReq(), 'flex');
+            if (isErReq() && currentRole !== 'requester') { try { switchRole('requester'); } catch (e) {} }
+            if (hrStaffOk() && attPendingSeen < 0) { attPendingSeen = 0; pollAttPending().then(() => { attPendingSeen = attPendingN; }); } if (!isAuthenticated) { attPendingSeen = -1; attPendingN = 0; kahMyProf = {}; attStaff = null; attRows = []; fileStaff = []; fileRows = []; hrBadges(); }
+            updateMenuSections();
+            setDisplay('schedAdminBtn', dir, 'inline-flex');
+            applyMapsVisibility();
+        }
+
+
+        // =================================================================
+        // 12b. جهة الاستلام + حالة السيارة + حسابات المدراء المناوبين
+        // =================================================================
+        function onTypeSelectChange(v) {
+            const inp = document.getElementById('formTypeOther');
+            if (!inp) return;
+            inp.classList.toggle('hidden', v !== '__other__');
+            if (v === '__other__') inp.focus(); else inp.value = '';
+        }
+        function fmtEta(req) {
+            const ar = currentLang === 'ar';
+            if (req && req.etaUrgent) return ar ? 'عاجل' : 'Urgent';
+            const m = (req && req.etaMinutes) || 8;
+            if (m === 60) return ar ? 'ساعة' : '1 hour';
+            if (m === 30) return ar ? 'نصف ساعة' : 'Half an hour';
+            if (m === 15) return ar ? 'ربع ساعة' : 'Quarter hour';
+            return ar ? `${m} دقيقة` : `${m} min`;
+        }
+        function onDestSelectChange(v) {
+            const inp = document.getElementById('formDest');
+            if (!inp) return;
+            inp.classList.toggle('hidden', v !== '__other__');
+            if (v === '__other__') inp.focus();
+        }
+
+        let fleetHealth = {};
+        const FLEET_HEALTH_OPTS = [['good', 'جيدة'], ['fair', 'غير جيدة'], ['broken', 'عطلانة']];
+        const FLEET_HEALTH_CLS = {
+            good: 'bg-emerald-50 text-emerald-800 border-emerald-500',
+            fair: 'bg-amber-50 text-amber-800 border-amber-500',
+            broken: 'bg-rose-50 text-rose-800 border-rose-500'
+        };
+        function canEditFleetHealth() {
+            return isAuthenticated && ['1020', '2030', '1010', '6070'].indexOf(String(activePermissionKey)) >= 0;
+        }
+        // حالات الإتاحة التشغيلية مستقلة عن الحالة الفنية، وتحفظ في kah_fleet مع سجل الصيانة.
