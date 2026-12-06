@@ -463,7 +463,24 @@ body.theme-sugar::before { background: #2a1d08; }
 #liveMapModal{z-index:9689 !important}
 #filesModal{z-index:9689 !important}
 /* النوافذ المنبثقة فوق الشريط العلوي وشريط التنقل السفلي (لا تداخل) */
-#incomingOrderCenterModal{z-index:9710 !important}
+/* نافذة الطلب الوارد: تغطي نافذة العرض الفعلية كاملة على iPhone وAndroid، مع مراعاة شريطي الحالة والآمان */
+#incomingOrderCenterModal {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    min-height: 100vh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    box-sizing: border-box !important;
+    padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom)) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    z-index: 10020 !important;
+}
 #presenceModal{z-index:9685 !important}
 #guestbookModal{z-index:9685 !important}
 #usersModal{z-index:9687 !important}
@@ -3188,32 +3205,64 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
             if (String(roleKey) === '4050') {
                 // Rules only allow a driver to query unassigned pending requests or requests assigned to this UID.
-                let availableRows = [], assignedRows = [];
+                let pendingRows = [], supervisorReviewRows = [], assignedRows = [];
                 const publishDriverRows = function(){
                     const byId = new Map();
-                    availableRows.concat(assignedRows).forEach(function(r){ if(r&&r.id) byId.set(String(r.id),r); });
-                    const cloudReqs = Array.from(byId.values()).sort(function(a,b){return (b.createdAtMs||0)-(a.createdAtMs||0);});
-                    const prevMap = {}; (requests||[]).forEach(function(r){prevMap[r.id]=r.status;prevMap['d_'+r.id]=(r.declines||[]).length;});
-                    cloudReqs.forEach(function(r){cloudSyncedJson[r.id]=stableJson(r);});
-                    requests = cloudReqs; try{updateAppBadge();}catch(e){}
-                    if(isAuthenticated){
-                        try{notifyRequesterIfNeeded(prevMap,cloudReqs);}catch(e){}
-                        renderAll();
-                        if(radarActiveReqId){var cur=requests.find(function(r){return r.id===radarActiveReqId;});if(!cur||!['pending','declined_needs_supervisor'].includes(cur.status)||(cur.driverUid&&cur.driverUid!==hrUid()))closeRadarModal();}
-                        var newestPending=cloudReqs.find(function(r){return (r.status==='pending'||r.status==='declined_needs_supervisor')&&(!r.driverUid||r.driverUid===hrUid())&&!dismissedRadarIds[r.id];});
-                        var iAmCreator=newestPending&&activeStaffMember&&newestPending.createdByActor===activeStaffMember.arName;
-                        if(newestPending&&!iAmCreator&&acceptingOrders)openRadarModalForOrder(newestPending.id);
+                    pendingRows.concat(supervisorReviewRows, assignedRows).forEach(function(r){
+                        if (r && r.id) byId.set(String(r.id), r);
+                    });
+                    const cloudReqs = Array.from(byId.values()).sort(function(a,b){
+                        return (Number(b.createdAtMs) || 0) - (Number(a.createdAtMs) || 0);
+                    });
+                    const prevMap = {};
+                    (requests || []).forEach(function(r){
+                        prevMap[r.id] = r.status;
+                        prevMap['d_' + r.id] = (r.declines || []).length;
+                    });
+                    cloudReqs.forEach(function(r){ cloudSyncedJson[r.id] = stableJson(r); });
+                    requests = cloudReqs;
+                    try { updateAppBadge(); } catch (e) {}
+                    if (!isAuthenticated) return;
+                    try { notifyRequesterIfNeeded(prevMap, cloudReqs); } catch (e) {}
+                    renderAll();
+                    if (radarActiveReqId) {
+                        var cur = requests.find(function(r){ return r.id === radarActiveReqId; });
+                        if (!cur || !['pending','declined_needs_supervisor'].includes(cur.status) ||
+                            (cur.driverUid && cur.driverUid !== hrUid())) closeRadarModal();
                     }
+                    var newestPending = cloudReqs.find(function(r){
+                        return (r.status === 'pending' || r.status === 'declined_needs_supervisor') &&
+                            (!r.driverUid || r.driverUid === hrUid()) && !dismissedRadarIds[r.id];
+                    });
+                    var iAmCreator = newestPending && activeStaffMember &&
+                        newestPending.createdByActor === activeStaffMember.arName;
+                    if (newestPending && !iAmCreator && acceptingOrders) openRadarModalForOrder(newestPending.id);
                 };
                 const myDriverId = String(activeStaffMember && activeStaffMember.driverId || '');
                 if (!myDriverId) {
-                    showToast(currentLang === 'ar' ? 'حساب السائق غير مكتمل' : 'Driver account is incomplete', currentLang === 'ar' ? 'يجب ربط حسابك بمعرّف سائق موجود في سجل السائقين قبل استقبال المهام.' : 'Your account must be linked to a driver ID in the driver roster before receiving tasks.', 'fa-link', 'amber');
+                    showToast(currentLang === 'ar' ? 'حساب السائق غير مكتمل' : 'Driver account is incomplete',
+                        currentLang === 'ar' ? 'يجب ربط حسابك بمعرّف سائق موجود في سجل السائقين قبل استقبال المهام.' : 'Your account must be linked to a driver ID in the driver roster before receiving tasks.',
+                        'fa-link', 'amber');
                     return;
                 }
-                const availableQuery = firestoreDb.collection('kah_requests').where('status','in',['pending','declined_needs_supervisor']).where('driverUid','==','').orderBy('createdAtMs','desc').limit(100);
-                const assignedQuery = firestoreDb.collection('kah_requests').where('driverUid','==',hrUid()).where('driverId','==',myDriverId).orderBy('createdAtMs','desc').limit(100);
-                cloudUnsubs.push(availableQuery.onSnapshot(function(snap){availableRows=[];snap.forEach(function(d){availableRows.push(d.data());});publishDriverRows();},function(err){reportCloudError(currentLang==='ar'?'الطلبات المتاحة':'Available requests',err);}));
-                cloudUnsubs.push(assignedQuery.onSnapshot(function(snap){assignedRows=[];snap.forEach(function(d){assignedRows.push(d.data());});publishDriverRows();},function(err){reportCloudError(currentLang==='ar'?'المهام المسندة':'Assigned tasks',err);}));
+                // Keep driver reads on simple equality queries. Split the two open states
+                // instead of combining them with "in" and a server-side orderBy; sort locally.
+                // This avoids requiring a new composite index just to receive active orders.
+                const pendingQuery = firestoreDb.collection('kah_requests')
+                    .where('status', '==', 'pending').where('driverUid', '==', '').limit(100);
+                const supervisorReviewQuery = firestoreDb.collection('kah_requests')
+                    .where('status', '==', 'declined_needs_supervisor').where('driverUid', '==', '').limit(100);
+                const assignedQuery = firestoreDb.collection('kah_requests')
+                    .where('driverUid', '==', hrUid()).where('driverId', '==', myDriverId).limit(100);
+                cloudUnsubs.push(pendingQuery.onSnapshot(function(snap){
+                    pendingRows = []; snap.forEach(function(d){ pendingRows.push(d.data()); }); publishDriverRows();
+                }, function(err){ reportCloudError(currentLang === 'ar' ? 'طلبات النقل الجديدة' : 'New transport requests', err); }));
+                cloudUnsubs.push(supervisorReviewQuery.onSnapshot(function(snap){
+                    supervisorReviewRows = []; snap.forEach(function(d){ supervisorReviewRows.push(d.data()); }); publishDriverRows();
+                }, function(err){ reportCloudError(currentLang === 'ar' ? 'الطلبات المعادة للمشرف' : 'Requests returned to supervisor', err); }));
+                cloudUnsubs.push(assignedQuery.onSnapshot(function(snap){
+                    assignedRows = []; snap.forEach(function(d){ assignedRows.push(d.data()); }); publishDriverRows();
+                }, function(err){ reportCloudError(currentLang === 'ar' ? 'المهام المسندة' : 'Assigned tasks', err); }));
             } else {
                 const reqQuery = extReq
                     ? firestoreDb.collection('kah_requests').where('createdByUid', '==', hrUid()).orderBy('createdAtMs', 'desc').limit(150)
