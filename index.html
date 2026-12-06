@@ -14,7 +14,7 @@
     <meta name="apple-mobile-web-app-title" content="ودّيها">
     <meta name="theme-color" content="#031b2e">
     <link id="dynamicFavicon" rel="icon" type="image/png" href="">
-    <link id="dynamicAppleIcon" rel="apple-touch-icon" sizes="512x512" href="">
+    <link id="dynamicAppleIcon" rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link id="dynamicPwaManifest" rel="manifest" href="">
     <title>ودّيها | منصة إدارة الحركة والمواصلات — مستشفى الملك عبدالعزيز بجدة</title>
     <meta name="description" content="ودّيها — منصة ودّيها مخصصة لإدارة الحركة والمواصلات بالمستشفيات والمراكز الصحية · نقل آمن .. خدمة متميزة .. صحة أفضل">
@@ -1105,6 +1105,11 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 .elite-card-silver{background:linear-gradient(135deg,#fff,#f8fafc);border:1px solid #cbd5e1;box-shadow:0 2px 9px rgba(71,85,105,.09)}
 .elite-card-bronze{background:linear-gradient(135deg,#fffaf5,#fff);border:1px solid #d6a47e;box-shadow:0 2px 9px rgba(146,84,43,.08)}
 .elite-card-gold{border:1px solid #e7c86b}.elite-card-diamond{border:1px solid #67e8f9}
+.elite-platinum{position:relative;overflow:hidden;color:#2e2a4a;background:linear-gradient(135deg,#fbfbff,#eceef6 50%,#dcdfee) padding-box,linear-gradient(120deg,#6b6f8a,#f5f6fb 25%,#a3a8c3 50%,#ffffff 70%,#585c78) border-box;box-shadow:0 2px 11px rgba(88,92,120,.26),inset 0 1px 0 #fff}
+.elite-platinum i{color:#6366a8;filter:drop-shadow(0 0 3px rgba(165,168,215,.8))}
+.elite-platinum::after{content:'';position:absolute;top:0;bottom:0;width:35%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);animation:eliteShine 5s ease-in-out infinite;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.elite-platinum::after{animation:none;display:none}}
+.elite-card-platinum{background:linear-gradient(180deg,#fbfbff,#f1f2f9)!important;border:1px solid #b4b8d2!important;box-shadow:0 2px 10px rgba(88,92,120,.1)}
 .wad-policy-section{border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;background:#fff}
 .wad-policy-section>h4{font-weight:900;background:#f8fafc;padding:11px 14px;color:#0f172a}
 .wad-policy-section .wad-policy-body{padding:12px 14px;font-size:11.5px;line-height:1.9;color:#334155}
@@ -3186,8 +3191,37 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 driversRoster = driversRoster.map(driver =>
                     Object.assign({}, driver, updates[String(driver.id)] || {})
                 );
+                // السائقون المضافون سحابياً (غير الموجودين في القائمة الافتراضية) يُضافون بدل أن يُتجاهلوا.
+                Object.keys(updates).forEach(id => {
+                    if (/^d(?:[1-9]|10)$/.test(id) && !driversRoster.some(d => String(d.id) === id)) driversRoster.push(Object.assign({ photo: '' }, updates[id]));
+                });
+                try { if (String(activePermissionKey) === '4050' && activeStaffMember && activeStaffMember.driverId) ensureDriverRosterRecord(activeStaffMember.driverId, cleanPersonName(activeStaffMember.arName || ''), activeStaffMember.enName || '', '', ''); } catch (e) {}
                 if (isAuthenticated) renderAll();
             }, err => reportCloudError('سجل السائقين', err)));
+        }
+        // مدموج من ملف السكربت القديم المنفصل: يضمن وجود سجل عرض للسائق صاحب الحساب حتى لو لم يُنشأ له سجل في kah_driver_roster بعد.
+        // سجل محلي في الذاكرة فقط؛ الحفظ السحابي يبقى لمن يملك صلاحية إدارة سجل السائقين.
+        function ensureDriverRosterRecord(driverId, name, enName, shift, vehicleLine) {
+            const id = String(driverId || '');
+            if (!/^d(?:[1-9]|10)$/.test(id)) return null;
+            let rec = driversRoster.find(d => String(d.id) === id);
+            if (!rec) {
+                rec = { id, name: String(name || id), enName: String(enName || ''), shift: String(shift || 'غير محددة'), available: true, vehicleLine: String(vehicleLine || ''), photo: '' };
+                driversRoster.push(rec);
+            } else {
+                if ((!rec.name || rec.name === id) && name) rec.name = String(name);
+                if (!rec.enName && enName) rec.enName = String(enName);
+                if (!rec.shift) rec.shift = String(shift || 'غير محددة');
+            }
+            return rec;
+        }
+        function syncDriversRosterFromAccounts(users) {
+            (users || []).forEach(u => {
+                if (!u || String(u.roleKey) !== '4050' || String(u.status || 'active') !== 'active') return;
+                if ((Number(u.suspendedUntilMs) || 0) > Date.now()) return;
+                const dir = staffAccountsDirectory[u.accId] || {};
+                ensureDriverRosterRecord(u.driverId, u.name || dir.arName || u.accId, dir.enName || '', 'غير محددة', '');
+            });
         }
 
         function startCloudListeners(roleKey) {
@@ -3383,7 +3417,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const fav = document.getElementById('dynamicFavicon');
             const appIcon = document.getElementById('dynamicAppleIcon');
             if (fav) { fav.type = 'image/jpeg'; fav.href = OFFICIAL_APP_ICON_SMALL_URL; }
-            if (appIcon) appIcon.href = OFFICIAL_APP_ICON_SMALL_URL;
+            // أيقونة iPhone ملف ثابت (apple-touch-icon.png) لأن Safari يقرؤها عند «إضافة إلى الشاشة الرئيسية» قبل تشغيل السكربت.
+            if (appIcon && !appIcon.getAttribute('href')) appIcon.href = OFFICIAL_APP_ICON_SMALL_URL;
         }
 
         function openAppIconPreviewModal() {
@@ -4104,16 +4139,16 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         function pad2(n) { return String(n).padStart(2, '0'); }
         function dayKeyOf(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
-        // ===== مربعات الصلاحيات العليا: ذهبي لمدير الإدارة ومساعد المشرف العام، وماسي لحساب المؤسس =====
+        // ===== مربعات الرتب العليا: ماسي للمؤسس (الأعلى) ولمساعد المشرف العام، وذهبي لمدير الإدارة =====
         const ELITE_TITLE_AR = { '1020': 'مدير الإدارة', '1010': 'مساعد المشرف العام للشؤون الإدارية والتشغيلية', '2030': 'حساب المؤسس' };
         const ELITE_TITLE_EN = { '1020': 'Department Director', '1010': 'Assistant General Supervisor, Administrative Affairs & Operations', '2030': 'Founder Account' };
         function eliteBoxHtml(rk, size) {
             rk = String(rk); const ar = currentLang !== 'en';
             if (!ELITE_TITLE_AR[rk]) return '';
-            const diamond = rk === '2030';
+            const diamond = rk === '2030'; const platinum = rk === '1010';
             const title = (ar ? ELITE_TITLE_AR : ELITE_TITLE_EN)[rk];
-            const lvl = diamond ? (ar ? 'الصلاحية الماسية' : 'Diamond access') : (ar ? 'الصلاحية كاملة' : 'Full access');
-            return `<span class="elite-box ${diamond ? 'elite-diamond' : 'elite-gold'}${size === 'sm' ? ' elite-sm' : ''}"><i class="fa-solid ${diamond ? 'fa-gem' : 'fa-crown'}"></i><span><b>${escHtml(title)}</b> — ${escHtml(lvl)}</span></span>`;
+            const lvl = diamond ? (ar ? 'الرتبة الماسية' : 'Diamond rank') : platinum ? (ar ? 'الرتبة البلاتينية' : 'Platinum rank') : (ar ? 'الرتبة الذهبية' : 'Gold rank');
+            return `<span class="elite-box ${diamond ? 'elite-diamond' : platinum ? 'elite-platinum' : 'elite-gold'}${size === 'sm' ? ' elite-sm' : ''}"><i class="fa-solid ${diamond ? 'fa-gem' : platinum ? 'fa-award' : 'fa-crown'}"></i><span><b>${escHtml(title)}</b> — ${escHtml(lvl)}</span></span>`;
         }
         function cleanPersonName(n) { return String(n || '').replace(/(\s*\([^)]*\))+\s*$/, '').trim(); }
         function isFounderSession() { return isAuthenticated && String(activePermissionKey) === '2030'; }
@@ -4468,7 +4503,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             broken: 'bg-rose-50 text-rose-800 border-rose-500'
         };
         function canEditFleetHealth() {
-            return isAuthenticated && ['1020', '2030', '1010', '5060', '6070'].indexOf(String(activePermissionKey)) >= 0;
+            return isAuthenticated && ['1020', '2030', '1010', '6070'].indexOf(String(activePermissionKey)) >= 0;
         }
         // حالات الإتاحة التشغيلية مستقلة عن الحالة الفنية، وتحفظ في kah_fleet مع سجل الصيانة.
         function fleetAvailabilityStatus(line) {
@@ -4586,12 +4621,14 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             try {
                 const snap = await firestoreDb.collection('users').get();
                 managedUsers = snap.docs.map(d => Object.assign({ uid: d.id }, d.data()));
+                syncDriversRosterFromAccounts(managedUsers);
                 // ترحيل آمن لحسابات السائقين القديمة: يضيف المعرّف الثابت من سجل الحساب المعروف فقط.
                 const repairs = managedUsers.filter(u => String(u.roleKey) === '4050').map(async u => {
                     const byAccount = (staffAccountsDirectory[u.accId] || {}).driverId;
                     const nameMatches = (driversRoster || []).filter(d => normName(d.name) === normName(u.name) || normName(d.enName) === normName(u.name));
                     const expected = byAccount || (nameMatches.length === 1 ? nameMatches[0].id : null);
                     if (!/^d(?:[1-9]|10)$/.test(String(expected || '')) || u.driverId === expected) return false;
+                    if (managedUsers.some(o => o.uid !== u.uid && String(o.roleKey) === '4050' && o.driverId === expected)) return false;
                     try {
                         await firestoreDb.collection('users').doc(u.uid).update({ driverId: expected });
                         u.driverId = expected;
@@ -4636,7 +4673,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 else if (elite) acts = `<div class="w-full">${eliteBoxHtml(rk)}</div>` + (canManageAcc(u) ? mgmtButtonsHtml(u, st) : '');
                 else if (!MANAGED_ROLES.includes(rk)) acts = '<span class="text-[10.5px] text-slate-400 font-bold">حساب إدارة — محمي</span>';
                 else acts = canManageAcc(u) ? mgmtButtonsHtml(u, st) : '';
-                return `<div class="rounded-2xl border ${rk === '2030' ? 'elite-card-diamond' : elite ? 'elite-card-gold' : 'border-slate-200 bg-slate-50'} p-3 space-y-1.5" data-rk="${rk}">
+                return `<div class="rounded-2xl border ${rk === '2030' ? 'elite-card-diamond' : rk === '1010' ? 'elite-card-platinum' : elite ? 'elite-card-gold' : 'border-slate-200 bg-slate-50'} p-3 space-y-1.5" data-rk="${rk}">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0"><div class="font-black text-slate-900 text-[13px]">${escHtml(nm)}</div>
                         ${sub}
@@ -4710,6 +4747,11 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (!cred) throw new Error('تعذّر توليد رقم مستخدم');
             return { cred, code };
         }
+        // إذا رفضت القواعد ملف المستخدم يُحذف حساب الدخول الجديد فوراً حتى لا يبقى حساب يتيم بلا ملف.
+        async function writeProvisionedProfile(secAuth, cred, doc) {
+            try { await firestoreDb.collection('users').doc(cred.user.uid).set(doc); }
+            catch (e) { try { await cred.user.delete(); } catch (e2) {} try { await secAuth.signOut(); } catch (e3) {} throw e; }
+        }
         let lastIssuedCards = [];
         async function issueNewCredentials(u, secAuth) {
             const dir = staffAccountsDirectory[u.accId] || {};
@@ -4719,7 +4761,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const perm = permissionMatrix[u.roleKey] || {};
             const doc = { accId: 'u' + code, roleKey: String(u.roleKey), driverId: u.driverId || dir.driverId || null, name: name,
                 dept: String(u.dept || 'إدارة الحركة والمواصلات').slice(0, 60), jobTitle: String(u.jobTitle || (perm.arName || '').split(' (')[0] || '').slice(0, 60), status: 'active', suspendedUntilMs: 0 };
-            await firestoreDb.collection('users').doc(cred.user.uid).set(doc);
+            await writeProvisionedProfile(secAuth, cred, doc);
             await secAuth.signOut();
             await firestoreDb.collection('users').doc(u.uid).delete();
             logCyberEvent('إصدار رقم ورمز جديدين للمستخدم: ' + name);
@@ -4786,12 +4828,13 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (!MANAGED_ROLES.includes(role)) { out.textContent = '✗ صلاحية غير صالحة.'; return; }
             const driverMatch = role === '4050' ? driversRoster.find(d => normName(d.name) === normName(name) || normName(d.enName) === normName(name)) : null;
             if (role === '4050' && !driverMatch) { out.textContent = '✗ حساب السائق يجب أن يطابق اسماً موجوداً في سجل السائقين حتى تُربط الطلبات بحسابه.'; return; }
+            if (role === '4050' && (managedUsers || []).some(u => String(u.roleKey) === '4050' && u.driverId === driverMatch.id && u.status !== 'blocked')) { out.textContent = '✗ هذا السائق مرتبط بحساب قائم. أصدر له رقماً ورمزاً جديدين من بطاقته بدل إنشاء حساب ثانٍ.'; return; }
             const btn = document.getElementById('nuCreateBtn'); btn.disabled = true; out.textContent = 'جارٍ الإنشاء…';
             try {
                 const secAuth = getProvisionAuth();
                 const { cred, code } = await provisionAuthAccount(secAuth, pin);
                 const doc = { accId: 'u' + code, roleKey: role, driverId: driverMatch ? driverMatch.id : null, name: name, dept: dept, jobTitle: job2, status: 'active', suspendedUntilMs: 0 };
-                await firestoreDb.collection('users').doc(cred.user.uid).set(doc);
+                await writeProvisionedProfile(secAuth, cred, doc);
                 await secAuth.signOut();
                 logCyberEvent('إنشاء مستخدم جديد: ' + name + ' — ' + ((permissionMatrix[role] || {}).arName || role));
                 out.textContent = '✓ تم إنشاء المستخدم\nالاسم: ' + name + '\nالإدارة: ' + dept + '\nالمسمى: ' + job2 + '\nرقم المستخدم: ' + code + '\nالرمز السري: ' + pin + '\n(سلّمهما له بشكل خاص — الرمز لا يظهر مرة أخرى)';
@@ -5753,6 +5796,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     roleKey: resolvedRoleKey,
                     driverId: prof.driverId || dirProfile.driverId || null
                 };
+                if (String(resolvedRoleKey) === '4050' && activeStaffMember.driverId) {
+                    try { ensureDriverRosterRecord(activeStaffMember.driverId, prof.name || dirProfile.arName || chosenAccId, dirProfile.enName || '', 'غير محددة', ''); } catch (e) {}
+                }
 
                 failedPinAttempts = 0;
                 lockoutUntilTimestamp = 0;
@@ -5783,7 +5829,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
                 showToast(
                     currentLang === 'ar' ? `مرحباً، ${ELITE_TITLE_AR[String(resolvedRoleKey)] ? cleanPersonName(activeStaffMember.arName) : activeStaffMember.arName} ✓` : `Welcome, ${activeStaffMember.enName} ✓`,
-                    ELITE_TITLE_AR[String(resolvedRoleKey)] ? (currentLang === 'ar' ? ELITE_TITLE_AR[String(resolvedRoleKey)] + ' — ' + (String(resolvedRoleKey) === '2030' ? 'الصلاحية الماسية' : 'الصلاحية كاملة') : ELITE_TITLE_EN[String(resolvedRoleKey)]) : (currentLang === 'ar' ? perm.arName : perm.enName),
+                    ELITE_TITLE_AR[String(resolvedRoleKey)] ? (currentLang === 'ar' ? ELITE_TITLE_AR[String(resolvedRoleKey)] + ' — ' + (roleRankInfo(resolvedRoleKey) ? roleRankInfo(resolvedRoleKey).tierAr : 'الصلاحية كاملة') : ELITE_TITLE_EN[String(resolvedRoleKey)]) : (currentLang === 'ar' ? perm.arName : perm.enName),
                     'fa-shield-halved',
                     'teal'
                 );
@@ -6240,9 +6286,13 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             }
             return out;
         }
+        // يُنشر جدول المناوبة لدورة توزيع كاملة قادمة (21 يوماً × 3 ورديات) محسوبة من الجدولين نفسيهما،
+        // فيبقى جهاز الطوارئ يعرض المناوب الصحيح تلقائياً حتى لو لم يدخل أي مشرف طوال الدورة.
+        const DUTY_PUBLISH_SLOTS = 63;
         function publishDutyDoc() {
             if (!firestoreDb || !isAuthenticated || isErReq() || isVisitorReadOnly()) return;
-            let slots = []; try { slots = dutySlotsAhead(3); } catch (e) { return; }
+            if (!['1020', '2030', '1010', '5060', '6070'].includes(String(activePermissionKey))) return; // يطابق قاعدة kah_schedule/duty
+            let slots = []; try { slots = dutySlotsAhead(DUTY_PUBLISH_SLOTS); } catch (e) { return; }
             const supAcc = staffAccountsDirectory[ESC_SUP_ID] || {}; const supName = escPlainName(supAcc.arName || '').replace(/^(أ\.|د\.|م\.)\s*/, '');
             const sup = { name: supName, phone: String(rawPhoneOf(supName) || '') };
             const j = JSON.stringify({ slots, sup }); if (j === dutyPubJson) return; dutyPubJson = j;
@@ -10003,15 +10053,18 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         // الإعدادات والاعتماد والملاحظات تُحفظ في قاعدة البيانات (kah_mr) لتكون مشتركة بين الأجهزة
         const PLATFORM_TRIAL = true; // عند الاعتماد الرسمي للمنصة تُجعل false فتختفي عبارة «نسخة تجريبية» من التقارير
         let mrStartMs = 0; let mrDocs = {}; let mrNotesTimer = null; let mrApvArmed = false;
-        function mrIsDir() { return isAuthenticated && !isVisitorReadOnly() && String(activePermissionKey) === '1020'; }
+        function mrIsDir() { return isAuthenticated && !isVisitorReadOnly() && ['1020', '2030', '1010'].includes(String(activePermissionKey)); }
+        const MR_APV_ROLE_AR = { '1020': 'مدير الإدارة', '1010': 'مساعد المشرف العام', '2030': 'المؤسس' };
+        // التوقيع المرسوم يخص مدير الإدارة وحده؛ اعتماد المؤسس أو المساعد يظهر اعتماداً إلكترونياً باسمه دون توقيع المدير.
+        function mrApvRole(d) { return String((d && d.approvedRole) || '1020'); }
         async function mrLoadMeta() {
             if (!(isFirebaseCloudActive && firestoreDb)) return;
             try { const s = await firestoreDb.collection('kah_mr').get(); const o = {}; s.forEach(d => { o[d.id] = d.data() || {}; }); mrDocs = o; mrStartMs = Number((o.config || {}).startMs) || 0; } catch (e) {}
         }
         function mrDoc(key) { return mrDocs[key] || {}; }
         async function mrWrite(key, patch) {
-            const cur = Object.assign({ key, notes: '', notesBy: '', notesAtMs: 0, approvedAtMs: 0, approvedBy: '', approvedByUid: '' }, mrDoc(key), patch);
-            Object.keys(cur).forEach(k => { if (!['key', 'notes', 'notesBy', 'notesAtMs', 'approvedAtMs', 'approvedBy', 'approvedByUid'].includes(k)) delete cur[k]; });
+            const cur = Object.assign({ key, notes: '', notesBy: '', notesAtMs: 0, approvedAtMs: 0, approvedBy: '', approvedByUid: '', approvedRole: '' }, mrDoc(key), patch);
+            Object.keys(cur).forEach(k => { if (!['key', 'notes', 'notesBy', 'notesAtMs', 'approvedAtMs', 'approvedBy', 'approvedByUid', 'approvedRole'].includes(k)) delete cur[k]; });
             mrDocs[key] = cur;
             if (isFirebaseCloudActive && firestoreDb) await firestoreDb.collection('kah_mr').doc(key).set(cur);
             return cur;
@@ -10043,10 +10096,11 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function mrApvBarHtml() {
             if (!mrCur) return '';
             const d = mrDoc(mrKey(mrCur.k, mrCur.y, mrCur.m));
-            if (d.approvedAtMs) return `<span class="mr-apv-st ok"><i class="fa-solid fa-circle-check"></i> معتمد</span>`;
+            if (d.approvedAtMs && !(mrApvRole(d) !== '1020' && String(activePermissionKey) === '1020' && !mrCur.partial)) return `<span class="mr-apv-st ok"><i class="fa-solid fa-circle-check"></i> معتمد — ${escHtml(MR_APV_ROLE_AR[mrApvRole(d)] || '')}</span>`;
+            if (d.approvedAtMs) return `<span class="mr-apv-st ok"><i class="fa-solid fa-circle-check"></i> معتمد — ${escHtml(MR_APV_ROLE_AR[mrApvRole(d)] || '')}</span> <button type="button" id="mrApvBtn" onclick="mrApprove(this)" class="hr-btn sec sm mr-approve"><i class="fa-solid fa-signature"></i> <span>إضافة توقيع مدير الإدارة</span></button>`;
             if (mrCur.partial) return `<span class="mr-apv-st wait"><i class="fa-solid fa-hourglass-half"></i> يُعتمد بعد اكتمال المدة</span>`;
             if (mrIsDir()) return `<button type="button" id="mrApvBtn" onclick="mrApprove(this)" class="hr-btn sec sm mr-approve"><i class="fa-solid fa-signature"></i> <span>اعتماد التقرير وإضافة التوقيع</span></button>`;
-            return `<span class="mr-apv-st wait"><i class="fa-solid fa-clock"></i> بانتظار اعتماد مدير الإدارة</span>`;
+            return `<span class="mr-apv-st wait"><i class="fa-solid fa-clock"></i> بانتظار الاعتماد</span>`;
         }
         async function mrApprove(btn) {
             if (!mrIsDir() || !mrCur || mrCur.partial) return;
@@ -10055,9 +10109,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             try {
                 const nt = document.querySelector('#mrSheet .nt'); const notes = nt ? nt.innerText.trim().slice(0, 4000) : '';
                 const key = mrKey(mrCur.k, mrCur.y, mrCur.m);
-                await mrWrite(key, { notes, approvedAtMs: Date.now(), approvedBy: activeStaffMember ? activeStaffMember.arName : '', approvedByUid: (firebaseAuth && firebaseAuth.currentUser) ? firebaseAuth.currentUser.uid : '' });
-                logCyberEvent('اعتماد ' + (mrCur.k === 'y' ? 'التقرير السنوي ' + mrCur.y : 'التقرير الشهري ' + (mrCur.m + 1) + '/' + mrCur.y) + ' من مدير الإدارة.');
-                showToast('تم اعتماد التقرير ✓', 'أُضيف توقيع مدير الإدارة، وصار التقرير جاهزاً للرفع.', 'fa-signature', 'teal');
+                const apvRk = String(activePermissionKey), apvRole = MR_APV_ROLE_AR[apvRk] || '';
+                await mrWrite(key, { notes, approvedAtMs: Date.now(), approvedBy: activeStaffMember ? activeStaffMember.arName : '', approvedByUid: (firebaseAuth && firebaseAuth.currentUser) ? firebaseAuth.currentUser.uid : '', approvedRole: apvRk });
+                logCyberEvent('اعتماد ' + (mrCur.k === 'y' ? 'التقرير السنوي ' + mrCur.y : 'التقرير الشهري ' + (mrCur.m + 1) + '/' + mrCur.y) + ' من ' + apvRole + '.');
+                showToast('تم اعتماد التقرير ✓', apvRk === '1020' ? 'أُضيف توقيع مدير الإدارة، وصار التقرير جاهزاً للرفع.' : 'سُجّل الاعتماد الإلكتروني باسم ' + apvRole + '، وصار التقرير جاهزاً للرفع.', 'fa-signature', 'teal');
                 await buildMgmtReport(mrCur.k, mrCur.y, mrCur.m, null);
             } catch (e) { btn.disabled = false; reportCloudError('اعتماد التقرير', e); }
         }
@@ -10173,7 +10228,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 mrCur = { k: yearly ? 'y' : 'm', y, m, partial };
                 const dk = mrDoc(mrKey(mrCur.k, y, m));
                 let notes = dk.notes || ''; if (!notes && !(isFirebaseCloudActive && firestoreDb)) { try { notes = localStorage.getItem(mrNotesKeyFor(mrCur.k, y, m)) || ''; } catch (e) {} }
-                const apv = dk.approvedAtMs ? { at: dk.approvedAtMs, by: dk.approvedBy } : null;
+                const apv = dk.approvedAtMs ? { at: dk.approvedAtMs, by: dk.approvedBy, rk: mrApvRole(dk) } : null;
                 const canEdit = !apv || mrIsDir();
                 const startNote = mrStartMs && mrStartMs > from ? new Date(mrStartMs).toLocaleDateString('en-GB') : '';
                 document.getElementById('mrSheet').innerHTML = mrSheetHtml({ yearly, y, m, from, to, partial, cur, prv, vreq, att, checks, notes, apv, canEdit, startNote, hasPrev: pFrom >= new Date(ARCHIVE_FIRST_YEAR, 0, 1).getTime() && (!mrStartMs || mrStartMs <= from) });
@@ -10277,8 +10332,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
               <div class="nt ${o.notes.trim() ? '' : 'empty'}" contenteditable="${o.canEdit ? 'true' : 'false'}" data-ph="${o.canEdit ? 'اضغط هنا لكتابة الإنجازات والملاحظات والتوصيات (اختياري) — تُحفظ تلقائياً وتظهر لكل المخوّلين' : 'لا توجد ملاحظات'}" oninput="this.classList.toggle('empty', !this.innerText.trim()); mrSaveNotes(this)">${e(o.notes.trim())}</div></div>
             <div class="to" style="margin-top:10px;background:#f8fafc;border-right-color:#0b2545">وتفضلوا بقبول خالص التحية والتقدير،،،</div>
             <div class="sg">
-              <div class="dsg"><span>مدير إدارة الحركة والمواصلات</span><b>${e(dirName)}</b>${o.apv ? `<img class="sigimg" src="${DIRECTOR_SIGNATURE_URL}" alt="التوقيع"><em>التوقيع</em><span class="sig-ok">اعتُمد إلكترونياً بتاريخ ${new Date(o.apv.at).toLocaleDateString('en-GB')}</span>` : `<span class="sig-wait">${o.partial ? 'يُعتمد ويُوقَّع بعد اكتمال المدة' : 'بانتظار اعتماد مدير الإدارة'}</span><em>التوقيع</em>`}</div>
-              <div>اعتماد / توجيه سعادة مساعد المشرف العام<br>للشؤون الإدارية والتشغيلية<br>..............................................<br>التوقيع:</div>
+              <div class="dsg"><span>مدير إدارة الحركة والمواصلات</span><b>${e(dirName)}</b>${o.apv && o.apv.rk === '1020' ? `<img class="sigimg" src="${DIRECTOR_SIGNATURE_URL}" alt="التوقيع"><em>التوقيع</em><span class="sig-ok">اعتُمد إلكترونياً بتاريخ ${new Date(o.apv.at).toLocaleDateString('en-GB')}</span>` : o.apv && o.apv.rk === '2030' ? `<span class="sig-ok">اعتُمد إلكترونياً من المؤسس: ${e(o.apv.by || '')} بتاريخ ${new Date(o.apv.at).toLocaleDateString('en-GB')}</span><em>التوقيع</em>` : `<span class="sig-wait">${o.partial ? 'يُعتمد ويُوقَّع بعد اكتمال المدة' : 'بانتظار توقيع مدير الإدارة'}</span><em>التوقيع</em>`}</div>
+              <div>اعتماد / توجيه سعادة مساعد المشرف العام<br>للشؤون الإدارية والتشغيلية<br>${o.apv && o.apv.rk === '1010' ? `<span class="sig-ok">اعتُمد إلكترونياً: ${e(o.apv.by || '')} بتاريخ ${new Date(o.apv.at).toLocaleDateString('en-GB')}</span>` : '..............................................'}<br>التوقيع:</div>
             </div>
             <div class="ft"><span>أُعدّ هذا التقرير آلياً من منصة ودّيها بتاريخ ${greg} — الأرقام مستخرجة من سجل الطلبات والأرشيف${PLATFORM_TRIAL ? ' — الإصدار التجريبي المعتمد' : ''}</span><span dir="ltr">${repNo}</span></div>`;
         }
@@ -10289,9 +10344,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         // العمليات: تأكيد الاستلام • وثائق المركبات والصيانة • الفحص اليومي • الرحلات المجدولة المتكررة
         // =================================================================
         const OPS_FLEET_VIEW = ['1020', '2030', '1010', '5060', '6070', '7080'];
-        const OPS_FLEET_EDIT = ['1020', '2030', '1010', '5060', '6070'];
+        const OPS_FLEET_EDIT = ['1020', '2030', '1010', '6070'];
         const OPS_REC_EDIT = ['1020', '2030', '1010', '5060'];
-        const OPS_REC_RUN = ['1020', '2030', '1010', '5060', '4050'];
+        const OPS_REC_RUN = ['1020', '2030', '1010', '5060'];
         function opsRk() { return String(activePermissionKey || ''); }
         function opsUid() { try { return (firebaseAuth && firebaseAuth.currentUser) ? firebaseAuth.currentUser.uid : ''; } catch (e) { return ''; } }
         function opsMe() { return activeStaffMember ? escPlainName(activeStaffMember.arName) : ''; }
@@ -10932,10 +10987,11 @@ function roleRankInfo(rk) {
   var k = String(rk || '');
   var data = {
     '2030': { ar: 'المؤسس', en: 'Founder', tierAr: 'الرتبة الماسية', tierEn: 'Diamond rank', cls: 'elite-diamond', card: 'elite-card-diamond', icon: 'fa-gem' },
-    '1010': { ar: 'مساعد المشرف العام', en: 'Assistant General Supervisor', tierAr: 'الرتبة الذهبية', tierEn: 'Gold rank', cls: 'elite-gold', card: 'elite-card-gold', icon: 'fa-crown' },
-    '1020': { ar: 'مدير الإدارة', en: 'Department Director', tierAr: 'الرتبة الفضية', tierEn: 'Silver rank', cls: 'elite-silver', card: 'elite-card-silver', icon: 'fa-medal' },
+    '1010': { ar: 'مساعد المشرف العام للشؤون الإدارية والتشغيلية', en: 'Assistant General Supervisor, Administrative Affairs & Operations', tierAr: 'الرتبة البلاتينية', tierEn: 'Platinum rank', cls: 'elite-platinum', card: 'elite-card-platinum', icon: 'fa-award' },
+    '1020': { ar: 'مدير الإدارة', en: 'Department Director', tierAr: 'الرتبة الذهبية', tierEn: 'Gold rank', cls: 'elite-gold', card: 'elite-card-gold', icon: 'fa-crown' },
     '5060': { ar: 'مشرف وحدة السائقين', en: 'Drivers Unit Supervisor', tierAr: 'الرتبة الفضية', tierEn: 'Silver rank', cls: 'elite-silver', card: 'elite-card-silver', icon: 'fa-shield-halved' },
     '6070': { ar: 'مشرف أسطول السيارات', en: 'Fleet Supervisor', tierAr: 'الرتبة الفضية', tierEn: 'Silver rank', cls: 'elite-silver', card: 'elite-card-silver', icon: 'fa-car-side' },
+    '7080': { ar: 'الإداري', en: 'Administrative Officer', tierAr: 'الرتبة الفضية', tierEn: 'Silver rank', cls: 'elite-silver', card: 'elite-card-silver', icon: 'fa-briefcase' },
     '4050': { ar: 'السائق المناوب', en: 'On-Duty Driver', tierAr: 'الرتبة البرونزية', tierEn: 'Bronze rank', cls: 'elite-bronze', card: 'elite-card-bronze', icon: 'fa-truck-fast' }
   };
   return data[k] || null;
@@ -10960,7 +11016,7 @@ function eliteBoxHtml(rk, size) {
 }
 function renderManagedUsers() {
   var box = document.getElementById('usersList'); if (!box) return;
-  var order = { '2030': 0, '1010': 1, '1020': 2, '5060': 3, '6070': 3, '4050': 4 };
+  var order = { '2030': 0, '1010': 1, '1020': 2, '5060': 3, '6070': 3, '7080': 3, '4050': 4 };
   var rows = (managedUsers || []).slice().sort(function(a,b){
     var ar = managedUserRankKey(a) || String(a.roleKey), br = managedUserRankKey(b) || String(b.roleKey);
     return (order[ar] === undefined ? 50 : order[ar]) - (order[br] === undefined ? 50 : order[br]) || String(a.name || a.accId || '').localeCompare(String(b.name || b.accId || ''), 'ar');
