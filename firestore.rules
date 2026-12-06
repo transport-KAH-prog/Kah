@@ -105,7 +105,8 @@ service cloud.firestore {
     }
 
     function validRequestCreate(docId) {
-      return request.resource.data.keys().hasOnly(requestBaseKeys()) &&
+      return !isDriver() &&
+        request.resource.data.keys().hasOnly(requestBaseKeys()) &&
         request.resource.data.id == docId &&
         request.resource.data.createdByUid == request.auth.uid &&
         request.resource.data.createdAtMs is int &&
@@ -964,6 +965,7 @@ service cloud.firestore {
         (isInternal() || resource.data.createdByUid == request.auth.uid);
       allow create: if hasProfile() &&
         !isVisitor() &&
+        !isDriver() &&
         request.resource.data.keys().hasOnly([
           'id','kind','dept','purpose','dest','date','from','to','pax','vtype',
           'contact','note','missionOrderNo','status','createdByActor','createdByUid',
