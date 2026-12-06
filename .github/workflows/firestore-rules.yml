@@ -26,18 +26,20 @@ jobs:
   deploy:
     name: Publish rules to Firebase
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: npm install -g firebase-tools
+      - run: npm install --no-audit --no-fund
+        working-directory: tests
       - name: Write service account
         env: { SA: '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' }
         run: printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
-      - name: Deploy firestore.rules
-        env: { GOOGLE_APPLICATION_CREDENTIALS: '${{ runner.temp }}/sa.json' }
-        run: firebase deploy --only firestore:rules --project transportation-system-kah --non-interactive
+      - name: Check the service account key (prints no secret values)
+        run: node tests/check-sa.cjs "$RUNNER_TEMP/sa.json"
+      - name: Publish firestore.rules
+        run: node tests/deploy-rules.cjs "$RUNNER_TEMP/sa.json"
       - if: always()
         run: rm -f "$RUNNER_TEMP/sa.json"
