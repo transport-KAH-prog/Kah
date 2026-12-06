@@ -7650,7 +7650,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
 
         // ===== شاشة الاستقبال بملء الشاشة (عامة لكل السائقين بغض النظر عن الجدول) =====
-        let dismissedRadarIds = {};
+        let dismissedRadarIds = {}, activeOrderNotification = null;
 
         function radarVehicleLabel(v) { return `سطر ${v.line}: ${v.name} ${v.type} (${v.plate})`; }
 
@@ -7675,10 +7675,18 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             }
         }
 
+        function dismissNativeBackgroundNotification() {
+            const notification = activeOrderNotification;
+            activeOrderNotification = null;
+            try { if (notification) notification.close(); } catch (e) {}
+        }
+
         function closeRadarModal() {
             const m = document.getElementById('incomingOrderCenterModal');
             if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
-            stopContinuousRingtone(); try { stopTitleFlash(); } catch (e) {}
+            stopContinuousRingtone();
+            dismissNativeBackgroundNotification();
+            try { stopTitleFlash(); } catch (e) {}
         }
 
         function openRadarModalForOrder(reqId) {
@@ -9761,14 +9769,15 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
         function triggerNativeBackgroundNotification(title, body) {
             try {
+                dismissNativeBackgroundNotification();
                 if ('Notification' in window && Notification.permission === 'granted') {
-                    new Notification(title, {
+                    activeOrderNotification = new Notification(title, {
                         body,
                         tag: 'kah-order-dispatch',
                         renotify: true
                     });
                 }
-            } catch (e) {}
+            } catch (e) { activeOrderNotification = null; }
         }
 
         // ===== متصل / غير متصل: التحكم في استقبال طلبات النقل الجديدة (للسائقين فقط) =====
