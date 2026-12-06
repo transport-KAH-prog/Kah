@@ -524,23 +524,49 @@ service cloud.firestore {
 
 
     function managerRequestUpdate() {
-      return
-          request.resource.data.id == resource.data.id &&
-          request.resource.data.createdByUid == resource.data.createdByUid &&
-          request.resource.data.extGrp == resource.data.extGrp &&
-          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-            'status','driver','driverId','driverUid','vehicleLine','acceptedByActor','acceptedByUid','acceptedAtMs','lockVersion',
-            'navPickupAtMs','arrivedPickupAtMs','waitSeconds','departedAtMs','arrivedDestinationAtMs','deliveredAtMs','etaMinutes',
-            'pod','optionalNote','missionOrderNo','dutyManagerName','title','pickup','destination','etaUrgent',
-            'pickupGeo','destinationGeo','pickupGeoCheck','destinationGeoCheck','geoVerified','geoVerificationMethod','geoException',
-            'cancelledAtMs','cancelledBy','cancelledByUid','cancelReason','locationSharingStoppedAtMs','closedByUid','closedBy',
-            'lastEditedAtMs','lastEditedBy','lastEditedByUid','lastEditBefore','reassignedAtMs','reassignedByUid','reassignedBy','drvLoc'
-          ]) &&
-          validManagerStatusTransition() &&
-          validManagerAssignmentChange() &&
-          validManagerProgressChange() &&
-          validManagerRequestEdit() &&
-          validManagerGeoTargets();
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let st = resource.data.status;
+      let nst = request.resource.data.status;
+      let progressKeys = ['navPickupAtMs','arrivedPickupAtMs','waitSeconds','departedAtMs','arrivedDestinationAtMs','deliveredAtMs','pod','etaMinutes'];
+      let editKeys = ['title','pickup','destination','lastEditedAtMs','lastEditedBy','lastEditedByUid','lastEditBefore'];
+      let assignKeys = ['driver','driverId','driverUid','vehicleLine','acceptedByActor','acceptedByUid','acceptedAtMs','lockVersion','reassignedAtMs','reassignedByUid','reassignedBy','drvLoc'];
+      let reassignTransition =
+        st in ['accepted','en_route_er','declined_needs_supervisor'] &&
+        nst == 'pending' &&
+        request.resource.data.driverUid == '' &&
+        request.resource.data.reassignedByUid == request.auth.uid &&
+        request.resource.data.reassignedAtMs is int && isNearNow(request.resource.data.reassignedAtMs);
+      return request.resource.data.id == resource.data.id &&
+        request.resource.data.createdByUid == resource.data.createdByUid &&
+        request.resource.data.extGrp == resource.data.extGrp &&
+        changed.hasOnly([
+          'status','driver','driverId','driverUid','vehicleLine','acceptedByActor','acceptedByUid','acceptedAtMs','lockVersion',
+          'navPickupAtMs','arrivedPickupAtMs','waitSeconds','departedAtMs','arrivedDestinationAtMs','deliveredAtMs','etaMinutes',
+          'pod','optionalNote','missionOrderNo','dutyManagerName','title','pickup','destination','etaUrgent',
+          'pickupGeo','destinationGeo','pickupGeoCheck','destinationGeoCheck','geoVerified','geoVerificationMethod','geoException',
+          'cancelledAtMs','cancelledBy','cancelledByUid','cancelReason','locationSharingStoppedAtMs','closedByUid','closedBy',
+          'lastEditedAtMs','lastEditedBy','lastEditedByUid','lastEditBefore','reassignedAtMs','reassignedByUid','reassignedBy','drvLoc'
+        ]) &&
+        (
+          nst == 'cancelled'
+            ? validManagerCancel()
+            : changed.hasAny(['geoException'])
+              ? validManagerGeoExceptionApproval()
+              : changed.hasAny(assignKeys)
+                ? (
+                    (nst == st || reassignTransition) &&
+                    validManagerAssignmentChange() &&
+                    !changed.hasAny(progressKeys) &&
+                    !changed.hasAny(editKeys) &&
+                    !changed.hasAny(['pickupGeo','destinationGeo'])
+                  )
+                : (
+                    nst == st &&
+                    !changed.hasAny(progressKeys) &&
+                    validManagerRequestEdit() &&
+                    validManagerGeoTargets()
+                  )
+        );
     }
     function driverDeliveryOk(me) {
       return request.resource.data.status == 'delivered' &&
