@@ -71,7 +71,8 @@ service cloud.firestore {
         'pickupGeo','destinationGeo','arrivedDestinationAtMs','pickupGeoCheck','destinationGeoCheck',
         'geoVerified','geoVerificationMethod','geoException','cancelledAtMs','cancelledBy','cancelledByUid',
         'cancelReason','locationSharingStoppedAtMs','closedByUid','closedBy','lastEditedAtMs','lastEditedBy',
-        'lastEditedByUid','lastEditBefore','reassignedAtMs','reassignedByUid','reassignedBy'
+        'lastEditedByUid','lastEditBefore','reassignedAtMs','reassignedByUid','reassignedBy',
+        'archivedYear','archivedAtMs','archivedBy','deletedAtMs','deletedBy','purgeAtMs'
       ];
     }
 
@@ -103,6 +104,7 @@ service cloud.firestore {
 
     function validRequestCreate(docId) {
       return request.resource.data.keys().hasOnly(requestBaseKeys()) &&
+        !request.resource.data.keys().hasAny(['archivedYear','archivedAtMs','archivedBy','deletedAtMs','deletedBy','purgeAtMs']) &&
         request.resource.data.id == docId &&
         request.resource.data.createdByUid == request.auth.uid &&
         request.resource.data.createdAtMs is int &&
@@ -920,20 +922,29 @@ service cloud.firestore {
       allow read: if hasProfile() &&
         role() in ['1020','2030','1010','5060','6070','7080'];
       allow create: if isManager() &&
+        request.resource.data.keys().hasOnly(requestBaseKeys()) &&
         request.resource.data.id == id &&
         request.resource.data.archivedYear is int &&
+        request.resource.data.archivedYear >= 2000 &&
+        request.resource.data.archivedYear <= 2100 &&
         request.resource.data.archivedAtMs is int &&
-        request.resource.data.archivedBy is string;
+        isNearNow(request.resource.data.archivedAtMs) &&
+        request.resource.data.archivedBy is string &&
+        request.resource.data.archivedBy.size() <= 100;
       allow update, delete: if false;
     }
 
     match /kah_trash/{id} {
       allow read: if isDirector();
       allow create: if isManager() &&
+        request.resource.data.keys().hasOnly(requestBaseKeys()) &&
         request.resource.data.id == id &&
         request.resource.data.deletedAtMs is int &&
+        isNearNow(request.resource.data.deletedAtMs) &&
         request.resource.data.deletedBy is string &&
-        request.resource.data.purgeAtMs is int;
+        request.resource.data.deletedBy.size() <= 100 &&
+        request.resource.data.purgeAtMs is int &&
+        request.resource.data.purgeAtMs == request.resource.data.deletedAtMs + 2592000000;
       allow update: if false;
       allow delete: if isManager();
     }
