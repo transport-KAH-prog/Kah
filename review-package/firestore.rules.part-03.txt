@@ -1,0 +1,452 @@
+// WADDIHA Firestore Rules — review segment 3/4
+// Original lines: 897-1344
+// Read in order; review copy only.
+
+          request.resource.data.keys().hasOnly([
+            'dirPhone','dirName','mail','deptMail','by','atMs'
+          ])
+        ) ||
+        (
+          docId == 'config' &&
+          isDirector() &&
+          request.resource.data.keys().hasOnly([
+            'epoch','shifts','roster','updatedBy','updatedAtMs'
+          ])
+        ) ||
+        (
+          docId == 'duty' &&
+          isInternal() &&
+          request.resource.data.keys().hasOnly(['slots','sup','atMs']) &&
+          request.resource.data.slots is list &&
+          request.resource.data.slots.size() <= 4 &&
+          request.resource.data.sup is map &&
+          isNearNow(request.resource.data.atMs)
+        );
+      allow delete: if isFounder() && docId == 'contacts';
+    }
+
+    match /kah_leaves/{id} {
+      allow read: if isInternal();
+      allow create, update: if isDirector() &&
+        request.resource.data.keys().hasOnly([
+          'id','name','type','from','to','sub','by','atMs'
+        ]) &&
+        request.resource.data.id == id &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() <= 100 &&
+        request.resource.data.from is string &&
+        request.resource.data.to is string &&
+        request.resource.data.atMs is int;
+      allow delete: if isDirector();
+    }
+
+    match /kah_archive/{id} {
+      allow read: if hasProfile() &&
+        role() in ['1020','2030','1010','5060','6070','7080'];
+      allow create: if isManager() &&
+        request.resource.data.keys().hasOnly(requestBaseKeys()) &&
+        request.resource.data.id == id &&
+        request.resource.data.archivedYear is int &&
+        request.resource.data.archivedYear >= 2000 &&
+        request.resource.data.archivedYear <= 2100 &&
+        request.resource.data.archivedAtMs is int &&
+        isNearNow(request.resource.data.archivedAtMs) &&
+        request.resource.data.archivedBy is string &&
+        request.resource.data.archivedBy.size() <= 100;
+      allow update, delete: if false;
+    }
+
+    match /kah_trash/{id} {
+      allow read: if isDirector();
+      allow create: if isManager() &&
+        request.resource.data.keys().hasOnly(requestBaseKeys()) &&
+        request.resource.data.id == id &&
+        request.resource.data.deletedAtMs is int &&
+        isNearNow(request.resource.data.deletedAtMs) &&
+        request.resource.data.deletedBy is string &&
+        request.resource.data.deletedBy.size() <= 100 &&
+        request.resource.data.purgeAtMs is int &&
+        request.resource.data.purgeAtMs == request.resource.data.deletedAtMs + 2592000000;
+      allow update: if false;
+      allow delete: if isManager();
+    }
+
+    // ------------------------------------------------------------------
+    // Vehicle reservation requests
+    // ------------------------------------------------------------------
+    match /kah_vehicle_requests/{id} {
+      allow read: if hasProfile() &&
+        !isVisitor() &&
+        (isInternal() || resource.data.createdByUid == request.auth.uid);
+      allow create: if hasProfile() &&
+        !isVisitor() &&
+        request.resource.data.keys().hasOnly([
+          'id','kind','dept','purpose','dest','date','from','to','pax','vtype',
+          'contact','note','missionOrderNo','status','createdByActor','createdByUid',
+          'createdAtMs','vehicleLine','vehicleLabel','decidedBy','decidedAtMs','reason'
+        ]) &&
+        request.resource.data.id == id &&
+        request.resource.data.kind == 'vehicle' &&
+        request.resource.data.createdByUid == request.auth.uid &&
+        request.resource.data.createdAtMs is int &&
+        isNearNow(request.resource.data.createdAtMs) &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.vehicleLine == 0 &&
+        request.resource.data.vehicleLabel == '' &&
+        request.resource.data.decidedAtMs == 0 &&
+        request.resource.data.dept is string &&
+        request.resource.data.dept.size() >= 2 &&
+        request.resource.data.dept.size() <= 60;
+      allow update: if hasProfile() &&
+        (
+          (
+            role() in ['6070','1020','2030','1010'] &&
+            request.resource.data.id == resource.data.id &&
+            request.resource.data.createdByUid == resource.data.createdByUid &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'status','decidedBy','decidedAtMs','vehicleLine','vehicleLabel','reason'
+            ]) &&
+            (
+              (resource.data.status == 'pending' && request.resource.data.status in ['approved','rejected']) ||
+              (resource.data.status == 'approved' && request.resource.data.status == 'done')
+            ) &&
+            request.resource.data.decidedBy is string &&
+            isNearNow(request.resource.data.decidedAtMs) &&
+            (
+              request.resource.data.status != 'rejected' ||
+              (
+                request.resource.data.reason is string &&
+                request.resource.data.reason.size() >= 3 &&
+                request.resource.data.reason.size() <= 200
+              )
+            )
+          ) ||
+          (
+            resource.data.createdByUid == request.auth.uid &&
+            resource.data.status == 'pending' &&
+            request.resource.data.status == 'cancelled' &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'status','decidedBy','decidedAtMs'
+            ]) &&
+            isNearNow(request.resource.data.decidedAtMs)
+          )
+        );
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Attendance statements / reports
+    // ------------------------------------------------------------------
+    function attTaskKind(k) {
+      return k in [
+        'no_accept','rejected','late_accept','no_show',
+        'no_deliver','late_deliver','no_platform'
+      ];
+    }
+    function attSupervisorKind(k) {
+      return k in [
+        'no_accept','rejected','late_accept','no_show','no_deliver',
+        'late_deliver','no_platform','no_instr','traffic','no_check'
+      ];    }
+    function attKnownKind(k) {
+      return attTaskKind(k) ||
+        k in [
+          'no_instr','traffic','left_post','no_check','conduct',
+          'other','absence','late','early','nofp'
+        ];
+    }
+    function attCanManageKind(k) {
+      return isDirector() ||
+        (hasProfile() && role() == '5060' && attSupervisorKind(k));
+    }
+
+    match /kah_att_reports/{id} {
+      allow read: if hasProfile() &&
+        (
+          isDirector() ||
+          (role() == '5060' && attSupervisorKind(resource.data.kind)) ||
+          resource.data.uid == request.auth.uid
+        );
+      allow create: if hasProfile() &&
+        attKnownKind(request.resource.data.kind) &&
+        (
+          isDirector() ||
+          (role() == '5060' && attTaskKind(request.resource.data.kind))
+        ) &&
+        request.resource.data.keys().hasOnly([
+          'jobTitle','dept','empNo','contract','kind','mgmtNote','reqId','reqTitle','reqAt','taskMin','cDate','cTime','otherTitle','otherDate',
+          'declineReason','declineAt','absFrom','absTo','absDays','lateMin','lateDate','earlyFrom','earlyTo','earlyDate','fpKind','fpDate',
+          'id','uid','empName','issuedBy','issuedByUid','issuedAtMs','issuedAt24','status','statement','attach','stmtAtMs','stmtAt24',
+          'supOpinion','supName','supAtMs','sentAtMs'
+        ]) &&
+        request.resource.data.id == id &&
+        request.resource.data.uid is string &&
+        exists(userPath(request.resource.data.uid)) &&
+        request.resource.data.issuedByUid == request.auth.uid &&
+        request.resource.data.issuedAtMs is int &&
+        isNearNow(request.resource.data.issuedAtMs) &&
+        request.resource.data.status == 'issued';
+      allow update: if hasProfile() &&
+        (
+          (
+            resource.data.uid == request.auth.uid &&
+            resource.data.status == 'issued' &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'statement','attach','stmtAtMs','stmtAt24','status','empNo'
+            ]) &&
+            request.resource.data.statement is string &&
+            request.resource.data.statement.size() >= 5 &&
+            request.resource.data.statement.size() <= 1200 &&
+            request.resource.data.attach is string &&
+            request.resource.data.attach.size() <= 120 &&
+            request.resource.data.status == 'replied' &&
+            isNearNow(request.resource.data.stmtAtMs)
+          ) ||
+          (
+            attCanManageKind(resource.data.kind) &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'supOpinion','supName','supAtMs','status','sentAtMs'
+            ]) &&
+            request.resource.data.supOpinion is string &&
+            request.resource.data.supOpinion.size() <= 800 &&
+            request.resource.data.supName is string &&
+            request.resource.data.supAtMs is int &&
+            isNearNow(request.resource.data.supAtMs) &&
+            (isDirector() || request.resource.data.status == 'closed')
+          ) ||
+          (
+            isDirector() &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','sentAtMs']) &&
+            request.resource.data.status == 'sent' &&
+            isNearNow(request.resource.data.sentAtMs)
+          )
+        );
+      allow delete: if attCanManageKind(resource.data.kind);
+    }
+
+    // ------------------------------------------------------------------
+    // Staff files and chunks
+    // ------------------------------------------------------------------
+    function filesAdmin() { return isDirector(); }
+
+    match /kah_staff_files/{id} {
+      allow read: if hasProfile() &&
+        (filesAdmin() || resource.data.ownerUid == request.auth.uid);
+      allow create: if hasProfile() &&
+        (filesAdmin() || request.resource.data.ownerUid == request.auth.uid) &&
+        request.resource.data.keys().hasOnly([
+          'id','ownerUid','ownerName','cat','title','fileName','mime',
+          'size','chunks','byName','atMs','at24'
+        ]) &&
+        request.resource.data.id == id &&
+        request.resource.data.ownerUid is string &&
+        request.resource.data.size is int &&
+        request.resource.data.size > 0 &&
+        request.resource.data.size <= 4194304 &&
+        request.resource.data.chunks is int &&
+        request.resource.data.chunks >= 1 &&
+        request.resource.data.chunks <= 8 &&
+        request.resource.data.atMs is int &&
+        isNearNow(request.resource.data.atMs);
+      allow update: if false;
+      allow delete: if hasProfile() &&
+        (filesAdmin() || resource.data.ownerUid == request.auth.uid);
+    }
+
+    match /kah_staff_file_chunks/{id} {
+      allow read: if hasProfile() &&
+        (filesAdmin() || resource.data.ownerUid == request.auth.uid);
+      allow create: if hasProfile() &&
+        (filesAdmin() || request.resource.data.ownerUid == request.auth.uid) &&
+        request.resource.data.keys().hasOnly(['fileId','i','ownerUid','data']) &&
+        request.resource.data.fileId is string &&
+        request.resource.data.i is int &&
+        request.resource.data.i >= 0 &&
+        request.resource.data.i <= 7 &&
+        request.resource.data.ownerUid is string &&
+        request.resource.data.data is string &&
+        request.resource.data.data.size() <= 950000;
+      allow update: if false;
+      allow delete: if hasProfile() &&
+        (filesAdmin() || resource.data.ownerUid == request.auth.uid);
+    }
+
+    // ------------------------------------------------------------------
+    // Live positions
+    // ------------------------------------------------------------------
+    match /kah_locations/{uid} {
+      allow read: if hasProfile() &&
+        role() in ['1020','2030','1010','5060','6070'];
+      allow create, update: if hasProfile() &&
+        request.auth.uid == uid &&
+        role() in ['4050','3040'] &&
+        request.resource.data.keys().hasOnly([
+          'uid','accId','name','roleKey','lat','lng','acc','atMs','online'
+        ]) &&
+        request.resource.data.uid == request.auth.uid &&
+        profileIdentity(request.resource.data.accId, request.resource.data.roleKey) &&
+        request.resource.data.lat is number &&
+        request.resource.data.lat >= -90 &&
+        request.resource.data.lat <= 90 &&
+        request.resource.data.lng is number &&
+        request.resource.data.lng >= -180 &&
+        request.resource.data.lng <= 180 &&
+        request.resource.data.acc is number &&
+        isNearNow(request.resource.data.atMs) &&
+        request.resource.data.online is bool;
+      allow delete: if isDirector() ||
+        (hasProfile() && request.auth.uid == uid);
+    }
+
+    // ------------------------------------------------------------------
+    // Driver active-task lock. Created/updated atomically with kah_requests.
+    // ------------------------------------------------------------------
+    match /kah_driver_active/{uid} {
+      function canManageDriverLocks() {
+        return isManager() || (hasProfile() && role() == '5060');
+      }
+      function activeRequestAfter(reqId) {
+        return getAfter(/databases/$(database)/documents/kah_requests/$(reqId)).data;
+      }
+
+      allow read: if canManageDriverLocks() || (isDriver() && request.auth.uid == uid);
+
+      allow create: if isDriver() && request.auth.uid == uid &&
+        request.resource.data.keys().hasOnly(['uid','requestId','active','lockedAtMs']) &&
+        request.resource.data.uid == uid &&
+        request.resource.data.requestId is string &&
+        request.resource.data.active == true &&
+        request.resource.data.lockedAtMs is int && isNearNow(request.resource.data.lockedAtMs) &&
+        activeRequestAfter(request.resource.data.requestId).driverUid == uid &&
+        activeRequestAfter(request.resource.data.requestId).acceptedByUid == uid &&
+        activeRequestAfter(request.resource.data.requestId).status == 'accepted';
+
+      allow update: if
+        (
+          isDriver() && request.auth.uid == uid &&
+          resource.data.active == false &&
+          request.resource.data.keys().hasOnly(['uid','requestId','active','lockedAtMs']) &&
+          request.resource.data.uid == uid &&
+          request.resource.data.requestId is string &&
+          request.resource.data.active == true &&
+          request.resource.data.lockedAtMs is int && isNearNow(request.resource.data.lockedAtMs) &&
+          activeRequestAfter(request.resource.data.requestId).driverUid == uid &&
+          activeRequestAfter(request.resource.data.requestId).acceptedByUid == uid &&
+          activeRequestAfter(request.resource.data.requestId).status == 'accepted'
+        ) ||
+        (
+          resource.data.active == true &&
+          request.resource.data.uid == uid &&
+          request.resource.data.active == false &&
+          request.resource.data.requestId == '' &&
+          request.resource.data.releasedAtMs is int && isNearNow(request.resource.data.releasedAtMs) &&
+          request.resource.data.keys().hasOnly(['uid','requestId','active','lockedAtMs','releasedAtMs']) &&
+          (
+            (
+              isDriver() && request.auth.uid == uid &&
+              activeRequestAfter(resource.data.requestId).driverUid == uid &&
+              activeRequestAfter(resource.data.requestId).status == 'delivered'
+            ) ||
+            (
+              canManageDriverLocks() &&
+              activeRequestAfter(resource.data.requestId).status == 'pending' &&
+              activeRequestAfter(resource.data.requestId).driverUid == '' &&
+              activeRequestAfter(resource.data.requestId).reassignedByUid == request.auth.uid
+            )
+          )
+        );
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // Fleet registry, status and technical reports
+    // ------------------------------------------------------------------
+    match /kah_fleet/{id} {
+      function canManageFleetRegistry() {
+        return hasProfile() &&
+          role() in ['2030','1020','1010','6070'];
+      }
+      function validVehicleData() {
+        let v = request.resource.data.vehicleData;
+        return v is map &&
+          v.keys().hasOnly([
+            'line','name','type','model','plate','available',
+            'dept','createdAtMs','createdBy'
+          ]) &&
+          v.line is int &&
+          v.line == request.resource.data.line &&
+          v.name is string &&
+          v.name.size() >= 2 &&
+          v.name.size() <= 100 &&
+          v.type is string &&
+          v.type.size() <= 100 &&
+          v.model is string &&
+          v.model.matches('^[0-9]{4}$') &&
+          v.plate is string &&
+          v.plate.size() <= 30 &&
+          v.available is bool &&
+          v.dept is string &&
+          v.dept.size() <= 100 &&
+          v.createdAtMs is int &&
+          v.createdBy is string &&
+          v.createdBy.size() <= 100;
+      }
+      function validFleetStatus() {
+        return request.resource.data.status in ['good','fair','broken'] &&
+          request.resource.data.byName is string &&
+          request.resource.data.byName.size() <= 100 &&
+          isNearNow(request.resource.data.atMs);
+      }
+      function validAvailability() {
+        return request.resource.data.availabilityStatus in ['available','unavailable'] &&
+          request.resource.data.availabilityBy is string &&
+          request.resource.data.availabilityBy.size() <= 100 &&
+          request.resource.data.availabilityAtMs is int &&
+          isNearNow(request.resource.data.availabilityAtMs);
+      }
+      function validAvailabilityChanges() {
+        let changed = request.resource.data.diff(resource.data).affectedKeys();
+        return
+          (!changed.hasAny(['availabilityStatus']) || request.resource.data.availabilityStatus in ['available','unavailable']) &&
+          (!changed.hasAny(['availabilityBy']) || (request.resource.data.availabilityBy is string && request.resource.data.availabilityBy.size() <= 100)) &&
+          (!changed.hasAny(['availabilityAtMs']) || (request.resource.data.availabilityAtMs is int && isNearNow(request.resource.data.availabilityAtMs))) &&
+          (request.resource.data.status != 'broken' || request.resource.data.get('availabilityStatus','unavailable') == 'unavailable');
+      }
+      function validTechnicalReport() {
+        return request.resource.data.reportDataUrl is string &&
+          request.resource.data.reportDataUrl.size() <= 900000 &&
+          request.resource.data.reportName is string &&
+          request.resource.data.reportName.size() <= 180 &&
+          request.resource.data.reportMime in [
+            'application/pdf','image/png','image/jpeg'
+          ] &&
+          isNearNow(request.resource.data.reportAtMs) &&
+          request.resource.data.reportBy is string &&
+          request.resource.data.reportBy.size() <= 100;
+      }
+
+      allow read: if canReadOps();
+      allow create: if
+        (
+          canEditFleet() &&
+          request.resource.data.keys().hasOnly([
+            'line','status','byName','atMs',
+            'availabilityStatus','availabilityBy','availabilityAtMs'
+          ]) &&
+          request.resource.data.line is int &&
+          validFleetStatus() &&
+          (
+            !request.resource.data.keys().hasAny(['availabilityStatus','availabilityBy','availabilityAtMs']) ||
+            (
+              request.resource.data.keys().hasAll(['availabilityStatus','availabilityBy','availabilityAtMs']) &&
+              validAvailability() &&
+              (request.resource.data.status != 'broken' || request.resource.data.availabilityStatus == 'unavailable')
+            )
+          )
+        ) ||
+        (
+          canManageFleetRegistry() &&
+          request.resource.data.keys().hasOnly([
+            'line','vehicleData','deleted','byName','atMs'
+          ]) &&
+          request.resource.data.line is int &&
