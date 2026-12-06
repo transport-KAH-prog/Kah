@@ -140,6 +140,7 @@ service cloud.firestore {
           'deletedAtMs','deletedBy','purgeAtMs'
         ]) &&
         request.resource.data.keys().hasOnly(requestBaseKeys()) &&
+        !request.resource.data.keys().hasAny(['archivedYear','archivedAtMs','archivedBy','deletedAtMs','deletedBy','purgeAtMs']) &&
         request.resource.data.id == docId;
     }
 
