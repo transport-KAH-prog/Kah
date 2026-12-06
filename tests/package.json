@@ -4,6 +4,7 @@
   "type": "module",
   "dependencies": {
     "@firebase/rules-unit-testing": "^3.0.4",
-    "firebase": "^10.12.2"
+    "firebase": "^10.12.2",
+    "google-auth-library": "^9.14.0"
   }
 }
