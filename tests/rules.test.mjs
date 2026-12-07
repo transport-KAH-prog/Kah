@@ -155,6 +155,16 @@ await check('الطوارئ: إنشاء طلب بنقطة من الدليل (ب�
 await check('السائق: الوصول للمطار على بعد 900 م بنطاق المطار', () => assertSucceeds(d5.collection('kah_requests').doc('A1').update({ status: 'arrived_destination', arrivedDestinationAtMs: now(), destinationGeoCheck: { distanceM: 900, radiusM: 1520, accuracyM: 20, atMs: now() }, geoVerified: true, geoVerificationMethod: 'gps_geofence' })));
 await check('نطاق واسع لجهة نطاقها 150 م مرفوض', () => assertFails(d5.collection('kah_requests').doc('A2').update({ status: 'arrived_destination', arrivedDestinationAtMs: now(), destinationGeoCheck: { distanceM: 900, radiusM: 1000, accuracyM: 20, atMs: now() }, geoVerified: true, geoVerificationMethod: 'gps_geofence' })));
 
+// ---------------- places added by any user, saved once for everyone; tone preferences ----------------
+const newPlace = (id, name) => ({ id, name, lat: 21.55, lng: 39.18, radiusM: 150, updatedAtMs: now(), updatedBy: 'قسم' });
+await check('حساب القسم: إضافة جهة جديدة إلى دليل المواقع', () => assertSucceeds(as('uExt').collection('kah_places').doc('pphc1').set(newPlace('pphc1', 'مركز صحي البوادي'))));
+await check('حساب القسم لا يغيّر موقع جهة محفوظة', () => assertFails(as('uExt').collection('kah_places').doc('pphc1').set({ ...newPlace('pphc1', 'مركز صحي البوادي'), lat: 21.6 })));
+await check('المشرف: تعديل موقع جهة أضافها قسم', () => assertSucceeds(as('uSup').collection('kah_places').doc('pphc1').set({ ...newPlace('pphc1', 'مركز صحي البوادي'), lat: 21.551 })));
+await check('حفظ الموقع لا يتأثر بفرق ساعة الجهاز', () => assertSucceeds(as('uSup').collection('kah_places').doc('pclock').set({ ...newPlace('pclock', 'جهة'), updatedAtMs: now() - 3 * 3600000 })));
+await check('المستخدم يحفظ نغمته في حسابه', () => assertSucceeds(as('uDrv').collection('kah_user_prefs').doc('uDrv').set({ tone: 'tone_3', vol: 'medium', atMs: now() })));
+await check('المستخدم يقرأ نغمته المحفوظة', () => assertSucceeds(as('uDrv').collection('kah_user_prefs').doc('uDrv').get()));
+await check('لا يكتب مستخدم تفضيلات غيره', () => assertFails(as('uDrv2').collection('kah_user_prefs').doc('uDrv').set({ tone: 'tone_1', vol: 'high', atMs: now() })));
+
 // ---------------- removed role 1010 has no access at all ----------------
 await check('الرتبة الملغاة 1010 لا تقرأ المستخدمين', () => assertFails(as('uOld').collection('users').doc('uDrv').get()));
 await check('الرتبة الملغاة 1010 لا تقرأ الطلبات الداخلية', () => assertFails(as('uOld').collection('kah_requests').doc('R2').get()));
