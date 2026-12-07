@@ -1248,7 +1248,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             <button type="button" class="wtd-tone-preset" data-tone-profile="tone_4" onclick="selectStudioTone('tone_4')"><i class="fa-solid fa-wave-square"></i><b>نبض رقمي</b><small>إيقاع عصري ومميز</small></button>
           </div>
           <div id="wtdCustomToneChoice" class="wtd-tone-custom">
-            <div><b><i class="fa-solid fa-headphones ml-1" style="color:#e8c879"></i> نغمتك الخاصة</b><small id="wtdCustomToneStatus">ارفع ملف الصوت (MP3 أو M4A)؛ تُحفظ أول 20 ثانية منه في حسابك وتعمل عند وصول الطلب</small></div>
+            <div><b><i class="fa-solid fa-headphones ml-1" style="color:#e8c879"></i> نغمتك الخاصة</b><small id="wtdCustomToneStatus">ارفع ملف الصوت (MP3 أو M4A)؛ تُحفظ أول 23 ثانية منه في حسابك وتعمل عند وصول الطلب</small></div>
             <button type="button" class="wtd-tone-upload" onclick="document.getElementById('wtdCustomRingtoneFile').click()"><i class="fa-solid fa-upload ml-1"></i>اختيار ملف</button>
           </div>
           <div class="wtd-tone-volume">
@@ -3613,7 +3613,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         let customRingtoneObjectUrl = null;
         let customRingtoneName = '';
         let customRingtoneStopTimer = null;
-        const CUSTOM_TONE_SECONDS = 20; /* مدة تشغيل النغمة الخاصة في كل مرة */
+        const CUSTOM_TONE_SECONDS = 23; /* مدة تشغيل النغمة الخاصة في كل مرة */
 
         const VOLUME_GAIN_MAP = {
             high: 1.0,
@@ -3912,7 +3912,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             } catch (e) {}
         }
 
-        /* النغمة الخاصة: تُقتطع أول 20 ثانية وتُحوَّل إلى ملف صوتي خفيف (أحادي 16 كيلوهرتز)،
+        /* النغمة الخاصة: تُقتطع أول 23 ثانية وتُحوَّل إلى ملف صوتي خفيف (أحادي 12 كيلوهرتز)،
            فتُحفظ في حساب المستخدم (أقل من 700 كيلوبايت) وتعود له بعد الخروج أو على أي جهاز. */
         async function trimToneClip(file, seconds) {
             const AC = window.AudioContext || window.webkitAudioContext, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
@@ -3920,7 +3920,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const ctx = new AC(); let buf;
             try { buf = await ctx.decodeAudioData(await file.arrayBuffer()); } catch (e) { try { ctx.close(); } catch (x) {} return null; }
             try { ctx.close(); } catch (e) {}
-            const rate = 16000, dur = Math.min(seconds, buf.duration), len = Math.max(1, Math.floor(rate * dur));
+            const rate = 12000, dur = Math.min(seconds, buf.duration), len = Math.max(1, Math.floor(rate * dur));
             const off = new OAC(1, len, rate); const src = off.createBufferSource(); src.buffer = buf;
             const g = off.createGain(); src.connect(g); g.connect(off.destination);
             const fade = Math.min(0.6, dur / 4); g.gain.setValueAtTime(1, 0); g.gain.setValueAtTime(1, Math.max(0, dur - fade)); g.gain.linearRampToValueAtTime(0, dur);
