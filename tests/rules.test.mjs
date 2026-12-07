@@ -17,7 +17,7 @@ const now = () => Date.now();
 const LAT = 21.5433, LNG = 39.1728;
 const users = {
   uFounder: { accId: 'u10020', roleKey: '2030', name: 'المؤسس' },
-  uQ: { accId: 'u43173', roleKey: '1010', name: 'مساعد المشرف العام' },
+  uOld: { accId: 'u70000', roleKey: '1010', name: 'رتبة ملغاة' },
   uDir: { accId: 'u10010', roleKey: '1020', name: 'مدير الإدارة' },
   uSup: { accId: 'u50600', roleKey: '5060', name: 'مشرف السائقين' },
   uFleet: { accId: 'u60700', roleKey: '6070', name: 'مشرف الأسطول' },
@@ -154,6 +154,11 @@ const d5 = as('uDrv5');
 await check('الطوارئ: إنشاء طلب بنقطة من الدليل (بنطاقها)', () => assertSucceeds(as('uEr').collection('kah_requests').doc('A3').set({ ...baseRequest('A3', 'uEr', 'ER'), destinationGeo: { lat: 21.6794, lng: 39.1567, radiusM: 1500, placeId: 'pairport', selectedAtMs: now() } })));
 await check('السائق: الوصول للمطار على بعد 900 م بنطاق المطار', () => assertSucceeds(d5.collection('kah_requests').doc('A1').update({ status: 'arrived_destination', arrivedDestinationAtMs: now(), destinationGeoCheck: { distanceM: 900, radiusM: 1520, accuracyM: 20, atMs: now() }, geoVerified: true, geoVerificationMethod: 'gps_geofence' })));
 await check('نطاق واسع لجهة نطاقها 150 م مرفوض', () => assertFails(d5.collection('kah_requests').doc('A2').update({ status: 'arrived_destination', arrivedDestinationAtMs: now(), destinationGeoCheck: { distanceM: 900, radiusM: 1000, accuracyM: 20, atMs: now() }, geoVerified: true, geoVerificationMethod: 'gps_geofence' })));
+
+// ---------------- removed role 1010 has no access at all ----------------
+await check('الرتبة الملغاة 1010 لا تقرأ المستخدمين', () => assertFails(as('uOld').collection('users').doc('uDrv').get()));
+await check('الرتبة الملغاة 1010 لا تقرأ الطلبات الداخلية', () => assertFails(as('uOld').collection('kah_requests').doc('R2').get()));
+await check('المؤسس لا يستطيع إنشاء حساب برتبة 1010', () => assertFails(as('uFounder').collection('users').doc('uNew').set({ accId: 'u71111', roleKey: '1010', driverId: null, name: 'تجربة', dept: '', jobTitle: '', status: 'active', suspendedUntilMs: 0 })));
 
 // ---------------- requesters ----------------
 await check('الطوارئ: إنشاء طلب', () => assertSucceeds(as('uEr').collection('kah_requests').doc('R3').set(baseRequest('R3', 'uEr', 'ER'))));

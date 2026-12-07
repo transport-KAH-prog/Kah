@@ -4,7 +4,7 @@ service cloud.firestore {
 
     // ------------------------------------------------------------------
     // Identity and roles
-    // 2030 = founder; 1020 = director; 1010 = assistant director.
+    // 2030 = founder; 1020 = director.
     // ------------------------------------------------------------------
     function signedIn() { return request.auth != null; }
     function userPath(uid) { return /databases/$(database)/documents/users/$(uid); }
@@ -17,31 +17,30 @@ service cloud.firestore {
     function profile() { return get(userPath(request.auth.uid)).data; }
     function role() { return hasProfile() ? profile().get('roleKey', '') : ''; }
     function isFounder() { return hasProfile() && role() == '2030'; }
-    function isDirector() { return hasProfile() && role() in ['1020', '2030', '1010']; }
+    function isDirector() { return hasProfile() && role() in ['1020', '2030']; }
     function isManager() { return isDirector(); }
     function isDriver() { return hasProfile() && role() == '4050'; }
     function isExt() { return hasProfile() && role() in ['3040', '9010']; }
     function isVisitor() { return hasProfile() && role() == '8090'; }
     function isInternal() {
       return hasProfile() &&
-        role() in ['4050', '5060', '6070', '7080', '1020', '2030', '1010'];
+        role() in ['4050', '5060', '6070', '7080', '1020', '2030'];
     }
     function canReadOps() { return isInternal(); }
     function canWriteOps() {
-      return hasProfile() && role() in ['1020', '2030', '1010', '5060'];
+      return hasProfile() && role() in ['1020', '2030', '5060'];
     }
     function canEditFleet() {
-      return hasProfile() && role() in ['1020', '2030', '1010', '6070'];
+      return hasProfile() && role() in ['1020', '2030', '6070'];
     }
     function canManageDriverRoster() {
-      return hasProfile() && role() in ['1020','2030','1010','5060'];
+      return hasProfile() && role() in ['1020','2030','5060'];
     }
     function canViewFleet() {
-      return hasProfile() && role() in ['1020', '2030', '1010', '5060', '6070', '7080'];
+      return hasProfile() && role() in ['1020', '2030', '5060', '6070', '7080'];
     }
-    function canGrant(r) { return r != '1010' || isFounder(); }
     function canSetRole(r) { return r != '1020' || isFounder(); }
-    function canTouchRole(r) { return r != '2030' && (isFounder() || !(r in ['1010', '1020'])); }
+    function canTouchRole(r) { return r != '2030' && (isFounder() || r != '1020'); }
 
     function isNearNow(ms) {
       return ms is int &&
@@ -649,7 +648,7 @@ service cloud.firestore {
       return (
           resource.data.createdByUid == me ||
           (r == '4050' && resource.data.get('driverUid','') == me) ||
-          r in ['1020','2030','1010','5060']
+          r in ['1020','2030','5060']
         ) &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['escalations']) &&
           request.resource.data.escalations is list &&
@@ -676,7 +675,7 @@ service cloud.firestore {
               request.resource.data.escalations.size() == resource.data.get('escalations', []).size() &&
               request.resource.data.escalations.size() > 0 &&
               (
-                r in ['1020','2030','1010','5060'] ||
+                r in ['1020','2030','5060'] ||
                 request.resource.data.escalations[request.resource.data.escalations.size() - 1].byUid == request.auth.uid
               ) &&
               request.resource.data.escalations[request.resource.data.escalations.size() - 1].resolved == true &&
@@ -686,7 +685,7 @@ service cloud.firestore {
           );
     }
     function requestUpdateAllowed(r, me) {
-      return (r in ['1020','2030','1010','5060'] && managerRequestUpdate()) ||
+      return (r in ['1020','2030','5060'] && managerRequestUpdate()) ||
         (r == '4050' && driverRequestUpdate(me)) ||
         (resource.data.createdByUid == me && ownerRequestUpdate()) ||
         escalationRequestUpdate(r, me);
@@ -706,8 +705,7 @@ service cloud.firestore {
         ]) &&
         request.resource.data.accId is string &&
         request.resource.data.accId.size() <= 32 &&
-        request.resource.data.roleKey in ['3040','4050','5060','6070','7080','8090','9010','1010','1020'] &&
-        canGrant(request.resource.data.roleKey) &&
+        request.resource.data.roleKey in ['3040','4050','5060','6070','7080','8090','9010','1020'] &&
         canSetRole(request.resource.data.roleKey) &&
         request.resource.data.driverId in [null,'d1','d2','d3','d4','d5','d6','d7','d8','d9','d10'] &&
         (
@@ -731,10 +729,9 @@ service cloud.firestore {
         request.resource.data.keys().hasOnly([
           'accId','roleKey','driverId','name','dept','jobTitle','status','suspendedUntilMs'
         ]) &&
-        canGrant(request.resource.data.roleKey) &&
         canSetRole(request.resource.data.roleKey) &&
         request.resource.data.accId == resource.data.accId &&
-        request.resource.data.roleKey in ['3040','4050','5060','6070','7080','8090','9010','1010','1020'] &&
+        request.resource.data.roleKey in ['3040','4050','5060','6070','7080','8090','9010','1020'] &&
         (
           request.resource.data.roleKey == '4050'
             ? request.resource.data.get('driverId', null) in [null,'d1','d2','d3','d4','d5','d6','d7','d8','d9','d10']
@@ -779,7 +776,7 @@ service cloud.firestore {
 
     match /driver_private/{driverId} {
       // Full private phone directory: management and supervisors only (drivers get the on-duty number from kah_schedule/duty).
-      allow read: if hasProfile() && role() in ['1020','2030','1010','5060','6070','7080'];
+      allow read: if hasProfile() && role() in ['1020','2030','5060','6070','7080'];
       allow create, update: if isDirector() &&
         request.resource.data.keys().hasOnly(['phone','name','updatedAtMs']) &&
         request.resource.data.phone is string &&
@@ -991,7 +988,7 @@ service cloud.firestore {
         ) ||
         (
           docId == 'duty' &&
-          hasProfile() && role() in ['1020','2030','1010','5060','6070'] &&
+          hasProfile() && role() in ['1020','2030','5060','6070'] &&
           request.resource.data.keys().hasOnly(['slots','sup','atMs']) &&
           request.resource.data.slots is list &&
           // Up to one full 21-day cycle (21 x 3 shifts) so the ER device stays current without daily logins.
@@ -1013,7 +1010,7 @@ service cloud.firestore {
     // Places directory: one saved location (and arrival radius) per named place, used to fill requests.
     match /kah_places/{id} {
       allow read: if hasProfile() && !isVisitor();
-      allow create, update: if hasProfile() && role() in ['2030','1020','1010','5060'] &&
+      allow create, update: if hasProfile() && role() in ['2030','1020','5060'] &&
         request.resource.data.keys().hasOnly(['id','name','lat','lng','radiusM','updatedAtMs','updatedBy']) &&
         request.resource.data.keys().hasAll(['id','name','lat','lng','radiusM','updatedAtMs','updatedBy']) &&
         request.resource.data.id == id && id.size() <= 40 &&
@@ -1024,7 +1021,7 @@ service cloud.firestore {
         request.resource.data.radiusM is int && request.resource.data.radiusM >= 50 && request.resource.data.radiusM <= 1500 &&
         isNearNow(request.resource.data.updatedAtMs) &&
         request.resource.data.updatedBy is string && request.resource.data.updatedBy.size() <= 100;
-      allow delete: if hasProfile() && role() in ['2030','1020','1010','5060'];
+      allow delete: if hasProfile() && role() in ['2030','1020','5060'];
     }
 
     match /kah_leaves/{id} {
@@ -1044,7 +1041,7 @@ service cloud.firestore {
 
     match /kah_archive/{id} {
       allow read: if hasProfile() &&
-        role() in ['1020','2030','1010','5060','6070','7080'];
+        role() in ['1020','2030','5060','6070','7080'];
       allow create: if isManager() &&
         request.resource.data.keys().hasOnly(requestCopyKeys()) &&
         request.resource.data.id == id &&
@@ -1102,7 +1099,7 @@ service cloud.firestore {
       allow update: if hasProfile() &&
         (
           (
-            role() in ['6070','1020','2030','1010'] &&
+            role() in ['6070','1020','2030'] &&
             request.resource.data.id == resource.data.id &&
             request.resource.data.createdByUid == resource.data.createdByUid &&
             request.resource.data.diff(resource.data).affectedKeys().hasOnly([
@@ -1278,7 +1275,7 @@ service cloud.firestore {
     // ------------------------------------------------------------------
     match /kah_locations/{uid} {
       allow read: if hasProfile() &&
-        role() in ['1020','2030','1010','5060','6070'];
+        role() in ['1020','2030','5060','6070'];
       allow create, update: if hasProfile() &&
         request.auth.uid == uid &&
         role() in ['4050','3040'] &&
@@ -1375,7 +1372,7 @@ service cloud.firestore {
     match /kah_fleet/{id} {
       function canManageFleetRegistry() {
         return hasProfile() &&
-          role() in ['2030','1020','1010','6070'];
+          role() in ['2030','1020','6070'];
       }
       function validVehicleData() {
         let v = request.resource.data.vehicleData;
@@ -1588,7 +1585,7 @@ service cloud.firestore {
 
     match /kah_fleet_docs/{id} {
       allow read: if hasProfile() &&
-        role() in ['1020','2030','1010','5060','6070','7080'];
+        role() in ['1020','2030','5060','6070','7080'];
       allow create, update: if canEditFleet() &&
         request.resource.data.keys().hasOnly([
           'line','regExp','insExp','inspExp','nextMaint','log','byName','atMs'
@@ -1676,7 +1673,7 @@ service cloud.firestore {
     match /kah_recurring/{id} {
       allow read: if canReadOps();
       allow create, update: if hasProfile() &&
-        role() in ['1020','2030','1010','5060'] &&
+        role() in ['1020','2030','5060'] &&
         request.resource.data.keys().hasOnly([
           'id','title','pickup','destination','time','days','note','active','by','atMs'
         ]) &&
@@ -1693,7 +1690,7 @@ service cloud.firestore {
         request.resource.data.by is string &&
         isNearNow(request.resource.data.atMs);
       allow delete: if hasProfile() &&
-        role() in ['1020','2030','1010','5060'];
+        role() in ['1020','2030','5060'];
     }
 
     // ------------------------------------------------------------------
@@ -1805,7 +1802,7 @@ service cloud.firestore {
     // Monthly/annual management report store
     // ------------------------------------------------------------------
     function mrRole() {
-      return hasProfile() && role() in ['1020','2030','1010','7080'];
+      return hasProfile() && role() in ['1020','2030','7080'];
     }
     // Report approval: director, assistant director or founder; the approver's role is recorded.
     function mrNewApproval() {

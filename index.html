@@ -1109,11 +1109,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 .elite-card-silver{background:linear-gradient(135deg,#fff,#f8fafc);border:1px solid #cbd5e1;box-shadow:0 2px 9px rgba(71,85,105,.09)}
 .elite-card-bronze{background:linear-gradient(135deg,#fffaf5,#fff);border:1px solid #d6a47e;box-shadow:0 2px 9px rgba(146,84,43,.08)}
 .elite-card-gold{border:1px solid #e7c86b}.elite-card-diamond{border:1px solid #67e8f9}
-.elite-platinum{position:relative;overflow:hidden;color:#2e2a4a;background:linear-gradient(135deg,#fbfbff,#eceef6 50%,#dcdfee) padding-box,linear-gradient(120deg,#6b6f8a,#f5f6fb 25%,#a3a8c3 50%,#ffffff 70%,#585c78) border-box;box-shadow:0 2px 11px rgba(88,92,120,.26),inset 0 1px 0 #fff}
-.elite-platinum i{color:#6366a8;filter:drop-shadow(0 0 3px rgba(165,168,215,.8))}
-.elite-platinum::after{content:'';position:absolute;top:0;bottom:0;width:35%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);animation:eliteShine 5s ease-in-out infinite;pointer-events:none}
-@media (prefers-reduced-motion:reduce){.elite-platinum::after{animation:none;display:none}}
-.elite-card-platinum{background:linear-gradient(180deg,#fbfbff,#f1f2f9)!important;border:1px solid #b4b8d2!important;box-shadow:0 2px 10px rgba(88,92,120,.1)}
 .wad-policy-section{border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;background:#fff}
 .wad-policy-section>h4{font-weight:900;background:#f8fafc;padding:11px 14px;color:#0f172a}
 .wad-policy-section .wad-policy-body{padding:12px 14px;font-size:11.5px;line-height:1.9;color:#334155}
@@ -1122,6 +1117,46 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 .wad-geo-btn{border:1px solid #bae6fd;background:#f0f9ff;color:#075985;border-radius:10px;padding:8px 10px;font-weight:900;font-size:11px}
 #waddihaGeoPickerModal{z-index:10030 !important}
 #placesModal{z-index:9690 !important}
+#platformGovernanceModal{z-index:9689 !important}
+/* ===== الهيكل التنظيمي المقترح ===== */
+.wad-org{--org-line:#cbd5e1;display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 2px 2px}
+.wad-org-level{position:relative;width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center}
+.wad-org-tag{font-size:10px;font-weight:900;letter-spacing:.5px;color:#64748b;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.wad-org-card{position:relative;display:flex;align-items:center;gap:10px;width:100%;border-radius:16px;padding:10px 12px;text-align:right;box-shadow:0 6px 18px -10px rgba(15,23,42,.35);border:1px solid #e2e8f0;background:#fff}
+.wad-org-ico{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.wad-org-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.wad-org-txt b{font-size:12.5px;font-weight:900;line-height:1.35}
+.wad-org-txt span{font-size:10.5px;font-weight:700;line-height:1.55;opacity:.8}
+.wad-org-code{flex:0 0 auto;font-style:normal;font-family:ui-monospace,Menlo,monospace;font-size:10px;font-weight:800;padding:2px 7px;border-radius:8px;background:rgba(15,23,42,.06);color:#475569;direction:ltr}
+.wad-org-top{background:linear-gradient(135deg,#0b2545,#13315c 60%,#1d4e89);color:#fff;border-color:#0b2545;box-shadow:0 12px 28px -14px rgba(11,37,69,.9)}
+.wad-org-top .wad-org-ico{background:linear-gradient(145deg,#fde68a,#f59e0b);color:#3b2400}
+.wad-org-top .wad-org-code{background:rgba(255,255,255,.14);color:#e2e8f0}
+.wad-org-stem{width:2px;height:16px;background:var(--org-line);border-radius:2px}
+.wad-org-stem.sm{height:12px}
+.wad-org-staff{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;max-width:340px}
+.wad-org-staff small{font-size:9.5px;font-weight:800;color:#94a3b8}
+.wad-org-support{border-style:dashed;border-color:#94a3b8;background:#f8fafc}
+.wad-org-support .wad-org-ico{background:#e2e8f0;color:#334155}
+.wad-org-branch{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;padding-top:14px}
+.wad-org-branch::before{content:'';position:absolute;top:0;right:25%;left:25%;height:2px;background:var(--org-line);border-radius:2px}
+.wad-org-col{position:relative;display:flex;flex-direction:column;align-items:center}
+.wad-org-col::before{content:'';position:absolute;top:-14px;left:50%;width:2px;height:14px;background:var(--org-line);transform:translateX(-50%)}
+.wad-org-col .wad-org-card{flex-direction:column;text-align:center;gap:6px;padding:10px 8px}
+.wad-org-col .wad-org-txt{align-items:center}
+.wad-org-col .wad-org-code{position:absolute;top:8px;left:8px}
+.wad-org-mid{background:linear-gradient(180deg,#fff7ed,#ffedd5);border-color:#fdba74}
+.wad-org-mid .wad-org-ico{background:linear-gradient(145deg,#fb923c,#ea580c);color:#fff}
+.wad-org-unit{background:#f0f9ff;border-color:#bae6fd}
+.wad-org-unit .wad-org-ico{background:#e0f2fe;color:#0369a1}
+.wad-org-partners{width:100%;margin-top:16px;border:1.5px dashed #67e8f9;border-radius:18px;padding:10px;background:linear-gradient(180deg,#ecfeff,#f0fdfa)}
+.wad-org-ptitle{font-size:11px;font-weight:900;color:#0e7490;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.wad-org-pgrid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:560px){.wad-org-pgrid{grid-template-columns:1fr 1fr}}
+.wad-org-partner .wad-org-ico{background:#cffafe;color:#0e7490}
+.wad-org-gov{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;border-radius:16px;padding:10px 12px;background:linear-gradient(135deg,#ecfeff,#e0f2fe);border:1px solid #67e8f9}
+.wad-org-gov .wad-org-ico{background:linear-gradient(145deg,#a5f3fc,#22d3ee);color:#083344}
+@media(max-width:380px){.wad-org-col .wad-org-txt span{display:none}}
+
 #waddihaGeoPickerMap{height:min(58vh,460px);min-height:300px;width:100%;border-radius:14px}
 @media(max-width:640px){#waddihaGeoPickerMap{height:48vh;min-height:260px}}
 </style>
@@ -1362,7 +1397,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                   <div id="mmHome" class="mm-tiles">
                     <button type="button" class="mm-tile menu-violet" data-sec="about" onclick="openMenuSec('about')"><span class="mi-ico"><i class="fa-solid fa-circle-info"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="عن ودّيها" data-en="About Waddiha">عن ودّيها</span><span class="mm-tile-d kah-desc" data-ar="الفيديو • النبذة • السياسات • الأيقونة • المشاركة" data-en="About • policies • icon • share">الفيديو • النبذة • السياسات • الأيقونة • المشاركة</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" id="mmFoundingTile" class="mm-tile menu-amber" onclick="openFoundingModal()"><span class="mi-ico"><i class="fa-solid fa-gem"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="تأسيس المنصة" data-en="Platform founding">تأسيس المنصة</span><span class="mm-tile-d kah-desc" data-ar="المؤسس والرئيس التنفيذي • الرؤية" data-en="Founder &amp; CEO • Vision">المؤسس والرئيس التنفيذي • الرؤية</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
-                    <button type="button" id="mmReportsTile" style="display:none" class="mm-tile menu-amber" onclick="openMgmtReport()"><span class="mi-ico"><i class="fa-solid fa-file-contract"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="تقارير الأعمال" data-en="Business reports">تقارير الأعمال</span><span id="mmReportsNew" class="mr-new" style="display:none">جديد</span><span class="mm-tile-d kah-desc" data-ar="الشهري والسنوي — لمساعد المشرف العام للشؤون الإدارية والتشغيلية" data-en="Monthly &amp; annual — to the Asst. General Supervisor for Administrative Affairs &amp; Operations">الشهري والسنوي — لمساعد المشرف العام للشؤون الإدارية والتشغيلية</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
+                    <button type="button" id="mmReportsTile" style="display:none" class="mm-tile menu-amber" onclick="openMgmtReport()"><span class="mi-ico"><i class="fa-solid fa-file-contract"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="تقارير الأعمال" data-en="Business reports">تقارير الأعمال</span><span id="mmReportsNew" class="mr-new" style="display:none">جديد</span><span class="mm-tile-d kah-desc" data-ar="الشهري والسنوي — للمشرف العام على البرامج" data-en="Monthly &amp; annual — to the General Supervisor of Programs">الشهري والسنوي — للمشرف العام على البرامج</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" class="mm-tile menu-indigo" data-sec="admin" onclick="openMenuSec('admin')"><span class="mi-ico"><i class="fa-solid fa-shield-halved"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="الإدارة" data-en="Administration">الإدارة</span><span class="mm-tile-d kah-desc" data-ar="المستخدمون • البريد • الأرشيف • المحذوفات" data-en="Users • inbox • archive • trash">المستخدمون • البريد • الأرشيف • المحذوفات</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" class="mm-tile menu-blue" data-sec="staff" onclick="openMenuSec('staff')"><span class="mi-ico"><i class="fa-solid fa-id-card-clip"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="شؤون الموظفين" data-en="Staff affairs">شؤون الموظفين</span><span class="mm-tile-d kah-desc" data-ar="الإفادات • الحضور البديل • ملفات الموظفين" data-en="Statements • Hayyak outage • staff files">الإفادات • الحضور البديل • ملفات الموظفين</span></span><span id="mmStaffCount" class="hr-cnt" style="display:none">0</span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
                     <button type="button" class="mm-tile menu-cyan" data-sec="settings" onclick="openMenuSec('settings')"><span class="mi-ico"><i class="fa-solid fa-gear"></i></span><span class="mm-tile-txt"><span class="mm-tile-t kah-desc" data-ar="الإعدادات" data-en="Settings">الإعدادات</span><span class="mm-tile-d kah-desc" data-ar="الإشعارات • النغمة والصوت • اللغة • صورتك" data-en="Alerts • tone & volume • language • photo">الإشعارات • النغمة والصوت • اللغة • صورتك</span></span><span class="mm-chev"><i class="fa-solid fa-chevron-left"></i></span></button>
@@ -2031,7 +2066,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     <input id="nuJob" type="text" maxlength="60" placeholder="المسمى الوظيفي" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-bold">
                     <select id="nuRole" onchange="nuRoleChanged(this.value)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-bold">
                         <option value="9010">حساب قسم من خارج الإدارة (طالب خدمة)</option>
-                        <option value="1010">مساعد المشرف العام — صلاحية كاملة</option>
                         <option value="3040">المدير المناوب — قسم الطوارئ</option>
                         <option value="4050">سائق</option>
                         <option value="5060">مشرف وحدة السائقين</option>
@@ -2104,19 +2138,68 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         <div class="p-4 sm:p-5 max-h-[82vh] overflow-y-auto space-y-3" dir="rtl">
           <div class="rounded-2xl border border-amber-300 bg-amber-50 p-3 text-[11px] leading-7 text-amber-950 font-bold"><b>صفة الوثيقة:</b> هذا الهيكل وسياسة العمل أدناه مقترحان للتنظيم والتطوير، وليسا قرارًا إداريًا أو سياسة معتمدة. لا يصبحان نافذين إلا بعد مراجعة وإقرار أصحاب الصلاحية في المنشأة، ومواءمتهما مع اللوائح والسياسات المعمول بها.</div>
           <section class="wad-policy-section"><h4>1. نطاق الهيكل والفصل بين حوكمة المنتج والإدارة التشغيلية</h4><div class="wad-policy-body"><p>ينظم هذا المقترح عمل <b>إدارة الحركة والمواصلات</b> ودورة خدمات النقل داخل المنشأة. منصة «ودّيها» أداة تقنية مساندة للتوثيق والتنسيق، ولا تنشئ بذاتها مناصب إدارية أو تفويضات وظيفية.</p><p class="mt-2">المؤسس (2030) يظهر بصفة مالك/حوكمة المنتج والملكية التقنية، وخارج التسلسل الإداري المقترح للمنشأة. ولا يعني هذا الوصف أنه رئيس إداري لإدارة الحركة والمواصلات أو صاحب صلاحية تشغيلية داخل المنشأة.</p></div></section>
-          <section class="wad-policy-section"><h4>2. الهيكل التنظيمي المقترح</h4><div class="wad-policy-body space-y-3">
-            <div class="rounded-xl border-2 border-slate-300 bg-slate-50 p-3 text-center"><span class="text-[10px] text-slate-500 font-black">الإدارة العليا</span><div class="font-black text-sm">مدير إدارة الحركة والمواصلات <span class="text-slate-500">(1020)</span></div></div>
-            <div class="mx-auto w-px h-4 bg-slate-300"></div>
-            <div class="rounded-xl border-2 border-amber-300 bg-amber-50 p-3 text-center"><div class="font-black">مساعد المشرف العام <span class="text-amber-800">(1010)</span></div><div class="text-[10px] text-amber-900">مساندة المدير والإشراف الإداري والتشغيلي ضمن التفويض المعتمد</div></div>
-            <div class="mx-auto w-px h-4 bg-slate-300"></div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="rounded-xl border-2 border-orange-300 bg-orange-50 p-3 text-center"><div class="font-black">مشرف وحدة السائقين <span class="text-orange-800">(5060)</span></div><div class="text-[10px] text-slate-600">توزيع المناوبات، متابعة السائقين، الالتزام بمراحل الطلب والتصعيد</div></div><div class="rounded-xl border-2 border-orange-300 bg-orange-50 p-3 text-center"><div class="font-black">مشرف أسطول السيارات <span class="text-orange-800">(6070)</span></div><div class="text-[10px] text-slate-600">جاهزية المركبات، الفحص، الأعطال والصيانة والتخصيص</div></div></div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><div class="wad-policy-chip"><b>السائقون (4050)</b><p>تنفيذ المهام المسندة وتحديث مراحلها وإثبات التسليم</p></div><div class="wad-policy-chip"><b>المدير المناوب (3040)</b><p>تنسيق الطلبات العاجلة ومتابعة الخدمة خلال المناوبة</p></div><div class="wad-policy-chip"><b>الإداري والإحصائيات (7080)</b><p>التوثيق والتقارير ومؤشرات الأداء ضمن الصلاحية</p></div></div>
-            <div class="rounded-xl border border-cyan-300 bg-cyan-50 p-3"><b>الأقسام طالبة الخدمة (9010)</b><p class="text-[10.5px] mt-1">شريك تشغيلي في دورة الطلب: ينشئ الطلب ويتابع حالته ويؤكد الاستلام؛ ولا يعد جزءًا من التسلسل الإشرافي لإدارة الحركة والمواصلات.</p></div>
-            <div class="rounded-xl border border-cyan-200 bg-white p-3"><b>حوكمة المنتج — خارج الهيكل الإداري أعلاه</b><p class="text-[10.5px] mt-1">المؤسس (2030): ملكية المنتج وإدارته التقنية وتطويره، دون أن يحل ذلك محل التسلسل الإداري الرسمي للمنشأة.</p></div>
+          <section class="wad-policy-section"><h4>2. الهيكل التنظيمي المقترح</h4><div class="wad-policy-body">
+            <div class="wad-org" dir="rtl">
+              <div class="wad-org-level"><span class="wad-org-tag">القيادة</span>
+                <div class="wad-org-card wad-org-top">
+                  <div class="wad-org-ico"><i class="fa-solid fa-crown"></i></div>
+                  <div class="wad-org-txt"><b>مدير إدارة الحركة والمواصلات</b><span>الإشراف العام، واعتماد التوجيهات، والتصعيد، ومراجعة الأداء</span></div>
+                  <em class="wad-org-code">1020</em>
+                </div>
+              </div>
+              <div class="wad-org-stem"></div>
+              <div class="wad-org-staff">
+                <div class="wad-org-card wad-org-support">
+                  <div class="wad-org-ico"><i class="fa-solid fa-chart-column"></i></div>
+                  <div class="wad-org-txt"><b>الإداري والإحصائيات</b><span>التوثيق والتقارير ومؤشرات الأداء</span></div>
+                  <em class="wad-org-code">7080</em>
+                </div>
+                <small>وحدة مساندة للمدير</small>
+              </div>
+              <div class="wad-org-stem"></div>
+              <div class="wad-org-branch">
+                <div class="wad-org-col">
+                  <div class="wad-org-card wad-org-mid">
+                    <div class="wad-org-ico"><i class="fa-solid fa-id-card-clip"></i></div>
+                    <div class="wad-org-txt"><b>مشرف وحدة السائقين</b><span>توزيع المناوبات، ومتابعة القبول والوصول، والتصعيد</span></div>
+                    <em class="wad-org-code">5060</em>
+                  </div>
+                  <div class="wad-org-stem sm"></div>
+                  <div class="wad-org-card wad-org-unit">
+                    <div class="wad-org-ico"><i class="fa-solid fa-user-tie"></i></div>
+                    <div class="wad-org-txt"><b>السائقون</b><span>تنفيذ المهام وتحديث مراحلها وإثبات التسليم</span></div>
+                    <em class="wad-org-code">4050</em>
+                  </div>
+                </div>
+                <div class="wad-org-col">
+                  <div class="wad-org-card wad-org-mid">
+                    <div class="wad-org-ico"><i class="fa-solid fa-car-side"></i></div>
+                    <div class="wad-org-txt"><b>مشرف أسطول السيارات</b><span>جاهزية المركبات، والفحص، والأعطال والصيانة</span></div>
+                    <em class="wad-org-code">6070</em>
+                  </div>
+                  <div class="wad-org-stem sm"></div>
+                  <div class="wad-org-card wad-org-unit">
+                    <div class="wad-org-ico"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                    <div class="wad-org-txt"><b>الأسطول والفحص اليومي</b><span>سجل المركبات، والوقود، والوثائق</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="wad-org-partners">
+                <div class="wad-org-ptitle"><i class="fa-solid fa-handshake"></i> شركاء الخدمة — خارج التسلسل الإشرافي</div>
+                <div class="wad-org-pgrid">
+                  <div class="wad-org-card wad-org-partner"><div class="wad-org-ico"><i class="fa-solid fa-truck-medical"></i></div><div class="wad-org-txt"><b>المدير المناوب — الطوارئ</b><span>الطلبات العاجلة ومتابعتها خلال المناوبة</span></div><em class="wad-org-code">3040</em></div>
+                  <div class="wad-org-card wad-org-partner"><div class="wad-org-ico"><i class="fa-solid fa-hospital"></i></div><div class="wad-org-txt"><b>الأقسام طالبة الخدمة</b><span>إنشاء الطلب ومتابعته وتأكيد الاستلام</span></div><em class="wad-org-code">9010</em></div>
+                </div>
+              </div>
+              <div class="wad-org-gov">
+                <div class="wad-org-ico"><i class="fa-solid fa-gem"></i></div>
+                <div class="wad-org-txt"><b>حوكمة المنتج — المؤسس</b><span>ملكية منصة «ودّيها» وتطويرها وإدارتها التقنية، دون أن يحل ذلك محل التسلسل الإداري الرسمي للمنشأة.</span></div>
+                <em class="wad-org-code">2030</em>
+              </div>
+            </div>
           </div></section>
           <section class="wad-policy-section"><h4>3. مصفوفة المسؤوليات والصلاحيات المقترحة</h4><div class="wad-policy-body overflow-x-auto"><table class="w-full text-right text-[10.5px] border-collapse"><thead><tr class="bg-slate-100"><th class="p-2">الدور</th><th class="p-2">المسؤولية التشغيلية المقترحة</th><th class="p-2">الحدود</th></tr></thead><tbody>
             <tr class="border-b"><td class="p-2 font-black">مدير الإدارة 1020</td><td class="p-2">الإشراف العام واعتماد التوجيهات والتصعيد ومراجعة الأداء</td><td class="p-2">وفق التفويض الرسمي</td></tr>
-            <tr class="border-b"><td class="p-2 font-black">مساعد المشرف العام 1010</td><td class="p-2">متابعة التنفيذ وتنسيق الوحدات ومساندة المدير</td><td class="p-2">يُمنح من المؤسس تقنيًا، والاعتماد الوظيفي للمنشأة</td></tr>
             <tr class="border-b"><td class="p-2 font-black">مشرف السائقين 5060</td><td class="p-2">توزيع السائقين ومتابعة قبول الطلبات والوصول والاستثناءات</td><td class="p-2">لا يغير سجلات التسليم المثبتة دون توثيق</td></tr>
             <tr class="border-b"><td class="p-2 font-black">مشرف الأسطول 6070</td><td class="p-2">جاهزية المركبات والفحص والأعطال والاستبدال</td><td class="p-2">لا يطلع على بيانات لا تلزم لمهمته</td></tr>
             <tr class="border-b"><td class="p-2 font-black">السائق 4050</td><td class="p-2">قبول مهمته وتحديث الحالات والموقع وإثبات الاستلام</td><td class="p-2">مهمته المسندة فقط</td></tr>
@@ -2285,7 +2368,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         </div>
     </div>
 
-    <!-- ===== التقارير الرسمية: الشهري والسنوي لمساعد المشرف العام للشؤون الإدارية والتشغيلية ===== -->
+    <!-- ===== التقارير الرسمية: الشهري والسنوي ===== -->
     <div id="mrModal" style="display:none" class="fixed inset-0 z-[179] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
         <div class="bg-slate-50 rounded-3xl max-w-xl w-full shadow-2xl border border-amber-300/60 overflow-hidden my-auto text-slate-900">
             <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between gap-3">
@@ -2293,7 +2376,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     <div class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center text-slate-950" style="background:linear-gradient(145deg,#fde68a,#f59e0b 60%,#b45309)"><i class="fa-solid fa-file-contract"></i></div>
                     <div class="min-w-0">
                         <h3 class="font-black text-sm sm:text-base text-amber-200 kah-desc" data-ar="تقارير الأعمال" data-en="Business reports">تقارير الأعمال</h3>
-                        <p class="text-[11px] text-slate-300 kah-desc" data-ar="تُرفع لمساعد المشرف العام للشؤون الإدارية والتشغيلية" data-en="Submitted to the Assistant General Supervisor for Administrative Services &amp; Operations">تُرفع لمساعد المشرف العام للشؤون الإدارية والتشغيلية</p>
+                        <p class="text-[11px] text-slate-300 kah-desc" data-ar="تُرفع لسعادة المشرف العام على البرامج" data-en="Submitted to the General Supervisor of Programs">تُرفع لسعادة المشرف العام على البرامج</p>
                     </div>
                 </div>
                 <button type="button" onclick="setDisplay('mrModal', false)" class="text-slate-300 hover:text-white text-lg cursor-pointer" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
@@ -2979,16 +3062,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 canManageFleet: true,
                 canManageDrivers: true
             },
-            '1010': {
-                key: '1010',
-                arName: 'مساعد المشرف العام للشؤون الإدارية والتشغيلية (صلاحية كاملة)',
-                enName: 'Assistant General Supervisor, Administrative Affairs & Operations (full access)',
-                defaultTab: 'driver',
-                canResetRequests: true,
-                canViewInbox: true,
-                canManageFleet: true,
-                canManageDrivers: true
-            },
             '3040': {
                 key: '3040',
                 arName: 'المدير المناوب — قسم الطوارئ (إنشاء ومتابعة وتقييم الطلبات)',
@@ -3187,7 +3260,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
         function startDriverRosterListener() {
             if (!isFirebaseCloudActive || !firestoreDb ||
-                !['1020','2030','1010','5060','6070','7080','4050'].includes(String(activePermissionKey))) return;
+                !['1020','2030','5060','6070','7080','4050'].includes(String(activePermissionKey))) return;
             cloudUnsubs.push(firestoreDb.collection('kah_driver_roster').onSnapshot(snap => {
                 const updates = {};
                 snap.forEach(doc => {
@@ -3335,7 +3408,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     }, err => reportCloudError(currentLang === 'ar' ? 'مزامنة الطلبات' : 'Orders sync', err)));
             }
 
-            if (roleKey === '1020' || roleKey === '2030' || roleKey === '1010') {
+            if (roleKey === '1020' || roleKey === '2030') {
                 cloudUnsubs.push(firestoreDb.collection('kah_presence').onSnapshot(snap => {
                     presenceDocs = {};
                     snap.forEach(d => { presenceDocs[d.id] = d.data(); });
@@ -4123,8 +4196,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         // =================================================================
         // 12. المتصلون والإحصائيات + سجل الزوار + الخريطة + الدليل
         // =================================================================
-        const ROLE_SHORT_AR = { '1020': 'مدير الإدارة', '2030': 'مؤسس النظام', '1010': 'مساعد المشرف العام', '3040': 'الطوارئ', '4050': 'سائق', '5060': 'مشرف السائقين', '6070': 'مشرف الأسطول', '7080': 'الإداري والإحصائيات', '8090': 'زائر', '9010': 'قسم خارجي' };
-        const ROLE_SHORT_EN = { '1020': 'Director', '2030': 'Founder', '1010': 'Asst. Gen. Supervisor', '3040': 'ER Manager', '4050': 'Driver', '5060': 'Drivers Sup.', '6070': 'Fleet Sup.', '7080': 'Admin & Stats', '8090': 'Visitor', '9010': 'Department' };
+        const ROLE_SHORT_AR = { '1020': 'مدير الإدارة', '2030': 'مؤسس النظام', '3040': 'الطوارئ', '4050': 'سائق', '5060': 'مشرف السائقين', '6070': 'مشرف الأسطول', '7080': 'الإداري والإحصائيات', '8090': 'زائر', '9010': 'قسم خارجي' };
+        const ROLE_SHORT_EN = { '1020': 'Director', '2030': 'Founder', '3040': 'ER Manager', '4050': 'Driver', '5060': 'Drivers Sup.', '6070': 'Fleet Sup.', '7080': 'Admin & Stats', '8090': 'Visitor', '9010': 'Department' };
         const PRESENCE_ONLINE_WINDOW_MS = 5 * 60 * 1000;
         let presenceDocs = {};
         let presenceHeartbeatTimer = null;
@@ -4145,30 +4218,29 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         function pad2(n) { return String(n).padStart(2, '0'); }
         function dayKeyOf(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
-        // ===== مربعات الرتب العليا: ماسي للمؤسس (الأعلى) ولمساعد المشرف العام، وذهبي لمدير الإدارة =====
-        const ELITE_TITLE_AR = { '1020': 'مدير الإدارة', '1010': 'مساعد المشرف العام للشؤون الإدارية والتشغيلية', '2030': 'حساب المؤسس' };
-        const ELITE_TITLE_EN = { '1020': 'Department Director', '1010': 'Assistant General Supervisor, Administrative Affairs & Operations', '2030': 'Founder Account' };
+        // ===== مربعات الباقات العليا: الماسية للمؤسس (الأعلى)، والذهبية لمدير الإدارة =====
+        const ELITE_TITLE_AR = { '1020': 'مدير الإدارة', '2030': 'حساب المؤسس' };
+        const ELITE_TITLE_EN = { '1020': 'Department Director', '2030': 'Founder Account' };
         function eliteBoxHtml(rk, size) {
             rk = String(rk); const ar = currentLang !== 'en';
             if (!ELITE_TITLE_AR[rk]) return '';
-            const diamond = rk === '2030'; const platinum = rk === '1010';
+            const diamond = rk === '2030';
             const title = (ar ? ELITE_TITLE_AR : ELITE_TITLE_EN)[rk];
-            const lvl = diamond ? (ar ? 'الرتبة الماسية' : 'Diamond rank') : platinum ? (ar ? 'الرتبة البلاتينية' : 'Platinum rank') : (ar ? 'الرتبة الذهبية' : 'Gold rank');
-            return `<span class="elite-box ${diamond ? 'elite-diamond' : platinum ? 'elite-platinum' : 'elite-gold'}${size === 'sm' ? ' elite-sm' : ''}"><i class="fa-solid ${diamond ? 'fa-gem' : platinum ? 'fa-award' : 'fa-crown'}"></i><span><b>${escHtml(title)}</b> — ${escHtml(lvl)}</span></span>`;
+            return `<span class="elite-box ${diamond ? 'elite-diamond' : 'elite-gold'}${size === 'sm' ? ' elite-sm' : ''}"><i class="fa-solid ${diamond ? 'fa-gem' : 'fa-crown'}"></i><span><b>${escHtml(title)}</b></span></span>`;
         }
         function cleanPersonName(n) { return String(n || '').replace(/(\s*\([^)]*\))+\s*$/, '').trim(); }
         function isFounderSession() { return isAuthenticated && String(activePermissionKey) === '2030'; }
-        // حسابا مدير الإدارة ومساعد المشرف العام يديرهما المؤسس وحده، وحساب المؤسس لا يُدار من أحد
+        // حساب مدير الإدارة يديره المؤسس وحده، وحساب المؤسس لا يُدار من أحد
         function canManageAcc(u) {
             const rk = String((u || {}).roleKey);
             if (rk === '2030') return false;
-            if (rk === '1020' || rk === '1010') return isFounderSession();
+            if (rk === '1020') return isFounderSession();
             return MANAGED_ROLES.includes(rk) && isDirectorSession();
         }
         function roleShortLabel(rk) { return (currentLang === 'ar' ? ROLE_SHORT_AR : ROLE_SHORT_EN)[String(rk)] || String(rk); }
         function fmtClock(ms) { if (!ms) return '--'; const d = new Date(ms); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
         function fmtDateTime(ms) { if (!ms) return '--'; const d = new Date(ms); return `${dayKeyOf(d)} ${fmtClock(ms)}`; }
-        function isDirectorRoleKey(rk) { return rk === '1020' || rk === '2030' || rk === '1010'; }
+        function isDirectorRoleKey(rk) { return rk === '1020' || rk === '2030'; }
         function isDirectorSession() { return isAuthenticated && isDirectorRoleKey(String(activePermissionKey)); }
         function ago(ms) {
             const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
@@ -4457,7 +4529,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             try { updateNetworkStatusBanner(navigator.onLine !== false); } catch (e) {}
             setDisplay('menuTripDeleteBtn', dir, 'flex');
             setDisplay('menuTrashBtn', dir, 'flex');
-            setDisplay('menuPlacesBtn', ['2030', '1020', '1010', '5060'].includes(String(activePermissionKey)), 'flex');
+            setDisplay('menuPlacesBtn', ['2030', '1020', '5060'].includes(String(activePermissionKey)), 'flex');
             setDisplay('menuEscLogBtn', false, 'flex'); // دُمجت في «الإفادات» ضمن شؤون الموظفين
             setDisplay('menuAttBtn', hrStaffOk(), 'flex');
             try { if (isAuthenticated && !isVisitorReadOnly() && !isErReq()) startDriverAutoLocation(); else stopDriverAutoLocation(); } catch (e) {} // طلب الموقع الفعلي عند الدخول لكل المستخدمين
@@ -4511,7 +4583,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             broken: 'bg-rose-50 text-rose-800 border-rose-500'
         };
         function canEditFleetHealth() {
-            return isAuthenticated && ['1020', '2030', '1010', '6070'].indexOf(String(activePermissionKey)) >= 0;
+            return isAuthenticated && ['1020', '2030', '6070'].indexOf(String(activePermissionKey)) >= 0;
         }
         // حالات الإتاحة التشغيلية مستقلة عن الحالة الفنية، وتحفظ في kah_fleet مع سجل الصيانة.
         function fleetAvailabilityStatus(line) {
@@ -4603,7 +4675,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         // ===== إدارة المستخدمين (للمدير ومساعده) =====
         let managedUsers = [];
-        const MANAGED_ROLES = ['3040', '4050', '5060', '6070', '7080', '8090', '9010', '1010'];
+        const MANAGED_ROLES = ['3040', '4050', '5060', '6070', '7080', '8090', '9010'];
         function getProvisionAuth() {
             let sec = null;
             try { sec = (firebase.apps || []).find(a => a && a.name === 'kahProvision') || null; } catch (e) {}
@@ -4654,11 +4726,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             return { k: 'active', t: 'نشط', c: 'bg-emerald-100 text-emerald-700' };
         }
         function mgmtButtonsHtml(u, st) {
-            const rk = String(u.roleKey); const elite = rk === '1010' || rk === '1020';
+            const rk = String(u.roleKey); const elite = rk === '1020';
             return `<button type="button" onclick="setUserBlocked('${u.uid}', ${st.k === 'blocked' ? 'false' : 'true'})" class="px-2.5 py-1.5 rounded-lg ${st.k === 'blocked' ? 'bg-emerald-600' : 'bg-rose-600'} text-white font-black cursor-pointer text-[11px]"><i class="fa-solid ${st.k === 'blocked' ? 'fa-unlock' : 'fa-ban'}"></i> ${st.k === 'blocked' ? 'رفع الحظر' : 'حظر'}</button>
                     <button type="button" onclick="${st.k === 'suspended' ? `suspendUser('${u.uid}', 0)` : `askSuspendUser('${u.uid}')`}" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-pause"></i> ${st.k === 'suspended' ? 'إلغاء الإيقاف' : 'إيقاف مؤقت'}</button>
-                    ${rk === '1010' ? `<button type="button" onclick="revokeFullAccess('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-slate-700 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-crown"></i> سحب الصلاحية الكاملة</button>` : ''}
-                    ${(!elite && isFounderSession()) ? `<button type="button" onclick="grantFullAccess('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black cursor-pointer text-[11px]"><i class="fa-solid fa-crown"></i> صلاحية كاملة</button>` : ''}
                     <button type="button" onclick="resetUserPin('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-sky-700 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-key"></i> رقم ورمز جديد</button>
                     <button type="button" onclick="deleteUserAccount('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-trash"></i> حذف نهائي</button>`;
         }
@@ -4681,7 +4751,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 else if (elite) acts = `<div class="w-full">${eliteBoxHtml(rk)}</div>` + (canManageAcc(u) ? mgmtButtonsHtml(u, st) : '');
                 else if (!MANAGED_ROLES.includes(rk)) acts = '<span class="text-[10.5px] text-slate-400 font-bold">حساب إدارة — محمي</span>';
                 else acts = canManageAcc(u) ? mgmtButtonsHtml(u, st) : '';
-                return `<div class="rounded-2xl border ${rk === '2030' ? 'elite-card-diamond' : rk === '1010' ? 'elite-card-platinum' : elite ? 'elite-card-gold' : 'border-slate-200 bg-slate-50'} p-3 space-y-1.5" data-rk="${rk}">
+                return `<div class="rounded-2xl border ${rk === '2030' ? 'elite-card-diamond' : elite ? 'elite-card-gold' : 'border-slate-200 bg-slate-50'} p-3 space-y-1.5" data-rk="${rk}">
                     <div class="flex items-start justify-between gap-2">
                         <div class="min-w-0"><div class="font-black text-slate-900 text-[13px]">${escHtml(nm)}</div>
                         ${sub}
@@ -4702,19 +4772,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 renderManagedUsers();
                 showToast('تم تنفيذ الإجراء ✓', '', 'fa-check', 'teal');
             } catch (e) { showToast('تعذّر تنفيذ الإجراء', (e && e.code) || '', 'fa-triangle-exclamation', 'rose'); }
-        }
-        // منح صلاحية كاملة (مساعد المشرف العام للشؤون الإدارية والتشغيلية) — لمدير الإدارة ومؤسس النظام فقط، مع بقاء رقم المستخدم والرمز كما هما
-        function grantFullAccess(uid) {
-            const u = findManaged(uid); if (!u || ELITE_TITLE_AR[String(u.roleKey)] || !isFounderSession()) return; // منح صلاحية 1010 للمؤسس وحده
-            const nm = u.name || (staffAccountsDirectory[u.accId] || {}).arName || u.accId;
-            if (!confirm('منح «' + nm + '» صلاحية كاملة بصفة مساعد المشرف العام للشؤون الإدارية والتشغيلية؟')) return;
-            writeUserStatus(uid, { roleKey: '1010', jobTitle: 'مساعد المشرف العام للشؤون الإدارية والتشغيلية', dept: 'الشؤون الإدارية والتشغيلية', status: 'active', suspendedUntilMs: 0 }, 'منح صلاحية كاملة');
-        }
-        function revokeFullAccess(uid) {
-            const u = findManaged(uid); if (!u || !isFounderSession() || String(u.roleKey) !== '1010') return; // للمؤسس وحده — ولا يُسحب منصب مدير الإدارة لأنه لا يُسترجع من المنصة
-            const nm = cleanPersonName(u.name || (staffAccountsDirectory[u.accId] || {}).arName || u.accId);
-            if (!confirm('سحب الصلاحية الكاملة من «' + nm + '»؟ يتحول حسابه إلى صلاحية «الإداري والإحصائيات».')) return;
-            writeUserStatus(uid, { roleKey: '7080' }, 'سحب الصلاحية الكاملة');
         }
         function setUserBlocked(uid, block) {
             const u = findManaged(uid); if (!u) return;
@@ -4875,8 +4932,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 showVisitorReadOnlyAlert();
                 return;
             }
-            const isDirectorOrAssistant = (activePermissionKey === '1020' || activePermissionKey === '2030' || activePermissionKey === '1010' || activePermissionKey === '1010');
-            if (!isDirectorOrAssistant && roleKey && roleKey !== activePermissionKey) {
+            const isDirectorOrFounder = (activePermissionKey === '1020' || activePermissionKey === '2030');
+            if (!isDirectorOrFounder && roleKey && roleKey !== activePermissionKey) {
                 showToast(
                     currentLang === 'ar' ? 'صلاحية مقيدة 🔒' : 'Restricted Permission 🔒',
                     currentLang === 'ar' ? 'كل مستخدم يرفع صورته الشخصية بنفسه فقط (وللمدير ومساعده الصلاحية الكاملة).' : 'Each user can only upload their own photo (Director & Assistant have full access).',
@@ -4898,11 +4955,11 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             }
             const d = driversRoster.find(x => x.id === driverId);
             if (!d) return;
-            const isDirectorOrAssistant = (activePermissionKey === '1020' || activePermissionKey === '2030' || activePermissionKey === '1010' || activePermissionKey === '1010');
+            const isDirectorOrFounder = (activePermissionKey === '1020' || activePermissionKey === '2030');
             // Fix #5: Only the specific logged-in driver (or Director/Assistant) can upload that driver's photo
             const isExactDriverOwner = (activePermissionKey === '4050' && activeStaffMember && activeStaffMember.driverId === driverId);
 
-            if (!isDirectorOrAssistant && !isExactDriverOwner) {
+            if (!isDirectorOrFounder && !isExactDriverOwner) {
                 showToast(
                     currentLang === 'ar' ? 'صلاحية شخصية لصاحب الحساب فقط 🔒' : 'Personal Account Owner Permission Only 🔒',
                     currentLang === 'ar' ? `المستخدم (${d.name}) فقط هو من يرفع صورته الشخصية من حسابه الفردي، أو عن طريق مدير الإدارة ومساعده.` : `Only ${d.enName} (logged into their own individual account) or the Director/Assistant can update this photo.`,
@@ -5837,7 +5894,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
                 showToast(
                     currentLang === 'ar' ? `مرحباً، ${ELITE_TITLE_AR[String(resolvedRoleKey)] ? cleanPersonName(activeStaffMember.arName) : activeStaffMember.arName} ✓` : `Welcome, ${activeStaffMember.enName} ✓`,
-                    ELITE_TITLE_AR[String(resolvedRoleKey)] ? (currentLang === 'ar' ? ELITE_TITLE_AR[String(resolvedRoleKey)] + ' — ' + (roleRankInfo(resolvedRoleKey) ? roleRankInfo(resolvedRoleKey).tierAr : 'الصلاحية كاملة') : ELITE_TITLE_EN[String(resolvedRoleKey)]) : (currentLang === 'ar' ? perm.arName : perm.enName),
+                    ELITE_TITLE_AR[String(resolvedRoleKey)] ? (currentLang === 'ar' ? ELITE_TITLE_AR[String(resolvedRoleKey)] : ELITE_TITLE_EN[String(resolvedRoleKey)]) : (currentLang === 'ar' ? perm.arName : perm.enName),
                     'fa-shield-halved',
                     'teal'
                 );
@@ -5986,7 +6043,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             "أ. عائض عوض القرني": "Mr. Ayedh Awad Al-Qarni",
             "أ. يوسف محمد خيري": "Mr. Yousef Mohammed Khairi",
             "ص. ريم عبد الحفيظ محجوب": "Ph. Reem Abdulhafeez Mahjoub",
-            "أ. فهد سعد القرني": "Mr. Fahad Saad Al-Qarni",
             "د. هاني سراج الجدلي": "Dr. Hani Siraj Al-Jadali",
             "المسؤوليات 3.1–3.5": "Responsibilities 3.1–3.5",
             "الإجراء 4.3–4.5": "Procedure 4.3–4.5",
@@ -6234,7 +6290,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         // ===== طلبات تأمين المركبات للإدارات والجهات الأخرى (يستقبلها مشرف وحدة الأسطول) =====
         const VREQ_PURPOSES = [['mission', 'مهمة عمل رسمية', 'Official work mission'], ['staff', 'نقل منسوبين', 'Staff transport'], ['mail', 'مراسلات', 'Correspondence'], ['event', 'مناسبة / زيارة رسمية', 'Event / official visit'], ['trip', 'رحلة / برنامج', 'Trip / program'], ['airport', 'مطار', 'Airport'], ['other', 'أخرى', 'Other']];
         const VREQ_TYPES = [['any', 'أي مركبة متاحة', 'Any available'], ['car', 'سيارة صغيرة', 'Small car'], ['suv', 'جيب', 'SUV'], ['van', 'فان', 'Van'], ['bus', 'باص', 'Bus'], ['pickup', 'بكب / ثلاجة', 'Pickup / refrigerated']];
-        const VREQ_HANDLERS = ['6070', '1020', '2030', '1010'];
+        const VREQ_HANDLERS = ['6070', '1020', '2030'];
         let vehicleRequests = []; let reqCategory = 'assign';
         function vLabel(list, k) { const x = list.find(i => i[0] === k); return x ? (currentLang === 'ar' ? x[1] : x[2]) : (k || ''); }
         function vStatus(st) {
@@ -6299,7 +6355,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         const DUTY_PUBLISH_SLOTS = 63;
         function publishDutyDoc() {
             if (!firestoreDb || !isAuthenticated || isErReq() || isVisitorReadOnly()) return;
-            if (!['1020', '2030', '1010', '5060', '6070'].includes(String(activePermissionKey))) return; // يطابق قاعدة kah_schedule/duty
+            if (!['1020', '2030', '5060', '6070'].includes(String(activePermissionKey))) return; // يطابق قاعدة kah_schedule/duty
             let slots = []; try { slots = dutySlotsAhead(DUTY_PUBLISH_SLOTS); } catch (e) { return; }
             const supAcc = staffAccountsDirectory[ESC_SUP_ID] || {}; const supName = escPlainName(supAcc.arName || '').replace(/^(أ\.|د\.|م\.)\s*/, '');
             const sup = { name: supName, phone: String(rawPhoneOf(supName) || '') };
@@ -6493,7 +6549,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
 
         // ===== الأرشيف السنوي التلقائي (إعادة ضبط تقارير الطلبات كل نهاية سنة ميلادية) =====
-        const ARCHIVE_ROLES = ['1020', '2030', '1010', '5060', '6070', '7080'];
+        const ARCHIVE_ROLES = ['1020', '2030', '5060', '6070', '7080'];
         const ARCHIVE_FIRST_YEAR = 2026;
         let archiveRunning = false; let archiveRows = []; let archiveYearSel = null;
         function startOfYearMs(y) { return new Date(y, 0, 1, 0, 0, 0, 0).getTime(); }
@@ -6938,7 +6994,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const q = kind === 'pickup' ? (base + '، مستشفى الملك عبدالعزيز، جدة') : (/مكة|جدة|Jeddah|Makkah/i.test(base) ? base : base + '، جدة');
             try { window.open('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q) + '&travelmode=driving', '_blank', 'noopener'); } catch (e) {}
         }
-        function canOperateOrders() { return ['4050', '1020', '2030', '1010', '5060'].includes(String(activePermissionKey)); }
+        function canOperateOrders() { return ['4050', '1020', '2030', '5060'].includes(String(activePermissionKey)); }
         function fmtWait(sec) { sec = Math.max(0, Math.floor(sec)); return pad2(Math.floor(sec / 60)) + ':' + pad2(sec % 60); }
         function driverGoToPickup(reqId) {
             const req = requests.find(r => r.id === reqId); if (!req || !canOperateOrders()) return;
@@ -6970,11 +7026,11 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         setInterval(tickWaitTimers, 1000);
 
         // ===== إفادة عدم وصول السائق / عدم قبول الطلب — تصل لمشرف وحدة السائقين والمساعد والمدير =====
-        const ESC_ROLES = ['1020', '2030', '1010', '5060'];
+        const ESC_ROLES = ['1020', '2030', '5060'];
         const ESC_CONTACT_IDS = ['sup_drivers_ayedh', 'assistant_fahad', 'director_yousef'];
         // التوجيه المتدرّج: المستوى الأول = مناوب الوردية الحالية (حسب جدول المهمات) + مشرف وحدة السائقين خلال دوامه الرسمي
         // المستوى الثاني = مساعد المدير والمدير: تنبيه فوري إذا لم يوجد مستلم، أو بعد 10 دقائق دون معالجة
-        const ESC_SUP_ID = 'sup_drivers_ayedh', ESC_TIER2_ROLES = ['1020', '2030', '1010'], ESC_UP_MIN = 10;
+        const ESC_SUP_ID = 'sup_drivers_ayedh', ESC_TIER2_ROLES = ['1020', '2030'], ESC_UP_MIN = 10;
         function escSupOnDuty(ms) { const d = new Date(ms || Date.now()); const wd = d.getDay(), m = d.getHours() * 60 + d.getMinutes(); return wd <= 4 && m >= 450 && m < 930; } // الأحد–الخميس 07:30–15:30
         function escShiftDuty() { try { if (isErReq()) { const x = extDutyNow(); return x ? (x.name || '') : ''; } const k = currentShiftKey(); return assignCell(k, shiftDutyDay(k)).shown || ''; } catch (e) { return ''; } }
         function escAccByName(nm) { if (!nm) return null; return Object.values(staffAccountsDirectory).find(a => a && a.roleKey === '4050' && samePerson(escPlainName(a.arName), nm)) || null; }
@@ -6991,7 +7047,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function escCanSee(e) { const rk = String(activePermissionKey); return escMine(e) || ESC_TIER2_ROLES.includes(rk) || rk === '5060'; }
         function escAlertFor(e) { const rk = String(activePermissionKey); return escMine(e) || (ESC_TIER2_ROLES.includes(rk) && escIsUp(e)); }
         // يطابق قاعدة Firestore: يغلق الإفادة الإدارة ومشرف السائقين ومرسلها فقط (المناوب المستلم يتابعها ويتصل دون زر إغلاق)
-        function escCanResolve(e) { return ['1020', '2030', '1010', '5060'].includes(String(activePermissionKey)) || (!!e && !!e.byUid && e.byUid === hrUid()); }
+        function escCanResolve(e) { return ['1020', '2030', '5060'].includes(String(activePermissionKey)) || (!!e && !!e.byUid && e.byUid === hrUid()); }
         function escNames(list) { return (list || []).map(escPlainName).join('، '); }
         function escNoShowAfterMin(req) { const eta = req.etaUrgent ? 30 : (Number(req.etaMinutes) || 30); return Math.min(60, Math.max(30, eta)); }
         function escState(req) {
@@ -7053,7 +7109,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const ar = currentLang === 'ar';
             if (isVisitorReadOnly() || String(activePermissionKey) === '4050') return '';
             const resolvedHtml = escResolvedHtml(req);
-            const canReport = req.createdByUid === hrUid() || req.driverUid === hrUid() || ['1020', '2030', '1010', '5060'].includes(String(activePermissionKey));
+            const canReport = req.createdByUid === hrUid() || req.driverUid === hrUid() || ['1020', '2030', '5060'].includes(String(activePermissionKey));
             if (!canReport) return resolvedHtml;
             const st = escState(req); if (!st) return resolvedHtml;
             if (!st.due) return resolvedHtml + `<div class="esc-hint"><i class="fa-regular fa-clock ml-1"></i>${st.type === 'no_show'
@@ -7171,7 +7227,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 + (quiet.length ? `<details class="esc-quiet ${hot.length ? 'mt-3' : ''}"><summary><span><i class="fa-regular fa-eye ml-1"></i>${ar ? 'إفادات لدى المناوب (للاطلاع — دون تنبيه)' : 'Reports with the shift duty (for info)'}</span><span class="cnt">${quiet.length}</span></summary>${quiet.map(row).join('')}</details>` : '');
         }
         // ===== سجل الإفادات (للمدير والمساعد ومشرف وحدة السائقين) =====
-        function escLogAllowed() { return isAuthenticated && !isVisitorReadOnly() && ['1020', '2030', '1010', '5060'].includes(String(activePermissionKey)); }
+        function escLogAllowed() { return isAuthenticated && !isVisitorReadOnly() && ['1020', '2030', '5060'].includes(String(activePermissionKey)); }
         function openEscLogModal() { if (!escLogAllowed()) return; try { toggleMoreMenu(false); } catch (e) {} openAttModal('esc'); }
         function renderEscLog(target) {
             const box = target || document.getElementById('escLogBody'); if (!box) return; const ar = currentLang === 'ar';
@@ -7234,7 +7290,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         // =================================================================
         let kahMyProf = {};
         // من يُصدر الإفادات: المدير والمساعد (الدوام) — مشرف وحدة السائقين (الطلبات المرفوضة)
-        const ATT_DIR_ROLES = ['1020', '2030', '1010'], ATT_SUP_ROLE = '5060';
+        const ATT_DIR_ROLES = ['1020', '2030'], ATT_SUP_ROLE = '5060';
         const ATT_TYPES = {
             rejected: { ar: 'رفض طلب إسناد مهمة', en: 'Declined order', ic: 'fa-ban', box: '#e11d48', tag: 'bg-rose-100 text-rose-800' },
             absence: { ar: 'غياب', en: 'Absence', ic: 'fa-user-xmark', box: '#dc2626', tag: 'bg-red-100 text-red-800' },
@@ -7932,7 +7988,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             16: { dept: 'الحركة والمواصلات', vin: 'JAMLP4457E7P26128', note: 'الأبواب الخلفية مكسورة، التكييف الخلفي عطلان، بطارية', rec: 'المركبة بحالة جيدة مع ملاحظات', base: 'fair', scrap: false }
         };
         function vehicleAge(v) { return Math.max(0, new Date().getFullYear() - (Number(v.model) || new Date().getFullYear())); }
-        function canSeeVin() { return ['1020', '2030', '1010', '5060', '6070'].includes(String(activePermissionKey)); }
+        function canSeeVin() { return ['1020', '2030', '5060', '6070'].includes(String(activePermissionKey)); }
         function vehicleInfoCell(v) {
             const info = VEHICLE_INFO[v.line] || {}; const age = vehicleAge(v); const ar = currentLang === 'ar';
             return `<div class="flex flex-wrap gap-1 items-center">
@@ -8354,7 +8410,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 ['6.0', 'References', ['Hospitals’ organizational work regulations.', 'Ministry of Health procurement procedures manual.']],
                 ['7.0', 'Policy review', ['This policy is reviewed every three years or whenever needed to ensure continuous development.']]
             ],
-            signoff: [['إعداد', 'أ. عائض عوض القرني', 'نائب رئيس قسم الحركة والمواصلات', 'Prepared', 'Deputy Head, Transport & Mobility'], ['إعداد', 'أ. يوسف محمد خيري', 'رئيس قسم الحركة والمواصلات', 'Prepared', 'Head, Transport & Mobility'], ['مراجعة', 'ص. ريم عبد الحفيظ محجوب', 'مدير إدارة الجودة وسلامة المرضى', 'Reviewed', 'Director, Quality & Patient Safety'], ['اعتماد', 'أ. فهد سعد القرني', 'مساعد المشرف العام للشؤون الإدارية والتشغيلية', 'Approved', 'Assistant GS, Administrative Services & Operations'], ['اعتماد', 'د. هاني سراج الجدلي', 'المشرف العام على البرامج', 'Approved', 'General Supervisor of Programs']],
+            signoff: [['إعداد', 'أ. عائض عوض القرني', 'نائب رئيس قسم الحركة والمواصلات', 'Prepared', 'Deputy Head, Transport & Mobility'], ['إعداد', 'أ. يوسف محمد خيري', 'رئيس قسم الحركة والمواصلات', 'Prepared', 'Head, Transport & Mobility'], ['مراجعة', 'ص. ريم عبد الحفيظ محجوب', 'مدير إدارة الجودة وسلامة المرضى', 'Reviewed', 'Director, Quality & Patient Safety'], ['اعتماد', 'د. هاني سراج الجدلي', 'المشرف العام على البرامج', 'Approved', 'General Supervisor of Programs']],
             platform: [
                 ['المسؤوليات 3.1–3.5', 'أنواع الطلبات في المنصة تشمل المراسلات الخارجية، ونقل المنسوبين بتوجيه رسمي، ومواصلات المطار، والرحلات.', 'Request types cover external correspondence, official staff transport, airport transport and trips.'],
                 ['الإجراء 4.3–4.5', 'حالة السيارة (جيدة/غير جيدة/عطلانة) تُحدَّث يومياً من مشرف الأسطول وتظهر للجميع.', 'Vehicle condition is updated daily by the fleet supervisor and visible to all.'],
@@ -8374,7 +8430,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const R = getRoster();
             const shiftBox = k => `<div class="rounded-xl border border-cyan-200 bg-cyan-50/70 p-2 text-center"><div class="font-black text-[11px] text-cyan-900">${ar ? SHIFT_META[k].ar : SHIFT_META[k].en}</div><div class="text-[10.5px] font-bold text-slate-700">${(R.shifts[k] || []).length} ${ar ? 'موظفين' : 'staff'}</div></div>`;
             const orgHtml = org(ar ? 'المشرف العام على البرامج' : 'General Supervisor of Programs', 'د. هاني سراج الجدلي', 'bg-slate-900 text-white') + arrow +
-                org(ar ? 'مساعد المشرف العام للشؤون الإدارية والتشغيلية' : 'Assistant GS, Administrative Affairs & Operations', 'أ. فهد سعد القرني', 'bg-slate-800 text-white') + arrow +
                 org(ar ? 'رئيس قسم الحركة والمواصلات' : 'Head of Transport & Mobility', 'أ. يوسف محمد خيري', 'bg-sky-700 text-white') + arrow +
                 org(ar ? 'نائب رئيس القسم' : 'Deputy Head', 'أ. عائض عوض القرني', 'bg-sky-100 text-sky-900 border border-sky-300') + arrow +
                 `<div class="grid grid-cols-3 gap-2">${shiftBox('morning')}${shiftBox('evening')}${shiftBox('night')}</div>
@@ -8924,7 +8979,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
 
         function supervisorBoxesHtml() {
-            if (!['5060', '1020', '2030', '1010'].includes(String(activePermissionKey))) return '';
+            if (!['5060', '1020', '2030'].includes(String(activePermissionKey))) return '';
             const ar = currentLang === 'ar';
             const acc = requests.filter(r => r.acceptedByActor).slice().sort((x, y) => (y.acceptedAtMs || 0) - (x.acceptedAtMs || 0)).slice(0, 6);
             const dec = [];
@@ -9208,7 +9263,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     return `<option value="${lbl}" ${d.vehicleLine === lbl ? 'selected' : ''}>${lbl}</option>`;
                 }).join('');
                 const decodedPhone = getAuthorizedDriverPhone(d);
-                const canThisUserUploadDriverPhoto = (activePermissionKey === '1020' || activePermissionKey === '2030' || activePermissionKey === '1010' || (activePermissionKey === '4050' && activeStaffMember && activeStaffMember.driverId === d.id));
+                const canThisUserUploadDriverPhoto = (activePermissionKey === '1020' || activePermissionKey === '2030' || (activePermissionKey === '4050' && activeStaffMember && activeStaffMember.driverId === d.id));
 
                 return `
                 <tr class="hover:bg-slate-50/80">
@@ -10064,11 +10119,11 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const p = document.getElementById('reqHeroSub'); if (p) p.textContent = ar ? 'أنشئ طلبك ليصل فوراً إلى السائق المناوب بملء الشاشة، ثم تابعه خطوة بخطوة وقيّم الخدمة.' : 'Your order reaches the on-duty driver full-screen instantly — then track it step by step and rate the service.';
         }
         // =================================================================
-        // التقارير الرسمية: التقرير الشهري والسنوي لأعمال الإدارة — تُرفع لمساعد المشرف العام للشؤون الإدارية والتشغيلية
+        // التقارير الرسمية: التقرير الشهري والسنوي لأعمال الإدارة — تُرفع لسعادة المشرف العام على البرامج
         // =================================================================
-        const MR_ROLES = ['1020', '2030', '1010', '7080'];
+        const MR_ROLES = ['1020', '2030', '7080'];
         const MR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-        const MR_TO = 'سعادة مساعد المشرف العام للشؤون الإدارية والتشغيلية';
+        const MR_TO = 'سعادة المشرف العام على البرامج';
         const MR_DIR_NAME = 'أ. يوسف محمد خيري';
         function mrAllowed() { return isAuthenticated && !isVisitorReadOnly() && MR_ROLES.includes(String(activePermissionKey)); }
         let mrYearSel = new Date().getFullYear(); let mrCur = null;
@@ -10082,8 +10137,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         // الإعدادات والاعتماد والملاحظات تُحفظ في قاعدة البيانات (kah_mr) لتكون مشتركة بين الأجهزة
         const PLATFORM_TRIAL = true; // عند الاعتماد الرسمي للمنصة تُجعل false فتختفي عبارة «نسخة تجريبية» من التقارير
         let mrStartMs = 0; let mrDocs = {}; let mrNotesTimer = null; let mrApvArmed = false;
-        function mrIsDir() { return isAuthenticated && !isVisitorReadOnly() && ['1020', '2030', '1010'].includes(String(activePermissionKey)); }
-        const MR_APV_ROLE_AR = { '1020': 'مدير الإدارة', '1010': 'مساعد المشرف العام', '2030': 'المؤسس' };
+        function mrIsDir() { return isAuthenticated && !isVisitorReadOnly() && ['1020', '2030'].includes(String(activePermissionKey)); }
+        const MR_APV_ROLE_AR = { '1020': 'مدير الإدارة', '2030': 'المؤسس' };
         // التوقيع المرسوم يخص مدير الإدارة وحده؛ اعتماد المؤسس أو المساعد يظهر اعتماداً إلكترونياً باسمه دون توقيع المدير.
         function mrApvRole(d) { return String((d && d.approvedRole) || '1020'); }
         async function mrLoadMeta() {
@@ -10188,7 +10243,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 } catch (e) { reportCloudError('التقرير', e); }
                 for (const y of yrs) { try { const s = await firestoreDb.collection('kah_archive').where('archivedYear', '==', y).limit(5000).get(); s.forEach(d => add(Object.assign({ id: d.id }, d.data()))); } catch (e) {} }
                 try { const s = await firestoreDb.collection('kah_vehicle_requests').where('createdAtMs', '>=', fromMs).where('createdAtMs', '<', toMs).limit(3000).get(); s.forEach(d => vreq.push(d.data())); } catch (e) { vreq = null; }
-                if (['1020', '2030', '1010'].includes(String(activePermissionKey))) {
+                if (['1020', '2030'].includes(String(activePermissionKey))) {
                     try { const s = await firestoreDb.collection('kah_att_reports').where('issuedAtMs', '>=', fromMs).where('issuedAtMs', '<', toMs).limit(3000).get(); att = []; s.forEach(d => att.push(d.data())); } catch (e) { att = null; }
                 }
             }
@@ -10266,7 +10321,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 setDisplay('mrModal', false);
                 document.getElementById('mrPrintView').style.display = 'block'; document.getElementById('mrPrintView').scrollTop = 0;
                 mrMarkSeen(mrKey(mrCur.k, y, m));
-                logCyberEvent(`فتح ${yearly ? 'التقرير السنوي ' + y : 'التقرير الشهري ' + (m + 1) + '/' + y} المرفوع لمساعد المشرف العام للشؤون الإدارية والتشغيلية.`);
+                logCyberEvent(`فتح ${yearly ? 'التقرير السنوي ' + y : 'التقرير الشهري ' + (m + 1) + '/' + y} المرفوع لسعادة المشرف العام على البرامج.`);
             } catch (e) { showToast('تعذّر إنشاء التقرير', String(e && e.message || e).slice(0, 120), 'fa-triangle-exclamation', 'rose'); }
             finally { if (btn) { btn.disabled = false; btn.classList.remove('busy'); } }
         }
@@ -10362,7 +10417,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             <div class="to" style="margin-top:10px;background:#f8fafc;border-right-color:#0b2545">وتفضلوا بقبول خالص التحية والتقدير،،،</div>
             <div class="sg">
               <div class="dsg"><span>مدير إدارة الحركة والمواصلات</span><b>${e(dirName)}</b>${o.apv && o.apv.rk === '1020' ? `<img class="sigimg" src="${DIRECTOR_SIGNATURE_URL}" alt="التوقيع"><em>التوقيع</em><span class="sig-ok">اعتُمد إلكترونياً بتاريخ ${new Date(o.apv.at).toLocaleDateString('en-GB')}</span>` : o.apv && o.apv.rk === '2030' ? `<span class="sig-ok">اعتُمد إلكترونياً من المؤسس: ${e(o.apv.by || '')} بتاريخ ${new Date(o.apv.at).toLocaleDateString('en-GB')}</span><em>التوقيع</em>` : `<span class="sig-wait">${o.partial ? 'يُعتمد ويُوقَّع بعد اكتمال المدة' : 'بانتظار توقيع مدير الإدارة'}</span><em>التوقيع</em>`}</div>
-              <div>اعتماد / توجيه سعادة مساعد المشرف العام<br>للشؤون الإدارية والتشغيلية<br>${o.apv && o.apv.rk === '1010' ? `<span class="sig-ok">اعتُمد إلكترونياً: ${e(o.apv.by || '')} بتاريخ ${new Date(o.apv.at).toLocaleDateString('en-GB')}</span>` : '..............................................'}<br>التوقيع:</div>
+              <div>اعتماد / توجيه سعادة المشرف العام على البرامج<br>..............................................<br>التوقيع:</div>
             </div>
             <div class="ft"><span>أُعدّ هذا التقرير آلياً من منصة ودّيها بتاريخ ${greg} — الأرقام مستخرجة من سجل الطلبات والأرشيف${PLATFORM_TRIAL ? ' — الإصدار التجريبي المعتمد' : ''}</span><span dir="ltr">${repNo}</span></div>`;
         }
@@ -10372,10 +10427,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         // =================================================================
         // العمليات: تأكيد الاستلام • وثائق المركبات والصيانة • الفحص اليومي • الرحلات المجدولة المتكررة
         // =================================================================
-        const OPS_FLEET_VIEW = ['1020', '2030', '1010', '5060', '6070', '7080'];
-        const OPS_FLEET_EDIT = ['1020', '2030', '1010', '6070'];
-        const OPS_REC_EDIT = ['1020', '2030', '1010', '5060'];
-        const OPS_REC_RUN = ['1020', '2030', '1010', '5060'];
+        const OPS_FLEET_VIEW = ['1020', '2030', '5060', '6070', '7080'];
+        const OPS_FLEET_EDIT = ['1020', '2030', '6070'];
+        const OPS_REC_EDIT = ['1020', '2030', '5060'];
+        const OPS_REC_RUN = ['1020', '2030', '5060'];
         function opsRk() { return String(activePermissionKey || ''); }
         function opsUid() { try { return (firebaseAuth && firebaseAuth.currentUser) ? firebaseAuth.currentUser.uid : ''; } catch (e) { return ''; } }
         function opsMe() { return activeStaffMember ? escPlainName(activeStaffMember.arName) : ''; }
@@ -10697,7 +10752,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (OPS_FLEET_VIEW.includes(opsRk())) {
                 try { await loadFleetDocs(true); await refreshChecksToday(); await loadRecTrips(true); } catch (e) {}
                 const key = opsRk() + '_' + opsToday();
-                if (['1020', '2030', '1010', '6070'].includes(opsRk()) && opsAlertShown !== key) {
+                if (['1020', '2030', '6070'].includes(opsRk()) && opsAlertShown !== key) {
                     opsAlertShown = key; const al = fleetDocAlerts(); const ck = checksToday.filter(x => x.issues).length;
                     if (al || ck) showToast('🚗 تنبيهات الأسطول', [al ? al + ' وثيقة منتهية أو قريبة الانتهاء' : '', ck ? ck + ' مركبة بملاحظات في فحص اليوم' : ''].filter(Boolean).join(' • '), 'fa-triangle-exclamation', 'amber');
                 }
@@ -10708,7 +10763,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         // =================================================================
         let hyOpen = null; let hyPending = []; let hyMine = []; let hyHist = []; let hyTab = 'now'; let hyBusy = false;
         function hyStaff() { return hrStaffOk(); }
-        function hyMgr() { return isAuthenticated && !isVisitorReadOnly() && ['1020', '2030', '1010'].includes(String(activePermissionKey)); }
+        function hyMgr() { return isAuthenticated && !isVisitorReadOnly() && ['1020', '2030'].includes(String(activePermissionKey)); }
         function hyCanClose() { return hyMgr() || (isAuthenticated && String(activePermissionKey) === '5060'); }
         function hyCloud() { return !!(isFirebaseCloudActive && firestoreDb); }
         function hyT(ms) { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
@@ -10723,7 +10778,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 cloudUnsubs.push(firestoreDb.collection('kah_hayak_outages').where('status', '==', 'open').onSnapshot(snap => {
                     let o = null; snap.forEach(d => { const x = d.data(); if (!o || x.startMs > o.startMs) o = x; }); hyOpen = o; renderHyBanner(); hyRefreshOpen();
                 }, err => reportCloudError('حالة نظام حيّاك', err)));
-                if (['1020', '2030', '1010'].includes(String(roleKey))) cloudUnsubs.push(firestoreDb.collection('kah_hayak_logs').where('status', '==', 'pending').onSnapshot(snap => {
+                if (['1020', '2030'].includes(String(roleKey))) cloudUnsubs.push(firestoreDb.collection('kah_hayak_logs').where('status', '==', 'pending').onSnapshot(snap => {
                     const a = []; snap.forEach(d => a.push(d.data())); hyPending = a.sort((x, y) => x.atMs - y.atMs); renderHyBanner(); hyBadge(); hyRefreshOpen();
                 }, err => reportCloudError('تسجيلات حيّاك', err)));
             } catch (e) {}
@@ -10983,7 +11038,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     if (sp) d.photo = sp;
                 } catch (e) {}
             });
-            ['1020', '2030', '1010', '3040', '4050', '5060', '6070', '7080', '8090', '9010'].forEach(rk => {
+            ['1020', '2030', '3040', '4050', '5060', '6070', '7080', '8090', '9010'].forEach(rk => {
                 try {
                     const rp = localStorage.getItem('kah_role_photo_' + rk);
                     if (rp) roleProfilePhotos[rk] = rp;
@@ -11024,13 +11079,12 @@ var waddihaGeoAccuracy = null;
 function roleRankInfo(rk) {
   var k = String(rk || '');
   var data = {
-    '2030': { ar: 'المؤسس', en: 'Founder', tierAr: 'الرتبة الماسية', tierEn: 'Diamond rank', cls: 'elite-diamond', card: 'elite-card-diamond', icon: 'fa-gem' },
-    '1010': { ar: 'مساعد المشرف العام للشؤون الإدارية والتشغيلية', en: 'Assistant General Supervisor, Administrative Affairs & Operations', tierAr: 'الرتبة البلاتينية', tierEn: 'Platinum rank', cls: 'elite-platinum', card: 'elite-card-platinum', icon: 'fa-award' },
-    '1020': { ar: 'مدير الإدارة', en: 'Department Director', tierAr: 'الرتبة الذهبية', tierEn: 'Gold rank', cls: 'elite-gold', card: 'elite-card-gold', icon: 'fa-crown' },
-    '5060': { ar: 'مشرف وحدة السائقين', en: 'Drivers Unit Supervisor', tierAr: 'الرتبة الفضية', tierEn: 'Silver rank', cls: 'elite-silver', card: 'elite-card-silver', icon: 'fa-shield-halved' },
-    '6070': { ar: 'مشرف أسطول السيارات', en: 'Fleet Supervisor', tierAr: 'الرتبة الفضية', tierEn: 'Silver rank', cls: 'elite-silver', card: 'elite-card-silver', icon: 'fa-car-side' },
-    '7080': { ar: 'الإداري', en: 'Administrative Officer', tierAr: 'الرتبة الفضية', tierEn: 'Silver rank', cls: 'elite-silver', card: 'elite-card-silver', icon: 'fa-briefcase' },
-    '4050': { ar: 'السائق المناوب', en: 'On-Duty Driver', tierAr: 'الرتبة البرونزية', tierEn: 'Bronze rank', cls: 'elite-bronze', card: 'elite-card-bronze', icon: 'fa-truck-fast' }
+    '2030': { ar: 'المؤسس', en: 'Founder', tierAr: 'الباقة الماسية', tierEn: 'Diamond package', cls: 'elite-diamond', card: 'elite-card-diamond', icon: 'fa-gem' },
+    '1020': { ar: 'مدير الإدارة', en: 'Department Director', tierAr: 'الباقة الذهبية', tierEn: 'Gold package', cls: 'elite-gold', card: 'elite-card-gold', icon: 'fa-crown' },
+    '5060': { ar: 'مشرف وحدة السائقين', en: 'Drivers Unit Supervisor', tierAr: 'الباقة الفضية', tierEn: 'Silver package', cls: 'elite-silver', card: 'elite-card-silver', icon: 'fa-shield-halved' },
+    '6070': { ar: 'مشرف أسطول السيارات', en: 'Fleet Supervisor', tierAr: 'الباقة الفضية', tierEn: 'Silver package', cls: 'elite-silver', card: 'elite-card-silver', icon: 'fa-car-side' },
+    '7080': { ar: 'الإداري', en: 'Administrative Officer', tierAr: 'الباقة الفضية', tierEn: 'Silver package', cls: 'elite-silver', card: 'elite-card-silver', icon: 'fa-briefcase' },
+    '4050': { ar: 'السائق المناوب', en: 'On-Duty Driver', tierAr: 'الباقة البرونزية', tierEn: 'Bronze package', cls: 'elite-bronze', card: 'elite-card-bronze', icon: 'fa-truck-fast' }
   };
   return data[k] || null;
 }
@@ -11050,11 +11104,11 @@ function managedUserRankKey(u) {
 function eliteBoxHtml(rk, size) {
   var x = roleRankInfo(rk); if (!x) return '';
   var ar = currentLang !== 'en';
-  return '<span class="elite-box ' + x.cls + (size === 'sm' ? ' elite-sm' : '') + '"><i class="fa-solid ' + x.icon + '"></i><span><b>' + escHtml(ar ? x.ar : x.en) + '</b> — ' + escHtml(ar ? x.tierAr : x.tierEn) + '</span></span>';
+  return '<span class="elite-box ' + x.cls + (size === 'sm' ? ' elite-sm' : '') + '"><i class="fa-solid ' + x.icon + '"></i><span><b>' + escHtml(ar ? x.ar : x.en) + '</b></span></span>'; // اسم الباقة للتنظيم الداخلي فقط ولا يُعرض
 }
 function renderManagedUsers() {
   var box = document.getElementById('usersList'); if (!box) return;
-  var order = { '2030': 0, '1010': 1, '1020': 2, '5060': 3, '6070': 3, '7080': 3, '4050': 4 };
+  var order = { '2030': 0, '1020': 1, '5060': 3, '6070': 3, '7080': 3, '4050': 4 };
   var rows = (managedUsers || []).slice().sort(function(a,b){
     var ar = managedUserRankKey(a) || String(a.roleKey), br = managedUserRankKey(b) || String(b.roleKey);
     return (order[ar] === undefined ? 50 : order[ar]) - (order[br] === undefined ? 50 : order[br]) || String(a.name || a.accId || '').localeCompare(String(b.name || b.accId || ''), 'ar');
@@ -11074,19 +11128,13 @@ function renderManagedUsers() {
     return '<div class="rounded-2xl border '+(rank?roleRankCardClass(rankKey):'border-slate-200 bg-slate-50')+' p-3 space-y-1.5" data-rk="'+escHtml(rk)+'"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><div class="font-black text-slate-900 text-[13px]">'+escHtml(nm)+'</div>'+sub+'<div class="text-[10.5px] text-slate-500 font-mono" dir="ltr">رقم الدخول: '+escHtml(loginCodeOf(u.accId))+'</div></div><span class="px-2 py-0.5 rounded-full text-[10.5px] font-black '+st.c+' whitespace-nowrap">'+escHtml(st.t)+'</span></div><div class="flex flex-wrap gap-1.5" id="ua_'+escHtml(u.uid)+'">'+acts+'</div></div>';
   }).join('') || '<div class="text-center text-slate-500 font-bold py-4">لا يوجد مستخدمون.</div>';
 }
-function applyUserRoleOptions() {
-  var sel=document.getElementById('nuRole'); if(!sel) return;
-  Array.prototype.forEach.call(sel.options,function(o){ if(o.value==='1010'){ o.hidden=!isFounderSession(); o.disabled=!isFounderSession(); }});
-  if(!isFounderSession() && sel.value==='1010') sel.value='4050';
-}
 var waddihaOpenUsersModalOriginal = window.openUsersModal;
-window.openUsersModal = function(){ if(typeof waddihaOpenUsersModalOriginal==='function') waddihaOpenUsersModalOriginal.apply(this,arguments); applyUserRoleOptions(); };
+window.openUsersModal = function(){ if(typeof waddihaOpenUsersModalOriginal==='function') waddihaOpenUsersModalOriginal.apply(this,arguments); };
 var waddihaToggleNewUserFormOriginal = window.toggleNewUserForm;
-window.toggleNewUserForm = function(){ if(typeof waddihaToggleNewUserFormOriginal==='function') waddihaToggleNewUserFormOriginal.apply(this,arguments); applyUserRoleOptions(); };
+window.toggleNewUserForm = function(){ if(typeof waddihaToggleNewUserFormOriginal==='function') waddihaToggleNewUserFormOriginal.apply(this,arguments); };
 var waddihaCreateNewUserOriginal = window.createNewUser;
 window.createNewUser = async function(){
   var sel=document.getElementById('nuRole');
-  if(sel && sel.value==='1010' && !isFounderSession()){ showToast('هذه الرتبة لا ينشئها إلا حساب المؤسس','','fa-lock','rose'); return; }
   if(typeof waddihaCreateNewUserOriginal==='function') return await waddihaCreateNewUserOriginal.apply(this,arguments);
 };
 
@@ -11103,7 +11151,7 @@ function viewRequestsForDriverList(){
       return available || preassignedToMe || mine;
     });
   }
-  if(['1020','2030','1010','5060','6070','7080','3040','9010'].includes(rk)) return (requests||[]).slice();
+  if(['1020','2030','5060','6070','7080','3040','9010'].includes(rk)) return (requests||[]).slice();
   return [];
 }
 function viewRequestsForRequester(){
@@ -11155,7 +11203,7 @@ window.acceptOrderFromRadar = async function(){
   var req=(requests||[]).find(function(r){return r.id===radarActiveReqId;});
   if(!req){ showToast('تعذر العثور على الطلب','قد يكون أُسند أو أُلغي — حدّث الصفحة','fa-triangle-exclamation','amber'); try{closeRadarModal();}catch(e){} return; }
   var rk=String(activePermissionKey||''), uid=hrUid(), isDriver=rk==='4050';
-  var canAssign=['1020','2030','1010','5060'].includes(rk);
+  var canAssign=['1020','2030','5060'].includes(rk);
   var linkedDriverId=activeStaffMember&&activeStaffMember.driverId?String(activeStaffMember.driverId):String(req.driverId||'');
   var dr=(driversRoster||[]).find(function(d){return String(d.id)===linkedDriverId;});
   var chosenVehicle=(document.getElementById('radarVehicleSelect')||{}).value||'';
@@ -11246,7 +11294,7 @@ function requestGeoArrivalException(reqId,stage,reason){
 }
 function requestGeoExceptionPrompt(req,stage,reason){ var v=window.prompt((reason||'تعذر التحقق الجغرافي.')+'\nاكتب سببًا مختصرًا لرفعه للمشرف:',''); if(v!==null) requestGeoArrivalException(req.id,stage,v); }
 async function approveGeoArrivalException(reqId){
-  if(!['1020','2030','1010','5060'].includes(String(activePermissionKey))){showToast('غير مصرح','','fa-lock','rose');return;}
+  if(!['1020','2030','5060'].includes(String(activePermissionKey))){showToast('غير مصرح','','fa-lock','rose');return;}
   var req=(requests||[]).find(function(r){return r.id===reqId;});
   if(!req||!req.geoException||req.geoException.status!=='pending')return;
   if(!firestoreDb||!isFirebaseCloudActive){showToast('تعذر الاعتماد','يلزم الاتصال بقاعدة البيانات لإتمام الاعتماد بأمان.','fa-wifi','rose');return;}
@@ -11342,7 +11390,7 @@ async function finalizeDelivered(req){
   }
 }
 
-function canManageOperationalRequest(req){return !!(req&&['1020','2030','1010','5060'].includes(String(activePermissionKey))&&req.status!=='delivered'&&req.status!=='cancelled');}
+function canManageOperationalRequest(req){return !!(req&&['1020','2030','5060'].includes(String(activePermissionKey))&&req.status!=='delivered'&&req.status!=='cancelled');}
 function canCancelOwnRequest(req){return !!(req&&req.createdByUid&&req.createdByUid===hrUid()&&['pending','declined_needs_supervisor'].includes(req.status));}
 function cancelOperationalRequest(reqId){
   var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!req||(!canManageOperationalRequest(req)&&!canCancelOwnRequest(req))||!['pending','declined_needs_supervisor'].includes(req.status))return;
@@ -11392,7 +11440,7 @@ function requestControlHtml(req){
     }
     if(['accepted','en_route_er','declined_needs_supervisor'].includes(req.status))parts.push('<button type="button" onclick="reassignOperationalRequest(\''+escHtml(req.id)+'\')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-black">إعادة إسناد</button>');
   } else if(canCancelOwnRequest(req)) parts.push('<button type="button" onclick="cancelOperationalRequest(\''+escHtml(req.id)+'\')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-800 text-[10px] font-black">إلغاء طلبي</button>');
-  if(req.geoException&&req.geoException.status==='pending'&&['1020','2030','1010','5060'].includes(String(activePermissionKey))) parts.push('<button type="button" onclick="approveGeoArrivalException(\''+escHtml(req.id)+'\')" class="px-2.5 py-1.5 rounded-lg bg-violet-100 text-violet-900 text-[10px] font-black">اعتماد استثناء الوصول ('+(req.geoException.stage==='pickup'?'استلام':'تسليم')+')</button>');
+  if(req.geoException&&req.geoException.status==='pending'&&['1020','2030','5060'].includes(String(activePermissionKey))) parts.push('<button type="button" onclick="approveGeoArrivalException(\''+escHtml(req.id)+'\')" class="px-2.5 py-1.5 rounded-lg bg-violet-100 text-violet-900 text-[10px] font-black">اعتماد استثناء الوصول ('+(req.geoException.stage==='pickup'?'استلام':'تسليم')+')</button>');
   if(!parts.length&&!(req.geoException&&req.geoException.status==='pending'))return '';
   var exception=req.geoException&&req.geoException.status==='pending'?'<div class="text-[10px] text-amber-800 font-bold bg-amber-50 rounded-lg p-2 mt-1">استثناء موقع بانتظار المشرف: '+escHtml(req.geoException.reason||'')+'</div>':'';
   return '<div class="mt-2 pt-2 border-t border-slate-200 flex flex-wrap gap-1.5">'+parts.join('')+'</div>'+exception;
@@ -11422,7 +11470,7 @@ function placesCatalog(){
   placesCustomNames.forEach(function(n){add(n,'مضافة');});
   return names;
 }
-function canManagePlaces(){return ['2030','1020','1010','5060'].includes(String(activePermissionKey));}
+function canManagePlaces(){return ['2030','1020','5060'].includes(String(activePermissionKey));}
 function openPlacesModal(){if(!canManagePlaces())return;setDisplay('placesModal',true,'flex');renderPlacesList();}
 function closePlacesModal(){setDisplay('placesModal',false);}
 function addCustomPlace(){var i=document.getElementById('placesNewName');var n=(i&&i.value||'').trim().replace(/\s+/g,' ');if(n.length<2){showToast('اكتب اسم الجهة','','fa-pen','amber');return;}placesCustomNames.push(n);i.value='';renderPlacesList();openPlacePicker(n);}
@@ -11491,7 +11539,6 @@ function locShares(){return isAuthenticated&&!isVisitorReadOnly()&&String(locRol
 /* Keep the user cards clean: no floating rank explainer panel. Rank badges
    remain on each matching user card. */
 function installWaddihaFinalUI(){
-  applyUserRoleOptions();
   var legend=document.getElementById('waddihaRankLegend');
   if(legend) legend.remove();
 }
