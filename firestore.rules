@@ -1111,19 +1111,33 @@ service cloud.firestore {
 
     // Places directory: one saved location (and arrival radius) per named place, used to fill requests.
     match /kah_places/{id} {
+      function validPlace() {
+        return request.resource.data.keys().hasOnly(['id','name','lat','lng','radiusM','updatedAtMs','updatedBy']) &&
+          request.resource.data.keys().hasAll(['id','name','lat','lng','radiusM','updatedAtMs','updatedBy']) &&
+          request.resource.data.id == id && id.size() <= 40 &&
+          request.resource.data.name is string &&
+          request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 160 &&
+          request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90 &&
+          request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180 &&
+          request.resource.data.radiusM is int && request.resource.data.radiusM >= 50 && request.resource.data.radiusM <= 1500 &&
+          request.resource.data.updatedAtMs is int &&
+          request.resource.data.updatedBy is string && request.resource.data.updatedBy.size() <= 100;
+      }
       allow read: if hasProfile() && !isVisitor();
-      allow create, update: if hasProfile() && role() in ['2030','1020','5060'] &&
-        request.resource.data.keys().hasOnly(['id','name','lat','lng','radiusM','updatedAtMs','updatedBy']) &&
-        request.resource.data.keys().hasAll(['id','name','lat','lng','radiusM','updatedAtMs','updatedBy']) &&
-        request.resource.data.id == id && id.size() <= 40 &&
-        request.resource.data.name is string &&
-        request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 160 &&
-        request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90 &&
-        request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180 &&
-        request.resource.data.radiusM is int && request.resource.data.radiusM >= 50 && request.resource.data.radiusM <= 1500 &&
-        isNearNow(request.resource.data.updatedAtMs) &&
-        request.resource.data.updatedBy is string && request.resource.data.updatedBy.size() <= 100;
+      // Anyone signed in adds a place once (it is then saved for everyone); only management changes or removes it.
+      allow create: if hasProfile() && !isVisitor() && validPlace();
+      allow update: if hasProfile() && role() in ['2030','1020','5060'] && validPlace();
       allow delete: if hasProfile() && role() in ['2030','1020','5060'];
+    }
+
+    // Each user's own device-independent preferences (alert tone and volume).
+    match /kah_user_prefs/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if hasProfile() && request.auth.uid == uid &&
+        request.resource.data.keys().hasOnly(['tone','vol','atMs']) &&
+        request.resource.data.tone in ['tone_1','tone_2','tone_3','tone_4','custom'] &&
+        request.resource.data.vol in ['high','medium','low'] &&
+        request.resource.data.atMs is int;
     }
 
     match /kah_leaves/{id} {

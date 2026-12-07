@@ -3776,6 +3776,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function setRingtoneProfile(profile) {
             selectedRingtoneProfile = profile === 'custom' && customRingtoneObjectUrl ? 'custom' : (['tone_1','tone_2','tone_3','tone_4'].includes(profile) ? profile : 'tone_1');
             try { localStorage.setItem('kah_selected_tone_profile', selectedRingtoneProfile); } catch (e) {}
+            try { saveTonePrefs(); } catch (e) {}
             updateAudioControlsUI();
             playIncomingOrderAlertTone();
 
@@ -3788,6 +3789,27 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 'fa-music',
                 'teal'
             );
+        }
+
+        /* النغمة ومستوى الصوت تُحفظ في حساب المستخدم أيضاً، فتبقى بعد الخروج وتغيير الجهاز أو مسح بيانات المتصفح */
+        function saveTonePrefs() {
+            const u = firebaseAuth && firebaseAuth.currentUser;
+            if (!u || !firestoreDb || isVisitorReadOnly()) return;
+            firestoreDb.collection('kah_user_prefs').doc(u.uid).set({ tone: selectedRingtoneProfile, vol: selectedVolumeLevel, atMs: Date.now() }).catch(() => {});
+        }
+        async function loadTonePrefs() {
+            const u = firebaseAuth && firebaseAuth.currentUser;
+            if (!u || !firestoreDb) return;
+            try {
+                const d = await firestoreDb.collection('kah_user_prefs').doc(u.uid).get();
+                if (!d.exists) { saveTonePrefs(); return; }
+                const p = d.data() || {};
+                if (['tone_1','tone_2','tone_3','tone_4'].includes(p.tone)) selectedRingtoneProfile = p.tone;
+                else if (p.tone === 'custom' && customRingtoneObjectUrl) selectedRingtoneProfile = 'custom';
+                if (['high', 'medium', 'low'].includes(p.vol)) selectedVolumeLevel = p.vol;
+                try { localStorage.setItem('kah_selected_tone_profile', selectedRingtoneProfile); localStorage.setItem('kah_selected_volume_level', selectedVolumeLevel); } catch (e) {}
+                updateAudioControlsUI();
+            } catch (e) {}
         }
 
         function openRingtoneStudio() {
@@ -3880,6 +3902,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 applyCustomRingtone(file, 'نغمتك الخاصة');
                 selectedRingtoneProfile = 'custom';
                 try { localStorage.setItem('kah_selected_tone_profile', 'custom'); } catch (e) {}
+                try { saveTonePrefs(); } catch (e) {}
                 updateAudioControlsUI();
                 playIncomingOrderAlertTone();
                 showToast('تم اعتماد نغمتك الخاصة', 'حُفظ الملف على هذا الجهاز وسيُستخدم للتنبيه بمقطع قصير.', 'fa-music', 'teal');
@@ -3893,6 +3916,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function setRingtoneVolumeLevel(level) {
             selectedVolumeLevel = ['high', 'medium', 'low'].includes(level) ? level : 'high';
             try { localStorage.setItem('kah_selected_volume_level', selectedVolumeLevel); } catch (e) {}
+            try { saveTonePrefs(); } catch (e) {}
             updateAudioControlsUI();
             playIncomingOrderAlertTone();
 
@@ -5849,7 +5873,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 }
                 const resolvedRoleKey = prof.roleKey;
                 const dirProfile = staffAccountsDirectory[chosenAccId] || {};
-                kahMyProf = prof || {}; window.__kahLoginAt = Date.now(); try { attStaff = null; attRows = []; attPendingSeen = -1; fileStaff = []; fileRows = []; } catch (e) {}
+                kahMyProf = prof || {}; window.__kahLoginAt = Date.now(); setTimeout(() => { try { loadTonePrefs(); } catch (e) {} }, 1200); try { attStaff = null; attRows = []; attPendingSeen = -1; fileStaff = []; fileRows = []; } catch (e) {}
                 activeStaffMember = {
                     id: chosenAccId,
                     arName: dirProfile.arName || (prof.name ? (ELITE_TITLE_AR[String(prof.roleKey)] ? cleanPersonName(prof.name) + ' (' + ELITE_TITLE_AR[String(prof.roleKey)] + ')' : prof.name + ((prof.jobTitle && !/\(/.test(prof.name)) ? ' (' + prof.jobTitle + ')' : '')) : perm.arName),
@@ -11506,7 +11530,7 @@ function placeFor(name){var k=placeKey(name),p=placesDirectory[k];return p&&Numb
 function placeGeo(name){var p=placeFor(name);return p?{lat:Number(p.lat),lng:Number(p.lng),radiusM:Math.max(50,Math.min(1500,Math.round(Number(p.radiusM)||150))),placeId:placeKey(name),selectedAtMs:Date.now()}:null;}
 function startPlacesListener(){
   if(placesUnsub||!firestoreDb||isVisitorReadOnly())return;
-  try{placesUnsub=firestoreDb.collection('kah_places').onSnapshot(function(snap){placesDirectory={};snap.forEach(function(d){placesDirectory[d.id]=d.data();});try{refreshNewRequestGeoStatus();}catch(e){}try{if(document.getElementById('placesModal').classList.contains('flex'))renderPlacesList();}catch(e){}},function(){});cloudUnsubs.push(function(){try{placesUnsub&&placesUnsub();}catch(e){}placesUnsub=null;});}catch(e){}
+  try{placesUnsub=firestoreDb.collection('kah_places').onSnapshot(function(snap){placesDirectory={};snap.forEach(function(d){placesDirectory[d.id]=d.data();});try{refreshNewRequestGeoStatus();}catch(e){}try{if(document.getElementById('placesModal').classList.contains('flex'))renderPlacesList();}catch(e){}},function(){ /* توقف الاستماع (اتصال أو صلاحية قبل اكتمال الدخول): نعيد تشغيله */ placesUnsub=null; setTimeout(function(){try{if(isAuthenticated)startPlacesListener();}catch(e){}},4000); });cloudUnsubs.push(function(){try{placesUnsub&&placesUnsub();}catch(e){}placesUnsub=null;});}catch(e){}
 }
 function ensurePlacesLoaded(){
   try{ if(!placesUnsub) startPlacesListener(); }catch(e){}
@@ -11523,7 +11547,10 @@ function placesCatalog(){
   return names;
 }
 function canManagePlaces(){return ['2030','1020','5060'].includes(String(activePermissionKey));}
-function openPlacesModal(){if(!canManagePlaces())return;setDisplay('placesModal',true,'flex');renderPlacesList();}
+function openPlacesModal(){
+  if(!canManagePlaces())return;setDisplay('placesModal',true,'flex');renderPlacesList();
+  try{ if(!placesUnsub)startPlacesListener(); firestoreDb.collection('kah_places').get().then(function(snap){var m={};snap.forEach(function(d){m[d.id]=d.data();});placesDirectory=m;renderPlacesList();try{refreshNewRequestGeoStatus();}catch(e){}}).catch(function(){}); }catch(e){}
+}
 function closePlacesModal(){setDisplay('placesModal',false);}
 function addCustomPlace(){var i=document.getElementById('placesNewName');var n=(i&&i.value||'').trim().replace(/\s+/g,' ');if(n.length<2){showToast('اكتب اسم الجهة','','fa-pen','amber');return;}placesCustomNames.push(n);i.value='';renderPlacesList();openPlacePicker(n);}
 function renderPlacesList(){
@@ -11539,11 +11566,24 @@ function renderPlacesList(){
 }
 var placePickName='';
 function openPlacePicker(name){placePickName=String(name||'');openRequestGeoPicker('place');var t=document.getElementById('waddihaGeoPickerTitle');if(t)t.textContent='موقع: '+placePickName;}
+function canAddPlaces(){return !!(isAuthenticated&&!isVisitorReadOnly()&&firestoreDb);}
 async function savePlace(name,lat,lng,radiusM){
-  if(!canManagePlaces()||!firestoreDb)return false;
+  if(!firestoreDb||!canAddPlaces())return false;
   var k=placeKey(name);
-  try{await firestoreDb.collection('kah_places').doc(k).set({id:k,name:String(name).slice(0,160),lat:Number(lat),lng:Number(lng),radiusM:Math.max(50,Math.min(1500,Math.round(Number(radiusM)||150))),updatedAtMs:Date.now(),updatedBy:opsMe().slice(0,100)});showToast('تم حفظ موقع الجهة',name,'fa-map-pin','teal');return true;}
-  catch(e){showToast('تعذر حفظ الموقع',e&&e.code||'','fa-triangle-exclamation','rose');return false;}
+  /* أي مستخدم يضيف جهة جديدة مرة واحدة فتُحفظ للجميع؛ تعديل جهة محفوظة للإدارة فقط */
+  if(!canManagePlaces()&&placesDirectory[k])return true;
+  var rec={id:k,name:String(name).slice(0,160),lat:Number(lat),lng:Number(lng),radiusM:Math.max(50,Math.min(1500,Math.round(Number(radiusM)||150))),updatedAtMs:Date.now(),updatedBy:String(opsMe()||'').slice(0,100)};
+  try{
+    await firestoreDb.collection('kah_places').doc(k).set(rec);
+    /* يظهر المكان المحفوظ فوراً في الدليل والقوائم دون انتظار المزامنة */
+    placesDirectory[k]=rec;
+    try{placesCustomNames=placesCustomNames.filter(function(n){return placeKey(n)!==k;});}catch(e){}
+    try{if(document.getElementById('placesModal').classList.contains('flex'))renderPlacesList();}catch(e){}
+    try{refreshNewRequestGeoStatus();}catch(e){} try{if(typeof ppSyncButtons==='function')ppSyncButtons();}catch(e){}
+    showToast('تم حفظ موقع الجهة ✓',rec.name,'fa-map-pin','teal');
+    return true;
+  }
+  catch(e){showToast('تعذر حفظ الموقع',(e&&e.code==='permission-denied')?'تعديل جهة محفوظة مسبقاً متاح للإدارة فقط.':(e&&e.code||'تحقق من الاتصال ثم أعد المحاولة.'),'fa-triangle-exclamation','rose');return false;}
 }
 function setPlaceRadius(key,val){var p=placesDirectory[key];if(!p)return;savePlace(p.name,p.lat,p.lng,Number(val));}
 function senderBaseName(){try{var s=document.getElementById('formSenderType');return s?s.value:'';}catch(e){return '';}}
@@ -12025,7 +12065,7 @@ function ppSyncButtons(){
   var prevOpen=window.openNewRequestModal;
   window.openNewRequestModal=function(){var r=prevOpen.apply(this,arguments);try{var sel=document.getElementById('formDestSelect'),inp=document.getElementById('formDest');if(sel&&sel.options.length)sel.value=sel.options[0].value;if(inp){inp.value='';inp.classList.add('hidden');}window.ppPickupName='';window.ppPickupLabel='';ppSyncButtons();}catch(e){}return r;};
   var prevSave=window.saveRequestGeoPick;
-  window.saveRequestGeoPick=function(){var st=waddihaGeoPickStage; var r=prevSave.apply(this,arguments); try{ if(st==='destination'||st==='pickup'){ppSyncButtons(); if(ppPendingName&&['1020','2030','5060'].includes(String(activePermissionKey))&&newRequestGeoTargets[st]&&typeof savePlace==='function'&&!placeFor(ppPendingName)){ savePlace(ppPendingName,newRequestGeoTargets[st].lat,newRequestGeoTargets[st].lng,150).then(function(){},function(){}); } ppPendingName='';} }catch(e){} return r;};
+  window.saveRequestGeoPick=function(){var st=waddihaGeoPickStage; var r=prevSave.apply(this,arguments); try{ if(st==='destination'||st==='pickup'){ppSyncButtons(); if(ppPendingName&&canAddPlaces()&&newRequestGeoTargets[st]&&typeof savePlace==='function'&&!placeFor(ppPendingName)&&ppPendingName!=='موقعي الحالي'){ savePlace(ppPendingName,newRequestGeoTargets[st].lat,newRequestGeoTargets[st].lng,150).then(function(){},function(){}); } ppPendingName='';} }catch(e){} return r;};
   var prevSender=window.onSenderTypeChange;
   window.onSenderTypeChange=function(){var r=prevSender?prevSender.apply(this,arguments):undefined; try{ppSyncButtons();}catch(e){} return r;};
   var prevDest=window.onDestSelectChange;
@@ -12176,8 +12216,7 @@ window.ppRender=function(q){
   }
   html+='<div class="pp-src">بيانات الخرائط © OpenStreetMap contributors</div>';
   document.getElementById('ppList').innerHTML=html;
-  var canSave=['1020','2030','5060'].includes(String(activePermissionKey));
-  document.getElementById('ppFoot').innerHTML=canSave&&ppOnline.length?'<label class="pp-save"><input type="checkbox" id="ppSaveDir" checked> احفظ ما أختاره من النتائج الإضافية في دليل المنصة</label>':'';
+  document.getElementById('ppFoot').innerHTML=canAddPlaces()&&ppOnline.length?'<label class="pp-save"><input type="checkbox" id="ppSaveDir" checked> احفظ ما أختاره في دليل المنصة ليظهر للجميع</label>':'';
   document.getElementById('ppMine').style.display='none';
 };
 function ppSetGroup(g){ppGroup=g;ppRender(document.getElementById('ppQ').value);}
