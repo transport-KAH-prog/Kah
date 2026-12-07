@@ -73,17 +73,21 @@ service cloud.firestore {
         'pickupGeo','destinationGeo','arrivedDestinationAtMs','pickupGeoCheck','destinationGeoCheck',
         'geoVerified','geoVerificationMethod','geoException','cancelledAtMs','cancelledBy','cancelledByUid',
         'cancelReason','locationSharingStoppedAtMs','closedByUid','closedBy','lastEditedAtMs','lastEditedBy',
-        'lastEditedByUid','lastEditBefore','reassignedAtMs','reassignedByUid','reassignedBy',
-        'tripKind','tripSub','roundTrip','paxCount','paxNames','itemsCount','patientRef','stops',
-        'stopLog','leg','leg1','paxOut','paxConfirmedAtMs'
+        'lastEditedByUid','lastEditBefore','reassignedAtMs','reassignedByUid','reassignedBy'
       ];
     }
+    // Trip type fields: set when the request is created / written while the trip is carried out.
+    function tripCreateKeys() {
+      return ['tripKind','tripSub','roundTrip','paxCount','paxNames','itemsCount','patientRef','stops','leg'];
+    }
+    function tripProgressKeys() { return ['stopLog','leg1','paxOut','paxConfirmedAtMs']; }
+    function allRequestKeys() { return requestBaseKeys().concat(tripCreateKeys()).concat(tripProgressKeys()); }
     function tripKindOf(d) { return d.get('tripKind', 'cargo'); }
-    // Trip type fields set when a request is created; progress fields start empty.
-    function validTripCreate() {
+    // Trip type fields set when a request is created (progress fields are not accepted at creation).
+    function validTripCreate(r) {
       let d = request.resource.data;
       return tripKindOf(d) in ['cargo','furniture','person','escort','tour','group'] &&
-        (tripKindOf(d) != 'escort' || role() in ['1020','2030','5060','6070','7080']) &&
+        (tripKindOf(d) != 'escort' || r in ['1020','2030','5060','6070','7080']) &&
         isShortString(d.get('tripSub', ''), 80) &&
         d.get('roundTrip', false) is bool &&
         d.get('paxCount', 0) is int && d.get('paxCount', 0) >= 0 && d.get('paxCount', 0) <= 80 &&
@@ -91,12 +95,11 @@ service cloud.firestore {
         d.get('itemsCount', 0) is int && d.get('itemsCount', 0) >= 0 && d.get('itemsCount', 0) <= 500 &&
         isShortString(d.get('patientRef', ''), 30) &&
         d.get('stops', []) is list && d.get('stops', []).size() <= 12 &&
-        d.get('leg', 1) == 1 &&
-        !d.keys().hasAny(['stopLog','leg1','paxOut','paxConfirmedAtMs']);
+        d.get('leg', 1) == 1;
     }
     // Archive/trash copies: the request fields plus their own bookkeeping fields only.
     function archiveMetaKeys() { return ['archivedYear','archivedAtMs','archivedBy','deletedAtMs','deletedBy','purgeAtMs']; }
-    function requestCopyKeys() { return requestBaseKeys().concat(archiveMetaKeys()); }
+    function requestCopyKeys() { return allRequestKeys().concat(archiveMetaKeys()); }
 
     // A manager may restore a trashed request (within its 30-day window) exactly as it was,
     // minus the trash bookkeeping fields; nothing else may be changed during the restore.
@@ -107,7 +110,7 @@ service cloud.firestore {
         get(p).data.get('purgeAtMs', 0) is int &&
         get(p).data.get('purgeAtMs', 0) > request.time.toMillis() &&
         get(p).data.diff(request.resource.data).affectedKeys().hasOnly(['deletedAtMs','deletedBy','purgeAtMs']) &&
-        request.resource.data.keys().hasOnly(requestBaseKeys()) &&
+        request.resource.data.keys().hasOnly(allRequestKeys()) &&
         request.resource.data.id == docId;
     }
 
@@ -142,9 +145,10 @@ service cloud.firestore {
         isNearNow(v.atMs);
     }
 
-    function validRequestCreate(docId) {
-      return !isDriver() &&
-        request.resource.data.keys().hasOnly(requestBaseKeys()) &&
+    // r = the caller's role, read once by the caller (keeps this within Firestore's expression limit).
+    function validRequestCreate(docId, r) {
+      return r != '4050' &&
+        request.resource.data.keys().hasOnly(requestBaseKeys().concat(tripCreateKeys())) &&
         request.resource.data.id == docId &&
         request.resource.data.createdByUid == request.auth.uid &&
         request.resource.data.createdAtMs is int &&
@@ -160,14 +164,14 @@ service cloud.firestore {
         request.resource.data.driverUid == '' &&
         request.resource.data.acceptedByUid == '' &&
         request.resource.data.ratingStars == 0 &&
-        validTripCreate() &&
+        (!request.resource.data.keys().hasAny(tripCreateKeys()) || validTripCreate(r)) &&
         validGeoPoint(request.resource.data.get('pickupGeo', null)) &&
         validGeoPoint(request.resource.data.get('destinationGeo', null)) &&
         request.resource.data.extGrp is string &&
         (
-          (role() == '3040' && request.resource.data.extGrp == 'ER') ||
-          (role() == '9010' && request.resource.data.extGrp == request.auth.uid) ||
-          (isInternal() && request.resource.data.extGrp == 'INT')
+          (r == '3040' && request.resource.data.extGrp == 'ER') ||
+          (r == '9010' && request.resource.data.extGrp == request.auth.uid) ||
+          (r in ['5060','6070','7080','1020','2030'] && request.resource.data.extGrp == 'INT')
         );
     }
 
@@ -483,7 +487,7 @@ service cloud.firestore {
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stopLog']) &&
         n is list && old is list &&
         n.size() == old.size() + 1 && n.size() <= 12 &&
-        n[0:old.size()] == old &&
+        n.hasAll(old) &&
         n[n.size() - 1] is map &&
         n[n.size() - 1].keys().hasOnly(['name','atMs']) &&
         n[n.size() - 1].get('name', '') in resource.data.get('stops', []) &&
@@ -908,7 +912,7 @@ service cloud.firestore {
 
       // All callers, including management accounts, create only their own
       // pending, unaccepted request. Internal management requests use extGrp='INT'.
-      allow create: if hasProfile() && !isVisitor() && (validRequestCreate(docId) || validManagerTrashRestore(docId));
+      allow create: if hasProfile() && !isVisitor() && (validRequestCreate(docId, role()) || validManagerTrashRestore(docId));
 
       // Dispatch by role first (one profile read), then by the request's current status, so each caller
       // evaluates only its own branch. The previous single OR-chain exceeded Firestore's 1000-expression
