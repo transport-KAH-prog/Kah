@@ -856,6 +856,27 @@ html[dir="ltr"] .req-hero .rh-chev{transform:scaleX(-1)}
 .ops-btn:disabled{opacity:.55;cursor:wait}
 .ops-log{margin-top:8px;font-size:11px;font-weight:700;color:#334155;line-height:1.8}
 .ops-log div{display:flex;gap:6px;border-top:1px dashed #e2e8f0;padding-top:3px}
+.ops-log div{align-items:center;flex-wrap:wrap}
+.ops-btn.fm-btn{background:linear-gradient(145deg,#fde68a,#f59e0b);color:#422006;border-color:#f59e0b}
+.ops-btn.fm-file{padding:3px 9px;font-size:10.5px;border-radius:9px;margin-inline-start:auto}
+.fm-form{margin-top:10px;border:1.5px solid #fcd34d;background:#fffbeb;border-radius:16px;padding:12px}
+.fm-h{font-weight:900;font-size:12.5px;color:#92400e;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.fm-up{display:flex;align-items:center;gap:8px;border:1.5px dashed #f59e0b;background:#fff;border-radius:12px;padding:9px 12px;font-weight:900;font-size:11.5px;color:#92400e;cursor:pointer;overflow:hidden}
+.fm-up input{display:none}
+.fm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fm-grid>div{min-width:0;display:flex;flex-direction:column;gap:4px}
+.fm-grid small{font-size:11px;font-weight:900;color:#78350f}
+.fm-grid .ops-in{width:100%;min-width:0;box-sizing:border-box;background:#fff}
+@media (max-width:480px){.fm-grid{grid-template-columns:minmax(0,1fr)}.fm-grid>div[style]{grid-column:auto!important}}
+.fm-up span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr-log-row{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin:6px 0 4px}
+.mr-log-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 10px;border-radius:14px;font-weight:900;font-size:12.5px;cursor:pointer;border:1px solid transparent;box-shadow:0 2px 8px rgba(15,23,42,.08)}
+.mr-log-btn.pdf{background:#0f172a;color:#fcd34d;border-color:rgba(251,191,36,.4)}
+.mr-log-btn.csv{background:#059669;color:#fff}
+#nrRoute{display:flex;flex-direction:column}
+#nrRoute.recv #nrRecvHint{order:-3}#nrRoute.recv #uiLblDestination{order:-2}#nrRoute.recv #formDestPick,#nrRoute.recv #formDest{order:-1}
+#nrRoute.recv #formDestPick{margin-bottom:.5rem}
+#nrRoute.recv #formDestPick{border-color:#f59e0b;background:#fffbeb}
 .ops-chk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media (max-width:420px){.ops-chk{grid-template-columns:1fr}}
 .ops-chk label{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;padding:10px 12px;font-weight:900;font-size:12.5px;cursor:pointer}
@@ -1770,10 +1791,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                         <i class="fa-solid fa-file-excel"></i>
                         <span id="uiBtnExportExcel">تصدير لتقرير Excel (CSV)</span>
                     </button>
-                    <button type="button" onclick="exportOfficialPdfReport()" class="bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-400/40 text-xs font-black px-4 py-2.5 rounded-xl shadow flex items-center gap-1.5 cursor-pointer transition">
-                        <i class="fa-solid fa-file-pdf"></i>
-                        <span id="uiBtnExportPdf">تصدير وطباعة تقرير PDF رسمي</span>
-                    </button>
                 </div>
             </div>
 
@@ -2389,6 +2406,11 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 <div class="mr-grid" id="mrMonthsGrid"></div>
                 <div class="mr-h"><i class="fa-solid fa-award"></i><span>التقرير السنوي</span><em>يُرفع بنهاية كل سنة</em></div>
                 <div id="mrYearBox"></div>
+                <div class="mr-h"><i class="fa-solid fa-table-list"></i><span>سجل الطلبات</span><em>كل الطلبات النشطة والمنتهية</em></div>
+                <div class="mr-log-row">
+                    <button type="button" class="mr-log-btn pdf" onclick="buildLogReport(this)"><i class="fa-solid fa-file-pdf"></i><span>تقرير السجل الرسمي (PDF / طباعة)</span></button>
+                    <button type="button" class="mr-log-btn csv" onclick="exportRequestsToExcelCsv()"><i class="fa-solid fa-file-excel"></i><span>Excel (CSV)</span></button>
+                </div>
                 <div id="mrStartRow"></div>
                 <p class="mr-hint"><i class="fa-solid fa-signature"></i>كل تقرير مُعدّ آلياً من سجل الطلبات والأرشيف، وممهور بتوقيع مدير الإدارة أ. يوسف محمد خيري. اضغط المربع لفتح المستند ثم «تحميل PDF».</p>
             </div>
@@ -2486,28 +2508,33 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     </div>
                 </div>
                 <div class="vehicle-only space-y-2.5 rounded-2xl border-2 border-violet-300 bg-violet-50/40 p-3">
-                    <div class="text-[11px] font-black text-violet-900"><i class="fa-solid fa-circle-info"></i> يصل هذا الطلب إلى مشرف وحدة أسطول السيارات لاعتماده وتأمين المركبة.</div>
+                    <div class="text-[11px] font-black text-violet-900 leading-relaxed"><i class="fa-solid fa-circle-info"></i> تأمين مركبة تخدم نشاط إدارتكم لمدة محددة (ساعات، أو يوم وأيام، أو شهر فأكثر)، ويعتمدها مشرف وحدة أسطول السيارات.</div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <label class="block text-xs font-black text-slate-700">الإدارة / الجهة الطالبة:<input id="vqDept" maxlength="60" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"></label>
-                        <label class="block text-xs font-black text-slate-700">الغرض:<select id="vqPurpose" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"><option value="mission">مهمة عمل رسمية</option><option value="staff">نقل منسوبين</option><option value="mail">مراسلات</option><option value="event">مناسبة / زيارة رسمية</option><option value="trip">رحلة / برنامج</option><option value="airport">مطار</option><option value="other">أخرى</option></select></label>
-                        <label class="block text-xs font-black text-slate-700 sm:col-span-2">الوجهة:<input id="vqDest" maxlength="80" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"></label>
-                        <label class="block text-xs font-black text-slate-700">التاريخ:<input id="vqDate" type="date" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"></label>
-                        <div class="grid grid-cols-2 gap-2"><label class="block text-xs font-black text-slate-700">من الساعة:<input id="vqFrom" type="time" class="mt-1 w-full rounded-xl border border-slate-300 px-2 py-2 font-bold"></label><label class="block text-xs font-black text-slate-700">إلى الساعة:<input id="vqTo" type="time" class="mt-1 w-full rounded-xl border border-slate-300 px-2 py-2 font-bold"></label></div>
-                        <label class="block text-xs font-black text-slate-700">عدد الركاب:<input id="vqPax" type="number" min="0" max="99" inputmode="numeric" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"></label>
-                        <label class="block text-xs font-black text-slate-700">نوع المركبة:<select id="vqType" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"><option value="any">أي مركبة متاحة</option><option value="car">سيارة صغيرة</option><option value="suv">جيب</option><option value="van">فان</option><option value="bus">باص</option><option value="pickup">بكب / ثلاجة</option></select></label>
+                        <label class="block text-xs font-black text-slate-700">الغرض:<select id="vqPurpose" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"><option value="">اختر الغرض…</option><option value="service">خدمة أعمال الإدارة ونشاطها</option><option value="mission">مهمة عمل رسمية</option><option value="staff">نقل منسوبين</option><option value="mail">مراسلات</option><option value="event">مناسبة / زيارة رسمية</option><option value="trip">رحلة / برنامج</option><option value="airport">مطار</option><option value="other">أخرى</option></select></label>
+                        <label class="block text-xs font-black text-slate-700 sm:col-span-2">نطاق العمل / الوجهة الرئيسية:<input id="vqDest" maxlength="80" placeholder="مثال: داخل جدة — المراكز الصحية التابعة" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"></label>
+                        <label class="block text-xs font-black text-slate-700 sm:col-span-2">مدة التأمين:<select id="vqSpan" onchange="vqSpanChange(this.value)" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"><option value="">اختر المدة…</option><option value="hours">بالساعات (خلال يوم واحد)</option><option value="days">باليوم أو عدة أيام</option><option value="month">بالشهر أو أكثر</option></select></label>
+                        <div id="vqWhen" class="sm:col-span-2 grid grid-cols-2 gap-2 hidden">
+                            <label class="block text-xs font-black text-slate-700"><span id="vqDateLbl">التاريخ:</span><input id="vqDate" type="date" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"></label>
+                            <label id="vqDateToBox" class="block text-xs font-black text-slate-700 hidden">إلى تاريخ:<input id="vqDateTo" type="date" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"></label>
+                            <label class="block text-xs font-black text-slate-700"><span id="vqFromLbl">من الساعة:</span><input id="vqFrom" type="time" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"></label>
+                            <label class="block text-xs font-black text-slate-700"><span id="vqToLbl">إلى الساعة:</span><input id="vqTo" type="time" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"></label>
+                        </div>
+                        <label class="block text-xs font-black text-slate-700">نوع المركبة:<select id="vqType" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"><option value="">اختر نوع المركبة…</option><option value="any">أي مركبة متاحة</option><option value="car">سيارة صغيرة</option><option value="suv">جيب</option><option value="van">فان</option><option value="bus">باص</option><option value="pickup">بكب / ثلاجة</option></select></label>
                         <label class="block text-xs font-black text-slate-700">المسؤول ورقم التواصل:<input id="vqContact" maxlength="60" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-bold"></label>
                     </div>
                 </div>
                 <div class="assign-only">
                     <label id="uiLblSender" class="nr-lbl" for="formSenderType"><i class="fa-solid fa-building-user"></i><span>الجهة الطالبة:</span></label>
                     <select id="formSenderType" onchange="onSenderTypeChange(this.value)" class="nr-in">
+                        <option value="">اختر الجهة الطالبة…</option>
                         <option value="الطوارئ - المدير المناوب">🏥 الطوارئ - المدير المناوب</option>
                         <option value="طلبات أفراد">👤 طلبات أفراد</option>
                         <option value="إدارة الحركة والمواصلات">🏢 إدارة الحركة والمواصلات</option>
                     </select>
                 </div>
 
-                <div id="dutyManagerNameBox" class="assign-only">
+                <div id="dutyManagerNameBox" class="assign-only hidden">
                     <label id="uiLblDutyManagerName" class="nr-lbl" for="formDutyManagerName"><i class="fa-solid fa-user-doctor"></i><span>اسم المدير المناوب (قسم الطوارئ):</span></label>
                     <input id="formDutyManagerName" type="text" placeholder="اكتب اسم المدير المناوب في قسم الطوارئ..." class="nr-in">
                 </div>
@@ -2522,7 +2549,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     <select id="formKind" onchange="onKindChange(this.value)" class="nr-in"></select>
                 </div>
 
-                <div class="assign-only">
+                <div id="formTypeBox" class="assign-only">
                     <label id="uiLblSampleType" class="nr-lbl" for="formType"><i class="fa-solid fa-box-open"></i><span>التفصيل:</span></label>
                     <select id="formType" onchange="onTypeSelectChange(this.value)" class="nr-in"></select>
                     <input id="formTypeOther" type="text" maxlength="80" placeholder="حدّد التفصيل..." class="nr-in hidden mt-2">
@@ -2530,12 +2557,14 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 </div>
                 <div id="kindExtra" class="assign-only space-y-2"></div>
 
-                <div class="assign-only">
-                    <label class="nr-lbl" for="formFromPick"><i class="fa-solid fa-circle-dot"></i><span>من (نقطة الانطلاق):</span></label>
+                <div id="nrRoute" class="assign-only">
+                    <div id="nrRecvHint" class="nr-note hidden mb-2"><i class="fa-solid fa-inbox"></i><span>مشوار استلام: يذهب السائق إلى الجهة الخارجية ليستلم المواد، ثم يسلّمها لكم ويوقّع المستلم لديكم على جهازه.</span></div>
+                    <label id="uiLblFrom" class="nr-lbl" for="formFromPick"><i class="fa-solid fa-circle-dot"></i><span>من (نقطة الانطلاق):</span></label>
                     <button type="button" id="formFromPick" class="nr-in pp-pick pp-from mb-2" onclick="openPlacePick('pickup')"><i class="fa-solid fa-circle-dot"></i><span>حدّد نقطة الانطلاق…</span></button>
                     <label id="uiLblDestination" class="nr-lbl" for="formDestPick"><i class="fa-solid fa-location-dot"></i><span>إلى (الجهة المستلمة):</span></label>
                     <button type="button" id="formDestPick" class="nr-in pp-pick" onclick="openPlacePick('destination')"><i class="fa-solid fa-location-dot"></i><span>اختر جهة التسليم…</span></button>
                     <select id="formDestSelect" onchange="onDestSelectChange(this.value)" class="nr-in hidden" aria-hidden="true" tabindex="-1">
+                            <option value="">اختر…</option>
                             <option value="مختبر السموم والكيمياء الطبية">مختبر السموم والكيمياء الطبية</option>
                             <option value="مستشفى شرق جدة">مستشفى شرق جدة</option>
                             <option value="مستشفى الثغر بجدة">مستشفى الثغر بجدة</option>
@@ -2558,14 +2587,15 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 </div>
 
                 <div class="assign-only">
-                    <div id="uiLblDuration" class="nr-lbl"><i class="fa-solid fa-stopwatch"></i><span>المدة الزمنية المتوقعة:</span></div>
-                    <div class="nr-seg grid-cols-5">
-                        <label class="nr-opt nr-urgent"><input type="radio" name="etaPick" value="urgent" checked><span><i class="fa-solid fa-bolt"></i> عاجل</span></label>
-                        <label class="nr-opt"><input type="radio" name="etaPick" value="15"><span>ربع ساعة</span></label>
-                        <label class="nr-opt"><input type="radio" name="etaPick" value="30"><span>نصف ساعة</span></label>
-                        <label class="nr-opt"><input type="radio" name="etaPick" value="45"><span>45 دقيقة</span></label>
-                        <label class="nr-opt"><input type="radio" name="etaPick" value="60"><span>ساعة</span></label>
-                    </div>
+                    <label id="uiLblDuration" class="nr-lbl" for="formEta"><i class="fa-solid fa-stopwatch"></i><span>المدة الزمنية المتوقعة:</span></label>
+                    <select id="formEta" class="nr-in">
+                        <option value="">اختر المدة…</option>
+                        <option value="urgent">⚡ عاجل (فوري)</option>
+                        <option value="15">خلال ربع ساعة</option>
+                        <option value="30">خلال نصف ساعة</option>
+                        <option value="45">خلال 45 دقيقة</option>
+                        <option value="60">خلال ساعة</option>
+                    </select>
                 </div>
 
                 <div class="assign-only nr-note"><i class="fa-solid fa-circle-info"></i><span class="i18n" data-ar="إذا لم يُقبل طلبك أو لم يصل السائق خلال 30 دقيقة من إنشاء الطلب (أو بعد انتهاء المدة التي اخترتها إن كانت أطول)، تظهر لك خانة في بطاقة طلبك لإرسال إفادة تصل فوراً إلى مناوب الوردية المسؤول، والتواصل المباشر مع المسؤولين." data-en="If your request is not accepted, or the driver has not arrived, within 30 minutes of creating it (or after the duration you chose, if longer), a box will appear on your request card to send a report and contact the driver, drivers supervisor, assistant director and director directly.">إذا لم يُقبل طلبك أو لم يصل السائق خلال 30 دقيقة من إنشاء الطلب (أو بعد انتهاء المدة التي اخترتها إن كانت أطول)، تظهر لك خانة في بطاقة طلبك لإرسال إفادة تصل فوراً إلى مناوب الوردية المسؤول، والتواصل المباشر مع المسؤولين.</span></div>
@@ -3404,7 +3434,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     }, err => reportCloudError(currentLang === 'ar' ? 'مزامنة الطلبات' : 'Orders sync', err)));
             }
 
-            if (roleKey === '1020' || roleKey === '2030') {
+            if (['1020', '2030', '5060', '6070'].includes(roleKey)) {
                 cloudUnsubs.push(firestoreDb.collection('kah_presence').onSnapshot(snap => {
                     presenceDocs = {};
                     snap.forEach(d => { presenceDocs[d.id] = d.data(); });
@@ -4309,7 +4339,14 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function fmtClock(ms) { if (!ms) return '--'; const d = new Date(ms); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
         function fmtDateTime(ms) { if (!ms) return '--'; const d = new Date(ms); return `${dayKeyOf(d)} ${fmtClock(ms)}`; }
         function isDirectorRoleKey(rk) { return rk === '1020' || rk === '2030'; }
+        /* ترتيب العرض حسب الباقات: الماسية ← الذهبية ← الفضية (مشرف وحدة السائقين أولاً) ← البرونزية ← بقية الحسابات */
+        const ROLE_SORT = ['2030', '1020', '5060', '6070', '7080', '4050', '3040', '9010', '8090'];
+        function roleSortIdx(rk) { const i = ROLE_SORT.indexOf(String(rk || '')); return i < 0 ? 99 : i; }
         function isDirectorSession() { return isAuthenticated && isDirectorRoleKey(String(activePermissionKey)); }
+        /* المشرفون (وحدة السائقين، أسطول السيارات) يشاركون المدير والمؤسس خيارات الإدارة،
+           عدا «إدارة المستخدمين» و«حذف السجلات» وسجل المحذوفات فتبقى للمدير والمؤسس */
+        const SUPERVISOR_ROLES = ['5060', '6070'];
+        function isSupervisorPlusSession() { return isDirectorSession() || (isAuthenticated && SUPERVISOR_ROLES.includes(String(activePermissionKey))); }
         function ago(ms) {
             const m = Math.max(0, Math.round((Date.now() - ms) / 60000));
             if (m < 1) return currentLang === 'ar' ? 'الآن' : 'now';
@@ -4424,7 +4461,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
 
         function openPresenceModal() {
-            if (!isDirectorSession()) return;
+            if (!isSupervisorPlusSession()) return;
             setDisplay('presenceModal', true, 'flex');
             const ref = document.getElementById('statsRefDate');
             if (ref && !ref.value) ref.value = dayKeyOf(new Date());
@@ -4534,7 +4571,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             }, 150);
         }
         function toggleMapsVisibility() {
-            if (!isDirectorSession()) return;
+            if (!isSupervisorPlusSession()) return;
             mapsHiddenByManager = !mapsHiddenByManager;
             try { localStorage.setItem('kah_maps_hidden', mapsHiddenByManager ? '1' : '0'); } catch (e) {}
             applyMapsVisibility();
@@ -4587,8 +4624,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function refreshMenuByRole() {
             const dir = isDirectorSession();
             const visitor = isAuthenticated && String(activePermissionKey) === '8090';
-            setDisplay('menuPresenceBtn', dir, 'flex');
-            setDisplay('menuMapBtn', dir, 'flex');
+            const supPlus = isSupervisorPlusSession();
+            setDisplay('menuPresenceBtn', supPlus, 'flex');
+            setDisplay('menuMapBtn', supPlus, 'flex');
             setDisplay('menuUsersBtn', dir, 'flex');
             setDisplay('founderGemBtn', isFounderSession(), 'flex'); if (!isFounderSession()) { try { closeSecDash(); } catch (e) {} }
             try { if (isAuthenticated) wmStart(); else wmStop(); } catch (e) {}
@@ -4597,13 +4635,13 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             try { updateNetworkStatusBanner(navigator.onLine !== false); } catch (e) {}
             setDisplay('menuTripDeleteBtn', dir, 'flex');
             setDisplay('menuTrashBtn', dir, 'flex');
-            setDisplay('menuPlacesBtn', ['2030', '1020', '5060'].includes(String(activePermissionKey)), 'flex');
+            setDisplay('menuPlacesBtn', canManagePlaces(), 'flex');
             setDisplay('menuEscLogBtn', false, 'flex'); // دُمجت في «الإفادات» ضمن شؤون الموظفين
             setDisplay('menuAttBtn', hrStaffOk(), 'flex');
             try { if (isAuthenticated && !isVisitorReadOnly() && !isErReq()) startDriverAutoLocation(); else stopDriverAutoLocation(); } catch (e) {} // طلب الموقع الفعلي عند الدخول لكل المستخدمين
             try { if (isAuthenticated && isErReq() && !isVisitorReadOnly()) startRequesterLocation(); else stopRequesterLocation(); } catch (e) {}
-            setDisplay('menuLiveMapBtn', isDirectorSession(), 'flex');
-            if (!isDirectorSession()) { try { closeLiveMapModal(); } catch (e) {} }
+            setDisplay('menuLiveMapBtn', supPlus, 'flex');
+            if (!supPlus) { try { closeLiveMapModal(); } catch (e) {} }
             setDisplay('menuFilesBtn', hrStaffOk(), 'flex');
             setDisplay('menuHayakBtn', hrStaffOk(), 'flex'); if (!isAuthenticated) { hyOpen = null; hyPending = []; hyMine = []; hyHist = []; } try { renderHyBanner(); hyBadge(); } catch (e) {}
             setDisplay('mmReportsTile', mrAllowed(), 'flex'); setDisplay('admMrBtn', mrAllowed(), 'flex'); mrBadge(); if (!mrAllowed()) { try { setDisplay('mrModal', false); closeMrPrint(); } catch (e) {} }
@@ -4802,7 +4840,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         function renderManagedUsers() {
             const box = document.getElementById('usersList'); if (!box) return;
-            const rows = managedUsers.slice().sort((a, b) => String(a.roleKey).localeCompare(String(b.roleKey)));
+            const rows = managedUsers.slice().sort((a, b) => roleSortIdx(a.roleKey) - roleSortIdx(b.roleKey) || String(a.name || '').localeCompare(String(b.name || ''), 'ar'));
             const en = currentLang === 'en';
             box.innerHTML = rows.map(u => {
                 const rk = String(u.roleKey);
@@ -6356,7 +6394,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
 
         // ===== طلبات تأمين المركبات للإدارات والجهات الأخرى (يستقبلها مشرف وحدة الأسطول) =====
-        const VREQ_PURPOSES = [['mission', 'مهمة عمل رسمية', 'Official work mission'], ['staff', 'نقل منسوبين', 'Staff transport'], ['mail', 'مراسلات', 'Correspondence'], ['event', 'مناسبة / زيارة رسمية', 'Event / official visit'], ['trip', 'رحلة / برنامج', 'Trip / program'], ['airport', 'مطار', 'Airport'], ['other', 'أخرى', 'Other']];
+        const VREQ_SPANS = [['hours', 'بالساعات', 'Hours'], ['days', 'باليوم / الأيام', 'Day(s)'], ['month', 'بالشهر أو أكثر', 'Month+']];
+        const VREQ_PURPOSES = [['service', 'خدمة أعمال الإدارة ونشاطها', 'Department activity service'], ['mission', 'مهمة عمل رسمية', 'Official work mission'], ['staff', 'نقل منسوبين', 'Staff transport'], ['mail', 'مراسلات', 'Correspondence'], ['event', 'مناسبة / زيارة رسمية', 'Event / official visit'], ['trip', 'رحلة / برنامج', 'Trip / program'], ['airport', 'مطار', 'Airport'], ['other', 'أخرى', 'Other']];
         const VREQ_TYPES = [['any', 'أي مركبة متاحة', 'Any available'], ['car', 'سيارة صغيرة', 'Small car'], ['suv', 'جيب', 'SUV'], ['van', 'فان', 'Van'], ['bus', 'باص', 'Bus'], ['pickup', 'بكب / ثلاجة', 'Pickup / refrigerated']];
         const VREQ_HANDLERS = ['6070', '1020', '2030'];
         let vehicleRequests = []; let reqCategory = 'assign';
@@ -6370,7 +6409,21 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const f = document.getElementById('newReqForm'); if (f) f.setAttribute('data-cat', reqCategory);
             ['assign', 'vehicle'].forEach(k => { const b = document.getElementById('reqCatBtn-' + k); if (b) b.className = 'flex-1 px-3 py-2.5 rounded-xl text-xs font-black cursor-pointer transition ' + (k === reqCategory ? 'bg-slate-900 text-white shadow' : 'bg-slate-100 text-slate-700'); });
             const vd = document.getElementById('vqDate'); if (vd && !vd.value) vd.value = numToIso(todayNum());
+            try { vqSpanChange(((document.getElementById('vqSpan') || {}).value) || ''); } catch (e) {}
             const dp = document.getElementById('vqDept'); if (dp && !dp.value) { try { dp.value = (scheduleConfig && activeStaffMember && activeStaffMember.dept) || ''; } catch (e) {} }
+        }
+        function vqSpanChange(v) {
+            const w = document.getElementById('vqWhen'), dt = document.getElementById('vqDateToBox'); if (!w) return;
+            w.classList.toggle('hidden', !v); if (dt) dt.classList.toggle('hidden', v === 'hours' || !v);
+            const t = (id, x) => { const el = document.getElementById(id); if (el) el.textContent = x; };
+            t('vqDateLbl', v === 'hours' ? 'التاريخ:' : 'من تاريخ:');
+            t('vqFromLbl', v === 'hours' ? 'من الساعة:' : 'بداية الدوام اليومي (اختياري):');
+            t('vqToLbl', v === 'hours' ? 'إلى الساعة:' : 'نهاية الدوام اليومي (اختياري):');
+            const d1 = document.getElementById('vqDate'), d2 = document.getElementById('vqDateTo');
+            if (d1 && d2 && d1.value && (v === 'month' || v === 'days') && !d2.value) {
+                const d = new Date(d1.value + 'T00:00:00'); if (v === 'month') d.setMonth(d.getMonth() + 1); else d.setDate(d.getDate() + 1);
+                d2.value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            }
         }
         async function submitVehicleRequest() {
             if (String(activePermissionKey) === '4050' || isVisitorReadOnly()) {
@@ -6379,17 +6432,25 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             }
             const g = id => sanitizeHtmlInput(((document.getElementById(id) || {}).value || '').trim());
             const dept = g('vqDept').slice(0, 60), purpose = g('vqPurpose'), dest = g('vqDest').slice(0, 80), date = g('vqDate'), from = g('vqFrom'), to = g('vqTo');
-            const pax = Math.max(0, Math.min(99, parseInt(g('vqPax') || '0', 10) || 0)), vtype = g('vqType'), contact = g('vqContact').slice(0, 60);
+            const span = g('vqSpan'), dateTo = span === 'hours' ? '' : g('vqDateTo'), vtype = g('vqType'), contact = g('vqContact').slice(0, 60);
             const note = g('formOptionalNote').slice(0, 300), missionOrderNo = g('formMissionOrder').slice(0, 30);
-            if (dept.length < 2 || !date || !from) { showToast(currentLang === 'ar' ? 'أكمل اسم الإدارة/الجهة والتاريخ ووقت البداية' : 'Fill in the department, date and start time', '', 'fa-triangle-exclamation', 'amber'); return; }
+            const bad = (msg, id) => { showToast(msg, '', 'fa-hand-pointer', 'amber'); try { document.getElementById(id).focus(); } catch (e) {} };
+            if (dept.length < 2) return bad('اكتب اسم الإدارة أو الجهة الطالبة', 'vqDept');
+            if (!purpose) return bad('اختر الغرض', 'vqPurpose');
+            if (!span) return bad('اختر مدة التأمين', 'vqSpan');
+            if (!date) return bad('حدّد التاريخ', 'vqDate');
+            if (span === 'hours' && (!from || !to || to <= from)) return bad('حدّد وقت البداية والنهاية (النهاية بعد البداية)', 'vqFrom');
+            if (span !== 'hours' && (!dateTo || dateTo < date)) return bad('حدّد تاريخ النهاية (لا يسبق تاريخ البداية)', 'vqDateTo');
+            if (!vtype) return bad('اختر نوع المركبة', 'vqType');
             const id = generateCollisionFreeId('VR');
             const u = firebaseAuth && firebaseAuth.currentUser;
-            const rec = { id, kind: 'vehicle', dept, purpose, dest, date, from, to, pax, vtype, contact, note, missionOrderNo, status: 'pending',
+            const rec = { id, kind: 'vehicle', dept, purpose, dest, span, date, dateTo, from, to, vtype, contact, note, missionOrderNo, status: 'pending',
                 createdByActor: activeStaffMember ? activeStaffMember.arName : '', createdByUid: u ? u.uid : '', createdAtMs: Date.now(), vehicleLine: 0, vehicleLabel: '', decidedBy: '', decidedAtMs: 0, reason: '' };
             try {
                 if (firestoreDb) await firestoreDb.collection('kah_vehicle_requests').doc(id).set(rec);
                 vehicleRequests = [rec].concat(vehicleRequests.filter(x => x.id !== id));
-                ['vqDest', 'vqFrom', 'vqTo', 'vqPax', 'vqContact', 'formOptionalNote', 'formMissionOrder'].forEach(k => { const el = document.getElementById(k); if (el) el.value = ''; });
+                ['vqDest', 'vqFrom', 'vqTo', 'vqDateTo', 'vqContact', 'vqPurpose', 'vqSpan', 'vqType', 'formOptionalNote', 'formMissionOrder'].forEach(k => { const el = document.getElementById(k); if (el) el.value = ''; });
+                try { vqSpanChange(''); } catch (e) {}
                 closeNewRequestModal();
                 logCyberEvent('طلب تأمين مركبة (#' + id + ') من ' + dept);
                 playQuickSendConfirmationBeep();
@@ -6479,8 +6540,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             return `<div class="rounded-2xl border border-slate-200 bg-white p-3 text-[11.5px] space-y-0.5">
                 <div class="flex items-center justify-between gap-2 mb-1"><span class="font-black text-slate-900">🚐 ${escHtml(r.dept || '')}</span><span class="px-2 py-0.5 rounded-lg text-[10.5px] font-black ${cls}">${st}</span></div>
                 ${line(ar ? 'الغرض:' : 'Purpose:', vLabel(VREQ_PURPOSES, r.purpose))}${line(ar ? 'الوجهة:' : 'Destination:', r.dest)}
-                ${line(ar ? 'الموعد:' : 'When:', (r.date || '') + ' ' + (r.from || '') + (r.to ? ' → ' + r.to : ''))}
-                ${line(ar ? 'الركاب / المركبة:' : 'Passengers / vehicle:', (r.pax ? r.pax + ' — ' : '') + vLabel(VREQ_TYPES, r.vtype))}
+                ${line(ar ? 'المدة:' : 'Period:', (r.span ? vLabel(VREQ_SPANS, r.span) + ' — ' : '') + (r.date || '') + (r.dateTo ? ' ← ' + r.dateTo : '') + ((r.from || r.to) ? ' (' + (r.from || '') + (r.to ? ' - ' + r.to : '') + ')' : ''))}
+                ${line(ar ? 'المركبة:' : 'Vehicle:', (r.pax ? r.pax + ' راكب — ' : '') + vLabel(VREQ_TYPES, r.vtype))}
                 ${line(ar ? 'التواصل:' : 'Contact:', r.contact)}${line(ar ? 'أمر المهمة:' : 'Mission order:', r.missionOrderNo)}${line(ar ? 'ملاحظات:' : 'Notes:', r.note)}
                 ${line(ar ? 'مقدّم الطلب:' : 'Requested by:', r.createdByActor)}
                 ${r.status === 'approved' || r.status === 'done' ? line(ar ? 'المركبة المؤمّنة:' : 'Assigned vehicle:', r.vehicleLabel) : ''}
@@ -6864,7 +6925,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             setTimeout(() => { try { refreshNewRequestGeoStatus(); } catch (e) {} }, 0);
             const box = document.getElementById('individualRequesterBox');
             const dutyBox = document.getElementById('dutyManagerNameBox');
-            if (val === 'الطوارئ - المدير المناوب') {
+            if (!val) {
+                if (dutyBox) dutyBox.classList.add('hidden');
+                if (box) box.classList.add('hidden');
+            } else if (val === 'الطوارئ - المدير المناوب') {
                 if (dutyBox) dutyBox.classList.remove('hidden');
                 if (box) box.classList.add('hidden');
             } else {
@@ -6939,6 +7003,11 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const optionalNote = sanitizeHtmlInput(document.getElementById('formOptionalNote').value.trim());
             const missionOrderNo = sanitizeHtmlInput(((document.getElementById('formMissionOrder') || {}).value || '').trim()).slice(0, 30);
 
+            const need = (ok, msg, id) => { if (ok) return true; showToast(msg, '', 'fa-hand-pointer', 'amber'); try { const el = document.getElementById(id); if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } } catch (e3) {} return false; };
+            if (!need(senderType, 'اختر الجهة الطالبة', 'formSenderType')) return;
+            if (!need(((document.getElementById('formKind') || {}).value || ''), 'اختر نوع المشوار', 'formKind')) return;
+            if (!need(document.getElementById('formType').value, 'اختر التفصيل', 'formType')) return;
+            if (!need(((document.getElementById('formEta') || {}).value || ''), 'اختر المدة الزمنية المتوقعة', 'formEta')) return;
             let senderFinal = senderType;
             if (isDeptAcc() && indivName.length < 3) {
                 showToast(currentLang === 'ar' ? 'اكتب اسم صاحب الطلب في القسم' : 'Enter the requester name', currentLang === 'ar' ? 'حساب القسم مشترك، فيلزم اسم الموظف الذي طلب الخدمة.' : 'Department account is shared.', 'fa-id-badge', 'amber');
@@ -6951,7 +7020,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 senderFinal = `${senderType} (${indivName})`;
             }
 
-            const etaPickVal = ((document.querySelector('input[name="etaPick"]:checked') || {}).value) || 'urgent';
+            const etaPickVal = ((document.getElementById('formEta') || {}).value) || 'urgent';
             const etaUrgent = etaPickVal === 'urgent';
             const etaMinutes = etaUrgent ? 10 : (parseInt(etaPickVal, 10) || 15);
             const typeSelVal = document.getElementById('formType').value;
@@ -6973,7 +7042,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 showToast(currentLang === 'ar' ? 'اكتب اسم الجهة المستلمة' : 'Enter the receiving entity', '', 'fa-pen', 'amber');
                 return;
             }
-            const destination = sanitizeHtmlInput(destRaw) || 'مختبر السموم والكيمياء الطبية';
+            if (!need(destRaw, assignKind === 'استلام مهمة' ? 'اختر الجهة التي يستلم منها السائق' : 'اختر جهة التسليم', 'formDestPick')) return;
+            let destination = sanitizeHtmlInput(destRaw);
             // Fix #9: Collision-free Order ID
             const newId = generateCollisionFreeId('TR');
 
@@ -7011,6 +7081,13 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             };
             Object.keys(tripRead.f || {}).forEach(k => { if (tripRead.f[k] !== undefined && tripRead.f[k] !== '') newReq[k] = tripRead.f[k]; });
             if (tripKindSel === 'escort' && !newReq.pickupGeo && typeof placeGeo === 'function') newReq.pickupGeo = placeGeo('إدارة الحركة والمواصلات');
+            // «استلام مهمة»: مشوار للاستلام فقط — يبدأ السائق من الجهة الخارجية وينتهي عند صاحب الطلب الذي يوقّع بالاستلام
+            if (assignKind === 'استلام مهمة') {
+                const p0 = newReq.pickup, g0 = newReq.pickupGeo;
+                newReq.pickup = String(newReq.destination).slice(0, 160); newReq.pickupGeo = newReq.destinationGeo;
+                newReq.destination = String(p0).slice(0, 160); newReq.destinationGeo = g0;
+                destination = newReq.destination; senderFinal = newReq.pickup;
+            }
 
             requests.unshift(newReq);
             selectedRequestId = newId;
@@ -7747,7 +7824,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     const us = await firestoreDb.collection('users').get(); const list = [];
                     (us.docs || []).forEach(d => { const u = d.data() || {}; const rk = String(u.roleKey || ''); if (['3040', '9010', '8090'].includes(rk) || u.status === 'blocked') return; const dir = staffAccountsDirectory[u.accId] || {}; list.push({ uid: d.id, name: u.name || hrPlainName(dir.arName) || u.accId, job: u.jobTitle || hrJobOf(dir.arName) || '', roleKey: rk }); });
                     if (!list.find(x => x.uid === me.uid)) list.push(me);
-                    list.sort((a, b) => String(a.roleKey).localeCompare(String(b.roleKey)) || a.name.localeCompare(b.name, 'ar'));
+                    list.sort((a, b) => roleSortIdx(a.roleKey) - roleSortIdx(b.roleKey) || a.name.localeCompare(b.name, 'ar'));
                     fileStaff = list;
                     const fs = await firestoreDb.collection('kah_staff_files').get(); fs.forEach(d => fileRows.push(Object.assign({ id: d.id }, d.data())));
                 } else {
@@ -9693,7 +9770,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         // ---- الإدارة: الخريطة الحية لكل السائقين وطالبي الخدمة ----
         function openLiveMapModal() {
-            if (!isDirectorSession()) return;
+            if (!isSupervisorPlusSession()) return;
             setDisplay('liveMapModal', true, 'flex');
             setTimeout(() => {
                 if (typeof L === 'undefined') { document.getElementById('liveMapList').innerHTML = `<div class="hr-empty"><i class="fa-solid fa-map"></i>${currentLang === 'ar' ? 'تعذّر تحميل الخريطة — تأكد من الاتصال بالإنترنت.' : 'Map failed to load.'}</div>`; return; }
@@ -9904,13 +9981,32 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             showToast(currentLang === 'ar' ? 'تم تصدير ملف Excel (CSV) بنجاح ✓' : 'Excel (CSV) Report Exported ✓', '', 'fa-file-excel', 'teal');
         }
 
-        function exportOfficialPdfReport() {
-            if (isVisitorReadOnly()) {
-                showVisitorReadOnlyAlert();
-                return;
-            }
-            logCyberEvent('طباعة / تصدير التقرير الرسمي بصيغة PDF.');
-            window.print();
+        function exportOfficialPdfReport() { buildLogReport(); }
+        /* تقرير السجل الرسمي: صفحة مرتبة للطباعة أو الحفظ PDF من داخل «تقارير الأعمال» (لا تطبع الشاشة كاملة) */
+        function buildLogReport(btn) {
+            if (isVisitorReadOnly()) { showVisitorReadOnlyAlert(); return; }
+            if (typeof mrAllowed === 'function' && !mrAllowed()) return;
+            const e = escHtml, rows = (requests || []).slice().sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            const dt = ms => { if (!ms) return '—'; const d = new Date(ms); return d.toLocaleDateString('en-GB') + ' <span dir="ltr">' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '</span>'; };
+            const done = rows.filter(r => r.status === 'delivered').length, cancelled = rows.filter(r => r.status === 'cancelled').length;
+            const now = new Date(); let hij = ''; try { hij = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch (x) {}
+            document.getElementById('mrSheet').innerHTML = `
+            <div class="mh"><div class="org">المملكة العربية السعودية<br>وزارة الصحة — تجمع جدة الصحي الأول<br>مستشفى الملك عبدالعزيز بجدة<br>إدارة الحركة والمواصلات</div>
+              <div class="mid">${(typeof OFFICIAL_APP_ICON_SMALL_URL !== 'undefined') ? `<img src="${OFFICIAL_APP_ICON_SMALL_URL}" alt="">` : ''}<div>منصة ودّيها</div></div>
+              <table><tr><td>التاريخ: ${hij ? e(hij) + ' — ' : ''}${now.toLocaleDateString('en-GB')}م</td></tr><tr><td>عدد الطلبات: ${rows.length}</td></tr><tr><td>أعدّه: ${e(opsMe() || '—')}</td></tr></table></div>
+            <div class="mt"><h1>تقرير سجل الطلبات الموثّقة</h1><p>الطلبات النشطة والمنتهية المسجلة في المنصة حتى تاريخه</p></div>
+            <div class="sec"><h3>ملخص</h3><table class="t"><tbody>
+              <tr><td class="l">إجمالي الطلبات</td><td>${rows.length}</td><td class="l">المنجزة</td><td>${done}</td></tr>
+              <tr><td class="l">الجارية</td><td>${rows.length - done - cancelled}</td><td class="l">الملغاة</td><td>${cancelled}</td></tr></tbody></table></div>
+            <div class="sec"><h3>تفاصيل الطلبات</h3>
+              <table class="t"><thead><tr><th>#</th><th>رقم الطلب</th><th>الإنشاء</th><th>المهمة</th><th>من</th><th>إلى</th><th>السائق</th><th>الحالة</th><th>التسليم</th></tr></thead>
+              <tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td dir="ltr">${e(r.id)}</td><td>${dt(r.createdAtMs)}</td><td class="l">${e(r.title || '')}</td><td class="l">${e(String(r.pickup || '').slice(0, 60))}</td><td class="l">${e(String(r.destination || '').slice(0, 60))}</td><td>${e(r.driver || '—')}</td><td>${e(statusLabel(r.status))}</td><td>${r.pod && r.pod.name ? e(r.pod.name) + '<br>' : ''}${dt(r.deliveredAtMs)}</td></tr>`).join('') || '<tr><td colspan="9">لا توجد طلبات</td></tr>'}</tbody></table></div>
+            <div class="ft"><span>أُعدّ هذا التقرير آلياً من منصة ودّيها — لا يتضمن أي بيانات مرضى</span><span dir="ltr">${now.toISOString().slice(0, 10)}</span></div>`;
+            document.getElementById('mrBarTitle').textContent = 'تقرير سجل الطلبات';
+            const slot = document.getElementById('mrApvSlot'); if (slot) slot.innerHTML = '';
+            mrCur = null; setDisplay('mrModal', false);
+            document.getElementById('mrPrintView').style.display = 'block'; document.getElementById('mrPrintView').scrollTop = 0;
+            logCyberEvent('فتح تقرير سجل الطلبات الرسمي للطباعة.');
         }
 
         // =================================================================
@@ -10196,7 +10292,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         // =================================================================
         // التقارير الرسمية: التقرير الشهري والسنوي لأعمال الإدارة — تُرفع لسعادة المشرف العام على البرامج
         // =================================================================
-        const MR_ROLES = ['1020', '2030', '7080'];
+        const MR_ROLES = ['1020', '2030', '5060', '6070', '7080'];
         const MR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
         const MR_TO = 'سعادة المشرف العام على البرامج';
         const MR_DIR_NAME = 'أ. يوسف محمد خيري';
@@ -10617,18 +10713,20 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             openOpsModal('fa-file-shield', 'وثائق المركبات والصيانة', 'الاستمارة • التأمين • الفحص الدوري • الصيانة — مع تنبيه قبل الانتهاء بشهر', '<div class="text-center p-6 font-black text-slate-500">جارٍ التحميل…</div>');
             loadFleetDocs(true).then(renderFleetDocs);
         }
-        function renderFleetDocs(openLine) {
+        function renderFleetDocs(openLine, maintLine) {
             const can = OPS_FLEET_EDIT.includes(opsRk()); const alerts = fleetDocAlerts();
             const head = `<div class="ops-sec ops-row"><span class="ops-h"><i class="fa-solid fa-bell"></i>${alerts ? `يوجد ${alerts} تنبيه (منتهية أو قريبة الانتهاء)` : 'لا توجد وثائق منتهية أو قريبة الانتهاء'}</span></div>`;
             const order = (fleetVehicles || []).map(v => v.line).sort((a, b) => { const w = l => { const d = fleetDocs[String(l)] || {}; return DOC_FIELDS.some(([k]) => docState(d[k]) === 'ex') ? 0 : DOC_FIELDS.some(([k]) => docState(d[k]) === 'soon') ? 1 : 2; }; return w(a) - w(b) || a - b; });
             const cards = order.map(l => {
-                const d = fleetDocs[String(l)] || {}; const ed = can && String(openLine) === String(l);
+                const d = fleetDocs[String(l)] || {}; const ed = can && String(openLine) === String(l); const mt = can && !ed && String(maintLine) === String(l);
                 const grid = DOC_FIELDS.map(([k, lb]) => `<div><small>${lb}</small>${ed ? `<input type="date" class="ops-in" id="fd_${k}" value="${escHtml(d[k] || '')}">` : `<b class="text-[12px]">${opsDateAr(d[k])}</b>${docChip(d[k])}`}</div>`).join('');
-                const log = (d.log || []).slice(-5).reverse().map(x => `<div><b>${opsDateAr(x.d)}</b><span>${escHtml(x.type)}${x.note ? ' — ' + escHtml(x.note) : ''}</span></div>`).join('');
+                const all = d.log || [];
+                const log = all.map((x, i) => [x, i]).slice(-6).reverse().map(([x, i]) => `<div><b>${opsDateAr(x.d)}</b><span>${escHtml(x.type)}${x.ws ? ' — ' + escHtml(x.ws) : ''}${x.note ? ' — ' + escHtml(x.note) : ''}${x.cost ? ' — ' + Number(x.cost).toLocaleString('ar-SA') + ' ر.س' : ''}</span>${x.file && x.file.id ? `<button type="button" class="ops-btn gh fm-file" onclick="openFleetFile(${l},${i},this)"><i class="fa-solid fa-paperclip"></i> المستند المعتمد</button>` : ''}</div>`).join('');
+                const maint = mt ? fleetMaintFormHtml(l) : '';
                 const addLog = ed ? `<div class="ops-grid4" style="grid-template-columns:1fr 1fr 2fr"><div><small>تاريخ الصيانة</small><input type="date" class="ops-in" id="fd_ld" value="${opsToday()}"></div><div><small>النوع</small><select class="ops-in" id="fd_lt">${MAINT_TYPES.map(t => `<option>${t}</option>`).join('')}</select></div><div><small>ملاحظة (اختياري)</small><input class="ops-in" id="fd_ln" maxlength="120" placeholder="مثال: تغيير فحمات"></div></div>` : '';
                 return `<div class="ops-sec"><div class="ops-row"><span class="ops-h"><i class="fa-solid fa-car-side"></i>${escHtml(opsVehLabel(l))}</span>
-                    ${can ? (ed ? `<span class="flex gap-2"><button type="button" class="ops-btn pri" onclick="saveFleetDoc(${l}, this)"><i class="fa-solid fa-floppy-disk"></i> حفظ</button><button type="button" class="ops-btn gh" onclick="renderFleetDocs()">إلغاء</button></span>` : `<button type="button" class="ops-btn dk" onclick="renderFleetDocs(${l})"><i class="fa-solid fa-pen"></i> تحديث</button>`) : ''}</div>
-                    <div class="ops-grid4">${grid}</div>${addLog}
+                    ${can ? (ed ? `<span class="flex gap-2"><button type="button" class="ops-btn pri" onclick="saveFleetDoc(${l}, this)"><i class="fa-solid fa-floppy-disk"></i> حفظ</button><button type="button" class="ops-btn gh" onclick="renderFleetDocs()">إلغاء</button></span>` : `<span class="flex gap-2"><button type="button" class="ops-btn fm-btn" onclick="renderFleetDocs(null, ${l})"><i class="fa-solid fa-screwdriver-wrench"></i> صيانة</button><button type="button" class="ops-btn dk" onclick="renderFleetDocs(${l})"><i class="fa-solid fa-pen"></i> تحديث</button></span>`) : ''}</div>
+                    <div class="ops-grid4">${grid}</div>${addLog}${maint}
                     ${log ? `<div class="ops-log"><div style="border:0"><b><i class="fa-solid fa-screwdriver-wrench text-amber-600"></i> آخر أعمال الصيانة</b></div>${log}</div>` : ''}</div>`;
             }).join('');
             document.getElementById('opsBody').innerHTML = head + cards;
@@ -10648,7 +10746,68 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 showToast('تم الحفظ ✓', opsVehLabel(line), 'fa-file-shield', 'teal'); renderFleetDocs(); renderOpsTiles();
             } catch (e) { btn.disabled = false; reportCloudError('وثائق المركبات', e); }
         }
-        function fleetLogAdd(line, type, note) { /* محجوز للتوسعة */ }
+        /* ---- تسجيل صيانة مع إرفاق المستند المعتمد من الورشة (PDF أو صورة، حتى 6 ميجابايت) ---- */
+        const FM_MAX = 6 * 1024 * 1024, FM_CHUNK = 900000;
+        function fleetMaintFormHtml(l) {
+            return `<div class="fm-form"><div class="fm-h"><i class="fa-solid fa-screwdriver-wrench"></i> تسجيل صيانة جديدة</div>
+                <div class="fm-grid">
+                    <div><small>تاريخ الصيانة</small><input type="date" class="ops-in" id="fm_d" value="${opsToday()}"></div>
+                    <div><small>نوع الصيانة</small><select class="ops-in" id="fm_t"><option value="">اختر…</option>${MAINT_TYPES.map(t => `<option>${t}</option>`).join('')}</select></div>
+                    <div><small>اسم الورشة</small><input class="ops-in" id="fm_ws" maxlength="60" placeholder="مثال: ورشة الوكيل"></div>
+                    <div><small>التكلفة (ر.س) — اختياري</small><input class="ops-in" id="fm_c" inputmode="decimal" maxlength="9" placeholder="0"></div>
+                    <div style="grid-column:1/-1"><small>وصف العمل — اختياري</small><input class="ops-in" id="fm_n" maxlength="120" placeholder="مثال: تغيير فحمات أمامية"></div>
+                    <div><small>موعد الصيانة القادمة — اختياري</small><input type="date" class="ops-in" id="fm_next"></div>
+                    <div><small>المستند المعتمد من الورشة</small><label class="fm-up"><input type="file" id="fm_f" accept="application/pdf,image/*" onchange="fmPicked(this)"><i class="fa-solid fa-paperclip"></i><span id="fm_fn">إرفاق ملف (PDF أو صورة)</span></label></div>
+                </div>
+                <div class="flex gap-2 justify-end mt-2"><button type="button" class="ops-btn gh" onclick="renderFleetDocs()">إلغاء</button><button type="button" class="ops-btn pri" onclick="saveFleetMaint(${l}, this)"><i class="fa-solid fa-floppy-disk"></i> حفظ الصيانة</button></div></div>`;
+        }
+        function fmPicked(inp) {
+            const f = inp.files && inp.files[0]; const lb = document.getElementById('fm_fn');
+            if (!f) { if (lb) lb.textContent = 'إرفاق ملف (PDF أو صورة)'; return; }
+            if (f.size > FM_MAX) { inp.value = ''; if (lb) lb.textContent = 'إرفاق ملف (PDF أو صورة)'; showToast('الملف أكبر من 6 ميجابايت', 'صوّر المستند بدقة أقل أو احفظه PDF مضغوطاً.', 'fa-file', 'amber'); return; }
+            if (!/^(application\/pdf|image\/)/.test(f.type || '')) { inp.value = ''; showToast('نوع الملف غير مدعوم', 'المسموح: PDF أو صورة.', 'fa-file', 'amber'); return; }
+            if (lb) lb.textContent = f.name.slice(0, 40) + ' — ' + Math.round(f.size / 1024) + ' ك.ب';
+        }
+        async function saveFleetMaint(line, btn) {
+            if (!OPS_FLEET_EDIT.includes(opsRk())) return;
+            if (!opsCloud()) { showToast('يتطلب الحفظ اتصالاً بالإنترنت', 'أعد المحاولة بعد عودة الاتصال.', 'fa-wifi', 'amber'); return; }
+            const v = id => ((document.getElementById(id) || {}).value || '').trim();
+            const d = v('fm_d'), t = v('fm_t'), ws = sanitizeHtmlInput(v('fm_ws')).slice(0, 60), note = sanitizeHtmlInput(v('fm_n')).slice(0, 120), next = v('fm_next');
+            const costN = parseFloat(v('fm_c').replace(/[^\d.]/g, '')); const cost = Number.isFinite(costN) && costN > 0 ? Math.round(costN * 100) / 100 : 0;
+            if (!d || !t) { showToast('اختر تاريخ الصيانة ونوعها', '', 'fa-screwdriver-wrench', 'amber'); return; }
+            const fileEl = document.getElementById('fm_f'); const f = fileEl && fileEl.files && fileEl.files[0];
+            btn.disabled = true; const old = btn.innerHTML; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جارٍ الحفظ…';
+            let file = null; const written = [];
+            try {
+                if (f) {
+                    const b64 = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(f); });
+                    const id = 'fm' + line + '_' + Date.now().toString(36); const n = Math.ceil(b64.length / FM_CHUNK); const uid = opsUid();
+                    for (let i = 0; i < n; i++) { const cid = id + '_' + i; await firestoreDb.collection('kah_fleet_files').doc(cid).set({ fileId: id, i, ownerUid: uid, data: b64.slice(i * FM_CHUNK, (i + 1) * FM_CHUNK) }); written.push(cid); }
+                    file = { id, name: String(f.name || 'مستند').slice(0, 80), mime: String(f.type || 'application/pdf').slice(0, 40), size: f.size, chunks: n };
+                }
+                const cur = Object.assign({ line: Number(line), regExp: '', insExp: '', inspExp: '', nextMaint: '', log: [] }, fleetDocs[String(line)] || {});
+                const entry = { d, type: t, note, by: opsMe() }; if (ws) entry.ws = ws; if (cost) entry.cost = cost; if (file) entry.file = file;
+                const rec = { line: Number(line), regExp: cur.regExp || '', insExp: cur.insExp || '', inspExp: cur.inspExp || '', nextMaint: next || cur.nextMaint || '', log: (cur.log || []).concat([entry]).slice(-40), byName: opsMe(), atMs: Date.now() };
+                await firestoreDb.collection('kah_fleet_docs').doc('v' + line).set(rec);
+                fleetDocs[String(line)] = rec; logCyberEvent(`تسجيل صيانة (${t}) للسيارة سطر ${line}${file ? ' مع مستند الورشة' : ''}.`);
+                showToast('تم حفظ الصيانة ✓', opsVehLabel(line) + (file ? ' — مع المستند المعتمد' : ''), 'fa-screwdriver-wrench', 'teal'); renderFleetDocs(); renderOpsTiles();
+            } catch (e) {
+                for (const c of written) { try { await firestoreDb.collection('kah_fleet_files').doc(c).delete(); } catch (x) {} }
+                btn.disabled = false; btn.innerHTML = old; reportCloudError('صيانة المركبات', e);
+            }
+        }
+        async function openFleetFile(line, idx, btn) {
+            const x = ((fleetDocs[String(line)] || {}).log || [])[idx]; const f = x && x.file; if (!f || !f.id) return;
+            const w = window.open('', '_blank'); if (btn) { btn.disabled = true; }
+            try {
+                let b64 = ''; for (let i = 0; i < (Number(f.chunks) || 1); i++) { const d = await firestoreDb.collection('kah_fleet_files').doc(f.id + '_' + i).get(); if (!d.exists) throw new Error('missing'); b64 += (d.data() || {}).data || ''; }
+                const bin = atob(b64), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+                const url = URL.createObjectURL(new Blob([arr], { type: f.mime || 'application/pdf' }));
+                if (w) w.location.href = url; else { const a = document.createElement('a'); a.href = url; a.download = f.name || 'maintenance'; document.body.appendChild(a); a.click(); a.remove(); }
+                setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 120000);
+            } catch (e) { try { if (w) w.close(); } catch (x2) {} showToast('تعذّر فتح المستند', 'تحقق من الاتصال ثم أعد المحاولة.', 'fa-paperclip', 'rose'); }
+            if (btn) btn.disabled = false;
+        }
 
         // ---------- 3) الفحص اليومي للمركبة قبل الوردية ----------
         const CHECK_ITEMS = [['tires', 'الإطارات', 'fa-circle-dot'], ['fuel', 'الوقود', 'fa-gas-pump'], ['oil', 'الزيت والسوائل', 'fa-oil-can'], ['lights', 'الأنوار والإشارات', 'fa-lightbulb'], ['ac', 'التكييف', 'fa-snowflake'], ['clean', 'النظافة', 'fa-broom'], ['safety', 'أدوات السلامة والطفاية', 'fa-fire-extinguisher']];
@@ -11587,7 +11746,7 @@ function placesCatalog(){
   placesCustomNames.forEach(function(n){add(n,'مضافة');});
   return names;
 }
-function canManagePlaces(){return ['2030','1020','5060'].includes(String(activePermissionKey));}
+function canManagePlaces(){return ['2030','1020','5060','6070'].includes(String(activePermissionKey));}
 function openPlacesModal(){
   if(!canManagePlaces())return;setDisplay('placesModal',true,'flex');renderPlacesList();
   try{ if(!placesUnsub)startPlacesListener(); firestoreDb.collection('kah_places').get().then(function(snap){var m={};snap.forEach(function(d){m[d.id]=d.data();});placesDirectory=m;renderPlacesList();try{refreshNewRequestGeoStatus();}catch(e){}}).catch(function(){}); }catch(e){}
@@ -11718,30 +11877,51 @@ function tripIsRoundTrip(r){return !!(r&&r.roundTrip===true);}
 function tripOnReturn(r){return tripIsRoundTrip(r)&&Number(r.leg)===2;}
 function tripCountLabel(r){var k=tripKindOf(r);return k==='furniture'?'عدد القطع المستلمة':k==='group'?'عدد الركاب عند الوصول':'';}
 
-function fillKindSelect(){
+var TRIP_RECV_KINDS=['cargo','furniture'];
+function nrApplyAssignKind(){
+  var rv=tripIsRecv(), rt=document.getElementById('nrRoute'); if(rt)rt.classList.toggle('recv',rv);
+  var h=document.getElementById('nrRecvHint'); if(h)h.classList.toggle('hidden',!rv);
+  var lf=document.querySelector('#uiLblFrom span'), ld=document.querySelector('#uiLblDestination span');
+  if(lf)lf.textContent=rv?'ويسلّمها إلى (صاحب الطلب):':'من (نقطة الانطلاق):';
+  if(ld)ld.textContent=rv?'يستلم السائق من (الجهة الخارجية):':'إلى (الجهة المستلمة):';
+  try{ppSyncButtons();}catch(e){}
+}
+function nrResetForm(){
+  var ss=document.getElementById('formSenderType'); if(ss&&!ss.disabled){ss.value=''; try{onSenderTypeChange('');}catch(e){}}
+  var et=document.getElementById('formEta'); if(et)et.value='';
+  var dk=document.querySelector('input[name="assignKind"][value="تسليم مهمة"]'); if(dk)dk.checked=true;
+}
+document.addEventListener('change',function(ev){var t=ev.target; if(t&&t.name==='assignKind'){try{fillKindSelect(false);nrApplyAssignKind();}catch(e){}}});
+function tripIsRecv(){var r=document.querySelector('input[name="assignKind"]:checked');return !!(r&&r.value==='استلام مهمة');}
+function fillKindSelect(reset){
   var sel=document.getElementById('formKind'); if(!sel)return;
-  var cur=sel.value||'cargo', mg=tripIsMgmt();
-  sel.innerHTML=TRIP_KINDS.filter(function(x){return !x.mgmt||mg;}).map(function(x){return '<option value="'+x.k+'">'+escHtml(x.ar)+'</option>';}).join('');
-  if(![].some.call(sel.options,function(o){return o.value===cur;}))cur='cargo';
+  var cur=reset?'':(sel.value||''), mg=tripIsMgmt(), rv=tripIsRecv();
+  sel.innerHTML='<option value="">اختر نوع المشوار…</option>'+TRIP_KINDS.filter(function(x){return (!x.mgmt||mg)&&(!rv||TRIP_RECV_KINDS.indexOf(x.k)>=0);}).map(function(x){return '<option value="'+x.k+'">'+escHtml(x.ar)+'</option>';}).join('');
+  if(![].some.call(sel.options,function(o){return o.value===cur;}))cur='';
   sel.value=cur; onKindChange(cur,true);
 }
 function onKindChange(k,keepSub){
-  var m=tripKindMeta(k), ts=document.getElementById('formType'); if(!ts)return;
+  var ts=document.getElementById('formType'); if(!ts)return;
+  var box=document.getElementById('formTypeBox'), ex0=document.getElementById('kindExtra');
+  if(!k){ ts.innerHTML='<option value="">اختر التفصيل…</option>'; if(box)box.classList.add('hidden'); if(ex0)ex0.innerHTML=''; onTypeSelectChange(''); return; }
+  if(box)box.classList.remove('hidden');
+  var m=tripKindMeta(k);
   var prev=keepSub?ts.value:'';
-  ts.innerHTML=m.subs.map(function(s){return '<option value="'+escHtml(s)+'">'+escHtml(s)+'</option>';}).join('')+'<option value="__other__">أخرى…</option>';
+  ts.innerHTML='<option value="">اختر التفصيل…</option>'+m.subs.map(function(s){return '<option value="'+escHtml(s)+'">'+escHtml(s)+'</option>';}).join('')+'<option value="__other__">أخرى…</option>';
   if(prev&&[].some.call(ts.options,function(o){return o.value===prev;}))ts.value=prev;
+  else if(m.subs.length===1)ts.value=m.subs[0]; // نوع له تفصيل واحد يُختار تلقائياً
   onTypeSelectChange(ts.value);
   var ex=document.getElementById('kindExtra'); if(ex)ex.innerHTML=tripExtraHtml(m.k);
   if(m.k==='escort'){
     try{var ss=document.getElementById('formSenderType'); if(ss&&!ss.disabled){ss.value='إدارة الحركة والمواصلات'; onSenderTypeChange(ss.value);} }catch(e){}
-    try{var u=document.querySelector('input[name="etaPick"][value="urgent"]'); if(u)u.checked=true;}catch(e){}
+    try{var u=document.getElementById('formEta'); if(u)u.value='urgent';}catch(e){}
   }
 }
 function onTypeSelectChange(v){
   var inp=document.getElementById('formTypeOther');
   if(inp){inp.classList.toggle('hidden',v!=='__other__'); if(v==='__other__')inp.focus(); else inp.value='';}
   var k=(document.getElementById('formKind')||{}).value||'cargo', h=document.getElementById('kindHint');
-  if(h)h.textContent=(k==='cargo'&&v===TRIP_IRRAD)?'مشوار ذهاب وعودة في طلب واحد: يوقّع مستلم جهة التشعيع عند التسليم، ثم يعود السائق بالوحدات ويوقّع المستلم في المستشفى.':tripKindMeta(k).hint;
+  if(h)h.textContent=!k?'':(k==='cargo'&&v===TRIP_IRRAD)?'مشوار ذهاب وعودة في طلب واحد: يوقّع مستلم جهة التشعيع عند التسليم، ثم يعود السائق بالوحدات ويوقّع المستلم في المستشفى.':tripKindMeta(k).hint;
 }
 function tripExtraHtml(k){
   var inp=function(id,lbl,attrs,ph){return '<label class="block nr-lbl" for="'+id+'"><span>'+lbl+'</span></label><input id="'+id+'" class="nr-in" '+attrs+' placeholder="'+(ph||'')+'">';};
@@ -11921,7 +12101,7 @@ function tripFillPlacesList(){
 }
 (function(){
   var prevOpen=window.openNewRequestModal;
-  window.openNewRequestModal=function(){var r=prevOpen.apply(this,arguments);try{fillKindSelect();tripFillPlacesList();}catch(e){}return r;};
+  window.openNewRequestModal=function(){var r=prevOpen.apply(this,arguments);try{nrResetForm();fillKindSelect(true);tripFillPlacesList();nrApplyAssignKind();}catch(e){}return r;};
 })();
 </script>
 <style>
@@ -12098,7 +12278,7 @@ function ppSyncButtons(){
     f.innerHTML='<i class="fa-solid fa-circle-dot"></i><span>'+escHtml(fn)+'</span><em class="'+(fg?'ok':'')+'">'+(fg?'📍 على الخريطة':'حدّد الموقع')+'</em>';
   }
   var d=document.getElementById('formDestPick'); if(d){
-    var n=(typeof destinationName==='function'?destinationName():'')||'اختر جهة التسليم…', g=newRequestGeoTargets.destination||placeFor(n);
+    var n=(typeof destinationName==='function'?destinationName():'')||((typeof tripIsRecv==='function'&&tripIsRecv())?'اختر الجهة التي يستلم منها السائق…':'اختر جهة التسليم…'), g=newRequestGeoTargets.destination||placeFor(n);
     d.innerHTML='<i class="fa-solid fa-location-dot"></i><span>'+escHtml(n)+'</span><em class="'+(g?'ok':'')+'">'+(g?'📍 على الخريطة':'بلا موقع')+'</em>';
   }
 }

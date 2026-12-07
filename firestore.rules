@@ -954,7 +954,7 @@ service cloud.firestore {
     }
 
     match /kah_presence/{uid} {
-      allow read: if isDirector();
+      allow read: if isDirector() || (hasProfile() && role() in ['5060','6070']);
       allow create: if hasProfile() &&
         request.auth.uid == uid &&
         request.resource.data.keys().hasOnly([
@@ -995,7 +995,7 @@ service cloud.firestore {
         request.resource.data.day is string &&
         request.resource.data.month is string &&
         request.resource.data.year is string;
-      allow read: if isDirector();
+      allow read: if isDirector() || (hasProfile() && role() in ['5060','6070']);
       allow update, delete: if false;
     }
 
@@ -1126,8 +1126,8 @@ service cloud.firestore {
       allow read: if hasProfile() && !isVisitor();
       // Anyone signed in adds a place once (it is then saved for everyone); only management changes or removes it.
       allow create: if hasProfile() && !isVisitor() && validPlace();
-      allow update: if hasProfile() && role() in ['2030','1020','5060'] && validPlace();
-      allow delete: if hasProfile() && role() in ['2030','1020','5060'];
+      allow update: if hasProfile() && role() in ['2030','1020','5060','6070'] && validPlace();
+      allow delete: if hasProfile() && role() in ['2030','1020','5060','6070'];
     }
 
     // Each user's own device-independent preferences (alert tone and volume).
@@ -1207,7 +1207,7 @@ service cloud.firestore {
         !isVisitor() &&
         !isDriver() &&
         request.resource.data.keys().hasOnly([
-          'id','kind','dept','purpose','dest','date','from','to','pax','vtype',
+          'id','kind','dept','purpose','dest','span','date','dateTo','from','to','pax','vtype',
           'contact','note','missionOrderNo','status','createdByActor','createdByUid',
           'createdAtMs','vehicleLine','vehicleLabel','decidedBy','decidedAtMs','reason'
         ]) &&
@@ -1909,6 +1909,19 @@ service cloud.firestore {
       allow delete: if hyManager();
     }
 
+    // Maintenance documents approved by the workshop (PDF or image), stored in chunks.
+    match /kah_fleet_files/{id} {
+      allow read: if hasProfile() && role() in ['1020','2030','5060','6070','7080'];
+      allow create: if canEditFleet() &&
+        request.resource.data.keys().hasOnly(['fileId','i','ownerUid','data']) &&
+        request.resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.fileId is string && request.resource.data.fileId.size() <= 40 &&
+        request.resource.data.i is int && request.resource.data.i >= 0 && request.resource.data.i <= 9 &&
+        request.resource.data.data is string && request.resource.data.data.size() <= 950000;
+      allow update: if false;
+      allow delete: if isDirector() || (canEditFleet() && resource.data.ownerUid == request.auth.uid);
+    }
+
     match /kah_hayak_files/{id} {
       allow read: if hyStaff();
       allow create: if hyStaff() &&
@@ -1929,7 +1942,7 @@ service cloud.firestore {
     // Monthly/annual management report store
     // ------------------------------------------------------------------
     function mrRole() {
-      return hasProfile() && role() in ['1020','2030','7080'];
+      return hasProfile() && role() in ['1020','2030','5060','6070','7080'];
     }
     // Report approval: director, assistant director or founder; the approver's role is recorded.
     function mrNewApproval() {
