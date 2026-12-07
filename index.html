@@ -32,8 +32,10 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
-    <!-- Google Fonts: Cairo & Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Alexandria (العناوين) & IBM Plex Sans Arabic (النصوص والأزرار والجداول والأرقام) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Leaflet Interactive Map -->
@@ -46,7 +48,8 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Cairo', 'Inter', 'sans-serif'],
+                        sans: ['IBM Plex Sans Arabic', 'Alexandria', 'sans-serif'],
+                        display: ['Alexandria', 'IBM Plex Sans Arabic', 'sans-serif'],
                     }
                 }
             }
@@ -170,8 +173,18 @@
             --text-primary: #1c1917;
         }
 
+        :root {
+            --font-body: 'IBM Plex Sans Arabic', 'Alexandria', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+            --font-head: 'Alexandria', 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+        }
+        h1, h2, h3, h4, h5, h6, .brand-classic, .font-head { font-family: var(--font-head); }
+        :where(.att-sheet, .mr-sheet) :is(h1, h2, h3, h4, h5, h6) { font-family: inherit; }
+        button, input, select, textarea, table, th, td { font-family: inherit; }
+        /* أرقام واضحة ومتساوية العرض في الجداول والحقول ولوحة الأرقام */
+        th, td, input[type="number"], input[type="tel"], .keypad-btn, .tabular-nums { font-variant-numeric: lining-nums tabular-nums; }
         body {
-            font-family: 'Cairo', 'Inter', sans-serif;
+            font-family: var(--font-body);
+            font-variant-numeric: lining-nums;
             background-color: var(--bg-main);
             color: var(--text-primary);
             overflow-x: hidden;
@@ -207,7 +220,7 @@
             transition: all 0.14s ease;
         }
         .keypad-btn:active { transform: scale(0.93); }
-        .keypad-btn.font-mono { font-family: 'Cairo','Tajawal',system-ui,-apple-system,sans-serif !important; font-variant-numeric: tabular-nums; }
+        .keypad-btn.font-mono { font-family: 'IBM Plex Sans Arabic','Alexandria',system-ui,-apple-system,sans-serif !important; font-variant-numeric: tabular-nums; }
         #staffAccountSelect:-webkit-autofill, #staffAccountSelect:-webkit-autofill:focus, #gatePinInput:-webkit-autofill, #gatePinInput:-webkit-autofill:focus {
             -webkit-box-shadow: 0 0 0 1000px #020617 inset !important; box-shadow: 0 0 0 1000px #020617 inset !important;
             -webkit-text-fill-color: #ffffff !important; caret-color: #ffffff; transition: background-color 99999s ease 0s;
@@ -956,7 +969,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         #liveMapBox.leaflet-container {
             background: #dbe7ef;
             color: #0f2740;
-            font-family: 'Cairo', sans-serif;
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
         }
         .leaflet-container a { color: #0369a1; }
         .leaflet-control-zoom {
@@ -981,7 +994,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             border-radius: 0 0 6px 6px;
             background: rgba(255,255,255,.88) !important;
             color: #082f49 !important;
-            font: 700 9px 'Cairo', sans-serif !important;
+            font: 700 9px 'IBM Plex Sans Arabic', sans-serif !important;
             text-shadow: none !important;
             padding: 1px 5px !important;
         }
@@ -991,7 +1004,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             padding: 2px 6px !important;
             background: rgba(255,255,255,.86) !important;
             color: #334155 !important;
-            font: 600 8px/1.5 'Cairo', sans-serif !important;
+            font: 600 8px/1.5 'IBM Plex Sans Arabic', sans-serif !important;
             backdrop-filter: blur(7px);
         }
         .leaflet-control-attribution a { color: #075985 !important; }
@@ -999,7 +1012,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             border: 1px solid rgba(14, 116, 144, .18);
             border-radius: 15px !important;
             box-shadow: 0 12px 32px rgba(2, 22, 38, .20) !important;
-            font-family: 'Cairo', sans-serif;
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
         }
         .leaflet-popup-content { margin: 11px 14px !important; line-height: 1.65; }
         .leaflet-popup-tip { box-shadow: 0 6px 12px rgba(2, 22, 38, .10); }
@@ -1376,7 +1389,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     </div>
                     <div class="brand-head-meta">
                         <div class="flex items-center gap-2 flex-wrap">
-                            <h1 id="uiAppTitle" class="brand-classic font-black text-xl sm:text-2xl leading-none text-white tracking-tight">ودّيها <span dir="ltr" class="text-cyan-400 text-sm sm:text-base font-black" style="font-family:'Inter',sans-serif">Waddiha</span></h1>
+                            <h1 id="uiAppTitle" class="brand-classic font-black text-xl sm:text-2xl leading-none text-white tracking-tight">ودّيها <span dir="ltr" class="text-cyan-400 text-sm sm:text-base font-black" style="font-family:'Alexandria',sans-serif">Waddiha</span></h1>
                             <span id="uiHospitalBadge" class="bg-cyan-500/20 text-cyan-200 border border-cyan-400/30 text-[10px] px-2.5 py-0.5 rounded-full font-extrabold">مستشفى الملك عبدالعزيز بجدة</span>
                         </div>
                         <p id="uiAppSubtitle" class="text-[10.5px] text-slate-300 font-semibold">منصة إدارة الحركة والمواصلات — تجمع جدة الصحي الأول</p>
@@ -6826,7 +6839,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             document.body.classList.toggle('portal-driver', portalActive && rk === '4050');
             document.body.classList.toggle('portal-req', portalActive && rk === '3040');
             const t = document.getElementById('uiAppTitle');
-            if (t) { if (portalActive) t.textContent = ar ? 'بوابة إسناد المهمات' : 'Task Assignment Portal'; else t.innerHTML = ar ? 'ودّيها <span dir="ltr" class="text-cyan-400 text-sm sm:text-base font-black" style="font-family:Inter,sans-serif">Waddiha</span>' : 'Waddiha <span class="text-cyan-400 text-sm sm:text-base font-black">ودّيها</span>'; }
+            if (t) { if (portalActive) t.textContent = ar ? 'بوابة إسناد المهمات' : 'Task Assignment Portal'; else t.innerHTML = ar ? 'ودّيها <span dir="ltr" class="text-cyan-400 text-sm sm:text-base font-black" style="font-family:Alexandria,sans-serif">Waddiha</span>' : 'Waddiha <span class="text-cyan-400 text-sm sm:text-base font-black">ودّيها</span>'; }
             if (portalActive && typeof activeSchedView !== 'undefined') activeSchedView = 'assign';
         }
         function clearPortalMode() { portalActive = false; ['portal-mode', 'portal-driver', 'portal-req'].forEach(c => document.body.classList.remove(c)); }
@@ -8489,8 +8502,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const x = c.getContext('2d'); x.scale(SIMG_SCALE, SIMG_SCALE); try { x.direction = 'rtl'; } catch (e) {}
             x.textBaseline = 'middle'; x.imageSmoothingQuality = 'high'; return { c, x };
         }
-        const SIMG_FONT = "'Cairo', 'Tahoma', 'DejaVu Sans', sans-serif";
-        function sFont(x, size, bold) { x.font = (bold ? '800 ' : '600 ') + size + 'px ' + SIMG_FONT; }
+        const SIMG_FONT = "'IBM Plex Sans Arabic', 'Alexandria', 'Tahoma', 'DejaVu Sans', sans-serif";
+        const SIMG_FONT_HEAD = "'Alexandria', 'IBM Plex Sans Arabic', 'Tahoma', 'DejaVu Sans', sans-serif";
+        function sFont(x, size, bold) { x.font = (bold ? '800 ' : '600 ') + size + 'px ' + (bold ? SIMG_FONT_HEAD : SIMG_FONT); }
         function sText(x, t, px, py, size, color, bold, align) { sFont(x, size, bold); x.fillStyle = color; x.textAlign = align || 'right'; x.fillText(String(t), px, py); }
         function sFit(x, t, maxW, size, bold) { let s = size; sFont(x, s, bold); while (s > 10 && x.measureText(String(t)).width > maxW) { s--; sFont(x, s, bold); } return s; }
         function sRound(x, px, py, w, h, r, fill, stroke, lw) { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw || 1; x.stroke(); } }
