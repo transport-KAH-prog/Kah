@@ -1207,7 +1207,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             </div>
             <div class="flex items-center gap-2">
                 <!-- Network & Firebase Sync Status Indicator -->
-                <button type="button" id="liveNetStatusBadge" onclick="toggleAcceptingOrders()" class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-2.5 py-0.5 rounded-full text-[10px] font-black flex items-center gap-1.5">
+                <button type="button" id="liveNetStatusBadge" style="visibility:hidden" onclick="toggleAcceptingOrders()" class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 px-2.5 py-0.5 rounded-full text-[10px] font-black flex items-center gap-1.5">
                     <span id="liveNetStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
                     <span id="liveNetStatusText">متصل الآن</span>
                 </button>
@@ -10362,9 +10362,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const dot = document.getElementById('liveNetStatusDot');
             const txt = document.getElementById('liveNetStatusText');
             if (!badge || !dot || !txt) return;
-            badge.style.visibility = (!isAuthenticated && isOnline) ? 'hidden' : ''; // في شاشة الدخول: لا تظهر إلا عند انقطاع الإنترنت
-
             const rcv = isAuthenticated && receivesOrders();
+            // «متصل الآن» لا يظهر إلا عند انقطاع الإنترنت، أو لمن يستقبل الطلبات (السائق) لأنه زر تشغيل/إيقاف الاستقبال
+            badge.style.visibility = (isOnline && !rcv) ? 'hidden' : '';
+
             badge.disabled = !rcv; badge.style.cursor = rcv ? 'pointer' : 'default';
             try { renderAcceptSwitch(); } catch (e) {} try { renderDutyCard(); } catch (e) {}
             if (isOnline && rcv && !acceptingOrders) {
