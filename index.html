@@ -2317,12 +2317,14 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-emerald-300 overflow-hidden my-auto text-slate-900">
             <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5"><div class="ops-hico" style="background:linear-gradient(145deg,#6ee7b7,#059669)"><i class="fa-solid fa-file-signature"></i></div>
-                <div><h3 class="font-black text-sm sm:text-base text-emerald-200">تأكيد الاستلام</h3><p id="podSub" class="text-[11px] text-slate-300"></p></div></div>
+                <div><h3 id="podTitle" class="font-black text-sm sm:text-base text-emerald-200">تأكيد الاستلام</h3><p id="podSub" class="text-[11px] text-slate-300"></p></div></div>
                 <button type="button" onclick="closePod()" class="text-slate-300 hover:text-white text-lg cursor-pointer" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div class="p-4 space-y-3 text-xs">
-                <label class="block font-black">اسم المستلم في الجهة <span class="text-rose-600">*</span>
+                <label class="block font-black"><span id="podNameLbl">اسم المستلم في الجهة</span> <span class="text-rose-600">*</span>
                     <input id="podName" maxlength="60" class="ops-in mt-1" style="padding:10px 12px;font-size:13px" placeholder="الاسم كما يذكره المستلم"></label>
+                <label id="podCountBox" class="block font-black hidden"><span id="podCountLbl">العدد</span> <span class="text-rose-600">*</span>
+                    <input id="podCount" type="number" min="0" max="500" inputmode="numeric" class="ops-in mt-1" style="padding:10px 12px;font-size:13px"></label>
                 <label class="block font-black">الرقم الوظيفي (اختياري)
                     <input id="podEmp" maxlength="20" inputmode="numeric" class="ops-in mt-1" style="padding:10px 12px;font-size:13px" placeholder="—"></label>
                 <div>
@@ -2331,7 +2333,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     <div class="text-[10.5px] text-slate-500 font-bold mt-1">يوقّع المستلم بإصبعه داخل المربع.</div>
                 </div>
                 <div id="podErr" class="hidden text-rose-700 font-black bg-rose-50 border border-rose-200 rounded-xl p-2"></div>
-                <button type="button" onclick="podSubmit()" class="w-full py-3.5 rounded-2xl font-black text-sm text-white bg-gradient-to-r from-emerald-600 to-teal-600 shadow-lg cursor-pointer"><i class="fa-solid fa-check-double"></i> تأكيد التسليم وإغلاق المهمة</button>
+                <button type="button" onclick="podSubmit()" class="w-full py-3.5 rounded-2xl font-black text-sm text-white bg-gradient-to-r from-emerald-600 to-teal-600 shadow-lg cursor-pointer"><i class="fa-solid fa-check-double"></i> <span id="podSubmitTxt">تأكيد التسليم وإغلاق المهمة</span></button>
             </div>
         </div>
     </div>
@@ -2516,23 +2518,17 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 </div>
 
                 <div class="assign-only">
-                    <label id="uiLblSampleType" class="nr-lbl" for="formType"><i class="fa-solid fa-box-open"></i><span>نوع العينة أو المستلزم / الطلب:</span></label>
-                    <select id="formType" onchange="onTypeSelectChange(this.value)" class="nr-in">
-                            <option value="عينات دم وغازات دم حرجة (STAT)">عينات دم وغازات دم حرجة (STAT)</option>
-                            <option value="عينات سموم وكيمياء شرعية عاجلة">عينات سموم وكيمياء شرعية عاجلة</option>
-                            <option value="طلب استلام طرد / مستلزمات طبية">طلب استلام طرد / مستلزمات طبية</option>
-                            <option value="أدوية">أدوية</option>
-                            <option value="وحدات دم وبلازما (بنك الدم)">وحدات دم وبلازما (بنك الدم)</option>
-                            <option value="مستلزمات طبية وجراحية عاجلة">مستلزمات طبية وجراحية عاجلة</option>
-                            <option value="طلب نقل أفراد / مهمة رسمية">طلب نقل أفراد / مهمة رسمية</option>
-                            <option value="مراسلات خارجية رسمية">مراسلات خارجية رسمية</option>
-                            <option value="نقل فنيي عينات الدم">نقل فنيي عينات الدم</option>
-                            <option value="مواصلات للمطار (ساكنو سكن المستشفى)">مواصلات للمطار (ساكنو سكن المستشفى)</option>
-                            <option value="رحلة / برنامج لمنسوبي المستشفى">رحلة / برنامج لمنسوبي المستشفى</option>
-                            <option value="__other__">أخرى…</option>
-                        </select>
-                    <input id="formTypeOther" type="text" maxlength="80" placeholder="حدّد العينة أو المستلزم أو الطلب..." class="nr-in hidden mt-2">
+                    <label class="nr-lbl" for="formKind"><i class="fa-solid fa-layer-group"></i><span>نوع المشوار:</span></label>
+                    <select id="formKind" onchange="onKindChange(this.value)" class="nr-in"></select>
                 </div>
+
+                <div class="assign-only">
+                    <label id="uiLblSampleType" class="nr-lbl" for="formType"><i class="fa-solid fa-box-open"></i><span>التفصيل:</span></label>
+                    <select id="formType" onchange="onTypeSelectChange(this.value)" class="nr-in"></select>
+                    <input id="formTypeOther" type="text" maxlength="80" placeholder="حدّد التفصيل..." class="nr-in hidden mt-2">
+                    <div id="kindHint" class="text-[10.5px] text-slate-500 font-bold mt-1"></div>
+                </div>
+                <div id="kindExtra" class="assign-only space-y-2"></div>
 
                 <div class="assign-only">
                     <label id="uiLblDestination" class="nr-lbl" for="formDestSelect"><i class="fa-solid fa-location-dot"></i><span>إلى (الجهة المستلمة):</span></label>
@@ -6893,6 +6889,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 try { document.getElementById('formTypeOther').focus(); } catch (e2) {}
                 return;
             }
+            const tripKindSel = ((document.getElementById('formKind') || {}).value) || 'cargo';
+            const tripRead = (typeof tripReadFields === 'function') ? tripReadFields(tripKindSel, typeFinal) : { f: {} };
+            if (tripRead.err) { showToast(tripRead.err, '', 'fa-pen', 'amber'); return; }
+            if (tripKindSel === 'escort') senderFinal = KAH_TD_FULL;
             const title = sanitizeHtmlInput(assignKind + ' — ' + typeFinal);
             const destSelEl = document.getElementById('formDestSelect');
             const destRaw = (destSelEl && destSelEl.value === '__other__') ? document.getElementById('formDest').value.trim() : (destSelEl ? destSelEl.value : '');
@@ -6936,6 +6936,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 pickupGeo: (newRequestGeoTargets && newRequestGeoTargets.pickup) ? newRequestGeoTargets.pickup : (typeof placeGeo === 'function' ? placeGeo(senderType) : null),
                 destinationGeo: (newRequestGeoTargets && newRequestGeoTargets.destination) ? newRequestGeoTargets.destination : (typeof placeGeo === 'function' ? placeGeo(destRaw) : null)
             };
+            Object.keys(tripRead.f || {}).forEach(k => { if (tripRead.f[k] !== undefined && tripRead.f[k] !== '') newReq[k] = tripRead.f[k]; });
+            if (tripKindSel === 'escort' && !newReq.pickupGeo && typeof placeGeo === 'function') newReq.pickupGeo = placeGeo('إدارة الحركة والمواصلات');
 
             requests.unshift(newReq);
             selectedRequestId = newId;
@@ -7829,7 +7831,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
             setTxt('radarOrderTitle', req.title || '');
             setTxt('radarOrderFrom', req.pickup || '');
-            setTxt('radarDutyManagerName', req.dutyManagerName ? `👤 ${req.dutyManagerName}` : '');
+            setTxt('radarDutyManagerName', [req.dutyManagerName ? `👤 ${req.dutyManagerName}` : '', (typeof tripSummaryText === 'function' ? tripSummaryText(req) : '')].filter(Boolean).join('  •  '));
             setTxt('radarOrderTo', req.destination || '');
             setTxt('radarOrderTimestamp', req.requestedAt24 || '');
             setTxt('radarOrderDuration', fmtEta(req));
@@ -9025,6 +9027,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                         </div>
                         ${statusBadge}
                     </div>
+                    ${tripChipHtml(req)}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-2xl border border-slate-100">
                         <div><span class="text-slate-400 block text-[10px]">${currentLang === 'ar' ? 'من (المرسل):' : 'From:'}</span><strong>${req.pickup}</strong></div>
                         <div><span class="text-slate-400 block text-[10px]">${currentLang === 'ar' ? 'إلى (المستلم):' : 'To:'}</span><strong class="text-cyan-900">${req.destination}</strong></div>
@@ -9056,9 +9059,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                                 : req.status === 'arrived_pickup'
                                 ? `<div class="flex flex-wrap items-center gap-2"><span class="text-[11px] font-black text-violet-800 bg-violet-50 border border-violet-200 px-3 py-1.5 rounded-xl"><i class="fa-solid fa-hourglass-half ml-1"></i>${currentLang === 'ar' ? 'عدّاد الانتظار' : 'Waiting'} <b class="kah-wait font-mono" data-since="${req.arrivedPickupAtMs || 0}">00:00</b></span><button type="button" onclick="driverGoToDestination('${req.id}')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow cursor-pointer"><i class="fa-solid fa-diamond-turn-right ml-1"></i>${currentLang === 'ar' ? 'الذهاب إلى جهة التسليم' : 'Go to destination'}</button></div>`
                                 : req.status === 'en_route_dest'
-                                ? `<div class="flex flex-wrap gap-2"><button type="button" onclick="driverGoToDestination('${req.id}')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow cursor-pointer"><i class="fa-solid fa-map-location-dot ml-1"></i>${currentLang === 'ar' ? 'فتح خريطة التسليم' : 'Open destination map'}</button><button type="button" onclick="driverArrivedDestination('${req.id}')" class="bg-violet-600 hover:bg-violet-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow cursor-pointer"><i class="fa-solid fa-location-dot ml-1"></i>${currentLang === 'ar' ? 'تسجيل الوصول للتسليم' : 'Confirm arrival at destination'}</button></div>`
+                                ? tripEnRouteDestHtml(req)
                                 : req.status === 'arrived_destination'
-                                ? `<button type="button" onclick="markOrderDelivered('${req.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow cursor-pointer"><i class="fa-solid fa-file-signature ml-1"></i>${currentLang === 'ar' ? 'إثبات استلام المستلم وإغلاق الطلب' : 'Capture proof and close order'}</button>`
+                                ? tripArrivedDestHtml(req)
                                 : (String(activePermissionKey) === '4050'
                                     ? `<div class="flex flex-col items-end gap-1"><span class="text-[10.5px] font-black text-slate-500">${currentLang === 'ar' ? 'قيّم طالب الخدمة:' : 'Rate the requester:'}</span><div class="flex gap-1" dir="ltr">${[1, 2, 3, 4, 5].map(st => `<button type="button" ${req.requesterRatingStars > 0 ? 'disabled' : ''} onclick="rateRequester('${req.id}', ${st})" class="w-8 h-8 rounded-lg font-black ${req.requesterRatingStars >= st ? 'bg-amber-400 text-slate-950' : 'bg-slate-200 text-slate-500 hover:bg-amber-200'} ${req.requesterRatingStars > 0 ? 'cursor-not-allowed' : 'cursor-pointer'}">★</button>`).join('')}</div></div>`
                                     : (req.requesterRatingStars > 0 ? `<span class="bg-amber-100 text-amber-800 text-[11px] font-black px-2 py-0.5 rounded-lg">${currentLang === 'ar' ? 'تقييم السائق للطالب' : 'Driver→Requester'}: ${'★'.repeat(req.requesterRatingStars)}</span>` : ''))
@@ -9120,6 +9123,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     </div>
 
                     ${req.status === 'arrived_pickup' ? `<div class="p-3.5 rounded-2xl bg-violet-50 border-2 border-violet-400 flex items-center justify-between gap-3"><div class="text-sm font-black text-violet-900"><i class="fa-solid fa-location-dot ml-1"></i>${currentLang === 'ar' ? 'وصل السائق إليكم — يرجى تجهيز العينة/المريض' : 'The driver has arrived — please get ready'}</div><div class="text-xs font-black text-violet-800">${currentLang === 'ar' ? 'مدة الانتظار' : 'Waiting'} <b class="kah-wait font-mono text-base" data-since="${req.arrivedPickupAtMs || 0}">00:00</b></div></div>` : ''}
+                    ${tripRequesterBoxHtml(req)}
                     ${renderEscalationBox(req)}
                     ${podLineHtml(req)}
                     ${requestControlHtml(req)}
@@ -10265,6 +10269,15 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (/مراسل/.test(t)) return 'المراسلات الرسمية';
             return 'مهام أخرى';
         }
+        function mrKindCat(r) {
+            const k = r && r.tripKind;
+            if (k === 'furniture') return 'نقل الأثاث والمكاتب';
+            if (k === 'person') return 'نقل الموظفين والمهام الرسمية';
+            if (k === 'escort') return 'إعادة الكوادر الصحية المرافقة للمرضى';
+            if (k === 'tour') return 'جولات المراكز الصحية';
+            if (k === 'group') return 'الرحلات الجماعية';
+            return mrCat(k === 'cargo' && r.tripSub ? r.tripSub : r.title);
+        }
         function mrShift(ms) { const d = new Date(ms); const m = d.getHours() * 60 + d.getMinutes(); return m >= 450 && m < 930 ? 0 : m >= 930 && m < 1410 ? 1 : 2; }
         function mrAvg(a) { return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; }
         function mrStats(reqs) {
@@ -10333,7 +10346,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const greg = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}م`;
             const repNo = (o.yearly ? 'AR-' + o.y : 'MR-' + o.y + '-' + String(o.m + 1).padStart(2, '0'));
             const dirName = MR_DIR_NAME;
-            const cats = mrGroup(o.cur, r => mrCat(r.title));
+            const cats = mrGroup(o.cur, r => mrKindCat(r));
+            const escortRows = mrGroup(o.cur.filter(r => r.tripKind === 'escort'), r => r.destination);
+            const escortTotal = o.cur.filter(r => r.tripKind === 'escort').length;
             const sh = [0, 0, 0]; o.cur.forEach(r => sh[mrShift(r.createdAtMs)]++);
             const shRows = [['الوردية الأولى (الصباحية)', sh[0]], ['الوردية الثانية (المسائية)', sh[1]], ['الوردية الثالثة (الليلية)', sh[2]]];
             const dest = mrGroup(o.cur, r => r.destination).slice(0, 6);
@@ -10384,6 +10399,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             </div>
             <div class="sec"><h3>خامساً: أكثر الجهات المستلمة (وجهات التسليم)</h3>
               <table class="t"><thead><tr><th>الجهة المستلمة</th><th>العدد</th><th>النسبة</th><th>التوزيع</th></tr></thead><tbody>${mrBarRows(dest, S.total)}</tbody></table></div>
+            ${escortTotal ? `<div class="sec"><h3>إعادة الكوادر الصحية المرافقة للمرضى حسب المركز الصحي (${mrN(escortTotal)} مشواراً)</h3>
+              <table class="t"><thead><tr><th>المركز الصحي</th><th>العدد</th><th>النسبة</th><th>التوزيع</th></tr></thead><tbody>${mrBarRows(escortRows, escortTotal)}</tbody></table></div>` : ''}
             <div class="sec"><h3>سادساً: أداء السائقين</h3>
               <table class="t"><thead><tr><th>#</th><th>السائق</th><th>المهام المنجزة</th><th>النسبة</th><th>متوسط التقييم</th><th>متوسط زمن الإنجاز</th></tr></thead><tbody>${drvRows}</tbody></table></div>
             ${monthly}
@@ -10396,7 +10413,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                   <tr><td class="l">تمت معالجتها</td><td>${mrN(escOk)} (${mrPct(escOk, S.esc.length)}%)</td></tr>
                   <tr><td class="l">طلبات لم تُستكمل حتى نهاية الفترة</td><td>${mrN(S.open)}</td></tr>
                   <tr><td class="l">متوسط انتظار السائق لدى الجهة</td><td>${mrMin(S.wait)}</td></tr>
-                  <tr><td class="l">طلبات موثّق استلامها بتوقيع المستلم</td><td>${mrN(o.cur.filter(r => r.status === 'delivered' && r.pod).length)} (${mrPct(o.cur.filter(r => r.status === 'delivered' && r.pod).length, S.done)}%)</td></tr>
+                  <tr><td class="l">طلبات موثّق استلامها بتوقيع المستلم</td><td>${mrN(o.cur.filter(r => r.status === 'delivered' && r.pod && r.pod.sig).length)} (${mrPct(o.cur.filter(r => r.status === 'delivered' && r.pod && r.pod.sig).length, S.done)}%)</td></tr>
                 </tbody></table></div>
               <div class="sec"><h3>ثامناً: الأسطول وطلبات تأمين المركبات</h3>
                 <table class="t"><tbody>
@@ -10501,7 +10518,10 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function podLineHtml(req) {
             if (!req || req.status !== 'delivered' || !req.pod) return '';
             const t = new Date(req.pod.atMs || req.deliveredAtMs || Date.now()); const hh = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
-            return `<div class="pod-line"><i class="fa-solid fa-file-signature"></i><span>${currentLang === 'ar' ? 'استلمه' : 'Received by'}: ${escHtml(req.pod.name)}${req.pod.empNo ? ' (' + escHtml(req.pod.empNo) + ')' : ''} — ${hh}</span>${req.pod.sig ? `<button type="button" onclick="podShow('${escHtml(req.id)}')">${currentLang === 'ar' ? 'عرض التوقيع' : 'View signature'}</button>` : ''}</div>`;
+            const pm = req.pod.mode, lead = pm === 'pax_confirm' ? (req.tripKind === 'tour' ? 'أكّد انتهاء الجولة' : 'أكّد الراكب الوصول') : pm === 'pax_timeout' ? 'أُغلق بسجل وصول السائق' : (currentLang === 'ar' ? 'استلمه' : 'Received by');
+            const cnt = Number.isFinite(Number(req.pod.count)) && req.pod.count !== undefined ? ` • ${req.tripKind === 'group' ? 'الواصلون' : 'القطع'}: ${Number(req.pod.count)}` : '';
+            const who = pm === 'pax_timeout' ? lead : lead + ': ' + escHtml(req.pod.name) + (req.pod.empNo ? ' (' + escHtml(req.pod.empNo) + ')' : '') + cnt;
+            return `<div class="pod-line"><i class="fa-solid fa-file-signature"></i><span>${who} — ${hh}</span>${req.pod.sig ? `<button type="button" onclick="podShow('${escHtml(req.id)}')">${currentLang === 'ar' ? 'عرض التوقيع' : 'View signature'}</button>` : ''}</div>`;
         }
         function podShow(id) {
             const r = requests.find(x => x.id === id); if (!r || !r.pod) return;
@@ -10649,7 +10669,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         // ---------- 4) الرحلات المجدولة المتكررة ----------
         let recTrips = []; let recLoadedAt = 0; let recTimer = null;
         const REC_DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
-        const REC_KINDS = ['نقل موظفين', 'نقل موظفات', 'مهمة رسمية', 'مراسلات رسمية', 'أخرى'];
+        const REC_KINDS = ['نقل موظفين', 'نقل موظفات', 'باص العاملات (ذهاب وعودة)', 'رحلة جماعية (ذهاب وعودة)', 'مهمة رسمية', 'مراسلات رسمية', 'أخرى'];
         async function loadRecTrips(force) {
             if (!opsCloud() || !isAuthenticated) return;
             if (!force && Date.now() - recLoadedAt < 10 * 60000) return;
@@ -10679,6 +10699,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 const avail = driversRoster.find(d => d.available) || driversRoster[0];
                 const req = { id, title: sanitizeHtmlInput('🔁 ' + (t.title || 'رحلة مجدولة') + ' — ' + t.time), pickup: t.pickup || 'إدارة الحركة والمواصلات', dutyManagerName: '', optionalNote: t.note || '', missionOrderNo: '', assignKind: 'رحلة مجدولة', destination: t.destination || '—', status: 'pending', etaMinutes: 15, etaUrgent: false,
                     driver: avail ? avail.name : '', driverId: '', driverUid: '', vehicleLine: avail ? avail.vehicleLine : '', requestedAt24: getFormatted24hTimestamp(), createdAtMs: Date.now(), createdByActor: 'رحلة مجدولة — ' + (t.by || ''), createdByUid: opsUid(), extGrp: 'INT', acceptedByActor: '', acceptedByUid: '', lockVersion: 1, ratingStars: 0, recurringId: t.id };
+                if (/ذهاب وعودة/.test(t.title || '')) Object.assign(req, { tripKind: 'group', tripSub: String(t.title).slice(0, 80), roundTrip: true, leg: 1 });
                 requests.unshift(req); saveStateToLocal(id);
                 logCyberEvent(`إنشاء رحلة مجدولة تلقائياً (#${id}) — ${t.title} ${t.time}.`);
                 renderAll();
@@ -11275,7 +11296,7 @@ window.acceptOrderFromRadar = async function(){
   }
 };
 
-function requestTargetGeo(req,stage){ var g=stage==='pickup'?req&&req.pickupGeo:req&&req.destinationGeo; return g&&Number.isFinite(Number(g.lat))&&Number.isFinite(Number(g.lng))?{lat:Number(g.lat),lng:Number(g.lng),radiusM:Number(g.radiusM)||0}:null; }
+function requestTargetGeo(req,stage){ var g=(stage==='pickup'||(req&&req.roundTrip===true&&Number(req.leg)===2))?req&&req.pickupGeo:req&&req.destinationGeo; return g&&Number.isFinite(Number(g.lat))&&Number.isFinite(Number(g.lng))?{lat:Number(g.lat),lng:Number(g.lng),radiusM:Number(g.radiusM)||0}:null; }
 function checkArrivalGeofence(req,stage){
   var target=requestTargetGeo(req,stage), acc=Number(waddihaGeoAccuracy);
   if(!target) return {ok:false,reason:'لم يحدد طالب الخدمة نقطة '+(stage==='pickup'?'الاستلام':'التسليم')+' على الخريطة.'};
@@ -11337,22 +11358,41 @@ function driverArrivedPickup(reqId){
 }
 function driverGoToDestination(reqId){
   var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!req||!canActOnDriverRequest(req))return;
-  if(req.status==='arrived_pickup'){req.waitSeconds=Math.round((Date.now()-(req.arrivedPickupAtMs||Date.now()))/1000);req.status='en_route_dest';req.departedAtMs=Date.now();saveStateToLocal();renderAll();}
-  if(req.status==='en_route_dest') openMapsTo(req.destination,'dest');
+  if(req.status==='arrived_pickup'){
+    var paxOut=null;
+    if(tripKindOf(req)==='group'){paxOut=tripAskCount('عدد الركاب الذين صعدوا عند الانطلاق:',80); if(paxOut==null)return;}
+    req.waitSeconds=Math.round((Date.now()-(req.arrivedPickupAtMs||Date.now()))/1000);req.status='en_route_dest';req.departedAtMs=Date.now();
+    if(paxOut!=null)req.paxOut=paxOut;
+    saveStateToLocal();
+    if(paxOut!=null&&Number(req.paxCount)>0&&paxOut!==Number(req.paxCount))logCyberEvent('الرحلة #'+req.id+': صعد '+paxOut+' من أصل '+req.paxCount+' متوقعين');
+    renderAll();
+  }
+  if(req.status==='en_route_dest') openMapsTo(tripOnReturn(req)?req.pickup:req.destination,tripOnReturn(req)?'pickup':'dest');
 }
 function driverArrivedDestination(reqId){
   var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!req||req.status!=='en_route_dest'||!canActOnDriverRequest(req))return;
   var v=checkArrivalGeofence(req,'destination'); if(!v.ok){requestGeoExceptionPrompt(req,'destination',v.reason);return;}
   req.status='arrived_destination'; req.arrivedDestinationAtMs=Date.now(); req.destinationGeoCheck={distanceM:v.distance,radiusM:v.radius,accuracyM:Number(waddihaGeoAccuracy),atMs:Date.now()};
   req.geoVerified=true; req.geoVerificationMethod='gps_geofence';
-  saveStateToLocal(); logCyberEvent('تحقق جغرافي من الوصول للتسليم للطلب #'+req.id); showToast('تم الوصول إلى جهة التسليم','أكمل إثبات استلام المستلم لإغلاق الطلب.','fa-location-dot','teal'); renderAll();
+  saveStateToLocal(); logCyberEvent('تحقق جغرافي من الوصول للتسليم للطلب #'+req.id); showToast('تم الوصول إلى جهة التسليم',tripIsRoundTrip(req)&&!tripOnReturn(req)?'سلّم ثم ابدأ مرحلة العودة.':tripIsSelfConfirm(req)?'بانتظار تأكيد الراكب من جهازه.':'أكمل إثبات استلام المستلم لإغلاق الطلب.','fa-location-dot','teal'); renderAll();
 }
 function markOrderDelivered(reqId){
   if(isVisitorReadOnly()){showVisitorReadOnlyAlert();return;}
   var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!req||req.status!=='arrived_destination'||!canActOnDriverRequest(req)){showToast('لا يمكن إغلاق الطلب','يجب تسجيل الوصول للتسليم أولًا والتحقق من هوية السائق المسند.','fa-lock','amber');return;}
+  if(tripIsRoundTrip(req)&&!tripOnReturn(req)&&podStage!=='leg1'){startReturnLeg(reqId);return;}
+  if(!(tripIsRoundTrip(req)&&!tripOnReturn(req)))podStage='final';
   podReqId=reqId; podDrawn=false;
-  document.getElementById('podSub').textContent='الطلب #'+req.id+' — '+String(req.destination||'').slice(0,50);
+  var k=tripKindOf(req), leg1=podStage==='leg1';
+  document.getElementById('podSub').textContent='الطلب #'+req.id+' — '+String(leg1?req.destination:(tripOnReturn(req)?req.pickup:req.destination)||'').slice(0,50);
   document.getElementById('podName').value=''; document.getElementById('podEmp').value=''; document.getElementById('podErr').classList.add('hidden');
+  try{
+    var who=leg1?'اسم المستلم في جهة التشعيع':k==='escort'?'اسم أحد المرافقين':k==='group'?'اسم المرافقة / المشرفة':(k==='person'?'اسم الراكب':k==='tour'?'اسم المدير أو منسقه':'اسم المستلم في الجهة');
+    document.getElementById('podNameLbl').textContent=who;
+    var cl=leg1?'':tripCountLabel(req), cb=document.getElementById('podCountBox');
+    cb.classList.toggle('hidden',!cl); document.getElementById('podCountLbl').textContent=cl; document.getElementById('podCount').value=(k==='furniture'&&req.itemsCount)?String(req.itemsCount):'';
+    document.getElementById('podTitle').textContent=leg1?'تسليم لجهة التشعيع':'تأكيد الاستلام';
+    document.getElementById('podSubmitTxt').textContent=leg1?'تأكيد التسليم وبدء العودة':'تأكيد التسليم وإغلاق المهمة';
+  }catch(e){}
   setDisplay('podModal',true,'flex'); podInitCanvas(); setTimeout(function(){try{document.getElementById('podName').focus();}catch(e){}},80);
 }
 function podSubmit(){
@@ -11361,7 +11401,12 @@ function podSubmit(){
   if(!podDrawn){err.textContent='يلزم توقيع المستلم داخل المربع.';err.classList.remove('hidden');return;}
   var req=(requests||[]).find(function(r){return r.id===podReqId;});
   if(!req||req.status!=='arrived_destination'||!canActOnDriverRequest(req)){err.textContent='تغيرت حالة الطلب أو أن الحساب ليس السائق المسند إليه.';err.classList.remove('hidden');return;}
-  req.pod={name:name,empNo:emp,sig:podSigData(),atMs:Date.now(),by:opsMe(),byUid:hrUid()}; finalizeDelivered(req);
+  if(podStage==='leg1'){podStage='final'; var l1={atMs:Date.now(),name:name,sig:podSigData(),paxCount:0,by:opsMe(),byUid:hrUid()}; closePod(); tripApplyReturn(req,l1); return;}
+  var cl=tripCountLabel(req), cnt=null;
+  if(cl){cnt=parseInt((document.getElementById('podCount').value||'').trim(),10); if(!Number.isFinite(cnt)||cnt<0||cnt>500){err.textContent='اكتب '+cl+'.';err.classList.remove('hidden');return;}}
+  req.pod={name:name,empNo:emp,sig:podSigData(),atMs:Date.now(),by:opsMe(),byUid:hrUid(),mode:'sig'}; if(cnt!=null)req.pod.count=cnt;
+  var misMsg=(tripKindOf(req)==='group'&&cnt!=null&&Number(req.paxOut)>0&&cnt!==Number(req.paxOut))?('الرحلة #'+req.id+': عدد الواصلين '+cnt+' يختلف عن عدد المنطلقين '+req.paxOut):'';
+  Promise.resolve(finalizeDelivered(req)).then(function(){ if(misMsg){logCyberEvent(misMsg);showToast('تنبيه: عدد الواصلين يختلف عن عدد المنطلقين','المنطلقون '+req.paxOut+' • الواصلون '+cnt,'fa-triangle-exclamation','amber');} });
 }
 async function finalizeDelivered(req){
   if(!req||req.status!=='arrived_destination'||!req.pod||!canActOnDriverRequest(req))return;
@@ -11382,7 +11427,7 @@ async function finalizeDelivered(req){
     });
     Object.assign(req,updates); cloudSyncedJson[req.id]=stableJson(req); closePod();
     playQuickSendConfirmationBeep(); logCyberEvent('إثبات التسليم وإغلاق الطلب (#'+req.id+') — المستلم: '+req.pod.name);
-    showToast('تم إثبات التسليم وإغلاق الطلب','المستلم: '+req.pod.name,'fa-check-double','teal'); renderAll();
+    showToast('تم إثبات التسليم وإغلاق الطلب',req.pod.mode==='pax_timeout'?'أُغلق بسجل وصول السائق.':'المستلم: '+req.pod.name,'fa-check-double','teal'); renderAll();
   }catch(e){
     delete req.pod;
     var podErr=document.getElementById('podErr'); if(podErr){podErr.textContent='تعذر حفظ إثبات التسليم. تحقق من الاتصال والصلاحيات ثم أعد المحاولة.';podErr.classList.remove('hidden');}
@@ -11544,6 +11589,264 @@ function installWaddihaFinalUI(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installWaddihaFinalUI);else installWaddihaFinalUI();
 </script>
+<script>
+/* =====================================================================
+   أنواع المشاوير وطرق إغلاقها
+   - نقل المواد: توقيع المستلم على جهاز السائق (ووحدات الدم للتشعيع: ذهاب وعودة).
+   - الأثاث والمكاتب: توقيع الجهة المستلمة مع عدد القطع.
+   - نقل الأفراد: يؤكد الراكب الوصول من جهازه، أو يُغلق بعد 15 دقيقة بسجل وصول السائق.
+   - إعادة الكوادر المرافقة لمريض: تنشئه الإدارة، ويوقّع أحد المرافقين عند الوصول للمركز.
+   - الجولة: محطات يسجّل السائق الوصول إليها، ويؤكد المدير أو منسقه انتهاءها.
+   - الرحلة الجماعية: ذهاب وعودة، بعدد الركاب عند الانطلاق والعودة وتوقيع المرافقة.
+   ===================================================================== */
+var TRIP_IRRAD='وحدات دم للتشعيع والإعادة (ذهاب وعودة)';
+var KAH_TD_FULL='إدارة الحركة والمواصلات بمستشفى الملك عبدالعزيز بجدة';
+var TRIP_PAX_WAIT_MS=15*60*1000;
+var TRIP_KINDS=[
+  {k:'cargo',ar:'نقل مواد (عيّنات، أدوية، مستلزمات)',short:'نقل مواد',ico:'fa-vial',
+   subs:['عيّنات دم وغازات دم حرجة (STAT)','عيّنات سموم وكيمياء شرعية','وحدات دم وبلازما (بنك الدم)',TRIP_IRRAD,'أدوية','إبر ومحاقن','مستلزمات طبية وجراحية','استلام طرد أو شحنة','مراسلات رسمية خارجية'],
+   hint:'يُغلق بتوقيع المستلم في الجهة على جهاز السائق.'},
+  {k:'furniture',ar:'نقل أثاث ومكاتب',short:'أثاث ومكاتب',ico:'fa-couch',
+   subs:['نقل مكاتب أو أثاث بين الأقسام','استلام مكاتب أو أثاث من جهة خارجية','إرجاع عهدة أو أثاث إلى المستودع'],
+   hint:'يُغلق بتوقيع الجهة المستلمة مع عدد القطع المستلمة.'},
+  {k:'person',ar:'نقل أفراد (مشوار فردي / مهمة رسمية)',short:'نقل أفراد',ico:'fa-user',
+   subs:['مشوار فردي (مركز صحي / مستشفى / المطار)','مهمة رسمية'],
+   hint:'يؤكد الراكب الوصول بزر «وصلت بسلامة» من جهازه، وإن لم يؤكد خلال 15 دقيقة يُغلق بسجل وصول السائق.'},
+  {k:'escort',ar:'إعادة كوادر صحية مرافقة لمريض',short:'إعادة كوادر مرافقة',ico:'fa-user-nurse',mgmt:true,
+   subs:['إعادة الكادر المرافق للمريض إلى مركزه الصحي'],
+   hint:'تنشئه إدارة الحركة والمواصلات، ويوقّع أحد المرافقين على جهاز السائق عند الوصول إلى المركز.'},
+  {k:'tour',ar:'جولة على عدة محطات',short:'جولة',ico:'fa-route',
+   subs:['جولة على مراكز الرعاية الأولية'],
+   hint:'يسجّل السائق الوصول إلى كل محطة، ويؤكد المدير أو منسقه انتهاء الجولة من جهازه.'},
+  {k:'group',ar:'رحلة جماعية (ذهاب وعودة)',short:'رحلة جماعية',ico:'fa-van-shuttle',
+   subs:['باص العاملات (إجازة / مكان ترفيهي)','رحلة أو برنامج لمنسوبي المستشفى'],
+   hint:'ذهاب وعودة: يُسجَّل عدد الركاب عند الانطلاق وعند العودة، وتوقّع المرافقة عند الوصول.'}
+];
+function tripKindOf(r){var k=r&&r.tripKind;return TRIP_KINDS.some(function(x){return x.k===k;})?k:'cargo';}
+function tripKindMeta(k){return TRIP_KINDS.find(function(x){return x.k===k;})||TRIP_KINDS[0];}
+function tripIsMgmt(){return ['1020','2030','5060','6070','7080'].includes(String(activePermissionKey));}
+function tripIsSelfConfirm(r){var k=tripKindOf(r);return k==='person'||k==='tour';}
+function tripIsRoundTrip(r){return !!(r&&r.roundTrip===true);}
+function tripOnReturn(r){return tripIsRoundTrip(r)&&Number(r.leg)===2;}
+function tripCountLabel(r){var k=tripKindOf(r);return k==='furniture'?'عدد القطع المستلمة':k==='group'?'عدد الركاب عند الوصول':'';}
+
+function fillKindSelect(){
+  var sel=document.getElementById('formKind'); if(!sel)return;
+  var cur=sel.value||'cargo', mg=tripIsMgmt();
+  sel.innerHTML=TRIP_KINDS.filter(function(x){return !x.mgmt||mg;}).map(function(x){return '<option value="'+x.k+'">'+escHtml(x.ar)+'</option>';}).join('');
+  if(![].some.call(sel.options,function(o){return o.value===cur;}))cur='cargo';
+  sel.value=cur; onKindChange(cur,true);
+}
+function onKindChange(k,keepSub){
+  var m=tripKindMeta(k), ts=document.getElementById('formType'); if(!ts)return;
+  var prev=keepSub?ts.value:'';
+  ts.innerHTML=m.subs.map(function(s){return '<option value="'+escHtml(s)+'">'+escHtml(s)+'</option>';}).join('')+'<option value="__other__">أخرى…</option>';
+  if(prev&&[].some.call(ts.options,function(o){return o.value===prev;}))ts.value=prev;
+  onTypeSelectChange(ts.value);
+  var ex=document.getElementById('kindExtra'); if(ex)ex.innerHTML=tripExtraHtml(m.k);
+  if(m.k==='escort'){
+    try{var ss=document.getElementById('formSenderType'); if(ss&&!ss.disabled){ss.value='إدارة الحركة والمواصلات'; onSenderTypeChange(ss.value);} }catch(e){}
+    try{var u=document.querySelector('input[name="etaPick"][value="urgent"]'); if(u)u.checked=true;}catch(e){}
+  }
+}
+function onTypeSelectChange(v){
+  var inp=document.getElementById('formTypeOther');
+  if(inp){inp.classList.toggle('hidden',v!=='__other__'); if(v==='__other__')inp.focus(); else inp.value='';}
+  var k=(document.getElementById('formKind')||{}).value||'cargo', h=document.getElementById('kindHint');
+  if(h)h.textContent=(k==='cargo'&&v===TRIP_IRRAD)?'مشوار ذهاب وعودة في طلب واحد: يوقّع مستلم جهة التشعيع عند التسليم، ثم يعود السائق بالوحدات ويوقّع المستلم في المستشفى.':tripKindMeta(k).hint;
+}
+function tripExtraHtml(k){
+  var inp=function(id,lbl,attrs,ph){return '<label class="block nr-lbl" for="'+id+'"><span>'+lbl+'</span></label><input id="'+id+'" class="nr-in" '+attrs+' placeholder="'+(ph||'')+'">';};
+  if(k==='person')return inp('tripPax','عدد الركاب:','type="number" min="1" max="14" inputmode="numeric" value="1"');
+  if(k==='furniture')return inp('tripItems','عدد القطع (تقريبي):','type="number" min="1" max="500" inputmode="numeric"','مثال: 6');
+  if(k==='group')return inp('tripPax','عدد الركاب المتوقع:','type="number" min="1" max="80" inputmode="numeric"','مثال: 20');
+  if(k==='escort')return inp('tripPax','عدد المرافقين:','type="number" min="1" max="10" inputmode="numeric" value="1"')+
+    inp('tripNames','أسماء المرافقين:','type="text" maxlength="300"','مثال: ممرضة سارة، مسعف خالد')+
+    inp('tripPatientRef','رقم ملف المريض أو بلاغ الإسعاف (اختياري):','type="text" maxlength="30"','—')+
+    '<div class="text-[10.5px] text-slate-500 font-bold">اختر المركز الصحي في خانة «إلى»؛ وإن لم يكن في القائمة فاختر «جهات أخرى» واكتب اسمه كما هو في دليل المواقع.</div>';
+  if(k==='tour')return '<label class="block nr-lbl" for="tripStops"><span>محطات الجولة (محطة في كل سطر):</span></label><textarea id="tripStops" rows="3" maxlength="1200" class="nr-in" placeholder="مركز صحي ...&#10;مركز صحي ..."></textarea><div class="text-[10.5px] text-slate-500 font-bold">خانة «إلى» هي نقطة نهاية الجولة.</div>';
+  return '';
+}
+function tripReadFields(k,sub){
+  var g=function(id){var el=document.getElementById(id);return el?String(el.value||'').trim():'';};
+  var num=function(id,min,max){var n=parseInt(g(id),10);return Number.isFinite(n)&&n>=min&&n<=max?n:null;};
+  var f={tripKind:k,tripSub:String(sub||'').slice(0,80),roundTrip:k==='group'||(k==='cargo'&&sub===TRIP_IRRAD)};
+  if(f.roundTrip)f.leg=1;
+  if(k==='person'){var p=num('tripPax',1,14); if(p==null)return {err:'اكتب عدد الركاب (1 إلى 14).'}; f.paxCount=p;}
+  if(k==='group'){var p2=num('tripPax',1,80); if(p2==null)return {err:'اكتب عدد الركاب المتوقع (1 إلى 80).'}; f.paxCount=p2;}
+  if(k==='furniture'){var it=num('tripItems',1,500); if(it==null)return {err:'اكتب عدد القطع (1 إلى 500).'}; f.itemsCount=it;}
+  if(k==='escort'){
+    if(!tripIsMgmt())return {err:'هذا النوع تنشئه إدارة الحركة والمواصلات فقط.'};
+    var p3=num('tripPax',1,10); if(p3==null)return {err:'اكتب عدد المرافقين (1 إلى 10).'}; f.paxCount=p3;
+    var nm=sanitizeHtmlInput(g('tripNames')).slice(0,300); if(nm.length<3)return {err:'اكتب أسماء المرافقين.'}; f.paxNames=nm;
+    f.patientRef=sanitizeHtmlInput(g('tripPatientRef')).slice(0,30);
+  }
+  if(k==='tour'){
+    var st=g('tripStops').split(/\n+/).map(function(x){return sanitizeHtmlInput(x.trim()).slice(0,120);}).filter(function(x){return x.length>=2;});
+    if(!st.length)return {err:'اكتب محطات الجولة (محطة في كل سطر).'}; if(st.length>12)return {err:'الحد الأعلى 12 محطة في الجولة.'};
+    f.stops=st;
+  }
+  return {f:f};
+}
+
+/* ---------- عرض نوع المشوار في البطاقات ---------- */
+function tripChipHtml(r){
+  if(!r||!r.tripKind)return '';
+  var m=tripKindMeta(tripKindOf(r)), b=[];
+  b.push('<span class="trip-chip"><i class="fa-solid '+m.ico+'"></i>'+escHtml(m.short)+'</span>');
+  if(tripIsRoundTrip(r))b.push('<span class="trip-chip rt"><i class="fa-solid fa-arrows-rotate"></i>'+(tripOnReturn(r)?'مرحلة العودة':'ذهاب وعودة')+'</span>');
+  if(Number(r.paxCount)>0)b.push('<span class="trip-chip"><i class="fa-solid fa-users"></i>'+(tripKindOf(r)==='escort'?'المرافقون':'الركاب')+': '+Number(r.paxCount)+'</span>');
+  if(Number(r.itemsCount)>0)b.push('<span class="trip-chip"><i class="fa-solid fa-boxes-stacked"></i>القطع: '+Number(r.itemsCount)+'</span>');
+  if(Number(r.paxOut)>0)b.push('<span class="trip-chip"><i class="fa-solid fa-person-walking-arrow-right"></i>عند الانطلاق: '+Number(r.paxOut)+'</span>');
+  if(r.leg1&&Number(r.leg1.paxCount)>0){var mis=Number(r.paxOut)>0&&Number(r.leg1.paxCount)!==Number(r.paxOut);b.push('<span class="trip-chip'+(mis?' bad':'')+'"><i class="fa-solid fa-person-walking-arrow-loop-left"></i>عند العودة: '+Number(r.leg1.paxCount)+(mis?' — يختلف عن عدد الانطلاق':'')+'</span>');}
+  var lines='';
+  if(r.paxNames)lines+='<div><i class="fa-solid fa-id-card-clip ml-1"></i>'+escHtml(r.paxNames)+'</div>';
+  if(r.patientRef)lines+='<div><i class="fa-solid fa-hashtag ml-1"></i>ملف المريض / بلاغ الإسعاف: '+escHtml(r.patientRef)+'</div>';
+  if(r.leg1&&r.leg1.name)lines+='<div><i class="fa-solid fa-file-signature ml-1"></i>تسلّم في جهة '+(tripKindOf(r)==='cargo'?'التشعيع':'الوصول')+': '+escHtml(r.leg1.name)+' — '+tripHHMM(r.leg1.atMs)+'</div>';
+  if(Array.isArray(r.stops)&&r.stops.length){
+    var log=Array.isArray(r.stopLog)?r.stopLog:[];
+    lines+='<div class="trip-stops">'+r.stops.map(function(s,i){var l=log.find(function(x){return x&&x.name===s;});return '<span class="'+(l?'ok':'')+'"><b>'+(i+1)+'</b>'+escHtml(s)+(l?' ✓ '+tripHHMM(l.atMs):'')+'</span>';}).join('')+'</div>';
+  }
+  return '<div class="trip-box"><div class="flex flex-wrap gap-1.5">'+b.join('')+'</div>'+(lines?'<div class="trip-lines">'+lines+'</div>':'')+'</div>';
+}
+function tripHHMM(ms){if(!ms)return '—';var t=new Date(ms);return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');}
+function tripSummaryText(r){
+  if(!r||!r.tripKind)return '';
+  var p=[tripKindMeta(tripKindOf(r)).short];
+  if(tripIsRoundTrip(r))p.push('🔁 ذهاب وعودة');
+  if(Number(r.paxCount)>0)p.push('👥 '+Number(r.paxCount));
+  if(Number(r.itemsCount)>0)p.push('📦 '+Number(r.itemsCount)+' قطعة');
+  if(Array.isArray(r.stops)&&r.stops.length)p.push('📍 '+r.stops.length+' محطات');
+  return p.join(' • ');
+}
+
+/* ---------- أزرار السائق حسب النوع ---------- */
+var tripBtn=function(cls,ico,txt,on){return '<button type="button" onclick="'+on+'" class="'+cls+' text-white text-xs font-black px-4 py-2 rounded-xl shadow cursor-pointer"><i class="fa-solid '+ico+' ml-1"></i>'+txt+'</button>';};
+function tripEnRouteDestHtml(req){
+  var id=req.id, h='<div class="flex flex-wrap gap-2">';
+  if(tripKindOf(req)==='tour'&&Array.isArray(req.stops)){
+    var log=Array.isArray(req.stopLog)?req.stopLog:[];
+    req.stops.forEach(function(s,i){ if(!log.some(function(x){return x&&x.name===s;})) h+=tripBtn('bg-amber-600 hover:bg-amber-500','fa-location-pin','وصلت: '+escHtml(s),"logTourStop('"+id+"',"+i+")"); });
+  }
+  h+=tripBtn('bg-sky-600 hover:bg-sky-500','fa-map-location-dot',tripOnReturn(req)?'خريطة العودة':'فتح خريطة التسليم',"driverGoToDestination('"+id+"')");
+  h+=tripBtn('bg-violet-600 hover:bg-violet-500','fa-location-dot',tripOnReturn(req)?'تسجيل الوصول (العودة)':(tripKindOf(req)==='tour'?'تسجيل نهاية الجولة':'تسجيل الوصول للتسليم'),"driverArrivedDestination('"+id+"')");
+  return h+'</div>';
+}
+function tripArrivedDestHtml(req){
+  var id=req.id, k=tripKindOf(req);
+  if(tripIsRoundTrip(req)&&!tripOnReturn(req)){
+    return tripBtn('bg-amber-600 hover:bg-amber-500','fa-arrows-rotate',k==='group'?'تسجيل عدد العائدين وبدء العودة':'تسليم لجهة التشعيع وبدء العودة',"startReturnLeg('"+id+"')");
+  }
+  if(tripIsSelfConfirm(req)){
+    var left=Math.max(0,(Number(req.arrivedDestinationAtMs)||0)+TRIP_PAX_WAIT_MS+30000-Date.now());
+    var h='<div class="flex flex-col items-end gap-1.5"><span class="text-[11px] font-black text-violet-800 bg-violet-50 border border-violet-200 px-3 py-1.5 rounded-xl"><i class="fa-solid fa-hourglass-half ml-1"></i>بانتظار تأكيد '+(k==='tour'?'المدير أو منسقه':'الراكب')+' من جهازه</span><div class="flex flex-wrap gap-2 justify-end">';
+    h+=tripBtn('bg-emerald-600 hover:bg-emerald-500','fa-file-signature',k==='tour'?'توقيع المدير على جهازي':'توقيع الراكب على جهازي',"markOrderDelivered('"+id+"')");
+    h+=left>0?'<span class="text-[10.5px] font-black text-slate-500 bg-slate-100 px-3 py-2 rounded-xl">الإغلاق بدون تأكيد بعد <b class="trip-cd font-mono" data-until="'+((Number(req.arrivedDestinationAtMs)||0)+TRIP_PAX_WAIT_MS+30000)+'">'+fmtWait(left/1000)+'</b></span>'
+      :tripBtn('bg-slate-700 hover:bg-slate-600','fa-circle-check','إغلاق: لم يؤكد خلال 15 دقيقة',"closePaxTimeout('"+id+"')");
+    return h+'</div></div>';
+  }
+  var lbl={furniture:'توقيع الجهة المستلمة وعدد القطع',escort:'توقيع أحد المرافقين وإغلاق الطلب',group:'توقيع المرافقة وإغلاق الرحلة'}[k]||'إثبات استلام المستلم وإغلاق الطلب';
+  return tripBtn('bg-emerald-600 hover:bg-emerald-500','fa-file-signature',lbl,"markOrderDelivered('"+id+"')");
+}
+setInterval(function(){
+  try{
+    var els=document.querySelectorAll('.trip-cd'), due=false;
+    [].forEach.call(els,function(el){var l=Number(el.getAttribute('data-until'))-Date.now(); if(l<=0)due=true; else el.textContent=fmtWait(l/1000);});
+    if(due&&typeof renderAll==='function')renderAll();
+  }catch(e){}
+},1000);
+
+function logTourStop(reqId,idx){
+  var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!req||req.status!=='en_route_dest'||!canActOnDriverRequest(req)||tripKindOf(req)!=='tour')return;
+  var s=(req.stops||[])[idx]; if(!s)return; var log=Array.isArray(req.stopLog)?req.stopLog.slice():[];
+  if(log.some(function(x){return x&&x.name===s;}))return;
+  log.push({name:s,atMs:Date.now()}); req.stopLog=log; saveStateToLocal();
+  logCyberEvent('الجولة #'+req.id+': الوصول إلى '+s); showToast('تم تسجيل الوصول إلى المحطة',s,'fa-location-pin','teal'); renderAll();
+}
+function tripAskCount(msg,max){
+  var v=window.prompt(msg,''); if(v===null)return null; var n=parseInt(String(v).trim(),10);
+  if(!Number.isFinite(n)||n<0||n>max){showToast('العدد غير صحيح','اكتب رقماً من 0 إلى '+max+'.','fa-pen','amber');return null;}
+  return n;
+}
+var podStage='final';
+function startReturnLeg(reqId){
+  var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!req||req.status!=='arrived_destination'||!canActOnDriverRequest(req)||!tripIsRoundTrip(req)||tripOnReturn(req))return;
+  if(tripKindOf(req)==='group'){
+    var n=tripAskCount('عدد الركاب الذين صعدوا للعودة:',80); if(n==null)return;
+    tripApplyReturn(req,{atMs:Date.now(),name:'',sig:'',paxCount:n,by:opsMe(),byUid:hrUid()});
+    return;
+  }
+  podStage='leg1'; markOrderDelivered(reqId);
+}
+function tripApplyReturn(req,leg1){
+  req.leg1=leg1; req.leg=2; req.status='en_route_dest'; saveStateToLocal();
+  var mis=tripKindOf(req)==='group'&&Number(req.paxOut)>0&&leg1.paxCount!==Number(req.paxOut);
+  logCyberEvent('الطلب #'+req.id+': بدء مرحلة العودة'+(mis?(' — تنبيه: عدد العائدين '+leg1.paxCount+' يختلف عن عدد المنطلقين '+req.paxOut):''));
+  showToast(mis?'تنبيه: عدد العائدين يختلف عن عدد المنطلقين':'بدأت مرحلة العودة',mis?('المنطلقون '+req.paxOut+' • العائدون '+leg1.paxCount+' — أُبلغ المشرف عبر السجل.'):'توجّه إلى '+String(req.pickup||'').slice(0,40),mis?'fa-triangle-exclamation':'fa-arrows-rotate',mis?'amber':'teal');
+  renderAll();
+}
+function closePaxTimeout(reqId){
+  var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!req||req.status!=='arrived_destination'||!canActOnDriverRequest(req)||!tripIsSelfConfirm(req))return;
+  if(Date.now()<(Number(req.arrivedDestinationAtMs)||0)+TRIP_PAX_WAIT_MS+30000){showToast('لم تنتهِ مهلة التأكيد بعد','','fa-hourglass-half','amber');return;}
+  req.pod={name:(tripKindOf(req)==='tour'?'المدير — لم يؤكد خلال 15 دقيقة':'الراكب — لم يؤكد خلال 15 دقيقة'),empNo:'',sig:'',atMs:Date.now(),by:opsMe(),byUid:hrUid(),mode:'pax_timeout'};
+  finalizeDelivered(req);
+}
+async function confirmPaxArrival(reqId){
+  var req=(requests||[]).find(function(r){return r.id===reqId;}); if(!req||req.status!=='arrived_destination'||!tripIsSelfConfirm(req)||req.createdByUid!==hrUid())return;
+  if(!firestoreDb||!isFirebaseCloudActive){showToast('يلزم الاتصال بقاعدة البيانات','','fa-wifi','rose');return;}
+  var now=Date.now(), uid=hrUid(), me=opsMe()||String((activeStaffMember&&activeStaffMember.arName)||'طالب الخدمة');
+  var nm=String(me).slice(0,60); if(nm.length<3)nm='طالب الخدمة';
+  var updates={status:'delivered',deliveredAtMs:now,etaMinutes:0,paxConfirmedAtMs:now,drvLoc:null,locationSharingStoppedAtMs:now,closedByUid:uid,closedBy:nm,
+    pod:{name:nm,empNo:'',sig:'',atMs:now,by:nm,byUid:uid,mode:'pax_confirm'}};
+  var ref=firestoreDb.collection('kah_requests').doc(req.id);
+  try{
+    await firestoreDb.runTransaction(async function(tx){
+      var s=await tx.get(ref); if(!s.exists)throw new Error('ORDER_NOT_FOUND');
+      if((s.data()||{}).status!=='arrived_destination')throw new Error('STATE_CHANGED');
+      tx.update(ref,updates);
+    });
+    Object.assign(req,updates); cloudSyncedJson[req.id]=stableJson(req);
+    playQuickSendConfirmationBeep(); logCyberEvent('تأكيد الوصول من طالب الخدمة للطلب #'+req.id);
+    showToast(tripKindOf(req)==='tour'?'تم تأكيد انتهاء الجولة ✓':'حمداً لله على السلامة ✓','قيّم الخدمة بالنجوم من فضلك.','fa-circle-check','teal'); renderAll();
+  }catch(e){
+    showToast('تعذر تأكيد الوصول',e&&e.message==='STATE_CHANGED'?'تغيرت حالة الطلب؛ حدّث الشاشة.':'تحقق من الاتصال ثم أعد المحاولة.','fa-triangle-exclamation','rose');
+  }
+}
+/* بطاقة طالب الخدمة */
+function tripRequesterBoxHtml(req){
+  if(!req||!req.tripKind)return '';
+  var h=tripChipHtml(req), k=tripKindOf(req), mine=req.createdByUid&&req.createdByUid===hrUid();
+  if(req.status==='arrived_destination'&&tripIsSelfConfirm(req)&&mine&&!isVisitorReadOnly()){
+    h+='<button type="button" onclick="confirmPaxArrival(\''+req.id+'\')" class="w-full py-3.5 rounded-2xl font-black text-sm text-white bg-gradient-to-r from-emerald-600 to-teal-600 shadow-lg cursor-pointer"><i class="fa-solid fa-circle-check ml-1"></i>'+(k==='tour'?'انتهت الجولة ✓':'وصلت بسلامة ✓')+'</button>';
+  }
+  if(tripOnReturn(req)&&req.status==='en_route_dest')h+='<div class="text-xs font-black text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-2.5"><i class="fa-solid fa-arrows-rotate ml-1"></i>السائق في طريق العودة إليكم.</div>';
+  return h;
+}
+/* قائمة أسماء دليل المواقع لخانة «جهات أخرى» */
+function tripFillPlacesList(){
+  try{
+    var dl=document.getElementById('placesDatalist'); if(!dl){dl=document.createElement('datalist');dl.id='placesDatalist';document.body.appendChild(dl);}
+    var names=Object.keys(placesDirectory||{}).map(function(k){return (placesDirectory[k]||{}).name;}).filter(Boolean).sort();
+    dl.innerHTML=names.map(function(n){return '<option value="'+escHtml(n)+'"></option>';}).join('');
+    var inp=document.getElementById('formDest'); if(inp)inp.setAttribute('list','placesDatalist');
+  }catch(e){}
+}
+(function(){
+  var prevOpen=window.openNewRequestModal;
+  window.openNewRequestModal=function(){var r=prevOpen.apply(this,arguments);try{fillKindSelect();tripFillPlacesList();}catch(e){}return r;};
+})();
+</script>
+<style>
+.trip-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.trip-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:900;color:#0f3d56;background:#e0f2fe;border:1px solid #bae6fd;border-radius:10px;padding:3px 9px}
+.trip-chip.rt{color:#7c2d12;background:#ffedd5;border-color:#fed7aa}
+.trip-chip.bad{color:#9f1239;background:#ffe4e6;border-color:#fecdd3}
+.trip-lines{font-size:11.5px;font-weight:700;color:#334155;display:flex;flex-direction:column;gap:3px}
+.trip-stops{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px}
+.trip-stops span{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:3px 8px;font-size:11px}
+.trip-stops span b{background:#0f3d56;color:#fff;border-radius:6px;padding:0 5px;font-size:10px}
+.trip-stops span.ok{border-color:#86efac;background:#f0fdf4;color:#166534}
+</style>
 
 <div id="kahWatermark" aria-hidden="true"></div>
 </body>
