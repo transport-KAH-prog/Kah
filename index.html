@@ -2499,7 +2499,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     </div>
                 </div>
                 <div class="assign-only">
-                    <label id="uiLblSender" class="nr-lbl" for="formSenderType"><i class="fa-solid fa-building-user"></i><span>من (جهة الطلب / المرسل):</span></label>
+                    <label id="uiLblSender" class="nr-lbl" for="formSenderType"><i class="fa-solid fa-building-user"></i><span>الجهة الطالبة:</span></label>
                     <select id="formSenderType" onchange="onSenderTypeChange(this.value)" class="nr-in">
                         <option value="الطوارئ - المدير المناوب">🏥 الطوارئ - المدير المناوب</option>
                         <option value="طلبات أفراد">👤 طلبات أفراد</option>
@@ -2531,6 +2531,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 <div id="kindExtra" class="assign-only space-y-2"></div>
 
                 <div class="assign-only">
+                    <label class="nr-lbl" for="formFromPick"><i class="fa-solid fa-circle-dot"></i><span>من (نقطة الانطلاق):</span></label>
+                    <button type="button" id="formFromPick" class="nr-in pp-pick pp-from mb-2" onclick="openPlacePick('pickup')"><i class="fa-solid fa-circle-dot"></i><span>حدّد نقطة الانطلاق…</span></button>
                     <label id="uiLblDestination" class="nr-lbl" for="formDestPick"><i class="fa-solid fa-location-dot"></i><span>إلى (الجهة المستلمة):</span></label>
                     <button type="button" id="formDestPick" class="nr-in pp-pick" onclick="openPlacePick('destination')"><i class="fa-solid fa-location-dot"></i><span>اختر جهة التسليم…</span></button>
                     <select id="formDestSelect" onchange="onDestSelectChange(this.value)" class="nr-in hidden" aria-hidden="true" tabindex="-1">
@@ -2551,9 +2553,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                             <option value="__other__">جهات أخرى…</option>
                         </select>
                     <input id="formDest" type="text" placeholder="اكتب اسم الجهة المستلمة..." class="nr-in hidden mt-2" data-pp="1">
-                    <div class="mt-2 grid grid-cols-1 gap-2" id="waddihaGeoTargetsControls">
-                      <button type="button" class="wad-geo-btn" onclick="openPlacePick('pickup')"><i class="fa-solid fa-map-pin ml-1"></i>تحديد نقطة الاستلام على الخريطة</button>
-                    </div>
+                    <div id="waddihaGeoTargetsControls" class="hidden"></div>
                     <div id="waddihaGeoTargetsStatus" class="text-[10px] text-slate-500 font-bold mt-1">اختياري: تحديد الموقع يساعد في التحقق الجغرافي من الوصول.</div>
                 </div>
 
@@ -6893,6 +6893,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const tripRead = (typeof tripReadFields === 'function') ? tripReadFields(tripKindSel, typeFinal) : { f: {} };
             if (tripRead.err) { showToast(tripRead.err, '', 'fa-pen', 'amber'); return; }
             if (tripKindSel === 'escort') senderFinal = KAH_TD_FULL;
+            if (window.ppPickupName) senderFinal = (senderFinal + ' — ' + sanitizeHtmlInput(window.ppPickupName)).slice(0, 160);
             const title = sanitizeHtmlInput(assignKind + ' — ' + typeFinal);
             const destSelEl = document.getElementById('formDestSelect');
             const destRaw = (destSelEl && destSelEl.value === '__other__') ? document.getElementById('formDest').value.trim() : (destSelEl ? destSelEl.value : '');
@@ -11905,15 +11906,17 @@ function ppRender(q){
   var savedNames=Object.keys(saved).filter(match).sort();
   savedNames.forEach(function(n){names[n]=1;});
   var others=ppBuiltinNames().filter(function(n){return !names[n]&&match(n);});
+  if(ppStage==='pickup'&&!nq) html+=ppRow('fa-location-crosshairs','me','موقعي الحالي','يُحدَّد من GPS الجهاز','ppUseMyLocation()');
+  if(ppStage==='pickup'&&!nq){var dn=senderBaseName(); if(dn&&saved[dn]) html+=ppRow('fa-building-user','ok',dn,'الجهة الطالبة — موقعها محفوظ ✓',"ppPickSaved("+JSON.stringify(dn).replace(/"/g,'&quot;')+")");}
   if(savedNames.length){
-    html+='<div class="pp-h">جهات محفوظة في دليل المواقع</div>'+savedNames.slice(0,30).map(function(n,i){return ppRow('fa-location-dot','ok',n,'موقعها محفوظ ✓ — يتحقق به وصول السائق',"ppPickSaved("+JSON.stringify(n).replace(/"/g,'&quot;')+")");}).join('');
+    html+='<div class="pp-h">جهات محفوظة في دليل المواقع</div>'+savedNames.map(function(n,i){return ppRow('fa-location-dot','ok',n,'موقعها محفوظ ✓ — يتحقق به وصول السائق',"ppPickSaved("+JSON.stringify(n).replace(/"/g,'&quot;')+")");}).join('');
   }
   if(others.length){
-    html+='<div class="pp-h">جهات بلا موقع محفوظ بعد</div>'+others.slice(0,20).map(function(n){return ppRow('fa-building','na',n,'اخترها ثم حدّد موقعها على الخريطة',"ppPickNoGeo("+JSON.stringify(n).replace(/"/g,'&quot;')+")");}).join('');
+    html+='<div class="pp-h">جهات بلا موقع محفوظ بعد</div>'+others.map(function(n){return ppRow('fa-building','na',n,'اخترها ثم حدّد موقعها على الخريطة',"ppPickNoGeo("+JSON.stringify(n).replace(/"/g,'&quot;')+")");}).join('');
   }
   if(nq.length>=2){
     html+='<div class="pp-h">نتائج من الخريطة</div>';
-    if(ppOnline.length) html+=ppOnline.map(function(r,i){return ppRow('fa-map-pin','web',r.name,r.addr,'ppPickOnline('+i+')');}).join('');
+    if(ppOnline.length) html+=ppOnline.map(function(r,i){return ppRow(r.src==='google'?'fa-location-dot':'fa-map-pin','web',r.name,r.addr,'ppPickOnline('+i+')');}).join('');
     else html+='<div class="pp-empty" id="ppOnlineState">جارٍ البحث…</div>';
     html+=ppRow('fa-pen','na','استخدم «'+q.trim()+'» وحدّد موقعه على الخريطة','',"ppPickNoGeo("+JSON.stringify(q.trim()).replace(/"/g,'&quot;')+")");
   }
@@ -11921,25 +11924,56 @@ function ppRender(q){
   document.getElementById('ppList').innerHTML=html;
   var canSave=['1020','2030','5060'].includes(String(activePermissionKey));
   document.getElementById('ppFoot').innerHTML=canSave?'<label class="pp-save"><input type="checkbox" id="ppSaveDir" checked> احفظ الجهة المختارة من نتائج الخريطة في دليل المواقع</label>':'';
-  document.getElementById('ppMine').style.display=ppStage==='pickup'?'':'none';
+  document.getElementById('ppMine').style.display='none';
+}
+/* مزوّد البحث: خرائط Google متى وُضع مفتاحها، وإلا OpenStreetMap. لكل طلب مهلة 6 ثوانٍ
+   وإلغاء للطلب السابق عند كل حرف، ونتائج مخزّنة، فلا تعلق النافذة أبداً. */
+var GOOGLE_MAPS_KEY=''; /* مفتاح Places API (New) مقيّد بنطاق waddiha.net — يوضع هنا عند تفعيله */
+var ppCache={}, ppAbort=null, ppGSession='';
+function ppCenter(){return (typeof myGpsPos!=='undefined'&&myGpsPos&&myGpsPos.length===2)?[Number(myGpsPos[0]),Number(myGpsPos[1])]:[21.4858,39.1925];}
+function ppFetchJson(url,opt,ms){
+  var ctl=typeof AbortController!=='undefined'?new AbortController():null, t=setTimeout(function(){try{ctl&&ctl.abort();}catch(e){}},ms||6000);
+  opt=Object.assign({},opt||{}); if(ctl)opt.signal=ctl.signal;
+  return {ctl:ctl,p:fetch(url,opt).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).finally(function(){clearTimeout(t);})};
+}
+function ppSearchGoogle(q){
+  if(!ppGSession)ppGSession=(crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2);
+  var c=ppCenter();
+  var req=ppFetchJson('https://places.googleapis.com/v1/places:autocomplete',{method:'POST',headers:{'Content-Type':'application/json','X-Goog-Api-Key':GOOGLE_MAPS_KEY},
+    body:JSON.stringify({input:q,languageCode:'ar',regionCode:'sa',includedRegionCodes:['sa'],sessionToken:ppGSession,locationBias:{circle:{center:{latitude:c[0],longitude:c[1]},radius:50000}}})},6000);
+  return {ctl:req.ctl,p:req.p.then(function(j){return (j&&j.suggestions||[]).map(function(s){var pp=s.placePrediction||{},sf=pp.structuredFormat||{};
+    return {name:String((sf.mainText&&sf.mainText.text)||(pp.text&&pp.text.text)||'').slice(0,120),addr:String((sf.secondaryText&&sf.secondaryText.text)||''),placeId:pp.placeId,src:'google'};}).filter(function(r){return r.name&&r.placeId;});})};
+}
+function ppSearchOsm(q){
+  var c=ppCenter();
+  var req=ppFetchJson('https://photon.komoot.io/api/?limit=8&q='+encodeURIComponent(q)+'&lat='+c[0]+'&lon='+c[1]+'&bbox='+PP_BBOX,{},6000);
+  return {ctl:req.ctl,p:req.p.then(function(j){return (j&&j.features||[]).map(function(f){var p=f.properties||{},g=(f.geometry||{}).coordinates||[];
+    var addr=[p.street,p.district||p.locality,p.city].filter(Boolean).join('، ');
+    return {name:String(p.name||addr||'').slice(0,120),addr:addr,lat:Number(g[1]),lng:Number(g[0]),src:'osm'};}).filter(function(r){return r.name&&Number.isFinite(r.lat)&&Number.isFinite(r.lng);});})};
+}
+function ppGoogleLocation(r){
+  if(Number.isFinite(r.lat))return Promise.resolve(r);
+  var req=ppFetchJson('https://places.googleapis.com/v1/places/'+encodeURIComponent(r.placeId)+'?languageCode=ar&sessionToken='+encodeURIComponent(ppGSession),{headers:{'X-Goog-Api-Key':GOOGLE_MAPS_KEY,'X-Goog-FieldMask':'location'}},6000);
+  ppGSession='';
+  return req.p.then(function(j){var l=j&&j.location; if(!l)throw new Error('NO_LOCATION'); r.lat=Number(l.latitude); r.lng=Number(l.longitude); return r;});
 }
 function ppSearch(q){
-  ppOnline=[]; ppRender(q);
-  clearTimeout(ppTimer); var nq=String(q||'').trim(); if(nq.length<2)return;
+  ppOnline=[]; var nq=String(q||'').trim(), key=(GOOGLE_MAPS_KEY?'g:':'o:')+nq;
+  if(ppCache[key])ppOnline=ppCache[key];
+  ppRender(q);
+  clearTimeout(ppTimer); try{ppAbort&&ppAbort.abort();}catch(e){} ppAbort=null;
+  if(nq.length<2||ppCache[key])return;
   var my=++ppSeq;
   ppTimer=setTimeout(function(){
-    var c=(typeof myGpsPos!=='undefined'&&myGpsPos&&myGpsPos.length===2)?myGpsPos:[21.4858,39.1925];
-    var url='https://photon.komoot.io/api/?limit=8&q='+encodeURIComponent(nq)+'&lat='+c[0]+'&lon='+c[1]+'&bbox='+PP_BBOX;
-    fetch(url).then(function(r){return r.json();}).then(function(j){
-      if(my!==ppSeq)return;
-      ppOnline=(j&&j.features||[]).map(function(f){var p=f.properties||{},g=(f.geometry||{}).coordinates||[];
-        var addr=[p.street,p.district||p.locality,p.city].filter(Boolean).join('، ');
-        return {name:String(p.name||addr||'').slice(0,120),addr:addr,lat:Number(g[1]),lng:Number(g[0])};
-      }).filter(function(r){return r.name&&Number.isFinite(r.lat)&&Number.isFinite(r.lng);});
-      ppRender(document.getElementById('ppQ').value);
+    var run=function(useGoogle){
+      var r=useGoogle?ppSearchGoogle(nq):ppSearchOsm(nq); ppAbort=r.ctl;
+      return r.p;
+    };
+    run(!!GOOGLE_MAPS_KEY).catch(function(e){ if(GOOGLE_MAPS_KEY&&my===ppSeq) return run(false); throw e; }).then(function(list){
+      if(my!==ppSeq)return; ppCache[key]=list; ppOnline=list; ppRender(document.getElementById('ppQ').value);
       if(!ppOnline.length){var s=document.getElementById('ppOnlineState'); if(s)s.textContent='لا توجد نتائج على الخريطة لهذا الاسم.';}
-    }).catch(function(){var s=document.getElementById('ppOnlineState'); if(s)s.textContent='تعذّر البحث في الخريطة الآن — اختر من القوائم أو حدّد على الخريطة.';});
-  },350);
+    }).catch(function(){ if(my!==ppSeq)return; var s=document.getElementById('ppOnlineState'); if(s)s.textContent='تعذّر البحث في الخريطة الآن — اختر من القوائم أو حدّد على الخريطة.';});
+  },300);
 }
 function ppApply(name,geo){
   name=sanitizeHtmlInput(String(name||'').trim()).slice(0,160);
@@ -11948,18 +11982,24 @@ function ppApply(name,geo){
     var has=sel&&[].some.call(sel.options,function(o){return o.value===name;});
     if(sel){sel.value=has?name:'__other__';} if(inp){inp.value=has?'':name; inp.classList.add('hidden');}
   }
+  if(ppStage==='pickup'){ window.ppPickupLabel=name; window.ppPickupName=(name&&name!==senderBaseName()&&name!=='موقعي الحالي')?name:''; }
   newRequestGeoTargets[ppStage]=geo||null;
   ppSyncButtons(); try{refreshNewRequestGeoStatus();}catch(e){}
   closePlacePick();
 }
 function ppPickSaved(n){ppApply(n,placeGeo(n));}
 function ppPickNoGeo(n){
-  if(ppStage==='destination') ppApply(n,null);
+  if(ppStage==='destination') ppApply(n,null); else { window.ppPickupLabel=n; window.ppPickupName=(n&&n!==senderBaseName())?n:''; }
   ppPendingName=n; closePlacePick(); openRequestGeoPicker(ppStage);
   showToast('حدّد موقع «'+n+'» على الخريطة','ابحث في أعلى الخريطة أو اضغط على المكان.','fa-map-pin','teal');
 }
 function ppPickOnline(i){
   var r=ppOnline[i]; if(!r)return;
+  if(!Number.isFinite(r.lat)){
+    var st=document.getElementById('ppTitle'); if(st)st.textContent='جارٍ جلب الموقع…';
+    ppGoogleLocation(r).then(function(){ppPickOnline(i);}).catch(function(){showToast('تعذّر جلب موقع المكان','حدّده على الخريطة.','fa-map-pin','amber');ppPickNoGeo(r.name);});
+    return;
+  }
   var geo={lat:Number(r.lat.toFixed(6)),lng:Number(r.lng.toFixed(6)),selectedAtMs:Date.now()};
   var save=document.getElementById('ppSaveDir');
   if(save&&save.checked&&typeof savePlace==='function'){ try{ savePlace(r.name,geo.lat,geo.lng,150).then(function(){},function(){}); }catch(e){} }
@@ -11972,6 +12012,10 @@ function ppUseMyLocation(){
 }
 function ppOpenMap(){var q=(document.getElementById('ppQ').value||'').trim(); ppPendingName=q; if(ppStage==='destination'&&q)ppApply(q,null); closePlacePick(); openRequestGeoPicker(ppStage);}
 function ppSyncButtons(){
+  var f=document.getElementById('formFromPick'); if(f){
+    var sb=senderBaseName(), fn=window.ppPickupLabel||sb||'حدّد نقطة الانطلاق…', fg=newRequestGeoTargets.pickup||placeFor(window.ppPickupName||sb);
+    f.innerHTML='<i class="fa-solid fa-circle-dot"></i><span>'+escHtml(fn)+'</span><em class="'+(fg?'ok':'')+'">'+(fg?'📍 على الخريطة':'حدّد الموقع')+'</em>';
+  }
   var d=document.getElementById('formDestPick'); if(d){
     var n=(typeof destinationName==='function'?destinationName():'')||'اختر جهة التسليم…', g=newRequestGeoTargets.destination||placeFor(n);
     d.innerHTML='<i class="fa-solid fa-location-dot"></i><span>'+escHtml(n)+'</span><em class="'+(g?'ok':'')+'">'+(g?'📍 على الخريطة':'بلا موقع')+'</em>';
@@ -11979,9 +12023,11 @@ function ppSyncButtons(){
 }
 (function(){
   var prevOpen=window.openNewRequestModal;
-  window.openNewRequestModal=function(){var r=prevOpen.apply(this,arguments);try{var sel=document.getElementById('formDestSelect'),inp=document.getElementById('formDest');if(sel&&sel.options.length)sel.value=sel.options[0].value;if(inp){inp.value='';inp.classList.add('hidden');}ppSyncButtons();}catch(e){}return r;};
+  window.openNewRequestModal=function(){var r=prevOpen.apply(this,arguments);try{var sel=document.getElementById('formDestSelect'),inp=document.getElementById('formDest');if(sel&&sel.options.length)sel.value=sel.options[0].value;if(inp){inp.value='';inp.classList.add('hidden');}window.ppPickupName='';window.ppPickupLabel='';ppSyncButtons();}catch(e){}return r;};
   var prevSave=window.saveRequestGeoPick;
   window.saveRequestGeoPick=function(){var st=waddihaGeoPickStage; var r=prevSave.apply(this,arguments); try{ if(st==='destination'||st==='pickup'){ppSyncButtons(); if(ppPendingName&&['1020','2030','5060'].includes(String(activePermissionKey))&&newRequestGeoTargets[st]&&typeof savePlace==='function'&&!placeFor(ppPendingName)){ savePlace(ppPendingName,newRequestGeoTargets[st].lat,newRequestGeoTargets[st].lng,150).then(function(){},function(){}); } ppPendingName='';} }catch(e){} return r;};
+  var prevSender=window.onSenderTypeChange;
+  window.onSenderTypeChange=function(){var r=prevSender?prevSender.apply(this,arguments):undefined; try{ppSyncButtons();}catch(e){} return r;};
   var prevDest=window.onDestSelectChange;
   window.onDestSelectChange=function(v){var r=prevDest?prevDest.apply(this,arguments):undefined; try{ppSyncButtons();}catch(e){} return r;};
 })();
@@ -12034,7 +12080,7 @@ function gpSetPoint(lat,lng,z){
 .pp-row{width:100%;display:flex;align-items:center;gap:11px;padding:10px;border-radius:12px;text-align:right;cursor:pointer;background:transparent}
 .pp-row:hover,.pp-row:focus{background:#f1f5f9}
 .pp-ico{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#f1f5f9;color:#475569}
-.pp-ico.ok{background:#dcfce7;color:#15803d}.pp-ico.web{background:#fee2e2;color:#dc2626}
+.pp-ico.ok{background:#dcfce7;color:#15803d}.pp-ico.me{background:#dbeafe;color:#1d4ed8}.pp-ico.web{background:#fee2e2;color:#dc2626}
 .pp-txt{display:flex;flex-direction:column;min-width:0}
 .pp-txt b{font-size:13.5px;font-weight:900;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pp-txt small{font-size:11px;font-weight:700;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -12042,7 +12088,7 @@ function gpSetPoint(lat,lng,z){
 .pp-foot{padding:0 14px}.pp-foot:not(:empty){padding:8px 14px 12px;border-top:1px solid #e2e8f0}
 .pp-save{font-size:11.5px;font-weight:800;color:#334155;display:flex;align-items:center;gap:6px}
 .pp-pick{width:100%;display:flex;align-items:center;gap:9px;text-align:right;cursor:pointer}
-.pp-pick i{color:#dc2626}
+.pp-pick i{color:#dc2626}.pp-from i{color:#1d4ed8}
 .pp-pick span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:900}
 .pp-pick em{font-style:normal;font-size:10.5px;font-weight:900;color:#b45309;background:#fef3c7;border-radius:8px;padding:2px 7px;flex-shrink:0}
 .pp-pick em.ok{color:#15803d;background:#dcfce7}
