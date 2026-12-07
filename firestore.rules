@@ -73,8 +73,26 @@ service cloud.firestore {
         'pickupGeo','destinationGeo','arrivedDestinationAtMs','pickupGeoCheck','destinationGeoCheck',
         'geoVerified','geoVerificationMethod','geoException','cancelledAtMs','cancelledBy','cancelledByUid',
         'cancelReason','locationSharingStoppedAtMs','closedByUid','closedBy','lastEditedAtMs','lastEditedBy',
-        'lastEditedByUid','lastEditBefore','reassignedAtMs','reassignedByUid','reassignedBy'
+        'lastEditedByUid','lastEditBefore','reassignedAtMs','reassignedByUid','reassignedBy',
+        'tripKind','tripSub','roundTrip','paxCount','paxNames','itemsCount','patientRef','stops',
+        'stopLog','leg','leg1','paxOut','paxConfirmedAtMs'
       ];
+    }
+    function tripKindOf(d) { return d.get('tripKind', 'cargo'); }
+    // Trip type fields set when a request is created; progress fields start empty.
+    function validTripCreate() {
+      let d = request.resource.data;
+      return tripKindOf(d) in ['cargo','furniture','person','escort','tour','group'] &&
+        (tripKindOf(d) != 'escort' || role() in ['1020','2030','5060','6070','7080']) &&
+        isShortString(d.get('tripSub', ''), 80) &&
+        d.get('roundTrip', false) is bool &&
+        d.get('paxCount', 0) is int && d.get('paxCount', 0) >= 0 && d.get('paxCount', 0) <= 80 &&
+        isShortString(d.get('paxNames', ''), 300) &&
+        d.get('itemsCount', 0) is int && d.get('itemsCount', 0) >= 0 && d.get('itemsCount', 0) <= 500 &&
+        isShortString(d.get('patientRef', ''), 30) &&
+        d.get('stops', []) is list && d.get('stops', []).size() <= 12 &&
+        d.get('leg', 1) == 1 &&
+        !d.keys().hasAny(['stopLog','leg1','paxOut','paxConfirmedAtMs']);
     }
     // Archive/trash copies: the request fields plus their own bookkeeping fields only.
     function archiveMetaKeys() { return ['archivedYear','archivedAtMs','archivedBy','deletedAtMs','deletedBy','purgeAtMs']; }
@@ -142,6 +160,7 @@ service cloud.firestore {
         request.resource.data.driverUid == '' &&
         request.resource.data.acceptedByUid == '' &&
         request.resource.data.ratingStars == 0 &&
+        validTripCreate() &&
         validGeoPoint(request.resource.data.get('pickupGeo', null)) &&
         validGeoPoint(request.resource.data.get('destinationGeo', null)) &&
         request.resource.data.extGrp is string &&
@@ -404,7 +423,9 @@ service cloud.firestore {
       let changed = request.resource.data.diff(resource.data).affectedKeys();
       return resource.data.status == 'arrived_pickup' &&
         request.resource.data.status == 'en_route_dest' &&
-        changed.hasOnly(['status','waitSeconds','departedAtMs']) &&
+        changed.hasOnly(['status','waitSeconds','departedAtMs','paxOut']) &&
+        request.resource.data.get('paxOut', 0) is int &&
+        request.resource.data.get('paxOut', 0) >= 0 && request.resource.data.get('paxOut', 0) <= 80 &&
         request.resource.data.waitSeconds is int && request.resource.data.waitSeconds >= 0 &&
         request.resource.data.departedAtMs is int && isNearNow(request.resource.data.departedAtMs);
     }
@@ -421,9 +442,52 @@ service cloud.firestore {
         isNearNow(request.resource.data.arrivedDestinationAtMs) &&
         request.resource.data.geoVerified == true &&
         request.resource.data.geoVerificationMethod == 'gps_geofence' &&
-        resource.data.get('destinationGeo', null) != null &&
-        validGeoPoint(resource.data.get('destinationGeo', null)) &&
-        validGeoCheck(g, resource.data.destinationGeo);
+        legTarget() != null &&
+        validGeoPoint(legTarget()) &&
+        validGeoCheck(g, legTarget());
+    }
+    // On the return leg of a round trip the driver arrives back at the pickup point.
+    function legTarget() {
+      return resource.data.get('leg', 1) == 2
+        ? resource.data.get('pickupGeo', null)
+        : resource.data.get('destinationGeo', null);
+    }
+
+    // Round trip: hand over at the destination (signature, or the head count for a group), then head back.
+    function validDriverReturnLeg() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let l = request.resource.data.get('leg1', null);
+      return resource.data.status == 'arrived_destination' &&
+        request.resource.data.status == 'en_route_dest' &&
+        resource.data.get('roundTrip', false) == true &&
+        resource.data.get('leg', 1) == 1 &&
+        request.resource.data.get('leg', 1) == 2 &&
+        changed.hasOnly(['status','leg','leg1']) &&
+        l is map &&
+        l.keys().hasOnly(['atMs','name','sig','paxCount','by','byUid']) &&
+        isNearNow(l.get('atMs', 0)) &&
+        l.get('byUid', '') == request.auth.uid &&
+        isShortString(l.get('name', ''), 60) &&
+        isShortString(l.get('sig', ''), 100000) &&
+        isShortString(l.get('by', ''), 100) &&
+        l.get('paxCount', 0) is int && l.get('paxCount', 0) >= 0 && l.get('paxCount', 0) <= 80 &&
+        (tripKindOf(resource.data) == 'group' || (l.get('name', '').size() >= 3 && l.get('sig', '').size() > 0));
+    }
+
+    // Tour: the driver records arriving at each listed stop, one at a time, without changing earlier entries.
+    function validDriverStopLog() {
+      let n = request.resource.data.get('stopLog', []);
+      let old = resource.data.get('stopLog', []);
+      return resource.data.status == 'en_route_dest' &&
+        tripKindOf(resource.data) == 'tour' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stopLog']) &&
+        n is list && old is list &&
+        n.size() == old.size() + 1 && n.size() <= 12 &&
+        n[0:old.size()] == old &&
+        n[n.size() - 1] is map &&
+        n[n.size() - 1].keys().hasOnly(['name','atMs']) &&
+        n[n.size() - 1].get('name', '') in resource.data.get('stops', []) &&
+        isNearNow(n[n.size() - 1].get('atMs', 0));
     }
 
     function validDriverGeoExceptionRequest() {
@@ -491,15 +555,25 @@ service cloud.firestore {
         isNearNow(request.resource.data.deliveredAtMs) &&
         request.resource.data.etaMinutes == 0 &&
         request.resource.data.pod is map &&
-        request.resource.data.pod.keys().hasOnly(['name','empNo','sig','atMs','by','byUid']) &&
+        request.resource.data.pod.keys().hasOnly(['name','empNo','sig','atMs','by','byUid','mode','count']) &&
+        request.resource.data.pod.get('count', 0) is int &&
+        request.resource.data.pod.get('count', 0) >= 0 && request.resource.data.pod.get('count', 0) <= 500 &&
         request.resource.data.pod.name is string &&
         request.resource.data.pod.name.size() >= 3 &&
         request.resource.data.pod.name.size() <= 60 &&
         request.resource.data.pod.empNo is string &&
         request.resource.data.pod.empNo.size() <= 20 &&
         request.resource.data.pod.sig is string &&
-        request.resource.data.pod.sig.size() > 0 &&
         request.resource.data.pod.sig.size() <= 100000 &&
+        (
+          request.resource.data.pod.sig.size() > 0 ||
+          (
+            request.resource.data.pod.get('mode', '') == 'pax_timeout' &&
+            tripKindOf(resource.data) in ['person','tour'] &&
+            resource.data.get('arrivedDestinationAtMs', 0) is int &&
+            resource.data.get('arrivedDestinationAtMs', 0) + 900000 <= request.time.toMillis()
+          )
+        ) &&
         request.resource.data.pod.atMs is int &&
         isNearNow(request.resource.data.pod.atMs) &&
         request.resource.data.pod.by is string &&
@@ -578,6 +652,7 @@ service cloud.firestore {
           'status','deliveredAtMs','etaMinutes','pod','drvLoc','locationSharingStoppedAtMs','closedByUid','closedBy'
         ]) &&
         validDeliveryProof() &&
+        (resource.data.get('roundTrip', false) != true || resource.data.get('leg', 1) == 2) &&
         request.resource.data.drvLoc == null &&
         isNearNow(request.resource.data.locationSharingStoppedAtMs) &&
         request.resource.data.closedByUid == me &&
@@ -620,17 +695,40 @@ service cloud.firestore {
         : (
             assignee && (
               nst == st
-                ? (driverLocationOk(st) || validDriverGeoExceptionRequest() || validDriverRating())
+                ? (driverLocationOk(st) || validDriverGeoExceptionRequest() || validDriverRating() || validDriverStopLog())
                 : (st == 'accepted' && validDriverStartJourney()) ||
                   (st == 'en_route_er' && validDriverPickupArrival()) ||
                   (st == 'arrived_pickup' && validDriverDeparture()) ||
                   (st == 'en_route_dest' && validDriverDestinationArrival()) ||
+                  (st == 'arrived_destination' && nst == 'en_route_dest' && validDriverReturnLeg()) ||
                   (st == 'arrived_destination' && driverDeliveryOk(me))
             )
           );
     }
+    function validOwnerArrivalConfirm() {
+      let d = request.resource.data;
+      return resource.data.status == 'arrived_destination' &&
+        tripKindOf(resource.data) in ['person','tour'] &&
+        d.status == 'delivered' &&
+        d.diff(resource.data).affectedKeys().hasOnly([
+          'status','deliveredAtMs','etaMinutes','pod','drvLoc','locationSharingStoppedAtMs','closedByUid','closedBy','paxConfirmedAtMs'
+        ]) &&
+        isNearNow(d.deliveredAtMs) && isNearNow(d.paxConfirmedAtMs) && isNearNow(d.locationSharingStoppedAtMs) &&
+        d.etaMinutes == 0 &&
+        d.drvLoc == null &&
+        d.closedByUid == request.auth.uid &&
+        isShortString(d.closedBy, 100) &&
+        d.pod is map &&
+        d.pod.keys().hasOnly(['name','empNo','sig','atMs','by','byUid','mode']) &&
+        d.pod.mode == 'pax_confirm' &&
+        d.pod.byUid == request.auth.uid &&
+        d.pod.name is string && d.pod.name.size() >= 3 && d.pod.name.size() <= 60 &&
+        d.pod.sig == '' && d.pod.empNo == '' &&
+        isShortString(d.pod.by, 100) &&
+        isNearNow(d.pod.atMs);
+    }
     function ownerRequestUpdate() {
-      return (
+      return validOwnerArrivalConfirm() || (
           resource.data.status in ['pending','declined_needs_supervisor'] &&
           request.resource.data.status == 'cancelled' &&
           validManagerCancel()

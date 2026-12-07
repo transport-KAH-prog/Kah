@@ -191,6 +191,65 @@ await check('السائق لا يسترد من المحذوفات', () => assert
 await check('المؤسس: اعتماد التقرير الشهري', () => assertSucceeds(fdb.collection('kah_mr').doc('2026-11').set({ key: '2026-11', notes: '', notesBy: 'المؤسس', notesAtMs: now(), approvedAtMs: now(), approvedBy: 'المؤسس', approvedByUid: 'uFounder', approvedRole: '2030' })));
 await check('مشرف الأسطول لا يعتمد التقرير', () => assertFails(as('uFleet').collection('kah_mr').doc('2026-10').set({ key: '2026-10', notes: '', notesBy: 'x', notesAtMs: now(), approvedAtMs: now(), approvedBy: 'x', approvedByUid: 'uFleet', approvedRole: '6070' })));
 
+// ---------------- trip kinds: create, round trip, passenger confirm, tour stops ----------------
+await check('الطوارئ لا تنشئ طلب إعادة كوادر مرافقة', () => assertFails(as('uEr').collection('kah_requests').doc('K1').set({ ...baseRequest('K1', 'uEr', 'ER'), tripKind: 'escort', tripSub: 'إعادة الكادر', paxCount: 2, paxNames: 'سارة، خالد' })));
+await check('مشرف السائقين: إنشاء طلب إعادة كوادر مرافقة', () => assertSucceeds(as('uSup').collection('kah_requests').doc('K2').set({ ...baseRequest('K2', 'uSup', 'INT'), tripKind: 'escort', tripSub: 'إعادة الكادر', paxCount: 2, paxNames: 'سارة، خالد', patientRef: '12345' })));
+await check('القسم: إنشاء رحلة جماعية ذهاب وعودة', () => assertSucceeds(as('uExt').collection('kah_requests').doc('K3').set({ ...baseRequest('K3', 'uExt', 'uExt'), tripKind: 'group', tripSub: 'باص العاملات', roundTrip: true, leg: 1, paxCount: 20 })));
+await check('لا يُنشأ طلب بسجل محطات أو مرحلة عودة مسبقة', () => assertFails(as('uExt').collection('kah_requests').doc('K4').set({ ...baseRequest('K4', 'uExt', 'uExt'), tripKind: 'tour', stops: ['مركز أ'], stopLog: [{ name: 'مركز أ', atMs: now() }] })));
+await check('نوع مشوار غير معروف مرفوض', () => assertFails(as('uExt').collection('kah_requests').doc('K5').set({ ...baseRequest('K5', 'uExt', 'uExt'), tripKind: 'taxi' })));
+
+await env.withSecurityRulesDisabled(async (c) => {
+  const db = c.firestore();
+  for (const [uid, acc, d] of [['uDrv6', 'u55560', 'd6'], ['uDrv7', 'u55561', 'd7'], ['uDrv8', 'u55562', 'd8'], ['uDrv9', 'u55563', 'd9']]) {
+    await db.collection('users').doc(uid).set({ accId: acc, roleKey: '4050', name: 'سائق ' + d, driverId: d, dept: 'قسم', jobTitle: '', status: 'active', suspendedUntilMs: 0 });
+  }
+  const asg = (uid, d) => ({ driver: 'سائق', driverId: d, driverUid: uid, acceptedByUid: uid, acceptedByActor: 'سائق', acceptedAtMs: now(), lockVersion: 2 });
+  await db.collection('kah_requests').doc('G1').set({ ...baseRequest('G1', 'uExt', 'uExt'), ...asg('uDrv6', 'd6'), status: 'arrived_pickup', arrivedPickupAtMs: now(), tripKind: 'group', tripSub: 'باص العاملات', roundTrip: true, leg: 1, paxCount: 20 });
+  await db.collection('kah_requests').doc('I1').set({ ...baseRequest('I1', 'uExt', 'uExt'), ...asg('uDrv7', 'd7'), status: 'arrived_destination', arrivedDestinationAtMs: now(), tripKind: 'cargo', tripSub: 'وحدات دم للتشعيع والإعادة (ذهاب وعودة)', roundTrip: true, leg: 1 });
+  await db.collection('kah_requests').doc('P1').set({ ...baseRequest('P1', 'uExt', 'uExt'), ...asg('uDrv8', 'd8'), status: 'arrived_destination', arrivedDestinationAtMs: now(), tripKind: 'person', paxCount: 1 });
+  await db.collection('kah_requests').doc('P2').set({ ...baseRequest('P2', 'uExt', 'uExt'), ...asg('uDrv8', 'd8'), status: 'arrived_destination', arrivedDestinationAtMs: now(), tripKind: 'person', paxCount: 1 });
+  await db.collection('kah_requests').doc('P3').set({ ...baseRequest('P3', 'uExt', 'uExt'), ...asg('uDrv8', 'd8'), status: 'arrived_destination', arrivedDestinationAtMs: now() - 16 * 60000, tripKind: 'person', paxCount: 1 });
+  await db.collection('kah_requests').doc('C1').set({ ...baseRequest('C1', 'uExt', 'uExt'), ...asg('uDrv8', 'd8'), status: 'arrived_destination', arrivedDestinationAtMs: now() - 16 * 60000 });
+  await db.collection('kah_requests').doc('T1').set({ ...baseRequest('T1', 'uExt', 'uExt'), ...asg('uDrv9', 'd9'), status: 'en_route_dest', departedAtMs: now(), tripKind: 'tour', stops: ['مركز أ', 'مركز ب'] });
+});
+const g1 = as('uDrv6').collection('kah_requests').doc('G1');
+const closeWith = (db, ref, uid, pod) => { const t = now(); return ref.update({ status: 'delivered', deliveredAtMs: t, etaMinutes: 0, pod: { atMs: t, by: 'سائق', byUid: uid, ...pod }, drvLoc: null, locationSharingStoppedAtMs: t, closedByUid: uid, closedBy: 'سائق' }); };
+const sigPod = (extra) => ({ name: 'المرافقة نورة', empNo: '', sig: 'data:image/png;base64,AAAA', mode: 'sig', ...extra });
+await check('رحلة جماعية: الانطلاق مع عدد الركاب', () => assertSucceeds(g1.update({ status: 'en_route_dest', waitSeconds: 60, departedAtMs: now(), paxOut: 18 })));
+await check('رحلة جماعية: الوصول للوجهة', () => assertSucceeds(g1.update({ status: 'arrived_destination', arrivedDestinationAtMs: now(), destinationGeoCheck: { distanceM: 20, radiusM: 75, accuracyM: 15, atMs: now() }, geoVerified: true, geoVerificationMethod: 'gps_geofence' })));
+await check('رحلة ذهاب وعودة لا تُغلق قبل مرحلة العودة', () => assertFails(closeWith(null, g1, 'uDrv6', sigPod({ count: 18 }))));
+await check('رحلة جماعية: بدء العودة بعدد العائدين', () => assertSucceeds(g1.update({ status: 'en_route_dest', leg: 2, leg1: { atMs: now(), name: '', sig: '', paxCount: 18, by: 'سائق', byUid: 'uDrv6' } })));
+await check('رحلة جماعية: الوصول عند العودة لنقطة الانطلاق', () => assertSucceeds(g1.update({ status: 'arrived_destination', arrivedDestinationAtMs: now(), destinationGeoCheck: { distanceM: 10, radiusM: 75, accuracyM: 15, atMs: now() }, geoVerified: true, geoVerificationMethod: 'gps_geofence' })));
+await check('رحلة جماعية: توقيع المرافقة مع عدد الواصلين وإغلاق الرحلة', () => assertSucceeds(closeWith(null, g1, 'uDrv6', sigPod({ count: 18 }))));
+const i1 = as('uDrv7').collection('kah_requests').doc('I1');
+await check('التشعيع: بدء العودة بلا توقيع جهة التشعيع مرفوض', () => assertFails(i1.update({ status: 'en_route_dest', leg: 2, leg1: { atMs: now(), name: '', sig: '', paxCount: 0, by: 'سائق', byUid: 'uDrv7' } })));
+await check('التشعيع: تسليم بتوقيع جهة التشعيع ثم بدء العودة', () => assertSucceeds(i1.update({ status: 'en_route_dest', leg: 2, leg1: { atMs: now(), name: 'فني التشعيع', sig: 'data:image/png;base64,AAAA', paxCount: 0, by: 'سائق', byUid: 'uDrv7' } })));
+const ext = as('uExt');
+const confirmBy = (db, id, uid) => { const t = now(); return db.collection('kah_requests').doc(id).update({ status: 'delivered', deliveredAtMs: t, etaMinutes: 0, paxConfirmedAtMs: t, drvLoc: null, locationSharingStoppedAtMs: t, closedByUid: uid, closedBy: 'الراكب', pod: { name: 'الراكب سارة', empNo: '', sig: '', atMs: t, by: 'الراكب', byUid: uid, mode: 'pax_confirm' } }); };
+await check('الراكب: تأكيد الوصول من جهازه', () => assertSucceeds(confirmBy(ext, 'P1', 'uExt')));
+await check('غير صاحب الطلب لا يؤكد الوصول', () => assertFails(confirmBy(as('uEr'), 'P2', 'uEr')));
+await check('تأكيد الراكب لا ينطبق على نقل المواد', () => assertFails(confirmBy(ext, 'C1', 'uExt')));
+const d8 = as('uDrv8');
+await check('السائق: الإغلاق بلا تأكيد قبل 15 دقيقة مرفوض', () => assertFails(closeWith(null, d8.collection('kah_requests').doc('P2'), 'uDrv8', { name: 'الراكب — لم يؤكد', empNo: '', sig: '', mode: 'pax_timeout' })));
+await check('السائق: الإغلاق بلا تأكيد بعد 15 دقيقة', () => assertSucceeds(closeWith(null, d8.collection('kah_requests').doc('P3'), 'uDrv8', { name: 'الراكب — لم يؤكد', empNo: '', sig: '', mode: 'pax_timeout' })));
+await check('نقل المواد لا يُغلق بلا توقيع حتى بعد المهلة', () => assertFails(closeWith(null, d8.collection('kah_requests').doc('C1'), 'uDrv8', { name: 'الراكب — لم يؤكد', empNo: '', sig: '', mode: 'pax_timeout' })));
+await check('السائق: قبول طلب جديد بعد أن أكد الراكب الوصول', async () => {
+  await env.withSecurityRulesDisabled(async (c) => {
+    await c.firestore().collection('kah_driver_active').doc('uDrv8').set({ uid: 'uDrv8', requestId: 'P1', active: true, lockedAtMs: now() });
+    await c.firestore().collection('kah_requests').doc('N8').set(baseRequest('N8', 'uExt', 'uExt'));
+  });
+  await assertSucceeds(acceptAs(d8, 'uDrv8', 'd8', 'N8'));
+});
+const t1 = as('uDrv9').collection('kah_requests').doc('T1');
+await check('الجولة: تسجيل الوصول لمحطة', () => assertSucceeds(t1.update({ stopLog: [{ name: 'مركز أ', atMs: now() }] })));
+await check('الجولة: محطة ليست في القائمة مرفوضة', async () => {
+  const cur = (await t1.get()).data();
+  await assertFails(t1.update({ stopLog: [...cur.stopLog, { name: 'مركز س', atMs: now() }] }));
+});
+await check('الجولة: لا يُعدَّل وقت محطة سابقة', async () => {
+  await assertFails(t1.update({ stopLog: [{ name: 'مركز أ', atMs: now() - 3600000 }, { name: 'مركز ب', atMs: now() }] }));
+});
+
 await env.cleanup();
 const failed = results.filter((r) => !r[0]);
 console.log(`\nTOTAL ${results.length - failed.length} / ${results.length}`);
