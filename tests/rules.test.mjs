@@ -267,6 +267,22 @@ await check('المستخدم يقرأ نغمته الخاصة', () => assertSuc
 await check('لا يقرأ مستخدم نغمة غيره', () => assertFails(as('uDrv2').collection('kah_user_tones').doc('uDrv').get()));
 await check('نغمة أكبر من الحد مرفوضة', () => assertFails(as('uDrv').collection('kah_user_tones').doc('uDrv').set({ data: 'A'.repeat(950000), mime: 'audio/wav', atMs: now() })));
 
+// ---------------- fleet maintenance documents + supervisor admin options ----------------
+const fchunk = (uid) => ({ fileId: 'fm3_abc', i: 0, ownerUid: uid, data: 'JVBERi0'.repeat(100) });
+await check('مشرف الأسطول يرفع مستند صيانة الورشة', () => assertSucceeds(as('uFleet').collection('kah_fleet_files').doc('fm3_abc_0').set(fchunk('uFleet'))));
+await check('مشرف السائقين يقرأ مستند الصيانة', () => assertSucceeds(as('uSup').collection('kah_fleet_files').doc('fm3_abc_0').get()));
+await check('السائق لا يقرأ مستندات الصيانة', () => assertFails(as('uDrv').collection('kah_fleet_files').doc('fm3_abc_0').get()));
+await check('حساب قسم لا يرفع مستند صيانة', () => assertFails(as('uExt').collection('kah_fleet_files').doc('fm9_x_0').set({ ...fchunk('uExt'), fileId: 'fm9_x' })));
+await check('مستند صيانة أكبر من الحد مرفوض', () => assertFails(as('uFleet').collection('kah_fleet_files').doc('fm3_big_0').set({ ...fchunk('uFleet'), fileId: 'fm3_big', data: 'A'.repeat(950001) })));
+await check('لا يُعدَّل مستند صيانة بعد رفعه', () => assertFails(as('uFleet').collection('kah_fleet_files').doc('fm3_abc_0').update({ data: 'x' })));
+await check('مشرف السائقين يرى المتصلين الآن', () => assertSucceeds(as('uSup').collection('kah_presence').get()));
+await check('مشرف الأسطول يرى المتصلين الآن', () => assertSucceeds(as('uFleet').collection('kah_presence').get()));
+await check('السائق لا يرى المتصلين', () => assertFails(as('uDrv').collection('kah_presence').get()));
+await check('مشرف الأسطول يقرأ تقارير الأعمال', () => assertSucceeds(as('uFleet').collection('kah_mr').doc('config').get()));
+await check('مشرف السائقين لا يحذف المستخدمين', () => assertFails(as('uSup').collection('users').doc('uDrv3').delete()));
+const vr = (uid, extra) => ({ id: 'VR1', kind: 'vehicle', dept: 'إدارة التمريض', purpose: 'service', dest: 'داخل جدة', span: 'month', date: '2026-12-10', dateTo: '2027-01-10', from: '', to: '', vtype: 'van', contact: 'أ. سارة', note: '', missionOrderNo: '', status: 'pending', createdByActor: 'قسم', createdByUid: uid, createdAtMs: now(), vehicleLine: 0, vehicleLabel: '', decidedBy: '', decidedAtMs: 0, reason: '', ...extra });
+await check('طلب تأمين مركبة شهري بلا عدد ركاب', () => assertSucceeds(as('uExt').collection('kah_vehicle_requests').doc('VR1').set(vr('uExt'))));
+
 await env.cleanup();
 const failed = results.filter((r) => !r[0]);
 console.log(`\nTOTAL ${results.length - failed.length} / ${results.length}`);
