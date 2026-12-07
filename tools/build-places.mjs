@@ -21,14 +21,17 @@ const query = `[out:json][timeout:240];
   nwr["natural"="beach"]["name"](${JED_CITY});
   nwr["name"~"كورنيش|Corniche",i](${JED_CITY});
   nwr["amenity"="university"]["name"](${JED});
+  nwr["amenity"="doctors"]["name"~"مركز|مجمع|center|centre|clinic",i](${JED});
+  nwr["name"~"مركز صحي|مركز الرعاية|الرعاية الصحية الأولية|رعاية أولية|Primary Health|Health Cent",i](${JED});
+  nwr["healthcare"]["name"](${JED});
   node["place"~"^(suburb|neighbourhood|quarter|town|village|city)$"]["name"](21.0,38.9,22.4,40.05);
 );
 out center tags;`;
 
-const ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+const ENDPOINTS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 async function fetchOverpass() {
   let last;
-  for (const url of ENDPOINTS) {
+  for (const url of ENDPOINTS.flatMap((u) => [u, u])) {
     try {
       const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'waddiha-places-builder/1.0 (https://waddiha.net)' }, body: 'data=' + encodeURIComponent(query) });
       if (!r.ok) throw new Error(url + ' HTTP ' + r.status);
@@ -36,7 +39,7 @@ async function fetchOverpass() {
       if (!Array.isArray(j.elements) || !j.elements.length) throw new Error(url + ' empty');
       console.log('fetched', j.elements.length, 'elements from', url);
       return j.elements;
-    } catch (e) { last = e; console.log('failed', String(e)); }
+    } catch (e) { last = e; console.log('failed', url, String(e).slice(0, 200)); await new Promise((r) => setTimeout(r, 5000)); }
   }
   throw last;
 }

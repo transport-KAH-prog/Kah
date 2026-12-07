@@ -1,12 +1,15 @@
 name: Places directory data
 
 # Rebuilds places.json (Waddiha's own places directory) from OpenStreetMap.
-# Push to the data-build branch, or run manually; the result is uploaded as an artifact for review.
+# Push to the data-build branch, or run manually; the result is committed to the same branch for review.
 on:
   push:
     branches: [data-build]
     paths: ['tools/build-places.mjs', '.github/workflows/places-data.yml']
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -16,7 +19,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node tools/build-places.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: places
-          path: places.json
+      - name: Commit places.json to this branch for review
+        run: |
+          git config user.name "waddiha-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add places.json
+          git diff --cached --quiet || git commit -m "Update places.json from OpenStreetMap"
+          git push
