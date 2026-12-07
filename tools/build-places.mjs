@@ -81,7 +81,9 @@ for (const e of els) {
   const ar = (t['name:ar'] || (hasArabic(t.name) ? t.name : '') || '').trim();
   const en = (t['name:en'] || (!hasArabic(t.name) ? t.name : '') || '').trim();
   const name = ar || en;
-  if (!name || name.length < 2) continue;
+  if (!name || name.length < 3 || !/[A-Za-z\u0600-\u06FF]{2}/.test(name)) continue;  // skip numbers-only names
+  if (/^(حديقة|حديقه|park|garden|منتزه)$/i.test(name)) continue;                      // generic, unnamed parks
+  if (t.highway || t.railway || t.route) continue;                                      // roads named «كورنيش» are not places
   const c = category(t, ar + ' ' + en);
   if (!c) continue;
   // Makkah: hospitals only
@@ -95,10 +97,12 @@ for (const p of out) {
   if (best && bd < (best.big ? 12000 : 3500)) p.a = best.n;
   if (inBox(MAK, p.la, p.lo) && !inBox(JED, p.la, p.lo)) p.a = p.a ? p.a + '، مكة المكرمة' : 'مكة المكرمة';
 }
-// drop duplicates: same name within 200 m (keep the first, nodes and ways both appear for some places)
+// drop duplicates: the same name nearby (200 m for health facilities, 2 km for parks, beaches, the Corniche etc.)
+const HEALTH = new Set(['hospital', 'phc', 'clinic', 'lab', 'blood']);
 const kept = [];
 for (const p of out) {
-  if (kept.some((k) => k.n === p.n && dist(k.la, k.lo, p.la, p.lo) < 200)) continue;
+  const r = HEALTH.has(p.c) ? 200 : 2000;
+  if (kept.some((k) => k.n === p.n && dist(k.la, k.lo, p.la, p.lo) < r)) continue;
   kept.push(p);
 }
 const ORDER = ['hospital', 'phc', 'blood', 'lab', 'clinic', 'airport', 'corniche', 'mall', 'market', 'attraction', 'museum', 'beach', 'park', 'university'];
