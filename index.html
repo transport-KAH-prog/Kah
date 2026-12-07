@@ -1120,7 +1120,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 .wad-policy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
 .wad-policy-chip{border:1px solid #e2e8f0;border-radius:12px;padding:10px;background:#f8fafc}
 .wad-geo-btn{border:1px solid #bae6fd;background:#f0f9ff;color:#075985;border-radius:10px;padding:8px 10px;font-weight:900;font-size:11px}
-#waddihaGeoPickerModal{z-index:220}
+#waddihaGeoPickerModal{z-index:10030 !important}
+#placesModal{z-index:9690 !important}
 #waddihaGeoPickerMap{height:min(58vh,460px);min-height:300px;width:100%;border-radius:14px}
 @media(max-width:640px){#waddihaGeoPickerMap{height:48vh;min-height:260px}}
 </style>
@@ -1386,6 +1387,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     </button>
                       <button type="button" id="menuTripDeleteBtn" style="display:none" onclick="openTripDeleteModal(); toggleMoreMenu(false)" class="menu-item menu-rose"><span class="mi-ico"><i class="fa-solid fa-trash-can"></i></span><span class="flex flex-col leading-tight text-right"><span>حذف سجل الرحلات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="حذف رحلات محددة أو منتهية" data-en="Delete selected or finished trips">حذف رحلات محددة أو منتهية</span></span></button>
                       
+                      <button type="button" id="menuPlacesBtn" style="display:none" onclick="openPlacesModal(); toggleMoreMenu(false)" class="menu-item menu-sky"><span class="mi-ico"><i class="fa-solid fa-map-pin"></i></span><span class="flex flex-col leading-tight text-right"><span>دليل المواقع</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="موقع كل جهة على الخريطة مرة واحدة" data-en="Pin each place once">موقع كل جهة على الخريطة مرة واحدة</span></span></button>
                       <button type="button" id="menuTrashBtn" style="display:none" onclick="openTrashModal(); toggleMoreMenu(false)" class="menu-item menu-orange"><span class="mi-ico"><i class="fa-solid fa-trash-arrow-up"></i></span><span class="flex flex-col leading-tight text-right"><span>سجل المحذوفات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="استرداد خلال 30 يوماً" data-en="Restore within 30 days">استرداد خلال 30 يوماً</span></span></button>
                       <button type="button" id="menuLiveMapBtn" style="display:none" onclick="openLiveMapModal(); toggleMoreMenu(false)" class="menu-item menu-sky"><span class="mi-ico"><i class="fa-solid fa-map-location-dot"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="الخريطة الحية" data-en="Live map">الخريطة الحية</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="مواقع السائقين وطالبي الخدمة الآن" data-en="Drivers & requesters now">مواقع السائقين وطالبي الخدمة الآن</span></span></button>
                     </div></div>
@@ -4455,6 +4457,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             try { updateNetworkStatusBanner(navigator.onLine !== false); } catch (e) {}
             setDisplay('menuTripDeleteBtn', dir, 'flex');
             setDisplay('menuTrashBtn', dir, 'flex');
+            setDisplay('menuPlacesBtn', ['2030', '1020', '1010', '5060'].includes(String(activePermissionKey)), 'flex');
             setDisplay('menuEscLogBtn', false, 'flex'); // دُمجت في «الإفادات» ضمن شؤون الموظفين
             setDisplay('menuAttBtn', hrStaffOk(), 'flex');
             try { if (isAuthenticated && !isVisitorReadOnly() && !isErReq()) startDriverAutoLocation(); else stopDriverAutoLocation(); } catch (e) {} // طلب الموقع الفعلي عند الدخول لكل المستخدمين
@@ -4493,6 +4496,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             return ar ? `${m} دقيقة` : `${m} min`;
         }
         function onDestSelectChange(v) {
+            setTimeout(() => { try { refreshNewRequestGeoStatus(); } catch (e) {} }, 0);
             const inp = document.getElementById('formDest');
             if (!inp) return;
             inp.classList.toggle('hidden', v !== '__other__');
@@ -6733,6 +6737,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
 
         function onSenderTypeChange(val) {
+            setTimeout(() => { try { refreshNewRequestGeoStatus(); } catch (e) {} }, 0);
             const box = document.getElementById('individualRequesterBox');
             const dutyBox = document.getElementById('dutyManagerNameBox');
             if (val === 'الطوارئ - المدير المناوب') {
@@ -6872,8 +6877,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 acceptedAtMs: 0,
                 lockVersion: 1,
                 ratingStars: 0,
-                pickupGeo: (newRequestGeoTargets && newRequestGeoTargets.pickup) ? newRequestGeoTargets.pickup : null,
-                destinationGeo: (newRequestGeoTargets && newRequestGeoTargets.destination) ? newRequestGeoTargets.destination : null
+                pickupGeo: (newRequestGeoTargets && newRequestGeoTargets.pickup) ? newRequestGeoTargets.pickup : (typeof placeGeo === 'function' ? placeGeo(senderType) : null),
+                destinationGeo: (newRequestGeoTargets && newRequestGeoTargets.destination) ? newRequestGeoTargets.destination : (typeof placeGeo === 'function' ? placeGeo(destRaw) : null)
             };
 
             requests.unshift(newReq);
@@ -8479,6 +8484,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function startScheduleListeners() {
             if (!firestoreDb) return;
             const rkS = String(activePermissionKey || '');
+            try { startPlacesListener(); } catch (e) {}
             if (rkS === '3040' || rkS === '9010') { // طالب الخدمة الخارجي: لا يقرأ الجدول ولا الإجازات — فقط «جهة التواصل الآن» (المناوب وقت نوبته + مشرف وحدة السائقين)
                 try {
                     cloudUnsubs.push(firestoreDb.collection('kah_schedule').doc('duty').onSnapshot(snap => {
@@ -11000,6 +11006,15 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 </div>
 
 
+<div id="placesModal" class="fixed inset-0 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-3 no-print">
+ <div class="bg-white rounded-2xl w-full max-w-2xl p-3 space-y-3 max-h-[92vh] overflow-y-auto">
+  <div class="flex items-center justify-between gap-2"><b class="font-black text-slate-900"><i class="fa-solid fa-map-pin text-sky-700"></i> دليل المواقع</b><button type="button" onclick="closePlacesModal()" class="rounded-xl bg-slate-100 px-3 py-2 font-black">إغلاق</button></div>
+  <p class="text-[11px] text-slate-600 font-bold leading-relaxed">حدّد موقع كل جهة مرة واحدة، فيأخذه كل طلب تلقائياً عند اختيارها، ويتحقق به وصول السائق. «نطاق الوصول» هو المسافة المقبولة حول النقطة؛ اجعله أكبر للجهات الواسعة مثل المطار والمدن الطبية.</p>
+  <div class="flex gap-2"><input id="placesNewName" maxlength="120" placeholder="إضافة جهة غير موجودة في القوائم…" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold"><button type="button" onclick="addCustomPlace()" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-black">إضافة</button></div>
+  <div id="placesList" class="space-y-2"></div>
+ </div>
+</div>
+
 <script id="waddiha-final-operations-patch">
 /* Waddiha operational hardening: visual rank, identity-bound actions, request privacy and geofence workflow. */
 var newRequestGeoTargets = { pickup: null, destination: null };
@@ -11212,13 +11227,14 @@ window.acceptOrderFromRadar = async function(){
   }
 };
 
-function requestTargetGeo(req,stage){ var g=stage==='pickup'?req&&req.pickupGeo:req&&req.destinationGeo; return g&&Number.isFinite(Number(g.lat))&&Number.isFinite(Number(g.lng))?{lat:Number(g.lat),lng:Number(g.lng)}:null; }
+function requestTargetGeo(req,stage){ var g=stage==='pickup'?req&&req.pickupGeo:req&&req.destinationGeo; return g&&Number.isFinite(Number(g.lat))&&Number.isFinite(Number(g.lng))?{lat:Number(g.lat),lng:Number(g.lng),radiusM:Number(g.radiusM)||0}:null; }
 function checkArrivalGeofence(req,stage){
   var target=requestTargetGeo(req,stage), acc=Number(waddihaGeoAccuracy);
   if(!target) return {ok:false,reason:'لم يحدد طالب الخدمة نقطة '+(stage==='pickup'?'الاستلام':'التسليم')+' على الخريطة.'};
   if(!Array.isArray(myGpsPos)||myGpsPos.length!==2||!Number.isFinite(Number(myGpsPos[0]))||!Number.isFinite(Number(myGpsPos[1]))) return {ok:false,reason:'لم يصل موقع GPS حالي للجهاز.'};
   if(!Number.isFinite(acc)||acc>100) return {ok:false,reason:'دقة GPS غير كافية (يجب ألا تتجاوز 100 متر).'};
-  var distance=locDist(Number(myGpsPos[0]),Number(myGpsPos[1]),target.lat,target.lng), radius=Math.min(150,Math.max(75,acc+30));
+  var placeR=Number(target.radiusM)||0;
+  var distance=locDist(Number(myGpsPos[0]),Number(myGpsPos[1]),target.lat,target.lng), radius=placeR>0?Math.min(1600,Math.max(75,placeR+Math.min(acc,100))):Math.min(150,Math.max(75,acc+30));
   return {ok:distance<=radius,distance:Math.round(distance),radius:Math.round(radius),reason:distance<=radius?'':('أنت خارج نطاق الوصول المحدد ('+Math.round(distance)+' متر).')};
 }
 function requestGeoArrivalException(reqId,stage,reason){
@@ -11382,8 +11398,63 @@ function requestControlHtml(req){
   return '<div class="mt-2 pt-2 border-t border-slate-200 flex flex-wrap gap-1.5">'+parts.join('')+'</div>'+exception;
 }
 
+// ================= دليل المواقع: موقع ثابت لكل جهة يُستخدم تلقائياً في الطلبات =================
+var placesDirectory={}, placesUnsub=null, placesCustomNames=[];
+function placeNorm(n){return String(n||'').replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu,'').replace(/\(.*?\)/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\u0600-\u06FFa-zA-Z0-9]/g,'').toLowerCase();}
+function placeKey(n){var s=placeNorm(n),h=5381;for(var i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))>>>0;}return 'p'+h.toString(36)+s.length.toString(36);}
+function placeFor(name){var k=placeKey(name),p=placesDirectory[k];return p&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lng))?p:null;}
+function placeGeo(name){var p=placeFor(name);return p?{lat:Number(p.lat),lng:Number(p.lng),radiusM:Math.max(50,Math.min(1500,Math.round(Number(p.radiusM)||150))),placeId:placeKey(name),selectedAtMs:Date.now()}:null;}
+function startPlacesListener(){
+  if(placesUnsub||!firestoreDb||isVisitorReadOnly())return;
+  try{placesUnsub=firestoreDb.collection('kah_places').onSnapshot(function(snap){placesDirectory={};snap.forEach(function(d){placesDirectory[d.id]=d.data();});try{refreshNewRequestGeoStatus();}catch(e){}try{if(document.getElementById('placesModal').classList.contains('flex'))renderPlacesList();}catch(e){}},function(){});cloudUnsubs.push(function(){try{placesUnsub&&placesUnsub();}catch(e){}placesUnsub=null;});}catch(e){}
+}
+function ensurePlacesLoaded(){
+  try{ if(!placesUnsub) startPlacesListener(); }catch(e){}
+  if(Object.keys(placesDirectory).length||!firestoreDb||isVisitorReadOnly())return;
+  try{firestoreDb.collection('kah_places').get().then(function(snap){if(Object.keys(placesDirectory).length)return;snap.forEach(function(d){placesDirectory[d.id]=d.data();});try{refreshNewRequestGeoStatus();}catch(e){}}).catch(function(){});}catch(e){}
+}
+function placesCatalog(){
+  var names=[],seen={};function add(n,kind){n=String(n||'').trim();if(!n||n==='__other__')return;var k=placeKey(n);if(seen[k])return;seen[k]=1;names.push({name:n,kind:kind,key:k});}
+  try{[].forEach.call(document.querySelectorAll('#formSenderType option'),function(o){if(!o.getAttribute('data-dept'))add(o.value,'جهة طلب');});}catch(e){}
+  try{(managedUsers||[]).forEach(function(u){if(String(u.roleKey)==='9010'&&u.name)add(u.name,'حساب قسم');});}catch(e){}
+  try{[].forEach.call(document.querySelectorAll('#formDestSelect option'),function(o){add(o.value,'جهة تسليم');});}catch(e){}
+  Object.keys(placesDirectory).forEach(function(k){var p=placesDirectory[k];if(p&&p.name)add(p.name,'مضافة');});
+  placesCustomNames.forEach(function(n){add(n,'مضافة');});
+  return names;
+}
+function canManagePlaces(){return ['2030','1020','1010','5060'].includes(String(activePermissionKey));}
+function openPlacesModal(){if(!canManagePlaces())return;setDisplay('placesModal',true,'flex');renderPlacesList();}
+function closePlacesModal(){setDisplay('placesModal',false);}
+function addCustomPlace(){var i=document.getElementById('placesNewName');var n=(i&&i.value||'').trim().replace(/\s+/g,' ');if(n.length<2){showToast('اكتب اسم الجهة','','fa-pen','amber');return;}placesCustomNames.push(n);i.value='';renderPlacesList();openPlacePicker(n);}
+function renderPlacesList(){
+  var box=document.getElementById('placesList');if(!box)return;var radii=[75,150,300,500,1000,1500];
+  box.innerHTML=placesCatalog().map(function(it){
+    var p=placesDirectory[it.key],ok=p&&Number.isFinite(Number(p.lat)),r=ok?Number(p.radiusM)||150:150;
+    var sel='<select onchange="setPlaceRadius(\''+it.key+'\',this.value)" class="rounded-lg border border-slate-300 px-1.5 py-1 text-[10px] font-black" '+(ok?'':'disabled')+'>'+radii.map(function(v){return '<option value="'+v+'"'+(v===r?' selected':'')+'>'+(v>=1000?(v/1000)+' كم':v+' م')+'</option>';}).join('')+'</select>';
+    return '<div class="rounded-xl border '+(ok?'border-emerald-200 bg-emerald-50/50':'border-amber-200 bg-amber-50/50')+' p-2.5 flex flex-wrap items-center gap-2">'
+      +'<div class="flex-1 min-w-[150px]"><div class="text-xs font-black text-slate-900">'+escHtml(it.name)+'</div><div class="text-[10px] font-bold '+(ok?'text-emerald-700':'text-amber-700')+'">'+escHtml(it.kind)+' — '+(ok?'محدد ✓ '+Number(p.lat).toFixed(5)+', '+Number(p.lng).toFixed(5):'غير محدد')+'</div></div>'
+      +'<label class="text-[10px] font-black text-slate-600 flex items-center gap-1">نطاق الوصول '+sel+'</label>'
+      +'<button type="button" onclick="openPlacePicker(this.dataset.n)" data-n="'+escHtml(it.name)+'" class="px-2.5 py-1.5 rounded-lg bg-sky-700 text-white text-[10px] font-black"><i class="fa-solid fa-location-crosshairs"></i> '+(ok?'تعديل الموقع':'تحديد على الخريطة')+'</button></div>';
+  }).join('')||'<div class="text-xs text-slate-500 font-bold">لا توجد جهات.</div>';
+}
+var placePickName='';
+function openPlacePicker(name){placePickName=String(name||'');openRequestGeoPicker('place');var t=document.getElementById('waddihaGeoPickerTitle');if(t)t.textContent='موقع: '+placePickName;}
+async function savePlace(name,lat,lng,radiusM){
+  if(!canManagePlaces()||!firestoreDb)return false;
+  var k=placeKey(name);
+  try{await firestoreDb.collection('kah_places').doc(k).set({id:k,name:String(name).slice(0,160),lat:Number(lat),lng:Number(lng),radiusM:Math.max(50,Math.min(1500,Math.round(Number(radiusM)||150))),updatedAtMs:Date.now(),updatedBy:opsMe().slice(0,100)});showToast('تم حفظ موقع الجهة',name,'fa-map-pin','teal');return true;}
+  catch(e){showToast('تعذر حفظ الموقع',e&&e.code||'','fa-triangle-exclamation','rose');return false;}
+}
+function setPlaceRadius(key,val){var p=placesDirectory[key];if(!p)return;savePlace(p.name,p.lat,p.lng,Number(val));}
+function senderBaseName(){try{var s=document.getElementById('formSenderType');return s?s.value:'';}catch(e){return '';}}
+function destinationName(){try{var d=document.getElementById('formDestSelect');if(!d)return '';return d.value==='__other__'?(document.getElementById('formDest').value||'').trim():d.value;}catch(e){return '';}}
+function refreshNewRequestGeoStatus(){
+  var el=document.getElementById('waddihaGeoTargetsStatus');if(!el)return;
+  var pu=newRequestGeoTargets.pickup||placeFor(senderBaseName()),de=newRequestGeoTargets.destination||placeFor(destinationName());
+  el.textContent=(pu?'الاستلام: موقعه معروف ✓':'الاستلام: غير محدد — حدده على الخريطة')+'  •  '+(de?'التسليم: موقعه معروف ✓':'التسليم: غير محدد — حدده على الخريطة');
+}
 function openRequestGeoPicker(stage){
-  if(!['pickup','destination'].includes(stage))return;
+  if(!['pickup','destination','place'].includes(stage))return;
   waddihaGeoPickStage=stage;waddihaGeoPickPending=null;
   var title=document.getElementById('waddihaGeoPickerTitle'); if(title)title.textContent=stage==='pickup'?'حدد نقطة الاستلام':'حدد نقطة التسليم';
   var c=document.getElementById('waddihaGeoPickerCoords');if(c)c.textContent='اضغط على الخريطة لاختيار الموقع';
@@ -11391,7 +11462,8 @@ function openRequestGeoPicker(stage){
   setTimeout(function(){
     try{
       if(typeof L==='undefined'){showToast('الخريطة غير متاحة','تحقق من الاتصال وحاول مجددًا.','fa-map','rose');return;}
-      var center=(myGpsPos&&myGpsPos.length===2)?myGpsPos:[21.4422,39.2114];
+      var savedP=stage==='place'?placeFor(placePickName):null;
+      var center=savedP?[Number(savedP.lat),Number(savedP.lng)]:((myGpsPos&&myGpsPos.length===2)?myGpsPos:[21.4422,39.2114]);
       if(!waddihaGeoPickMap){waddihaGeoPickMap=createWaddihaMap('waddihaGeoPickerMap',center,16);createWaddihaTileLayer(activeMapStyle).addTo(waddihaGeoPickMap);waddihaGeoPickMap.on('click',function(e){waddihaGeoPickPending={lat:e.latlng.lat,lng:e.latlng.lng,selectedAtMs:Date.now()};if(waddihaGeoPickMarker)waddihaGeoPickMap.removeLayer(waddihaGeoPickMarker);waddihaGeoPickMarker=L.marker(e.latlng).addTo(waddihaGeoPickMap);var el=document.getElementById('waddihaGeoPickerCoords');if(el)el.textContent=waddihaGeoPickPending.lat.toFixed(6)+', '+waddihaGeoPickPending.lng.toFixed(6);});}
       waddihaGeoPickMap.invalidateSize();waddihaGeoPickMap.setView(center,16);
     }catch(e){showToast('تعذر فتح خريطة تحديد الموقع',String(e.message||e),'fa-map','rose');}
@@ -11400,12 +11472,13 @@ function openRequestGeoPicker(stage){
 function closeRequestGeoPicker(){setDisplay('waddihaGeoPickerModal',false);}
 function saveRequestGeoPick(){
   if(!waddihaGeoPickPending||!waddihaGeoPickStage){showToast('حدد نقطة على الخريطة أولًا','','fa-map-pin','amber');return;}
+  if(waddihaGeoPickStage==='place'){var ex=placesDirectory[placeKey(placePickName)];savePlace(placePickName,waddihaGeoPickPending.lat,waddihaGeoPickPending.lng,ex?ex.radiusM:150).then(function(){closeRequestGeoPicker();});return;}
   newRequestGeoTargets[waddihaGeoPickStage]={lat:Number(waddihaGeoPickPending.lat),lng:Number(waddihaGeoPickPending.lng),selectedAtMs:Date.now()};
   var el=document.getElementById('waddihaGeoTargetsStatus');if(el)el.textContent='تم تحديد '+(waddihaGeoPickStage==='pickup'?'نقطة الاستلام':'نقطة التسليم')+' ✓ — '+newRequestGeoTargets[waddihaGeoPickStage].lat.toFixed(5)+', '+newRequestGeoTargets[waddihaGeoPickStage].lng.toFixed(5);
   closeRequestGeoPicker();
 }
 var waddihaOpenNewReqOriginal=window.openNewRequestModal;
-window.openNewRequestModal=function(){newRequestGeoTargets={pickup:null,destination:null};var el=document.getElementById('waddihaGeoTargetsStatus');if(el)el.textContent='اختياري: تحديد الموقع يساعد في التحقق الجغرافي من الوصول.';if(typeof waddihaOpenNewReqOriginal==='function')return waddihaOpenNewReqOriginal.apply(this,arguments);};
+window.openNewRequestModal=function(){newRequestGeoTargets={pickup:null,destination:null};var el=document.getElementById('waddihaGeoTargetsStatus');if(el)el.textContent='اختياري: تحديد الموقع يساعد في التحقق الجغرافي من الوصول.';try{ensurePlacesLoaded();}catch(e){}var _r=(typeof waddihaOpenNewReqOriginal==='function')?waddihaOpenNewReqOriginal.apply(this,arguments):undefined;setTimeout(function(){try{refreshNewRequestGeoStatus();}catch(e){}},50);return _r;};
 var waddihaOriginalOnDriverGps=window.onDriverGps;
 window.onDriverGps=function(pos){try{waddihaGeoAccuracy=pos&&pos.coords?Number(pos.coords.accuracy):null;}catch(e){}return typeof waddihaOriginalOnDriverGps==='function'?waddihaOriginalOnDriverGps.apply(this,arguments):undefined;};
 function extDriverRows(){

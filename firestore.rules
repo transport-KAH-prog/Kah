@@ -101,20 +101,25 @@ service cloud.firestore {
     function validGeoPoint(v) {
       return v == null || (
         v is map &&
-        v.keys().hasOnly(['lat','lng','selectedAtMs']) &&
+        v.keys().hasOnly(['lat','lng','selectedAtMs','radiusM','placeId']) &&
         v.keys().hasAll(['lat','lng']) &&
+        (!v.keys().hasAny(['radiusM']) || (v.radiusM is int && v.radiusM >= 50 && v.radiusM <= 1500)) &&
+        (!v.keys().hasAny(['placeId']) || (v.placeId is string && v.placeId.size() <= 40)) &&
         v.lat is number && v.lat >= -90 && v.lat <= 90 &&
         v.lng is number && v.lng >= -180 && v.lng <= 180 &&
         (!v.keys().hasAny(['selectedAtMs']) || v.selectedAtMs is int)
       );
     }
 
-    function validGeoCheck(v) {
+    // The arrival radius is 150 m, or up to the target place's own radius (+100 m for GPS accuracy) for wide places.
+    function validGeoCheck(v, target) {
+      let placeR = target.get('radiusM', 0);
       return v is map &&
         v.keys().hasOnly(['distanceM','radiusM','accuracyM','atMs']) &&
         v.keys().hasAll(['distanceM','radiusM','accuracyM','atMs']) &&
         v.distanceM is number && v.distanceM >= 0 &&
-        v.radiusM is number && v.radiusM >= 1 && v.radiusM <= 150 &&
+        v.radiusM is number && v.radiusM >= 1 && v.radiusM <= 1600 &&
+        (v.radiusM <= 150 || v.radiusM <= placeR + 100) &&
         v.distanceM <= v.radiusM &&
         v.accuracyM is number && v.accuracyM >= 0 && v.accuracyM <= 100 &&
         isNearNow(v.atMs);
@@ -391,9 +396,9 @@ service cloud.firestore {
         isNearNow(request.resource.data.arrivedPickupAtMs) &&
         request.resource.data.geoVerified == true &&
         request.resource.data.geoVerificationMethod == 'gps_geofence' &&
-        validGeoCheck(g) &&
+        resource.data.get('pickupGeo', null) != null &&
         validGeoPoint(resource.data.get('pickupGeo', null)) &&
-        resource.data.get('pickupGeo', null) != null;
+        validGeoCheck(g, resource.data.pickupGeo);
     }
 
     function validDriverDeparture() {
@@ -417,9 +422,9 @@ service cloud.firestore {
         isNearNow(request.resource.data.arrivedDestinationAtMs) &&
         request.resource.data.geoVerified == true &&
         request.resource.data.geoVerificationMethod == 'gps_geofence' &&
-        validGeoCheck(g) &&
+        resource.data.get('destinationGeo', null) != null &&
         validGeoPoint(resource.data.get('destinationGeo', null)) &&
-        resource.data.get('destinationGeo', null) != null;
+        validGeoCheck(g, resource.data.destinationGeo);
     }
 
     function validDriverGeoExceptionRequest() {
@@ -1003,6 +1008,23 @@ service cloud.firestore {
           isNearNow(request.resource.data.atMs)
         );
       allow delete: if isFounder() && docId == 'contacts';
+    }
+
+    // Places directory: one saved location (and arrival radius) per named place, used to fill requests.
+    match /kah_places/{id} {
+      allow read: if hasProfile() && !isVisitor();
+      allow create, update: if hasProfile() && role() in ['2030','1020','1010','5060'] &&
+        request.resource.data.keys().hasOnly(['id','name','lat','lng','radiusM','updatedAtMs','updatedBy']) &&
+        request.resource.data.keys().hasAll(['id','name','lat','lng','radiusM','updatedAtMs','updatedBy']) &&
+        request.resource.data.id == id && id.size() <= 40 &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 160 &&
+        request.resource.data.lat is number && request.resource.data.lat >= -90 && request.resource.data.lat <= 90 &&
+        request.resource.data.lng is number && request.resource.data.lng >= -180 && request.resource.data.lng <= 180 &&
+        request.resource.data.radiusM is int && request.resource.data.radiusM >= 50 && request.resource.data.radiusM <= 1500 &&
+        isNearNow(request.resource.data.updatedAtMs) &&
+        request.resource.data.updatedBy is string && request.resource.data.updatedBy.size() <= 100;
+      allow delete: if hasProfile() && role() in ['2030','1020','1010','5060'];
     }
 
     match /kah_leaves/{id} {
