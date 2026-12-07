@@ -1301,10 +1301,19 @@ service cloud.firestore {
         activeRequestAfter(request.resource.data.requestId).acceptedByUid == uid &&
         activeRequestAfter(request.resource.data.requestId).status == 'accepted';
 
+      // A lock is stale when the task it points to is finished, cancelled, gone, or now belongs to another driver.
+      function lockIsStale() {
+        let reqPath = /databases/$(database)/documents/kah_requests/$(resource.data.get('requestId',''));
+        return resource.data.get('requestId','') == '' ||
+          !exists(reqPath) ||
+          get(reqPath).data.get('status','') in ['delivered','cancelled'] ||
+          get(reqPath).data.get('driverUid','') != uid;
+      }
+
       allow update: if
         (
           isDriver() && request.auth.uid == uid &&
-          resource.data.active == false &&
+          (resource.data.active == false || lockIsStale()) &&
           request.resource.data.keys().hasOnly(['uid','requestId','active','lockedAtMs']) &&
           request.resource.data.uid == uid &&
           request.resource.data.requestId is string &&

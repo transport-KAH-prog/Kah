@@ -11165,6 +11165,22 @@ window.acceptOrderFromRadar = async function(){
     var conflict=conflictSnap.docs.some(function(d){var x=d.data()||{};return d.id!==req.id&&(isActiveTransportStatus(x.status)||(x.status==='pending'&&x.driverUid===targetUid));});
     if(conflict) throw new Error('DRIVER_HAS_ACTIVE_TASK');
     var docRef=firestoreDb.collection('kah_requests').doc(req.id), lockRef=firestoreDb.collection('kah_driver_active').doc(targetUid), now=Date.now(), updates={};
+    // حجز قديم عالق: يشير إلى مهمة منتهية أو ملغاة أو أُسندت لغيره — يُتجاوز بأمان (القواعد تتحقق من ذلك أيضاً)
+    var staleLock=false;
+    try{
+      var lk=await wdWithTimeout(lockRef.get(), 15000, 'check');
+      if(lk&&lk.exists&&lk.data().active===true){
+        var lid=String(lk.data().requestId||'');
+        if(!lid){ staleLock=true; }
+        else {
+          try{
+            var ls=await wdWithTimeout(firestoreDb.collection('kah_requests').doc(lid).get(), 15000, 'check');
+            var lx=ls&&ls.exists?(ls.data()||{}):null;
+            staleLock=!lx||['delivered','cancelled'].includes(lx.status)||lx.driverUid!==targetUid;
+          }catch(le){ if(le&&le.code==='permission-denied') staleLock=true; else throw le; }
+        }
+      }
+    }catch(lockErr){ if(lockErr&&lockErr.code==='TIMEOUT') throw lockErr; }
     step='commit';
     await wdWithTimeout(firestoreDb.runTransaction(async function(tx){
       var snap=await tx.get(docRef); if(!snap.exists) throw new Error('ORDER_NOT_FOUND');
@@ -11172,7 +11188,7 @@ window.acceptOrderFromRadar = async function(){
       var current=snap.data()||{};
       if(!['pending','declined_needs_supervisor'].includes(current.status)) throw new Error('ORDER_ALREADY_TAKEN');
       if(current.driverUid && current.driverUid!==targetUid) throw new Error('ASSIGNED_TO_OTHER');
-      if(lockSnap && lockSnap.exists && lockSnap.data().active===true) throw new Error('DRIVER_HAS_ACTIVE_TASK');
+      if(lockSnap && lockSnap.exists && lockSnap.data().active===true && !(staleLock && lockSnap.data().requestId!==req.id)) throw new Error('DRIVER_HAS_ACTIVE_TASK');
       var version=(Number(current.lockVersion)||1)+1;
       updates={status:'accepted',driver:dr.name,driverId:dr.id,driverUid:targetUid,vehicleLine:vehicleLine,acceptedByActor:activeStaffMember?activeStaffMember.arName:'',acceptedByUid:uid,acceptedAtMs:now,lockVersion:version};
       tx.update(docRef,updates);
