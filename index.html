@@ -9515,9 +9515,6 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 L.marker(hospitalPos, { icon: pinIcon('#0f172a', '🏥'), title: 'مستشفى الملك عبدالعزيز بجدة' })
                     .addTo(driverMapInstance).bindPopup('<b>مستشفى الملك عبدالعزيز بجدة</b>', { className: 'waddiha-map-popup' });
                 if (myGpsPos) placeMyMarker();
-                L.marker(poisonPos, { icon: pinIcon('#7c3aed', '☣️'), title: 'مركز السموم والكيمياء الطبية' })
-                    .addTo(driverMapInstance).bindPopup('<b>مركز السموم والكيمياء الطبية</b>', { className: 'waddiha-map-popup' });
-                addWaddihaRoute(driverMapInstance, [hospitalPos, poisonPos]);
                 if (myGpsPos) driverMapInstance.setView(myGpsPos, 16);
             }
 
@@ -9526,11 +9523,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 requesterTileLayer = createWaddihaTileLayer(activeMapStyle).addTo(requesterMapInstance);
                 L.marker(hospitalPos, { icon: pinIcon('#dc2626', '🏥'), title: 'قسم الطوارئ - مستشفى الملك عبدالعزيز' })
                     .addTo(requesterMapInstance).bindPopup('<b>قسم الطوارئ - مستشفى الملك عبدالعزيز</b>', { className: 'waddiha-map-popup' });
-                window.requesterDemoCar = L.marker(driverCarPos, { icon: pinIcon('#0284c7', '🚗'), title: 'سيارة السائق المناوب' })
-                    .addTo(requesterMapInstance).bindPopup('<b>🚗 سيارة السائق المناوب</b>', { className: 'waddiha-map-popup' });
-                L.marker(poisonPos, { icon: pinIcon('#7c3aed', '☣️'), title: 'مركز السموم والكيمياء الطبية' })
-                    .addTo(requesterMapInstance).bindPopup('<b>مركز السموم والكيمياء الطبية</b>', { className: 'waddiha-map-popup' });
-                addWaddihaRoute(requesterMapInstance, [hospitalPos, driverCarPos, poisonPos]);
+                if (myGpsPos) { try { requesterMapInstance.setView(myGpsPos, 16); } catch (e) {} }
             }
             updateMapLayerButtonLabels();
         }
@@ -12319,7 +12312,7 @@ function wadLoadVector(){
     }).catch(function(){wadVectorState='off';});
 }
 function wadVectorLayer(){
-  var layer=L.maplibreGL({style:WAD_VECTOR_STYLE,attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',interactive:false});
+  var layer=L.maplibreGL({style:WAD_VECTOR_STYLE,updateInterval:16,padding:0.2,fadeDuration:0,antialias:false,attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',interactive:false});
   layer.options.className='waddiha-map-tiles'; layer._wadVector=true;
   layer.on('add',function(){
     try{
@@ -12357,6 +12350,39 @@ function wadDowngradeMaps(){
   try{fix(waddihaGeoPickMap);}catch(e){}
 }
 setTimeout(function(){try{wadLoadVector();}catch(e){}},2500);
+
+/* «تحديث موقعي»: استجابة فورية — يتوسّط آخر موقع معروف مباشرة، ثم يدقّقه GPS، ولا يتكرر الطلب مع الضغط المتكرر */
+var wadGpsBusy=false, wadGpsToastAt=0, wadMeDots={};
+function wadPlaceMeDot(map,key,ll,acc){
+  if(!map||typeof L==='undefined')return;
+  try{
+    if(!wadMeDots[key]) wadMeDots[key]=L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:'#2563eb',fillOpacity:1,interactive:false}).addTo(map);
+    else wadMeDots[key].setLatLng(ll);
+  }catch(e){}
+  wadMyAccuracy(map,key,acc);
+}
+window.syncCurrentMobileGps=function(targetType){
+  try{initRealMaps();}catch(e){}
+  var map=targetType==='driver'?driverMapInstance:requesterMapInstance, btn=(window.event&&window.event.currentTarget)||null;
+  var center=function(ll,acc,final){
+    if(map){
+      try{map.flyTo(ll,Math.max(map.getZoom(),16),{duration:.5});}catch(e){try{map.setView(ll,16);}catch(x){}}
+      if(targetType!=='driver')wadPlaceMeDot(map,'er',ll,acc);
+    }
+    if(final&&Date.now()-wadGpsToastAt>5000){wadGpsToastAt=Date.now();showToast(currentLang==='ar'?'تم تحديث موقعك ✓':'Location updated ✓',acc?(currentLang==='ar'?'الدقة ± '+Math.round(acc)+' م':'± '+Math.round(acc)+' m'):'','fa-location-dot','teal');}
+  };
+  if(myGpsPos)center(myGpsPos,null,false);
+  if(!navigator.geolocation||wadGpsBusy)return;
+  wadGpsBusy=true; if(btn){btn.classList.add('opacity-70');btn.setAttribute('aria-busy','true');}
+  var done=function(){wadGpsBusy=false; if(btn){btn.classList.remove('opacity-70');btn.removeAttribute('aria-busy');}};
+  navigator.geolocation.getCurrentPosition(function(pos){
+    done(); var ll=[pos.coords.latitude,pos.coords.longitude]; myGpsPos=ll;
+    if(targetType==='driver'){try{onDriverGps(pos);}catch(e){}}
+    center(ll,pos.coords.accuracy,true);
+  },function(){
+    done(); if(Date.now()-wadGpsToastAt>5000){wadGpsToastAt=Date.now();showToast(currentLang==='ar'?'تعذّر تحديد موقعك':'Could not get your location',currentLang==='ar'?'تأكد من تفعيل الموقع والسماح للمتصفح به.':'Turn on location and allow it for the browser.','fa-location-crosshairs','amber');}
+  },{enableHighAccuracy:true,maximumAge:5000,timeout:9000});
+};
 
 /* =====================================================================
    GPS: نقطة موقعي الزرقاء بدائرة الدقة، وزر «موقعي» في كل خريطة يوسّطها بحركة ناعمة.
