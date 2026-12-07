@@ -7111,15 +7111,15 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
         // قوائم الجهة الطالبة: أقسام المستشفى ومراكز الرعاية الأولية التابعة له (يمكن تعديلها هنا)
         const KAH_REQ_SUBS = {
-            'أقسام المستشفى': { label: 'القسم:', ph: 'اكتب اسم القسم...', first: 'اختر القسم…', other: 'قسم آخر…', prefix: 'قسم ',
-                list: ['العيادات الخارجية', 'التنويم والأجنحة', 'العناية المركزة', 'العمليات', 'المختبر وبنك الدم', 'الأشعة', 'الصيدلية', 'التمريض', 'الإمداد الطبي والمستودعات', 'الخدمات الطبية المساندة', 'الإدارة'] },
+            'أقسام المستشفى': { label: 'القسم:', ph: 'اكتب اسم القسم (مثال: المختبر)...', first: 'اختر القسم…', other: 'قسم آخر…', prefix: 'قسم ', free: true,
+                list: [] },
             'مراكز الرعاية الأولية': { label: 'المركز الصحي:', ph: 'اكتب اسم المركز الصحي...', first: 'اختر المركز الصحي…', other: 'مركز صحي آخر…', prefix: 'مركز صحي للرعاية الأولية - ',
                 list: ['المحجر', 'الشرفية', 'الفضيلة'] }
         };
         function senderSubName() {
             const t = (document.getElementById('formSenderType') || {}).value, cfg = KAH_REQ_SUBS[t];
             if (!cfg) return '';
-            const v = (document.getElementById('formSenderSub') || {}).value || '';
+            const v = cfg.free ? '__other__' : ((document.getElementById('formSenderSub') || {}).value || '');
             if (v === '__other__') {
                 const o = sanitizeHtmlInput(((document.getElementById('formSenderSubOther') || {}).value || '').trim()).slice(0, 60);
                 return o ? (o.indexOf(cfg.prefix.trim()) === 0 ? o : cfg.prefix + o) : '';
@@ -7137,6 +7137,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const o = document.getElementById('formSenderSubOther'); if (o) { o.value = ''; o.classList.add('hidden'); }
             if (!box || !sel) return;
             if (!cfg) { box.classList.add('hidden'); sel.innerHTML = ''; return; }
+            sel.classList.toggle('hidden', !!cfg.free);
+            if (cfg.free && o) o.classList.remove('hidden');
             sel.innerHTML = '<option value="">' + cfg.first + '</option>' + cfg.list.map(n => '<option value="' + n + '">' + cfg.prefix + n + '</option>').join('') + '<option value="__other__">' + cfg.other + '</option>';
             const lb = document.querySelector('#senderSubLbl span'); if (lb) lb.textContent = cfg.label;
             if (o) o.placeholder = cfg.ph;
@@ -7229,7 +7231,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const need = (ok, msg, id) => { if (ok) return true; showToast(msg, '', 'fa-hand-pointer', 'amber'); try { const el = document.getElementById(id); if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } } catch (e3) {} return false; };
             if (!need(senderType, 'اختر الجهة الطالبة', 'formSenderType')) return;
             const senderSub = senderSubName();
-            if (KAH_REQ_SUBS[senderType] && !need(senderSub, senderType === 'أقسام المستشفى' ? 'اختر القسم' : 'اختر المركز الصحي', (document.getElementById('formSenderSub').value === '__other__') ? 'formSenderSubOther' : 'formSenderSub')) return;
+            if (KAH_REQ_SUBS[senderType] && !need(senderSub, senderType === 'أقسام المستشفى' ? 'اختر القسم' : 'اختر المركز الصحي', (KAH_REQ_SUBS[senderType].free || document.getElementById('formSenderSub').value === '__other__') ? 'formSenderSubOther' : 'formSenderSub')) return;
             if (!need(((document.getElementById('formKind') || {}).value || ''), 'اختر نوع المشوار', 'formKind')) return;
             if (!need(document.getElementById('formType').value, 'اختر التفصيل', 'formType')) return;
             if (!need(((document.getElementById('formEta') || {}).value || ''), 'اختر المدة الزمنية المتوقعة', 'formEta')) return;
