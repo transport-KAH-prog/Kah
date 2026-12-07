@@ -234,10 +234,11 @@ await check('السائق: الإغلاق بلا تأكيد قبل 15 دقيقة
 await check('السائق: الإغلاق بلا تأكيد بعد 15 دقيقة', () => assertSucceeds(closeWith(null, d8.collection('kah_requests').doc('P3'), 'uDrv8', { name: 'الراكب — لم يؤكد', empNo: '', sig: '', mode: 'pax_timeout' })));
 await check('نقل المواد لا يُغلق بلا توقيع حتى بعد المهلة', () => assertFails(closeWith(null, d8.collection('kah_requests').doc('C1'), 'uDrv8', { name: 'الراكب — لم يؤكد', empNo: '', sig: '', mode: 'pax_timeout' })));
 await env.withSecurityRulesDisabled(async (c) => {
-  await c.firestore().collection('users').doc('uDrv10').set({ accId: 'u55564', roleKey: '4050', name: 'سائق عاشر', driverId: 'd10', dept: 'قسم', jobTitle: '', status: 'active', suspendedUntilMs: 0 });
-  await c.firestore().collection('kah_requests').doc('PX').set({ ...baseRequest('PX', 'uExt', 'uExt'), status: 'arrived_destination', arrivedDestinationAtMs: now(), tripKind: 'person', paxCount: 1, driver: 'سائق', driverId: 'd10', driverUid: 'uDrv10', acceptedByUid: 'uDrv10', acceptedByActor: 'سائق', acceptedAtMs: now(), lockVersion: 2 });
-  await c.firestore().collection('kah_driver_active').doc('uDrv10').set({ uid: 'uDrv10', requestId: 'PX', active: true, lockedAtMs: now() });
-  await c.firestore().collection('kah_requests').doc('N10').set(baseRequest('N10', 'uExt', 'uExt'));
+  const db = c.firestore();
+  await db.collection('users').doc('uDrv10').set({ accId: 'u55564', roleKey: '4050', name: 'سائق عاشر', driverId: 'd10', dept: 'قسم', jobTitle: '', status: 'active', suspendedUntilMs: 0 });
+  await db.collection('kah_requests').doc('PX').set({ ...baseRequest('PX', 'uExt', 'uExt'), status: 'arrived_destination', arrivedDestinationAtMs: now(), tripKind: 'person', paxCount: 1, driver: 'سائق', driverId: 'd10', driverUid: 'uDrv10', acceptedByUid: 'uDrv10', acceptedByActor: 'سائق', acceptedAtMs: now(), lockVersion: 2 });
+  await db.collection('kah_driver_active').doc('uDrv10').set({ uid: 'uDrv10', requestId: 'PX', active: true, lockedAtMs: now() });
+  await db.collection('kah_requests').doc('N10').set(baseRequest('N10', 'uExt', 'uExt'));
 });
 await check('الراكب: تأكيد وصول مشوار ما زال حجز السائق عليه', () => assertSucceeds(confirmBy(ext, 'PX', 'uExt')));
 await check('السائق: قبول طلب جديد بعد أن أكد الراكب الوصول', () => assertSucceeds(acceptAs(as('uDrv10'), 'uDrv10', 'd10', 'N10')));
