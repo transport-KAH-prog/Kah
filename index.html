@@ -2563,9 +2563,17 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     <select id="formSenderType" onchange="onSenderTypeChange(this.value)" class="nr-in">
                         <option value="">اختر الجهة الطالبة…</option>
                         <option value="الطوارئ - المدير المناوب">🏥 الطوارئ - المدير المناوب</option>
+                        <option value="أقسام المستشفى" data-sub="1">🏥 أقسام المستشفى</option>
+                        <option value="مراكز الرعاية الأولية" data-sub="1">🏨 مراكز الرعاية الأولية التابعة للمستشفى</option>
                         <option value="طلبات أفراد">👤 طلبات أفراد</option>
                         <option value="إدارة الحركة والمواصلات">🏢 إدارة الحركة والمواصلات</option>
                     </select>
+                </div>
+
+                <div id="senderSubBox" class="assign-only hidden">
+                    <label id="senderSubLbl" class="nr-lbl" for="formSenderSub"><i class="fa-solid fa-hospital"></i><span>القسم:</span></label>
+                    <select id="formSenderSub" onchange="onSenderSubChange(this.value)" class="nr-in"></select>
+                    <input id="formSenderSubOther" type="text" maxlength="60" placeholder="اكتب الاسم..." oninput="try{ppSyncButtons();refreshNewRequestGeoStatus();}catch(e){}" class="nr-in hidden mt-2">
                 </div>
 
                 <div id="dutyManagerNameBox" class="assign-only hidden">
@@ -6389,7 +6397,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             'أدوية': 'Medications', 'أخرى…': 'Other…', 'حدّد العينة أو المستلزم أو الطلب...': 'Specify the sample, supply or request...',
             'اسم المدير المناوب (قسم الطوارئ):': 'Duty Manager name (ER):',
             'من (جهة الطلب / المرسل):': 'From (requesting party / sender):',
-            '🏥 الطوارئ - المدير المناوب': '🏥 ER - Duty Manager', '👤 طلبات أفراد': '👤 Individual requests', '🏢 إدارة الحركة والمواصلات': '🏢 Transport & Mobility Dept.',
+            '🏥 الطوارئ - المدير المناوب': '🏥 ER - Duty Manager', '👤 طلبات أفراد': '👤 Individual requests', '🏢 إدارة الحركة والمواصلات': '🏢 Transport & Mobility Dept.', '🏥 أقسام المستشفى': '🏥 Hospital departments', '🏨 مراكز الرعاية الأولية التابعة للمستشفى': '🏨 Hospital-affiliated primary care centers',
             'المدة الزمنية المتوقعة (دقائق):': 'Expected duration (minutes):',
             '⏱️ 5 دقائق (حرج STAT)': '⏱️ 5 min (critical STAT)', '⏱️ 8 دقائق (قياسي)': '⏱️ 8 min (standard)', '⏱️ 12 دقيقة': '⏱️ 12 min', '⏱️ 15 دقيقة': '⏱️ 15 min',
             '👤 اسم المدير المناوب (قسم الطوارئ):': '👤 Duty Manager name (ER):',
@@ -7101,8 +7109,43 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
         }
 
+        // قوائم الجهة الطالبة: أقسام المستشفى ومراكز الرعاية الأولية التابعة له (يمكن تعديلها هنا)
+        const KAH_REQ_SUBS = {
+            'أقسام المستشفى': { label: 'القسم:', ph: 'اكتب اسم القسم...', first: 'اختر القسم…', other: 'قسم آخر…', prefix: 'قسم ',
+                list: ['العيادات الخارجية', 'التنويم والأجنحة', 'العناية المركزة', 'العمليات', 'المختبر وبنك الدم', 'الأشعة', 'الصيدلية', 'التمريض', 'الإمداد الطبي والمستودعات', 'الخدمات الطبية المساندة', 'الإدارة'] },
+            'مراكز الرعاية الأولية': { label: 'المركز الصحي:', ph: 'اكتب اسم المركز الصحي...', first: 'اختر المركز الصحي…', other: 'مركز صحي آخر…', prefix: 'مركز صحي ',
+                list: ['الفضيلة', 'المحجر', 'القرينية', 'الشرفية'] }
+        };
+        function senderSubName() {
+            const t = (document.getElementById('formSenderType') || {}).value, cfg = KAH_REQ_SUBS[t];
+            if (!cfg) return '';
+            const v = (document.getElementById('formSenderSub') || {}).value || '';
+            if (v === '__other__') {
+                const o = sanitizeHtmlInput(((document.getElementById('formSenderSubOther') || {}).value || '').trim()).slice(0, 60);
+                return o ? (o.indexOf(cfg.prefix.trim()) === 0 ? o : cfg.prefix + o) : '';
+            }
+            return v ? cfg.prefix + v : '';
+        }
+        function onSenderSubChange(v) {
+            const o = document.getElementById('formSenderSubOther'); if (!o) return;
+            o.classList.toggle('hidden', v !== '__other__');
+            try { refreshNewRequestGeoStatus(); } catch (e) {}
+            try { ppSyncButtons(); } catch (e) {}
+        }
+        function fillSenderSub(val) {
+            const box = document.getElementById('senderSubBox'), sel = document.getElementById('formSenderSub'), cfg = KAH_REQ_SUBS[val];
+            const o = document.getElementById('formSenderSubOther'); if (o) { o.value = ''; o.classList.add('hidden'); }
+            if (!box || !sel) return;
+            if (!cfg) { box.classList.add('hidden'); sel.innerHTML = ''; return; }
+            sel.innerHTML = '<option value="">' + cfg.first + '</option>' + cfg.list.map(n => '<option value="' + n + '">' + cfg.prefix + n + '</option>').join('') + '<option value="__other__">' + cfg.other + '</option>';
+            const lb = document.querySelector('#senderSubLbl span'); if (lb) lb.textContent = cfg.label;
+            if (o) o.placeholder = cfg.ph;
+            box.classList.remove('hidden');
+        }
         function onSenderTypeChange(val) {
             setTimeout(() => { try { refreshNewRequestGeoStatus(); } catch (e) {} }, 0);
+            try { fillSenderSub(val); } catch (e) {}
+            setTimeout(() => { try { ppSyncButtons(); } catch (e) {} }, 0);
             const box = document.getElementById('individualRequesterBox');
             const dutyBox = document.getElementById('dutyManagerNameBox');
             if (!val) {
@@ -7185,10 +7228,12 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 
             const need = (ok, msg, id) => { if (ok) return true; showToast(msg, '', 'fa-hand-pointer', 'amber'); try { const el = document.getElementById(id); if (el) { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } } catch (e3) {} return false; };
             if (!need(senderType, 'اختر الجهة الطالبة', 'formSenderType')) return;
+            const senderSub = senderSubName();
+            if (KAH_REQ_SUBS[senderType] && !need(senderSub, senderType === 'أقسام المستشفى' ? 'اختر القسم' : 'اختر المركز الصحي', (document.getElementById('formSenderSub').value === '__other__') ? 'formSenderSubOther' : 'formSenderSub')) return;
             if (!need(((document.getElementById('formKind') || {}).value || ''), 'اختر نوع المشوار', 'formKind')) return;
             if (!need(document.getElementById('formType').value, 'اختر التفصيل', 'formType')) return;
             if (!need(((document.getElementById('formEta') || {}).value || ''), 'اختر المدة الزمنية المتوقعة', 'formEta')) return;
-            let senderFinal = senderType;
+            let senderFinal = senderSub || senderType;
             if (isDeptAcc() && indivName.length < 3) {
                 showToast(currentLang === 'ar' ? 'اكتب اسم صاحب الطلب في القسم' : 'Enter the requester name', currentLang === 'ar' ? 'حساب القسم مشترك، فيلزم اسم الموظف الذي طلب الخدمة.' : 'Department account is shared.', 'fa-id-badge', 'amber');
                 try { document.getElementById('formIndividualName').focus(); } catch (e2) {}
@@ -7197,7 +7242,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (senderType === 'الطوارئ - المدير المناوب' && dutyManagerName) {
                 senderFinal = `${senderType} (${dutyManagerName})`;
             } else if (indivName) {
-                senderFinal = `${senderType} (${indivName})`;
+                senderFinal = `${senderFinal} (${indivName})`;
             }
 
             const etaPickVal = ((document.getElementById('formEta') || {}).value) || 'urgent';
@@ -7256,7 +7301,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 acceptedAtMs: 0,
                 lockVersion: 1,
                 ratingStars: 0,
-                pickupGeo: (newRequestGeoTargets && newRequestGeoTargets.pickup) ? newRequestGeoTargets.pickup : (typeof placeGeo === 'function' ? placeGeo(senderType) : null),
+                pickupGeo: (newRequestGeoTargets && newRequestGeoTargets.pickup) ? newRequestGeoTargets.pickup : (typeof placeGeo === 'function' ? placeGeo(senderSub || senderType) : null),
                 destinationGeo: (newRequestGeoTargets && newRequestGeoTargets.destination) ? newRequestGeoTargets.destination : (typeof placeGeo === 'function' ? placeGeo(destRaw) : null)
             };
             if (tripRead.f && tripRead.f.__note) { newReq.optionalNote = (tripRead.f.__note + (newReq.optionalNote ? ' — ' + newReq.optionalNote : '')).slice(0, 300); delete tripRead.f.__note; }
@@ -11922,7 +11967,8 @@ function ensurePlacesLoaded(){
 }
 function placesCatalog(){
   var names=[],seen={};function add(n,kind){n=String(n||'').trim();if(!n||n==='__other__')return;var k=placeKey(n);if(seen[k])return;seen[k]=1;names.push({name:n,kind:kind,key:k});}
-  try{[].forEach.call(document.querySelectorAll('#formSenderType option'),function(o){if(!o.getAttribute('data-dept'))add(o.value,'جهة طلب');});}catch(e){}
+  try{[].forEach.call(document.querySelectorAll('#formSenderType option'),function(o){if(!o.getAttribute('data-dept')&&!o.getAttribute('data-sub'))add(o.value,'جهة طلب');});}catch(e){}
+  try{Object.keys(KAH_REQ_SUBS).forEach(function(t){KAH_REQ_SUBS[t].list.forEach(function(n){add(KAH_REQ_SUBS[t].prefix+n,'جهة طلب');});});}catch(e){}
   try{(managedUsers||[]).forEach(function(u){if(String(u.roleKey)==='9010'&&u.name)add(u.name,'حساب قسم');});}catch(e){}
   try{[].forEach.call(document.querySelectorAll('#formDestSelect option'),function(o){add(o.value,'جهة تسليم');});}catch(e){}
   Object.keys(placesDirectory).forEach(function(k){var p=placesDirectory[k];if(p&&p.name)add(p.name,'مضافة');});
@@ -11969,7 +12015,7 @@ async function savePlace(name,lat,lng,radiusM){
   catch(e){showToast('تعذر حفظ الموقع',(e&&e.code==='permission-denied')?'تعديل جهة محفوظة مسبقاً متاح للإدارة فقط.':(e&&e.code||'تحقق من الاتصال ثم أعد المحاولة.'),'fa-triangle-exclamation','rose');return false;}
 }
 function setPlaceRadius(key,val){var p=placesDirectory[key];if(!p)return;savePlace(p.name,p.lat,p.lng,Number(val));}
-function senderBaseName(){try{var s=document.getElementById('formSenderType');return s?s.value:'';}catch(e){return '';}}
+function senderBaseName(){try{var sb=(typeof senderSubName==='function')?senderSubName():'';if(sb)return sb;var s=document.getElementById('formSenderType');return s?s.value:'';}catch(e){return '';}}
 function destinationName(){try{var d=document.getElementById('formDestSelect');if(!d)return '';return d.value==='__other__'?(document.getElementById('formDest').value||'').trim():d.value;}catch(e){return '';}}
 function refreshNewRequestGeoStatus(){
   var el=document.getElementById('waddihaGeoTargetsStatus');if(!el)return;
@@ -12333,7 +12379,8 @@ var PP_BBOX='38.6,20.6,40.8,22.9'; /* جدة ومكة وما حولهما */
 function ppBuiltinNames(){
   var out=[];
   try{[].forEach.call(document.querySelectorAll('#formDestSelect option'),function(o){if(o.value&&o.value!=='__other__')out.push(o.value);});}catch(e){}
-  try{[].forEach.call(document.querySelectorAll('#formSenderType option'),function(o){if(o.value&&!o.hasAttribute('data-dept'))out.push(o.value);});}catch(e){}
+  try{[].forEach.call(document.querySelectorAll('#formSenderType option'),function(o){if(o.value&&!o.hasAttribute('data-dept')&&!o.hasAttribute('data-sub'))out.push(o.value);});}catch(e){}
+  try{Object.keys(KAH_REQ_SUBS).forEach(function(t){KAH_REQ_SUBS[t].list.forEach(function(n){out.push(KAH_REQ_SUBS[t].prefix+n);});});}catch(e){}
   return out;
 }
 function ppNorm(s){return String(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ًٌٍَُِّْـ]/g,'').toLowerCase().trim();}
