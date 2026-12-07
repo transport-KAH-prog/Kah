@@ -1,0 +1,18 @@
+{
+  "name": "waddiha-vendor-build",
+  "private": true,
+  "type": "module",
+  "description": "يبني مجلد vendor/ (المكتبات المستضافة محليًا) من حزم npm المثبتة النسخ",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": {
+    "tailwindcss": "3.4.17",
+    "firebase": "10.12.2",
+    "leaflet": "1.9.4",
+    "maplibre-gl": "5.0.1",
+    "@maplibre/maplibre-gl-leaflet": "0.1.3",
+    "@mapbox/mapbox-gl-rtl-text": "0.3.0",
+    "@fortawesome/fontawesome-free": "6.5.1",
+    "@fontsource/alexandria": "5.1.0",
+    "@fontsource/ibm-plex-sans-arabic": "5.1.0"
+  }
+}
