@@ -4836,6 +4836,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             return `<button type="button" onclick="setUserBlocked('${u.uid}', ${st.k === 'blocked' ? 'false' : 'true'})" class="px-2.5 py-1.5 rounded-lg ${st.k === 'blocked' ? 'bg-emerald-600' : 'bg-rose-600'} text-white font-black cursor-pointer text-[11px]"><i class="fa-solid ${st.k === 'blocked' ? 'fa-unlock' : 'fa-ban'}"></i> ${st.k === 'blocked' ? 'رفع الحظر' : 'حظر'}</button>
                     <button type="button" onclick="${st.k === 'suspended' ? `suspendUser('${u.uid}', 0)` : `askSuspendUser('${u.uid}')`}" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-pause"></i> ${st.k === 'suspended' ? 'إلغاء الإيقاف' : 'إيقاف مؤقت'}</button>
                     <button type="button" onclick="resetUserPin('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-sky-700 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-key"></i> رقم ورمز جديد</button>
+                    <button type="button" onclick="askUserRole('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-violet-700 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-user-gear"></i> تغيير الدور</button>
                     <button type="button" onclick="deleteUserAccount('${u.uid}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-white font-black cursor-pointer text-[11px]"><i class="fa-solid fa-trash"></i> حذف نهائي</button>`;
         }
         function renderManagedUsers() {
@@ -4889,6 +4890,23 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             box.innerHTML = '<span class="text-[11px] font-black text-slate-700">مدة الإيقاف:</span>' +
                 [['يوم', 1], ['3 أيام', 3], ['أسبوع', 7], ['شهر', 30]].map(x => `<button type="button" onclick="suspendUser('${uid}', ${x[1]})" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-white font-black cursor-pointer text-[11px]">${x[0]}</button>`).join('') +
                 `<button type="button" onclick="renderManagedUsers()" class="px-2.5 py-1.5 rounded-lg bg-slate-300 text-slate-800 font-black cursor-pointer text-[11px]">إلغاء</button>`;
+        }
+        /* تغيير دور الحساب (المدير والمؤسس فقط) — يسري عند دخول المستخدم التالي */
+        const ROLE_CHOICES = [['5060', 'مشرف وحدة السائقين'], ['6070', 'مشرف أسطول السيارات'], ['7080', 'الإداري'], ['3040', 'المدير المناوب (الطوارئ)'], ['9010', 'حساب قسم'], ['8090', 'زائر (اطلاع فقط)']];
+        function askUserRole(uid) {
+            const u = findManaged(uid), box = document.getElementById('ua_' + uid); if (!u || !box || !canManageAcc(u)) return;
+            const list = (isFounderSession() ? [['1020', 'مدير الإدارة']] : []).concat(ROLE_CHOICES).filter(x => x[0] !== String(u.roleKey));
+            box.innerHTML = `<span class="text-[11px] font-black text-slate-700">الدور الجديد:</span>
+                <select id="ur_${uid}" class="rounded-lg border border-slate-300 px-2 py-1.5 font-bold text-[11.5px]"><option value="">اختر الدور…</option>${list.map(x => `<option value="${x[0]}">${x[1]}</option>`).join('')}</select>
+                <button type="button" onclick="setUserRole('${uid}')" class="px-2.5 py-1.5 rounded-lg bg-violet-700 text-white font-black cursor-pointer text-[11px]">حفظ</button>
+                <button type="button" onclick="renderManagedUsers()" class="px-2.5 py-1.5 rounded-lg bg-slate-300 text-slate-800 font-black cursor-pointer text-[11px]">إلغاء</button>`;
+        }
+        function setUserRole(uid) {
+            const u = findManaged(uid); const rk = ((document.getElementById('ur_' + uid) || {}).value) || '';
+            if (!u || !rk) { showToast('اختر الدور الجديد', '', 'fa-user-gear', 'amber'); return; }
+            const nm = (ROLE_CHOICES.concat([['1020', 'مدير الإدارة']]).find(x => x[0] === rk) || [])[1] || rk;
+            if (!confirm('تغيير دور «' + (u.name || u.accId) + '» إلى «' + nm + '»؟ يسري عند دخوله التالي.')) return;
+            writeUserStatus(uid, { roleKey: rk, driverId: null }, 'تغيير دور مستخدم إلى ' + nm);
         }
         function suspendUser(uid, days) {
             const until = days ? Date.now() + days * 86400000 : 0;
