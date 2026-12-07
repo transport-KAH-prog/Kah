@@ -1140,6 +1140,17 @@ service cloud.firestore {
         request.resource.data.atMs is int;
     }
 
+    // Each user's own alert tone clip (first 15 seconds, small WAV), so it follows the user to any device.
+    match /kah_user_tones/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if hasProfile() && request.auth.uid == uid &&
+        request.resource.data.keys().hasOnly(['data','mime','atMs']) &&
+        request.resource.data.data is string && request.resource.data.data.size() <= 920000 &&
+        request.resource.data.mime is string && request.resource.data.mime.size() <= 40 &&
+        request.resource.data.atMs is int;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
     match /kah_leaves/{id} {
       allow read: if isInternal();
       allow create, update: if isDirector() &&

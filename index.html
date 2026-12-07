@@ -1208,7 +1208,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             <button type="button" class="wtd-tone-preset" data-tone-profile="tone_4" onclick="selectStudioTone('tone_4')"><i class="fa-solid fa-wave-square"></i><b>نبض رقمي</b><small>إيقاع عصري ومميز</small></button>
           </div>
           <div id="wtdCustomToneChoice" class="wtd-tone-custom">
-            <div><b><i class="fa-solid fa-headphones ml-1" style="color:#e8c879"></i> نغمتك الخاصة</b><small id="wtdCustomToneStatus">ارفع ملف الصوت المتاح لديك (MP3 أو M4A) ليُستخدم كرنين للطلبات على هذا الجهاز</small></div>
+            <div><b><i class="fa-solid fa-headphones ml-1" style="color:#e8c879"></i> نغمتك الخاصة</b><small id="wtdCustomToneStatus">ارفع ملف الصوت (MP3 أو M4A)؛ تُحفظ أول 15 ثانية منه في حسابك وتعمل عند وصول الطلب</small></div>
             <button type="button" class="wtd-tone-upload" onclick="document.getElementById('wtdCustomRingtoneFile').click()"><i class="fa-solid fa-upload ml-1"></i>اختيار ملف</button>
           </div>
           <div class="wtd-tone-volume">
@@ -3517,6 +3517,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         let customRingtoneObjectUrl = null;
         let customRingtoneName = '';
         let customRingtoneStopTimer = null;
+        const CUSTOM_TONE_SECONDS = 15; /* مدة تشغيل النغمة الخاصة في كل مرة */
 
         const VOLUME_GAIN_MAP = {
             high: 1.0,
@@ -3709,7 +3710,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     // تشغيل مقطع مختصر فقط حتى تبقى نغمة التنبيه عملية أثناء المناوبة
                     customRingtoneStopTimer = setTimeout(() => {
                         try { audioEl.pause(); audioEl.currentTime = 0; } catch (e) {}
-                    }, 12000);
+                    }, CUSTOM_TONE_SECONDS * 1000);
                     return;
                 }
                 const wavUrl = buildDispatchToneWavUrl(selectedRingtoneProfile, selectedVolumeLevel);
@@ -3770,7 +3771,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const customChoice = document.getElementById('wtdCustomToneChoice');
             if (customChoice) customChoice.classList.toggle('active', selectedRingtoneProfile === 'custom');
             const customStatus = document.getElementById('wtdCustomToneStatus');
-            if (customStatus && customRingtoneName) customStatus.textContent = 'تم حفظ نغمتك الخاصة على هذا الجهاز وستُستخدم للتنبيه عند وصول الطلب.';
+            if (customStatus && customRingtoneName) customStatus.textContent = 'نغمتك الخاصة محفوظة وتعمل ' + CUSTOM_TONE_SECONDS + ' ثانية عند وصول الطلب.';
         }
 
         function setRingtoneProfile(profile) {
@@ -3805,11 +3806,53 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 if (!d.exists) { saveTonePrefs(); return; }
                 const p = d.data() || {};
                 if (['tone_1','tone_2','tone_3','tone_4'].includes(p.tone)) selectedRingtoneProfile = p.tone;
-                else if (p.tone === 'custom' && customRingtoneObjectUrl) selectedRingtoneProfile = 'custom';
+                else if (p.tone === 'custom') {
+                    if (!customRingtoneObjectUrl) { try { await loadCustomToneFromAccount(); } catch (e) {} }
+                    if (customRingtoneObjectUrl) selectedRingtoneProfile = 'custom';
+                }
                 if (['high', 'medium', 'low'].includes(p.vol)) selectedVolumeLevel = p.vol;
                 try { localStorage.setItem('kah_selected_tone_profile', selectedRingtoneProfile); localStorage.setItem('kah_selected_volume_level', selectedVolumeLevel); } catch (e) {}
                 updateAudioControlsUI();
             } catch (e) {}
+        }
+
+        /* النغمة الخاصة: تُقتطع أول 15 ثانية وتُحوَّل إلى ملف صوتي خفيف (أحادي 16 كيلوهرتز)،
+           فتُحفظ في حساب المستخدم (أقل من 700 كيلوبايت) وتعود له بعد الخروج أو على أي جهاز. */
+        async function trimToneClip(file, seconds) {
+            const AC = window.AudioContext || window.webkitAudioContext, OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+            if (!AC || !OAC) return null;
+            const ctx = new AC(); let buf;
+            try { buf = await ctx.decodeAudioData(await file.arrayBuffer()); } catch (e) { try { ctx.close(); } catch (x) {} return null; }
+            try { ctx.close(); } catch (e) {}
+            const rate = 16000, dur = Math.min(seconds, buf.duration), len = Math.max(1, Math.floor(rate * dur));
+            const off = new OAC(1, len, rate); const src = off.createBufferSource(); src.buffer = buf;
+            const g = off.createGain(); src.connect(g); g.connect(off.destination);
+            const fade = Math.min(0.6, dur / 4); g.gain.setValueAtTime(1, 0); g.gain.setValueAtTime(1, Math.max(0, dur - fade)); g.gain.linearRampToValueAtTime(0, dur);
+            src.start(0); const out = await off.startRendering(); const d = out.getChannelData(0);
+            const ab = new ArrayBuffer(44 + d.length * 2), v = new DataView(ab), w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+            w(0, 'RIFF'); v.setUint32(4, 36 + d.length * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+            v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, d.length * 2, true);
+            for (let i = 0; i < d.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 0x7fff, true);
+            return new Blob([ab], { type: 'audio/wav' });
+        }
+        function blobToB64(blob) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1] || ''); r.onerror = rej; r.readAsDataURL(blob); }); }
+        async function saveCustomToneToAccount(blob) {
+            const u = firebaseAuth && firebaseAuth.currentUser;
+            if (!u || !firestoreDb || isVisitorReadOnly() || !blob || blob.size > 680000) return false;
+            try { const b64 = await blobToB64(blob); await firestoreDb.collection('kah_user_tones').doc(u.uid).set({ data: b64, mime: String(blob.type || 'audio/wav').slice(0, 40), atMs: Date.now() }); return true; } catch (e) { return false; }
+        }
+        async function loadCustomToneFromAccount() {
+            const u = firebaseAuth && firebaseAuth.currentUser;
+            if (!u || !firestoreDb) return false;
+            const d = await firestoreDb.collection('kah_user_tones').doc(u.uid).get();
+            if (!d.exists) return false;
+            const x = d.data() || {}; if (!x.data) return false;
+            const bin = atob(x.data), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            const blob = new Blob([arr], { type: x.mime || 'audio/wav' });
+            applyCustomRingtone(blob, 'نغمتك الخاصة');
+            try { await storeCustomRingtone(blob); } catch (e) {}
+            const st = document.getElementById('wtdCustomToneStatus'); if (st) st.textContent = 'نغمتك الخاصة محفوظة في حسابك وتعمل ' + CUSTOM_TONE_SECONDS + ' ثانية عند وصول الطلب.';
+            return true;
         }
 
         function openRingtoneStudio() {
@@ -3872,7 +3915,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 if (saved && saved.blob) {
                     applyCustomRingtone(saved.blob, 'نغمتك الخاصة');
                     const status = document.getElementById('wtdCustomToneStatus');
-                    if (status) status.textContent = 'تم حفظ نغمتك الخاصة على هذا الجهاز وستُستخدم للتنبيه عند وصول الطلب.';
+                    if (status) status.textContent = 'نغمتك الخاصة محفوظة وتعمل ' + CUSTOM_TONE_SECONDS + ' ثانية عند وصول الطلب.';
                     if (localStorage.getItem('kah_selected_tone_profile') === 'custom') selectedRingtoneProfile = 'custom';
                 } else if (selectedRingtoneProfile === 'custom') {
                     selectedRingtoneProfile = 'tone_1';
@@ -3898,14 +3941,19 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 return;
             }
             try {
-                await storeCustomRingtone(file);
-                applyCustomRingtone(file, 'نغمتك الخاصة');
+                showToast('جارٍ تجهيز نغمتك…', 'تُقتطع أول ' + CUSTOM_TONE_SECONDS + ' ثانية وتُحفظ في حسابك.', 'fa-music', 'teal');
+                let clip = null;
+                try { clip = await trimToneClip(file, CUSTOM_TONE_SECONDS); } catch (e) { clip = null; }
+                const blob = clip || file;
+                await storeCustomRingtone(blob);
+                applyCustomRingtone(blob, 'نغمتك الخاصة');
                 selectedRingtoneProfile = 'custom';
                 try { localStorage.setItem('kah_selected_tone_profile', 'custom'); } catch (e) {}
                 try { saveTonePrefs(); } catch (e) {}
+                const inAccount = await saveCustomToneToAccount(blob);
                 updateAudioControlsUI();
                 playIncomingOrderAlertTone();
-                showToast('تم اعتماد نغمتك الخاصة', 'حُفظ الملف على هذا الجهاز وسيُستخدم للتنبيه بمقطع قصير.', 'fa-music', 'teal');
+                showToast('تم حفظ نغمتك الخاصة ✓', inAccount ? ('تعمل ' + CUSTOM_TONE_SECONDS + ' ثانية، ومحفوظة في حسابك فتبقى بعد الخروج وعلى أي جهاز.') : ('تعمل ' + CUSTOM_TONE_SECONDS + ' ثانية، ومحفوظة على هذا الجهاز.'), 'fa-music', 'teal');
             } catch (e) {
                 // لا نترك الملف نشطًا مؤقتًا إذا تعذّر حفظه، حتى لا يفقده المستخدم عند إعادة التحميل.
                 showToast('تعذّر حفظ الملف', 'قد لا يسمح المتصفح بالتخزين المحلي. استخدم إحدى النغمات الأربع المدمجة.', 'fa-triangle-exclamation', 'amber');
@@ -3948,7 +3996,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             stopContinuousRingtone();
             isRingingContinuously = true;
             playIncomingOrderAlertTone();
-            const loopDelay = selectedRingtoneProfile === 'custom' ? 13000 : (selectedRingtoneProfile === 'tone_2' ? 3000 : (selectedRingtoneProfile === 'tone_3' ? 3400 : (selectedRingtoneProfile === 'tone_4' ? 2600 : 2800)));
+            const loopDelay = selectedRingtoneProfile === 'custom' ? (CUSTOM_TONE_SECONDS * 1000 + 1000) : (selectedRingtoneProfile === 'tone_2' ? 3000 : (selectedRingtoneProfile === 'tone_3' ? 3400 : (selectedRingtoneProfile === 'tone_4' ? 2600 : 2800)));
             continuousRingInterval = setInterval(() => {
                 if (!isRingingContinuously) { stopContinuousRingtone(); return; }
                 playIncomingOrderAlertTone();

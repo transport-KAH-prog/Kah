@@ -262,6 +262,11 @@ await check('الجولة: لا يُعدَّل وقت محطة سابقة', asyn
   await assertFails(t1.update({ stopLog: [{ name: 'مركز أ', atMs: now() - 3600000 }, { name: 'مركز ب', atMs: now() }] }));
 });
 
+await check('المستخدم يحفظ نغمته الخاصة في حسابه', () => assertSucceeds(as('uDrv').collection('kah_user_tones').doc('uDrv').set({ data: 'UklGRg'.repeat(1000), mime: 'audio/wav', atMs: now() })));
+await check('المستخدم يقرأ نغمته الخاصة', () => assertSucceeds(as('uDrv').collection('kah_user_tones').doc('uDrv').get()));
+await check('لا يقرأ مستخدم نغمة غيره', () => assertFails(as('uDrv2').collection('kah_user_tones').doc('uDrv').get()));
+await check('نغمة أكبر من الحد مرفوضة', () => assertFails(as('uDrv').collection('kah_user_tones').doc('uDrv').set({ data: 'A'.repeat(950000), mime: 'audio/wav', atMs: now() })));
+
 await env.cleanup();
 const failed = results.filter((r) => !r[0]);
 console.log(`\nTOTAL ${results.length - failed.length} / ${results.length}`);
