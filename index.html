@@ -7246,6 +7246,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 pickupGeo: (newRequestGeoTargets && newRequestGeoTargets.pickup) ? newRequestGeoTargets.pickup : (typeof placeGeo === 'function' ? placeGeo(senderType) : null),
                 destinationGeo: (newRequestGeoTargets && newRequestGeoTargets.destination) ? newRequestGeoTargets.destination : (typeof placeGeo === 'function' ? placeGeo(destRaw) : null)
             };
+            if (tripRead.f && tripRead.f.__note) { newReq.optionalNote = (tripRead.f.__note + (newReq.optionalNote ? ' — ' + newReq.optionalNote : '')).slice(0, 300); delete tripRead.f.__note; }
             Object.keys(tripRead.f || {}).forEach(k => { if (tripRead.f[k] !== undefined && tripRead.f[k] !== '') newReq[k] = tripRead.f[k]; });
             if (tripKindSel === 'escort' && !newReq.pickupGeo && typeof placeGeo === 'function') newReq.pickupGeo = placeGeo('إدارة الحركة والمواصلات');
             // «استلام مهمة»: مشوار للاستلام فقط — يبدأ السائق من الجهة الخارجية وينتهي عند صاحب الطلب الذي يوقّع بالاستلام
@@ -12044,7 +12045,16 @@ function tripIsRoundTrip(r){return !!(r&&r.roundTrip===true);}
 function tripOnReturn(r){return tripIsRoundTrip(r)&&Number(r.leg)===2;}
 function tripCountLabel(r){var k=tripKindOf(r);return k==='furniture'?'عدد القطع المستلمة':k==='group'?'عدد الركاب عند الوصول':'';}
 
-var TRIP_RECV_KINDS=['cargo','furniture'];
+var TRIP_RECV_KINDS=['cargo','furniture','person'];
+/* في «استلام مهمة» تُسمّى الأنواع والتفاصيل بالاستلام لا بالنقل */
+var TRIP_RECV_AR={cargo:'استلام مواد (عيّنات، أدوية، مستلزمات)',furniture:'استلام أثاث ومكاتب',person:'استقبال من المطار (أفراد)'};
+var TRIP_RECV_SUBS={
+  cargo:['استلام نتائج أو عيّنات من مختبر خارجي','استلام وحدات دم وبلازما','استلام أدوية','استلام مستلزمات طبية وجراحية','استلام طرد أو شحنة','استلام مراسلات رسمية'],
+  person:['استقبال موظف أو ضيف من المطار','استقبال وفد رسمي من المطار'],
+  furniture:['استلام مكاتب أو أثاث من جهة خارجية','استلام أجهزة أو معدات','استلام عهدة من المستودع']
+};
+var TRIP_RECV_HINT={person:'يستقبل السائق القادمين في صالة الوصول ويوصلهم إليكم، ويؤكد الراكب الوصول بزر «وصلت بسلامة».',cargo:'يستلم السائق المواد من الجهة الخارجية، ويُغلق الطلب بتوقيع المستلم لديكم على جهاز السائق.',furniture:'يستلم السائق القطع من الجهة الخارجية، ويُغلق الطلب بتوقيع المستلم لديكم مع عدد القطع المستلمة.'};
+function tripRecvLabel(x){return TRIP_RECV_AR[x.k]||x.ar;}
 function nrApplyAssignKind(){
   var rv=tripIsRecv(), rt=document.getElementById('nrRoute'); if(rt)rt.classList.toggle('recv',rv);
   var h=document.getElementById('nrRecvHint'); if(h)h.classList.toggle('hidden',!rv);
@@ -12063,7 +12073,7 @@ function tripIsRecv(){var r=document.querySelector('input[name="assignKind"]:che
 function fillKindSelect(reset){
   var sel=document.getElementById('formKind'); if(!sel)return;
   var cur=reset?'':(sel.value||''), mg=tripIsMgmt(), rv=tripIsRecv();
-  sel.innerHTML='<option value="">اختر نوع المشوار…</option>'+TRIP_KINDS.filter(function(x){return (!x.mgmt||mg)&&(!rv||TRIP_RECV_KINDS.indexOf(x.k)>=0);}).map(function(x){return '<option value="'+x.k+'">'+escHtml(x.ar)+'</option>';}).join('');
+  sel.innerHTML='<option value="">اختر نوع المشوار…</option>'+TRIP_KINDS.filter(function(x){return (!x.mgmt||mg)&&(!rv||TRIP_RECV_KINDS.indexOf(x.k)>=0);}).map(function(x){return '<option value="'+x.k+'">'+escHtml(rv?tripRecvLabel(x):x.ar)+'</option>';}).join('');
   if(![].some.call(sel.options,function(o){return o.value===cur;}))cur='';
   sel.value=cur; onKindChange(cur,true);
 }
@@ -12072,13 +12082,14 @@ function onKindChange(k,keepSub){
   var box=document.getElementById('formTypeBox'), ex0=document.getElementById('kindExtra');
   if(!k){ ts.innerHTML='<option value="">اختر التفصيل…</option>'; if(box)box.classList.add('hidden'); if(ex0)ex0.innerHTML=''; onTypeSelectChange(''); return; }
   if(box)box.classList.remove('hidden');
-  var m=tripKindMeta(k);
+  var m=tripKindMeta(k), rvS=tripIsRecv()&&TRIP_RECV_SUBS[k], subs=rvS||m.subs;
   var prev=keepSub?ts.value:'';
-  ts.innerHTML='<option value="">اختر التفصيل…</option>'+m.subs.map(function(s){return '<option value="'+escHtml(s)+'">'+escHtml(s)+'</option>';}).join('')+'<option value="__other__">أخرى…</option>';
+  ts.innerHTML='<option value="">اختر التفصيل…</option>'+subs.map(function(s){return '<option value="'+escHtml(s)+'">'+escHtml(s)+'</option>';}).join('')+'<option value="__other__">أخرى…</option>';
   if(prev&&[].some.call(ts.options,function(o){return o.value===prev;}))ts.value=prev;
-  else if(m.subs.length===1)ts.value=m.subs[0]; // نوع له تفصيل واحد يُختار تلقائياً
+  else if(subs.length===1)ts.value=subs[0]; // نوع له تفصيل واحد يُختار تلقائياً
   onTypeSelectChange(ts.value);
   var ex=document.getElementById('kindExtra'); if(ex)ex.innerHTML=tripExtraHtml(m.k);
+  if(m.k==='person'&&tripIsRecv()){ try{var ds=document.getElementById('formDestSelect'); if(ds&&!ds.value){ds.value='مطار الملك عبدالعزيز بجدة'; onDestSelectChange(ds.value);} }catch(e){} }
   if(m.k==='escort'){
     try{var ss=document.getElementById('formSenderType'); if(ss&&!ss.disabled){ss.value='إدارة الحركة والمواصلات'; onSenderTypeChange(ss.value);} }catch(e){}
     try{var u=document.getElementById('formEta'); if(u)u.value='urgent';}catch(e){}
@@ -12088,11 +12099,11 @@ function onTypeSelectChange(v){
   var inp=document.getElementById('formTypeOther');
   if(inp){inp.classList.toggle('hidden',v!=='__other__'); if(v==='__other__')inp.focus(); else inp.value='';}
   var k=(document.getElementById('formKind')||{}).value||'cargo', h=document.getElementById('kindHint');
-  if(h)h.textContent=!k?'':(k==='cargo'&&v===TRIP_IRRAD)?'مشوار ذهاب وعودة في طلب واحد: يوقّع مستلم جهة التشعيع عند التسليم، ثم يعود السائق بالوحدات ويوقّع المستلم في المستشفى.':tripKindMeta(k).hint;
+  if(h)h.textContent=!k?'':(tripIsRecv()&&TRIP_RECV_HINT[k])?TRIP_RECV_HINT[k]:(k==='cargo'&&v===TRIP_IRRAD)?'مشوار ذهاب وعودة في طلب واحد: يوقّع مستلم جهة التشعيع عند التسليم، ثم يعود السائق بالوحدات ويوقّع المستلم في المستشفى.':tripKindMeta(k).hint;
 }
 function tripExtraHtml(k){
   var inp=function(id,lbl,attrs,ph){return '<label class="block nr-lbl" for="'+id+'"><span>'+lbl+'</span></label><input id="'+id+'" class="nr-in" '+attrs+' placeholder="'+(ph||'')+'">';};
-  if(k==='person')return inp('tripPax','عدد الركاب:','type="number" min="1" max="14" inputmode="numeric" value="1"');
+  if(k==='person')return inp('tripPax','عدد الركاب:','type="number" min="1" max="14" inputmode="numeric" value="1"')+(tripIsRecv()?inp('tripFlight','رقم الرحلة ووقت الوصول (اختياري):','type="text" maxlength="60"','مثال: SV1234 — 9:40 م')+inp('tripGuest','اسم القادم ورقم جواله (اختياري):','type="text" maxlength="80"','مثال: د. سامي — 05xxxxxxxx'):'');
   if(k==='furniture')return inp('tripItems','عدد القطع (تقريبي):','type="number" min="1" max="500" inputmode="numeric"','مثال: 6');
   if(k==='group')return inp('tripPax','عدد الركاب المتوقع:','type="number" min="1" max="80" inputmode="numeric"','مثال: 20');
   if(k==='escort')return inp('tripPax','عدد المرافقين:','type="number" min="1" max="10" inputmode="numeric" value="1"')+
@@ -12107,7 +12118,7 @@ function tripReadFields(k,sub){
   var num=function(id,min,max){var n=parseInt(g(id),10);return Number.isFinite(n)&&n>=min&&n<=max?n:null;};
   var f={tripKind:k,tripSub:String(sub||'').slice(0,80),roundTrip:k==='group'||(k==='cargo'&&sub===TRIP_IRRAD)};
   if(f.roundTrip)f.leg=1;
-  if(k==='person'){var p=num('tripPax',1,14); if(p==null)return {err:'اكتب عدد الركاب (1 إلى 14).'}; f.paxCount=p;}
+  if(k==='person'){var p=num('tripPax',1,14); if(p==null)return {err:'اكتب عدد الركاب (1 إلى 14).'}; f.paxCount=p; var fl=sanitizeHtmlInput(g('tripFlight')).slice(0,60), gu=sanitizeHtmlInput(g('tripGuest')).slice(0,80); if(fl||gu)f.__note=[fl?'الرحلة: '+fl:'',gu?'القادم: '+gu:''].filter(Boolean).join(' — ');}
   if(k==='group'){var p2=num('tripPax',1,80); if(p2==null)return {err:'اكتب عدد الركاب المتوقع (1 إلى 80).'}; f.paxCount=p2;}
   if(k==='furniture'){var it=num('tripItems',1,500); if(it==null)return {err:'اكتب عدد القطع (1 إلى 500).'}; f.itemsCount=it;}
   if(k==='escort'){
