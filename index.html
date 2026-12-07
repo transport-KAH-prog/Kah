@@ -12097,6 +12097,234 @@ function gpSetPoint(lat,lng,z){
 .gp-bar button{border-radius:12px;padding:0 12px;font-weight:900;font-size:12px;background:#0f3d56;color:#fff;cursor:pointer}
 </style>
 
+<script>
+/* =====================================================================
+   دليل ودّيها للمواقع (places.json): المستشفيات والمراكز الصحية في جدة وما حولها،
+   مستشفيات مكة، المطار، الأماكن السياحية والتجارية والكورنيش.
+   المصدر: © OpenStreetMap contributors (ODbL). يُحمَّل مرة واحدة ويُبحث فيه داخل الجهاز فوراً.
+   ===================================================================== */
+var WAD_CATS={
+  hospital:{ar:'مستشفى',ico:'fa-hospital',r:250,g:'health'}, phc:{ar:'مركز صحي',ico:'fa-house-medical',r:120,g:'health'},
+  clinic:{ar:'مجمع طبي / عيادة',ico:'fa-stethoscope',r:100,g:'health'}, lab:{ar:'مختبر',ico:'fa-flask',r:120,g:'health'},
+  blood:{ar:'بنك دم',ico:'fa-droplet',r:150,g:'health'}, airport:{ar:'مطار',ico:'fa-plane',r:1500,g:'airport'},
+  corniche:{ar:'الكورنيش',ico:'fa-water',r:800,g:'fun'}, mall:{ar:'مجمع تجاري',ico:'fa-bag-shopping',r:300,g:'fun'},
+  market:{ar:'سوق',ico:'fa-store',r:200,g:'fun'}, attraction:{ar:'معلم سياحي',ico:'fa-landmark',r:300,g:'fun'},
+  museum:{ar:'متحف',ico:'fa-building-columns',r:150,g:'fun'}, beach:{ar:'شاطئ',ico:'fa-umbrella-beach',r:600,g:'fun'},
+  park:{ar:'حديقة / منتزه',ico:'fa-tree',r:300,g:'fun'}, university:{ar:'جامعة',ico:'fa-graduation-cap',r:800,g:'other'}
+};
+var WAD_GROUPS=[['all','الكل','fa-border-all'],['health','مستشفيات ومراكز','fa-hospital'],['airport','المطار','fa-plane'],['fun','سياحية وتجارية','fa-umbrella-beach']];
+var WAD_PLACES=null, wadPlacesP=null, ppGroup='all', ppWadHits=[];
+function loadWadPlaces(){
+  if(WAD_PLACES)return Promise.resolve(WAD_PLACES);
+  if(wadPlacesP)return wadPlacesP;
+  var ctl=typeof AbortController!=='undefined'?new AbortController():null, t=setTimeout(function(){try{ctl&&ctl.abort();}catch(e){}},12000);
+  wadPlacesP=fetch('places.json?v=1',ctl?{signal:ctl.signal}:{}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(j){
+    WAD_PLACES=(j&&j.places||[]).filter(function(p){return p&&p.n&&Number.isFinite(p.la)&&Number.isFinite(p.lo)&&WAD_CATS[p.c];}).map(function(p){p._k=ppNorm(p.n+' '+(p.e||'')+' '+(p.a||'')+' '+WAD_CATS[p.c].ar);return p;});
+    return WAD_PLACES;
+  }).catch(function(){wadPlacesP=null;return [];}).finally(function(){clearTimeout(t);});
+  return wadPlacesP;
+}
+function wadDistM(la,lo){var c=(typeof myGpsPos!=='undefined'&&myGpsPos&&myGpsPos.length===2)?myGpsPos:null; if(!c)return null; return locDist(Number(c[0]),Number(c[1]),la,lo);}
+function wadFmtDist(m){if(m==null)return '';return m<1000?Math.round(m/10)*10+' م':(m/1000).toFixed(m<10000?1:0)+' كم';}
+function wadScore(p,toks,nq){
+  var k=p._k, n=ppNorm(p.n), s=0;
+  for(var i=0;i<toks.length;i++){var ix=k.indexOf(toks[i]); if(ix<0)return -1; s+=ix===0?6:(k.charAt(ix-1)===' '?4:1);}
+  if(n===nq)s+=30; else if(n.indexOf(nq)===0)s+=14; else if(n.indexOf(nq)>=0)s+=6;
+  if(p.c==='hospital')s+=3; else if(p.c==='phc'||p.c==='airport')s+=2;
+  var d=wadDistM(p.la,p.lo); if(d!=null)s+=Math.max(0,4-d/5000);
+  return s;
+}
+function wadSearchLocal(q){
+  if(!WAD_PLACES)return [];
+  var nq=ppNorm(q), toks=nq.split(/\s+/).filter(Boolean);
+  var inGroup=function(p){return ppGroup==='all'||WAD_CATS[p.c].g===ppGroup;};
+  if(!toks.length){
+    var list=WAD_PLACES.filter(inGroup).map(function(p){return {p:p,d:wadDistM(p.la,p.lo)};});
+    list.sort(function(a,b){return a.d==null||b.d==null?0:a.d-b.d;});
+    return list.slice(0,ppGroup==='all'?40:400).map(function(x){return x.p;});
+  }
+  return WAD_PLACES.filter(inGroup).map(function(p){return {p:p,s:wadScore(p,toks,nq)};}).filter(function(x){return x.s>=0;}).sort(function(a,b){return b.s-a.s;}).slice(0,60).map(function(x){return x.p;});
+}
+function wadSub(p){var d=wadDistM(p.la,p.lo);return [WAD_CATS[p.c].ar,p.a||'',d!=null?wadFmtDist(d):''].filter(Boolean).join(' • ');}
+function wadQ(v){return JSON.stringify(v).replace(/"/g,'&quot;');}
+
+window.ppRender=function(q){
+  var nq=ppNorm(q), saved=ppSaved(), seen={}, html='';
+  var match=function(n){return !nq||nq.split(/\s+/).every(function(t){return ppNorm(n).indexOf(t)>=0;});};
+  html+='<div class="pp-chips">'+WAD_GROUPS.map(function(g){return '<button type="button" class="'+(ppGroup===g[0]?'on':'')+'" onclick="ppSetGroup(\''+g[0]+'\')"><i class="fa-solid '+g[2]+'"></i>'+g[1]+'</button>';}).join('')+'</div>';
+  if(ppStage==='pickup'&&!nq){
+    html+=ppRow('fa-location-crosshairs','me','موقعي الحالي','يُحدَّد من GPS الجهاز بدقة','ppUseMyLocation()');
+    var dn=senderBaseName(); if(dn&&saved[dn]){html+=ppRow('fa-building-user','ok',dn,'الجهة الطالبة — موقعها محفوظ ✓','ppPickSaved('+wadQ(dn)+')');seen[ppNorm(dn)]=1;}
+  }
+  var savedNames=Object.keys(saved).filter(match).filter(function(n){return ppGroup==='all';}).sort();
+  if(savedNames.length){
+    html+='<div class="pp-h">دليل المنصة (مواقع معتمدة)</div>'+savedNames.map(function(n){seen[ppNorm(n)]=1;var d=wadDistM(Number(saved[n].lat),Number(saved[n].lng));return ppRow('fa-location-dot','ok',n,'موقع معتمد ✓'+(d!=null?' • '+wadFmtDist(d):''),'ppPickSaved('+wadQ(n)+')');}).join('');
+  }
+  ppWadHits=wadSearchLocal(q).filter(function(p){return !seen[ppNorm(p.n)];});
+  if(ppWadHits.length){
+    html+='<div class="pp-h">'+(nq?'نتائج البحث':(wadDistM(21.5,39.2)!=null?'الأقرب إليك':'أماكن مهمة'))+'</div>'+ppWadHits.map(function(p,i){seen[ppNorm(p.n)]=1;return ppRow(WAD_CATS[p.c].ico,'wad c-'+WAD_CATS[p.c].g,p.n,wadSub(p),'ppPickWad('+i+')');}).join('');
+  } else if(!WAD_PLACES){
+    html+='<div class="pp-empty">جارٍ تحميل دليل المواقع…</div>';
+  }
+  var others=ppGroup==='all'?ppBuiltinNames().filter(function(n){return !seen[ppNorm(n)]&&match(n);}):[];
+  if(others.length&&nq){
+    html+='<div class="pp-h">جهات بلا موقع محفوظ بعد</div>'+others.map(function(n){return ppRow('fa-building','na',n,'اخترها ثم حدّد موقعها على الخريطة','ppPickNoGeo('+wadQ(n)+')');}).join('');
+  }
+  if(nq.length>=2){
+    if(ppOnline.length){html+='<div class="pp-h">نتائج إضافية من الخريطة</div>'+ppOnline.map(function(r,i){return ppRow(r.src==='google'?'fa-location-dot':'fa-map-pin','web',r.name,r.addr,'ppPickOnline('+i+')');}).join('');}
+    html+=ppRow('fa-map-location-dot','na','لم تجده؟ حدّد «'+q.trim()+'» على الخريطة','بدبوس تسحبه إلى المكان الصحيح','ppPickNoGeo('+wadQ(q.trim())+')');
+  }
+  html+='<div class="pp-src">بيانات الخرائط © OpenStreetMap contributors</div>';
+  document.getElementById('ppList').innerHTML=html;
+  var canSave=['1020','2030','5060'].includes(String(activePermissionKey));
+  document.getElementById('ppFoot').innerHTML=canSave&&ppOnline.length?'<label class="pp-save"><input type="checkbox" id="ppSaveDir" checked> احفظ ما أختاره من النتائج الإضافية في دليل المنصة</label>':'';
+  document.getElementById('ppMine').style.display='none';
+};
+function ppSetGroup(g){ppGroup=g;ppRender(document.getElementById('ppQ').value);}
+var ppSearchOnline=window.ppSearch;
+window.ppSearch=function(q){
+  ppOnline=[]; ppRender(q);
+  var nq=String(q||'').trim();
+  /* البحث الخارجي احتياطي: حين لا يكفي دليل المنصة، أو دائماً متى فُعّل مفتاح Google */
+  if(nq.length>=3&&(GOOGLE_MAPS_KEY||wadSearchLocal(q).length<4)){ try{ppSearchOnline(q);}catch(e){} }
+};
+function ppPickWad(i){
+  var p=ppWadHits[i]; if(!p)return;
+  var r=Math.max(50,Math.min(1500,Math.round(WAD_CATS[p.c].r||150)));
+  ppApply(p.n,{lat:Number(p.la),lng:Number(p.lo),radiusM:r,placeId:('osm-'+p.i).slice(0,40),selectedAtMs:Date.now()});
+}
+/* عند فتح النافذة: تحميل الدليل، وموقع الجهاز إن كان مسموحاً مسبقاً لترتيب «الأقرب إليك» */
+(function(){
+  var prevOpen=window.openPlacePick;
+  window.openPlacePick=function(stage){
+    ppGroup='all'; var r=prevOpen.apply(this,arguments);
+    loadWadPlaces().then(function(){try{if(document.getElementById('placePickModal').style.display!=='none')ppRender(document.getElementById('ppQ').value);}catch(e){}});
+    try{
+      if(!(typeof myGpsPos!=='undefined'&&myGpsPos)&&navigator.permissions&&navigator.geolocation){
+        navigator.permissions.query({name:'geolocation'}).then(function(s){ if(s.state==='granted') navigator.geolocation.getCurrentPosition(function(p){ if(!myGpsPos){myGpsPos=[p.coords.latitude,p.coords.longitude];} try{ppRender(document.getElementById('ppQ').value);}catch(e){} },function(){},{enableHighAccuracy:true,timeout:8000,maximumAge:60000}); }).catch(function(){});
+      }
+    }catch(e){}
+    return r;
+  };
+})();
+/* تحميل الدليل مسبقاً بعد فتح المنصة بلحظات حتى يظهر فوراً عند الضغط على «من» أو «إلى» */
+setTimeout(function(){try{loadWadPlaces();}catch(e){}},4000);
+
+/* =====================================================================
+   الخريطة الفاخرة: خرائط متجهة (OpenFreeMap / MapLibre) بأسماء عربية، تُحمَّل في الخلفية
+   ولا تؤخر فتح المنصة. إن لم يدعمها الجهاز أو تأخرت تبقى الخريطة الحالية تلقائياً.
+   ===================================================================== */
+var WAD_VECTOR_STYLE='https://tiles.openfreemap.org/styles/liberty';
+var wadVectorState='idle'; /* idle | loading | ready | off */
+function wadWebGL(){try{var c=document.createElement('canvas');return !!(window.WebGLRenderingContext&&(c.getContext('webgl2')||c.getContext('webgl')));}catch(e){return false;}}
+function wadLoadScript(src,ms){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.async=true;var t=setTimeout(function(){rej(new Error('timeout '+src));},ms||12000);s.onload=function(){clearTimeout(t);res();};s.onerror=function(){clearTimeout(t);rej(new Error('load '+src));};document.head.appendChild(s);});}
+function wadLoadVector(){
+  if(wadVectorState!=='idle')return;
+  if(typeof L==='undefined'||!wadWebGL()){wadVectorState='off';return;}
+  wadVectorState='loading';
+  try{var l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/maplibre-gl@5.0.1/dist/maplibre-gl.css';document.head.appendChild(l);}catch(e){}
+  wadLoadScript('https://unpkg.com/maplibre-gl@5.0.1/dist/maplibre-gl.js',15000)
+    .then(function(){return wadLoadScript('https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.3/leaflet-maplibre-gl.js',10000);})
+    .then(function(){
+      if(!window.maplibregl||!L.maplibreGL)throw new Error('missing');
+      try{maplibregl.setRTLTextPlugin('https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js',true);}catch(e){}
+      wadVectorState='ready'; wadUpgradeMaps();
+    }).catch(function(){wadVectorState='off';});
+}
+function wadVectorLayer(){
+  var layer=L.maplibreGL({style:WAD_VECTOR_STYLE,attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',interactive:false});
+  layer.options.className='waddiha-map-tiles'; layer._wadVector=true;
+  layer.on('add',function(){
+    try{
+      var gl=layer.getMaplibreMap(); if(!gl||gl.__wadAr)return; gl.__wadAr=true;
+      var ar=function(){try{(gl.getStyle().layers||[]).forEach(function(ly){if(ly.type==='symbol'&&ly.layout&&ly.layout['text-field'])gl.setLayoutProperty(ly.id,'text-field',['coalesce',['get','name:ar'],['get','name'],['get','name:latin']]);});}catch(e){}};
+      if(gl.isStyleLoaded())ar(); gl.on('style.load',ar);
+      /* إن تعطّل تحميل الخريطة المتجهة نعود للخريطة العادية دون أن يلاحظ المستخدم تعليقاً */
+      var failed=false; gl.on('error',function(ev){ if(failed)return; var m=String(ev&&ev.error&&ev.error.message||''); if(/style|Failed to fetch|NetworkError|404/.test(m)&&!gl.isStyleLoaded()){failed=true; wadVectorState='off'; wadDowngradeMaps();} });
+      setTimeout(function(){ if(!failed&&!gl.isStyleLoaded()){failed=true; wadVectorState='off'; wadDowngradeMaps();} },10000);
+    }catch(e){}
+  });
+  return layer;
+}
+(function(){
+  var rasterTiles=createWaddihaTileLayer;
+  window.createWaddihaTileLayer=createWaddihaTileLayer=function(styleKey){
+    if(styleKey==='street'&&wadVectorState==='ready'){try{return wadVectorLayer();}catch(e){}}
+    return rasterTiles(styleKey);
+  };
+})();
+function wadMaps(){return [['driverMapInstance','driverTileLayer'],['requesterMapInstance','requesterTileLayer'],['liveMap','liveTileLayer']];}
+function wadSwapBase(map,oldLayer){ if(!map)return oldLayer; try{if(oldLayer)map.removeLayer(oldLayer);}catch(e){} var nl=createWaddihaTileLayer(activeMapStyle).addTo(map); try{nl.bringToBack&&nl.bringToBack();}catch(e){} return nl; }
+function wadUpgradeMaps(){
+  if(activeMapStyle!=='street')return;
+  try{ if(driverMapInstance&&!(driverTileLayer&&driverTileLayer._wadVector))driverTileLayer=wadSwapBase(driverMapInstance,driverTileLayer); }catch(e){}
+  try{ if(requesterMapInstance&&!(requesterTileLayer&&requesterTileLayer._wadVector))requesterTileLayer=wadSwapBase(requesterMapInstance,requesterTileLayer); }catch(e){}
+  try{ if(liveMap&&!(liveTileLayer&&liveTileLayer._wadVector))liveTileLayer=wadSwapBase(liveMap,liveTileLayer); }catch(e){}
+  try{ if(waddihaGeoPickMap){ var old=[]; waddihaGeoPickMap.eachLayer(function(l){if(l.options&&l.options.className==='waddiha-map-tiles'&&!l._wadVector)old.push(l);}); if(old.length){old.forEach(function(l){waddihaGeoPickMap.removeLayer(l);}); createWaddihaTileLayer('street').addTo(waddihaGeoPickMap);} } }catch(e){}
+}
+function wadDowngradeMaps(){
+  var fix=function(map){ if(!map)return null; var had=false; map.eachLayer(function(l){if(l._wadVector){had=true;map.removeLayer(l);}}); return had?createWaddihaTileLayer(activeMapStyle).addTo(map):null; };
+  try{var a=fix(driverMapInstance); if(a)driverTileLayer=a;}catch(e){}
+  try{var b=fix(requesterMapInstance); if(b)requesterTileLayer=b;}catch(e){}
+  try{var c=fix(liveMap); if(c)liveTileLayer=c;}catch(e){}
+  try{fix(waddihaGeoPickMap);}catch(e){}
+}
+setTimeout(function(){try{wadLoadVector();}catch(e){}},2500);
+
+/* =====================================================================
+   GPS: نقطة موقعي الزرقاء بدائرة الدقة، وزر «موقعي» في كل خريطة يوسّطها بحركة ناعمة.
+   ===================================================================== */
+var wadAccCircles={};
+function wadMyAccuracy(map,key,acc){
+  if(!map||!myGpsPos||typeof L==='undefined')return;
+  var a=Number(acc); if(!Number.isFinite(a)||a<=0)return;
+  try{
+    if(!wadAccCircles[key]){wadAccCircles[key]=L.circle(myGpsPos,{radius:a,color:'#2563eb',weight:1,opacity:.5,fillColor:'#3b82f6',fillOpacity:.12,interactive:false}).addTo(map);}
+    else{wadAccCircles[key].setLatLng(myGpsPos);wadAccCircles[key].setRadius(a);}
+  }catch(e){}
+}
+(function(){
+  var prevPlace=window.placeMyMarker;
+  if(typeof prevPlace==='function') window.placeMyMarker=placeMyMarker=function(acc){var r=prevPlace.apply(this,arguments); wadMyAccuracy(driverMapInstance,'drv',acc); return r;};
+  var prevMap=window.createWaddihaMap;
+  window.createWaddihaMap=createWaddihaMap=function(id,center,zoom){
+    var map=prevMap.apply(this,arguments);
+    try{
+      var Ctl=L.Control.extend({options:{position:'bottomright'},onAdd:function(){
+        var b=L.DomUtil.create('button','wad-locate'); b.type='button'; b.title='موقعي'; b.innerHTML='<i class="fa-solid fa-location-crosshairs"></i>';
+        L.DomEvent.disableClickPropagation(b);
+        L.DomEvent.on(b,'click',function(){ wadLocate(map,b); });
+        return b;
+      }});
+      map.addControl(new Ctl());
+    }catch(e){}
+    if(wadVectorState==='idle')setTimeout(function(){try{wadLoadVector();}catch(e){}},300);
+    return map;
+  };
+})();
+function wadLocate(map,btn){
+  var go=function(ll,acc){ try{map.flyTo(ll,Math.max(map.getZoom(),17),{duration:.6});}catch(e){map.setView(ll,17);} wadMyAccuracy(map,'m'+(map._leaflet_id||0),acc); if(map===waddihaGeoPickMap&&typeof gpSetPoint==='function')gpSetPoint(ll[0],ll[1],Math.max(map.getZoom(),17)); };
+  if(myGpsPos){go(myGpsPos);return;}
+  if(!navigator.geolocation){showToast('الجهاز لا يدعم تحديد الموقع','','fa-location-crosshairs','amber');return;}
+  if(btn)btn.classList.add('busy');
+  navigator.geolocation.getCurrentPosition(function(p){ if(btn)btn.classList.remove('busy'); myGpsPos=[p.coords.latitude,p.coords.longitude]; go(myGpsPos,p.coords.accuracy); },
+    function(){ if(btn)btn.classList.remove('busy'); showToast('تعذّر تحديد موقعك','اسمح للمتصفح بالوصول إلى الموقع ثم أعد المحاولة.','fa-location-crosshairs','amber'); },
+    {enableHighAccuracy:true,timeout:10000,maximumAge:5000});
+}
+</script>
+<style>
+.pp-chips{display:flex;gap:6px;overflow-x:auto;padding:6px 6px 8px;scrollbar-width:none}
+.pp-chips::-webkit-scrollbar{display:none}
+.pp-chips button{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid #e2e8f0;background:#fff;font-size:12px;font-weight:900;color:#334155;cursor:pointer}
+.pp-chips button.on{background:#0f3d56;color:#fff;border-color:#0f3d56}
+.pp-ico.wad{background:#eef2ff;color:#4338ca}.pp-ico.c-health{background:#fee2e2;color:#dc2626}.pp-ico.c-airport{background:#e0f2fe;color:#0369a1}.pp-ico.c-fun{background:#fef3c7;color:#b45309}
+.pp-src{font-size:10px;color:#94a3b8;font-weight:700;text-align:center;padding:10px 0 2px}
+.wad-locate{width:36px;height:36px;border-radius:10px;background:#fff;border:2px solid rgba(0,0,0,.2);color:#1d4ed8;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px rgba(0,0,0,.15);margin-bottom:6px!important}
+.wad-locate.busy i{animation:wadSpin 1s linear infinite}
+@keyframes wadSpin{to{transform:rotate(360deg)}}
+.leaflet-container .maplibregl-canvas{outline:none}
+</style>
+
 <div id="kahWatermark" aria-hidden="true"></div>
 </body>
 </html>

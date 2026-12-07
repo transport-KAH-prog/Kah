@@ -85,6 +85,7 @@ for (const e of els) {
   const name = ar || en;
   if (!name || name.length < 3 || !/[A-Za-z\u0600-\u06FF]{2}/.test(name)) continue;  // skip numbers-only names
   if (/^(حديقة|حديقه|park|garden|منتزه)$/i.test(name)) continue;                      // generic, unnamed parks
+  if (/\b(turn|entrance|exit|gate|parking)\b|مدخل|مخرج|موقف سيارات|بوابة رقم/i.test(name) && !t.tourism) continue; // entrances, turns, car parks
   if (t.highway && /كورنيش|corniche/i.test(name)) { cornicheRoads.push({ la, lo }); continue; }
   if (t.highway || t.railway || t.route) continue;                                      // roads are not places
   if (/hotel|guest_house|apartment|hostel|motel/.test(t.tourism || '')) continue;
