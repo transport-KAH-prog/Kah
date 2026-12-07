@@ -61,7 +61,7 @@ function category(t, name) {
   if (t.leisure === 'beach_resort' || t.natural === 'beach') return 'beach';
   if (t.tourism === 'museum' || t.tourism === 'gallery') return 'museum';
   if (t.leisure === 'park' || t.leisure === 'water_park' || t.leisure === 'marina' || t.tourism === 'theme_park' || t.tourism === 'zoo' || t.tourism === 'aquarium') return 'park';
-  if (t.tourism) return 'attraction';
+  if (t.tourism && !/hotel|guest_house|apartment|hostel|motel|chalet|camp/.test(t.tourism)) return 'attraction';
   if (t.amenity === 'university') return 'university';
   return '';
 }
@@ -70,6 +70,7 @@ const dist = (a, b, c, d) => { const R = 6371000, r = Math.PI / 180, x = (d - b)
 const els = await fetchOverpass();
 const areas = [];
 const out = [];
+const cornicheRoads = [];
 for (const e of els) {
   const t = e.tags || {};
   const la = e.lat ?? e.center?.lat, lo = e.lon ?? e.center?.lon;
@@ -84,12 +85,22 @@ for (const e of els) {
   const name = ar || en;
   if (!name || name.length < 3 || !/[A-Za-z\u0600-\u06FF]{2}/.test(name)) continue;  // skip numbers-only names
   if (/^(حديقة|حديقه|park|garden|منتزه)$/i.test(name)) continue;                      // generic, unnamed parks
-  if (t.highway || t.railway || t.route) continue;                                      // roads named «كورنيش» are not places
+  if (t.highway && /كورنيش|corniche/i.test(name)) { cornicheRoads.push({ la, lo }); continue; }
+  if (t.highway || t.railway || t.route) continue;                                      // roads are not places
+  if (/hotel|guest_house|apartment|hostel|motel/.test(t.tourism || '')) continue;
   const c = category(t, ar + ' ' + en);
   if (!c) continue;
   // Makkah: hospitals only
   if (inBox(MAK, la, lo) && !inBox(JED, la, lo) && c !== 'hospital') continue;
   out.push({ i: e.type[0] + e.id, n: name.slice(0, 120), e: en && en !== name ? en.slice(0, 120) : '', c, la: +la.toFixed(6), lo: +lo.toFixed(6) });
+}
+// The Corniche is mapped as roads: one entry point per section, at the middle of that section's road segments.
+for (const [n, e, lo, hi] of [['الكورنيش الشمالي (أبحر)', 'North Corniche (Obhur)', 21.66, 22.0], ['الكورنيش الأوسط', 'Middle Corniche', 21.53, 21.66], ['الكورنيش الجنوبي', 'South Corniche', 21.2, 21.53]]) {
+  const seg = cornicheRoads.filter((r) => r.la >= lo && r.la < hi);
+  if (!seg.length) continue;
+  seg.sort((a, b) => a.la - b.la);
+  const mid = seg[Math.floor(seg.length / 2)];
+  out.push({ i: 'corniche-' + lo, n, e, c: 'corniche', la: +mid.la.toFixed(6), lo: +mid.lo.toFixed(6) });
 }
 // nearest named area (district / town) for the second line in search results
 for (const p of out) {
