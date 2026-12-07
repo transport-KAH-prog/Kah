@@ -137,6 +137,24 @@ const d4 = as('uDrv4');
 await check('السائق: قبول طلب رغم حجز قديم يشير لمهمة منتهية', () => assertSucceeds(acceptAs(d4, 'uDrv4', 'd4', 'S1')));
 await check('السائق: لا يتجاوز حجزاً لمهمة ما زالت نشطة', () => assertFails(acceptAs(d4, 'uDrv4', 'd4', 'S2')));
 
+// ---------------- places directory and per-place arrival radius ----------------
+const placeDoc = { id: 'pairport', name: 'مطار الملك عبدالعزيز بجدة', lat: 21.6794, lng: 39.1567, radiusM: 1500, updatedAtMs: now(), updatedBy: 'مشرف' };
+await check('المشرف: حفظ موقع جهة في الدليل', () => assertSucceeds(as('uSup').collection('kah_places').doc('pairport').set({ ...placeDoc, updatedAtMs: now() })));
+await check('السائق لا يعدّل دليل المواقع', () => assertFails(drv.collection('kah_places').doc('pairport').set({ ...placeDoc, updatedAtMs: now() })));
+await check('الطوارئ: قراءة دليل المواقع', () => assertSucceeds(as('uEr').collection('kah_places').doc('pairport').get()));
+await check('نطاق جهة أكبر من 1500 م مرفوض', () => assertFails(as('uSup').collection('kah_places').doc('pbig').set({ ...placeDoc, id: 'pbig', radiusM: 5000, updatedAtMs: now() })));
+await env.withSecurityRulesDisabled(async (c) => {
+  const db = c.firestore();
+  await db.collection('users').doc('uDrv5').set({ accId: 'u55559', roleKey: '4050', name: 'سائق خامس', driverId: 'd5', dept: 'قسم', jobTitle: '', status: 'active', suspendedUntilMs: 0 });
+  const airport = { lat: 21.6794, lng: 39.1567, radiusM: 1500, placeId: 'pairport', selectedAtMs: now() };
+  await db.collection('kah_requests').doc('A1').set({ ...baseRequest('A1', 'uEr', 'ER'), destinationGeo: airport, status: 'en_route_dest', driver: 'سائق خامس', driverId: 'd5', driverUid: 'uDrv5', acceptedByUid: 'uDrv5', acceptedAtMs: now(), lockVersion: 2 });
+  await db.collection('kah_requests').doc('A2').set({ ...baseRequest('A2', 'uEr', 'ER'), status: 'en_route_dest', driver: 'سائق خامس', driverId: 'd5', driverUid: 'uDrv5', acceptedByUid: 'uDrv5', acceptedAtMs: now(), lockVersion: 2 });
+});
+const d5 = as('uDrv5');
+await check('الطوارئ: إنشاء طلب بنقطة من الدليل (بنطاقها)', () => assertSucceeds(as('uEr').collection('kah_requests').doc('A3').set({ ...baseRequest('A3', 'uEr', 'ER'), destinationGeo: { lat: 21.6794, lng: 39.1567, radiusM: 1500, placeId: 'pairport', selectedAtMs: now() } })));
+await check('السائق: الوصول للمطار على بعد 900 م بنطاق المطار', () => assertSucceeds(d5.collection('kah_requests').doc('A1').update({ status: 'arrived_destination', arrivedDestinationAtMs: now(), destinationGeoCheck: { distanceM: 900, radiusM: 1520, accuracyM: 20, atMs: now() }, geoVerified: true, geoVerificationMethod: 'gps_geofence' })));
+await check('نطاق واسع لجهة نطاقها 150 م مرفوض', () => assertFails(d5.collection('kah_requests').doc('A2').update({ status: 'arrived_destination', arrivedDestinationAtMs: now(), destinationGeoCheck: { distanceM: 900, radiusM: 1000, accuracyM: 20, atMs: now() }, geoVerified: true, geoVerificationMethod: 'gps_geofence' })));
+
 // ---------------- requesters ----------------
 await check('الطوارئ: إنشاء طلب', () => assertSucceeds(as('uEr').collection('kah_requests').doc('R3').set(baseRequest('R3', 'uEr', 'ER'))));
 await check('القسم: إنشاء طلب بمجموعته', () => assertSucceeds(as('uExt').collection('kah_requests').doc('R4').set(baseRequest('R4', 'uExt', 'uExt'))));
