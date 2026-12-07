@@ -124,6 +124,19 @@ await check('السائق لا يغلق إفادة لا تخصه', async () => {
   await assertFails(as('uDrv').collection('kah_requests').doc('M4').update({ escalations: [{ id: 'e2', type: 'no_accept', byName: 'x', byUid: 'uEr', atMs: now(), at24: '', note: '', tier1: [], dutyName: '', resolved: true, resolvedBy: 'سائق', resolvedByUid: 'uDrv', resolvedAtMs: now() }] }));
 });
 
+// ---------------- stale driver lock ----------------
+await env.withSecurityRulesDisabled(async (c) => {
+  const db = c.firestore();
+  await db.collection('users').doc('uDrv4').set({ accId: 'u55558', roleKey: '4050', name: 'سائق رابع', driverId: 'd4', dept: 'قسم', jobTitle: '', status: 'active', suspendedUntilMs: 0 });
+  await db.collection('kah_requests').doc('OLD').set({ ...baseRequest('OLD', 'uEr', 'ER'), status: 'delivered', driverUid: 'uDrv4', driverId: 'd4', acceptedByUid: 'uDrv4' });
+  await db.collection('kah_driver_active').doc('uDrv4').set({ uid: 'uDrv4', requestId: 'OLD', active: true, lockedAtMs: now() - 86400000 });
+  await db.collection('kah_requests').doc('S1').set(baseRequest('S1', 'uEr', 'ER'));
+  await db.collection('kah_requests').doc('S2').set(baseRequest('S2', 'uEr', 'ER'));
+});
+const d4 = as('uDrv4');
+await check('السائق: قبول طلب رغم حجز قديم يشير لمهمة منتهية', () => assertSucceeds(acceptAs(d4, 'uDrv4', 'd4', 'S1')));
+await check('السائق: لا يتجاوز حجزاً لمهمة ما زالت نشطة', () => assertFails(acceptAs(d4, 'uDrv4', 'd4', 'S2')));
+
 // ---------------- requesters ----------------
 await check('الطوارئ: إنشاء طلب', () => assertSucceeds(as('uEr').collection('kah_requests').doc('R3').set(baseRequest('R3', 'uEr', 'ER'))));
 await check('القسم: إنشاء طلب بمجموعته', () => assertSucceeds(as('uExt').collection('kah_requests').doc('R4').set(baseRequest('R4', 'uExt', 'uExt'))));
