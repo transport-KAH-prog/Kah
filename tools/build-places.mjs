@@ -19,7 +19,7 @@ const query = `[out:json][timeout:240];
   nwr["tourism"~"^(attraction|museum|theme_park|viewpoint|zoo|aquarium|gallery)$"]["name"](${JED_CITY});
   nwr["leisure"~"^(park|beach_resort|water_park|marina)$"]["name"](${JED_CITY});
   nwr["natural"="beach"]["name"](${JED_CITY});
-  nwr["name"~"كورنيش|Corniche",i](${JED_CITY});
+  nwr["name"~"كورنيش|Corniche|الواجهة البحرية|Waterfront|نافورة الملك فهد|King Fahd.?s Fountain|جدة التاريخية|البلد التاريخية|Al.?Balad",i](${JED_CITY});
   nwr["amenity"="university"]["name"](${JED});
   nwr["amenity"="doctors"]["name"~"مركز|مجمع|center|centre|clinic",i](${JED});
   nwr["name"~"مركز صحي|مركز الرعاية|الرعاية الصحية الأولية|رعاية أولية|Primary Health|Health Cent",i](${JED});
@@ -55,7 +55,8 @@ function category(t, name) {
   if (t.healthcare === 'centre' || /مركز صحي|مركز الرعاية|رعاية أولية|الرعاية الصحية الأولية|primary (health ?)?care|health cent(er|re)|PHC/i.test(n)) return 'phc';
   if (t.amenity === 'clinic' || t.healthcare === 'clinic' || t.healthcare === 'dialysis' || t.healthcare === 'rehabilitation') return 'clinic';
   if (t.shop === 'mall') return 'mall';
-  if (/كورنيش|corniche/i.test(n)) return 'corniche';
+  if (/كورنيش|corniche|الواجهة البحرية|waterfront|نافورة الملك فهد|fountain/i.test(n) && (t.leisure || t.natural || t.place || (t.tourism && t.tourism !== 'hotel') || t.man_made)) return 'corniche';
+  if (/جدة التاريخية|البلد التاريخية|al.?balad/i.test(n) && !t.amenity && !t.shop && t.tourism !== 'hotel') return 'attraction';
   if (t.amenity === 'marketplace') return 'market';
   if (t.leisure === 'beach_resort' || t.natural === 'beach') return 'beach';
   if (t.tourism === 'museum' || t.tourism === 'gallery') return 'museum';
