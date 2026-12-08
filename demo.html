@@ -11,6 +11,12 @@
 /* نسخة العرض التجريبي: تحمّل index.html نفسه وتستبدل كل ما يخص مستشفى معيناً بأسماء محايدة قبل التشغيل،
    فلا يتكرر الملف ويبقى العرض متزامناً مع المنصة. الرابط: /demo.html */
 (function () {
+  var PRES = [
+    ['الاستخدام مرخّص مجاناً لمستشفى الملك عبدالعزيز بجدة فقط', 'الاستخدام مرخّص للجهة المتعاقدة بموجب العقد فقط'],
+    ['دون تكاليف ترخيص على المستشفى', 'تسعير مرن بحسب حجم الجهة وخدماتها'],
+    ['حل وطني من داخل المستشفى', 'حل وطني مطوَّر محلياً'],
+    ['مقدّم إلى: إدارة الصحة الإلكترونية', 'مقدّم إلى: الجهة المتعاقدة']
+  ];
   var R = [
     ['تجمع جدة الصحي الأول • مستشفى الملك عبدالعزيز بجدة', 'التجمع الصحي التجريبي • مستشفى الواحة التجريبي'],
     ['مستشفى الملك عبدالعزيز بجدة (تجمع جدة الصحي الأول)', 'مستشفى الواحة التجريبي (التجمع الصحي التجريبي)'],
@@ -77,7 +83,9 @@
   ];
   fetch('index.html', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
     R.forEach(function (p) { t = t.split(p[0]).join(p[1]); });
+    t = t.replace(/<button[^>]*kah_free[^>]*>[\s\S]*?<\/button>/, '').replace(/<option value="kah_free">[\s\S]*?<\/option>/, '').replace("template: 'kah_free'", "template: 'entity_license'");
     t = t.replace('<head>', '<head><script>window.KAH_DEMO=true;<\/script><style>.lock-video-link{display:none!important}</style>');
+    t = t.replace('<head>', '<head><script>(function(){var P=' + JSON.stringify(PRES) + ',o=window.open;window.open=function(u,n,f){if(String(u).indexOf("waddiha-presentation.html")<0)return o.apply(window,arguments);var w=o.call(window,"","_blank");fetch("waddiha-presentation.html").then(function(r){return r.text()}).then(function(x){P.forEach(function(p){x=x.split(p[0]).join(p[1])});w.document.open();w.document.write(x);w.document.close()});return w}})();<\/script>');
     document.open(); document.write(t); document.close();
   }).catch(function () { document.body.textContent = 'تعذر تحميل العرض التجريبي. أعد المحاولة.'; });
 })();
