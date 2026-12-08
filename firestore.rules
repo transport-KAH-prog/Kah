@@ -46,7 +46,12 @@ service cloud.firestore {
         get(/databases/$(database)/documents/kah_emergency/grant).data.get('uid', '') == request.auth.uid &&
         get(/databases/$(database)/documents/kah_emergency/grant).data.get('untilMs', 0) > request.time.toMillis();
     }
-    function hrAllowed() { return role() != '2030' || emergencyOn(); }
+    // وضع التسليم: عند التعاقد مع جهة يفعّله المدير التقني (لا يتراجع عنه) أو مدير الإدارة، فتُحجب شؤون الموظفين عن المدير التقني
+    function handoverOn() {
+      return exists(/databases/$(database)/documents/kah_features/handover) &&
+        get(/databases/$(database)/documents/kah_features/handover).data.get('active', false) == true;
+    }
+    function hrAllowed() { return role() != '2030' || !handoverOn() || emergencyOn(); }
     function canSetRole(r) { return r != '1020' || isFounder(); }
     function canTouchRole(r) { return r != '2030' && (isFounder() || r != '1020'); }
 
@@ -1995,7 +2000,7 @@ service cloud.firestore {
     }
     // Report approval: director, assistant director or founder; the approver's role is recorded.
     function mrNewApproval() {
-      return hasProfile() && role() == '1020' &&
+      return hasProfile() && (role() == '1020' || (role() == '2030' && !handoverOn())) &&
         request.resource.data.approvedAtMs is int &&
         isNearNow(request.resource.data.approvedAtMs) &&
         request.resource.data.approvedBy is string &&
@@ -2196,6 +2201,13 @@ service cloud.firestore {
         request.resource.data.plan is string && request.resource.data.plan.size() <= 20 &&
         isShortString(request.resource.data.updatedBy, 80) &&
         request.resource.data.atMs is int;
+      allow create, update: if id == 'handover' && hasProfile() &&
+        request.resource.data.keys().hasOnly(['active', 'atMs', 'by', 'entity']) &&
+        request.resource.data.active is bool &&
+        request.resource.data.atMs is int &&
+        isShortString(request.resource.data.by, 80) &&
+        isShortString(request.resource.data.entity, 100) &&
+        (role() == '1020' || (isFounder() && request.resource.data.active == true));
       allow delete: if false;
     }
 
