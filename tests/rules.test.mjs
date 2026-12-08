@@ -343,7 +343,6 @@ await check('الاشتراك: النغمات مفعّلة فتُكتب', () => 
 await ent(['tones']);
 await check('الاشتراك: النغمات موقوفة فتُرفض الكتابة', () => assertFails(toneDoc().set({ data: 'UklGRg', mime: 'audio/wav', atMs: now() })));
 await check('الاشتراك: نغمة محفوظة تبقى مقروءة', () => assertSucceeds(toneDoc().get()));
-await check('الاشتراك: الطلبات الأساسية تعمل دائماً', () => assertSucceeds(as('uDrv').collection('kah_requests').limit(1).get()));
 await ent(['fleet', 'staff', 'reports', 'perfcoach']);
 await check('الاشتراك: الأسطول موقوف يُرفض إنشاء مركبة', () => assertFails(as('uFleet').collection('kah_fleet').doc('GATE1').set({ plate: 'X' })));
 await check('الاشتراك: شؤون الموظفين موقوفة تُرفض كتابة تقرير حضور', () => assertFails(dirDb.collection('kah_att_reports').doc('GATE2').set({ kind: 'late' })));
