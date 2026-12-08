@@ -60,6 +60,22 @@ async def main():
             got = await pg.evaluate("([p,c])=>gpsJumpSuspicious(p?{lat:p[0],lng:%r,ms:p[1]}:null,c[0],%r,c[1])" % (LNG, LNG), [list(prev) if prev else None, list(cur)])
             ok = got == expect; fails += 0 if ok else 1
             print(('نجح  ' if ok else 'فشل  ') + name + ' ← ' + str(got))
+        # تسلسل التنبيه: الأول فوراً، الثاني بعد 45 ثانية، الثالث بعد 90، والبقية بعد 135
+        order = ['d1', 'd2', 'd3', 'd4']
+        for name, me, el, expect in [('المكلّف يصله الطلب فوراً', 'd1', 0, True),
+                                     ('الثاني لا يصله قبل 45 ثانية', 'd2', 30000, False),
+                                     ('الثاني يصله بعد 45 ثانية', 'd2', 45000, True),
+                                     ('الثالث لا يصله عند 60 ثانية', 'd3', 60000, False),
+                                     ('الثالث يصله بعد 90 ثانية', 'd3', 90000, True),
+                                     ('الرابع يصله بعد 135 ثانية', 'd4', 135000, True),
+                                     ('الرابع لا يصله عند 100 ثانية', 'd4', 100000, False),
+                                     ('سائق خارج القائمة بعد الجميع', 'd9', 100000, False)]:
+            got = await pg.evaluate("([o,m,e])=>dispatchAllowed(o,m,1000,1000+e,45000)", [order, me, el])
+            ok = got == expect; fails += 0 if ok else 1
+            print(('نجح  ' if ok else 'فشل  ') + name + ' ← ' + str(got))
+        got = await pg.evaluate("()=>dispatchAllowed([],'d2',1000,1000,45000)")
+        ok = got is True; fails += 0 if ok else 1
+        print(('نجح  ' if ok else 'فشل  ') + 'لا مكلّف معروف: يصل للجميع فوراً ← ' + str(got))
         await b.close()
     if errs: print('أخطاء صفحة:', errs[:3]); fails += 1
     print('\nالنتيجة:', 'كل الاختبارات نجحت' if fails == 0 else f'{fails} اختبار فاشل')

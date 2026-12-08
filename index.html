@@ -3346,6 +3346,60 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             });
         }
 
+// =================================================================
+        // تسلسل التنبيه للسائقين: المكلَّف في جدول المهمات أولاً، ثم التالي كل 45 ثانية، وبعد الثلاثة يصل للجميع
+        // الأولوية للطلب الجديد فقط (pending)؛ ما يعيده السائق أو يرفضه يصل للجميع فوراً. إن لم يُعرف المكلَّف يصل للجميع.
+        // =================================================================
+        const DISPATCH_STEP_MS = 45000, DISPATCH_MAX_RANK = 3;
+        function dispatchOrderIds() {
+            try {
+                const duty = escShiftDuty(); if (!duty) return [];
+                const avail = (driversRoster || []).filter(d => d && d.available !== false);
+                const first = avail.find(d => samePerson(d.name, duty)); if (!first) return [];
+                return [String(first.id)].concat(avail.filter(d => d !== first).map(d => String(d.id)));
+            } catch (e) { return []; }
+        }
+        function dispatchAllowed(order, myId, createdAtMs, nowMs, stepMs) {
+            if (!Array.isArray(order) || !order.length) return true;
+            const i = order.indexOf(String(myId));
+            const rank = Math.min(i < 0 ? DISPATCH_MAX_RANK : i, DISPATCH_MAX_RANK);
+            const elapsed = Math.max(0, (Number(nowMs) || 0) - (Number(createdAtMs) || 0));
+            return elapsed >= rank * (stepMs || DISPATCH_STEP_MS);
+        }
+        function featOn(k) { return !(entState && entState.off || []).includes(k); }
+        function shiftDriverIds() {
+            const key = currentShiftKey(), pre = key === 'morning' ? 'الصباح' : key === 'evening' ? 'المساء' : 'الليل';
+            return (driversRoster || []).filter(d => d && d.available !== false && String(d.shift || '').indexOf(pre) === 0).map(d => String(d.id));
+        }
+        // الأساسي: يصل للجميع فوراً | الاحترافي: مناوبو الوردية أولاً ثم البقية بعد مهلة | الذكي: شخص واحد بحسب جدول المهمات ثم التالي
+        function dispatchAllowedNow(req) {
+            try {
+                if (!req || req.status !== 'pending') return true;
+                const me = String((activeStaffMember && activeStaffMember.driverId) || '');
+                const created = req.createdAtMs, now = Date.now();
+                if (featOn('dispatchsmart')) {
+                    const o = dispatchOrderIds();
+                    if (o.length) return dispatchAllowed(o, me, created, now, DISPATCH_STEP_MS);
+                }
+                if (featOn('dispatchpro')) {
+                    const sh = shiftDriverIds();
+                    if (sh.length) return sh.includes(me) || (now - (Number(created) || 0)) >= DISPATCH_STEP_MS;
+                }
+                return true;
+            } catch (e) { return true; }
+        }
+        // يفحص كل بضع ثوانٍ: متى حان دور هذا السائق يظهر له الطلب المعلّق بنغمة الاستقبال
+        function driverRadarTick() {
+            try {
+                if (!isAuthenticated || String(activePermissionKey) !== '4050' || !acceptingOrders || radarActiveReqId) return;
+                const me = hrUid();
+                const r = (requests || []).find(x => x && x.status === 'pending' && (!x.driverUid || x.driverUid === me) && !dismissedRadarIds[x.id] && dispatchAllowedNow(x));
+                const iAmCreator = r && activeStaffMember && r.createdByActor === activeStaffMember.arName;
+                if (r && !iAmCreator) openRadarModalForOrder(r.id);
+            } catch (e) {}
+        }
+        setInterval(driverRadarTick, 4000);
+
         function startCloudListeners(roleKey) {
             stopCloudListeners();
             // الزائر لا يملك صلاحية قراءة مجموعات الأسطول والجداول والطلبات التشغيلية.
@@ -3388,7 +3442,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     }
                     var newestPending = cloudReqs.find(function(r){
                         return (r.status === 'pending' || r.status === 'declined_needs_supervisor') &&
-                            (!r.driverUid || r.driverUid === hrUid()) && !dismissedRadarIds[r.id];
+                            (!r.driverUid || r.driverUid === hrUid()) && !dismissedRadarIds[r.id] && dispatchAllowedNow(r);
                     });
                     var iAmCreator = newestPending && activeStaffMember &&
                         newestPending.createdByActor === activeStaffMember.arName;
@@ -5535,6 +5589,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             { k: 'escalations', tier: 'pro', ar: 'إفادات الطلبات المتأخرة', sel: ['#menuEscLogBtn'] },
             { k: 'audit', tier: 'pro', ar: 'الأرشيف وسجل المحذوفات', sel: ['#menuArchiveBtn', '#menuTrashBtn'] },
             { k: 'tones', tier: 'ent', ar: 'استوديو النغمات المخصصة', sel: ['#headerToneStudioBtn'] },
+            { k: 'dispatchpro', tier: 'pro', ar: 'التنبيه بحسب الوردية (المناوبون الثلاثة أولاً ثم البقية)', sel: [] },
+            { k: 'dispatchsmart', tier: 'ent', ar: 'التنبيه الذكي (شخص واحد بحسب جدول المهمات ثم التالي)', sel: [] },
             { k: 'taskschedule', tier: 'ent', ar: 'جدول المهمات (توزيع أيام الميدان على الموظفين)', sel: ['#schedViewBtn-assign'] }
         ];
         const BASE_SERVICES_AR = ['بوابة الطلبات (تسليم واستلام وتأمين مركبة)', 'التنبيه الفوري للسائق وإسناد الطلب', 'مراحل التنفيذ والتسليم الموثّق بالتوقيع', 'متابعة الطلب والتقييم', 'الجداول وحسابات المستخدمين والأقسام', 'دليل الجهات'];
@@ -5542,7 +5598,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         let entState = { off: [], plan: '' };
         (function featStyleInit() {
             try {
-                const css = FEATURES.map(f => f.sel.map(x => 'html[data-feat-off~="' + f.k + '"] ' + x).join(',') + '{display:none!important}').join('\n');
+                const css = FEATURES.filter(f => f.sel.length).map(f => f.sel.map(x => 'html[data-feat-off~="' + f.k + '"] ' + x).join(',') + '{display:none!important}').join('\n');
                 const st = document.createElement('style'); st.id = 'featStyle'; st.textContent = css; document.head.appendChild(st);
             } catch (e) {}
         })();
