@@ -1114,6 +1114,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
 .sd-stat span{font-size:11px;font-weight:800;color:#475569}.sd-stat.fail b{color:#e11d48}
 .sd-tw{overflow-x:auto;border:1px solid #e2e8f0;border-radius:14px;background:#fff}
 .sd-t{width:100%;border-collapse:collapse;font-size:11.5px}
+html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,html[dir=ltr] .sd-t td{text-align:left}html[dir=ltr] .sd-guide ol{padding-right:0;padding-left:18px}
 .sd-t th{background:#0f172a;color:#e2e8f0;font-weight:800;padding:8px;text-align:right;white-space:nowrap}
 .sd-t td{padding:7px 8px;border-top:1px solid #eef2f7;vertical-align:top;color:#0f172a;text-align:right}
 .sd-t tr:nth-child(even) td{background:#f8fafc}
@@ -2681,9 +2682,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
           <div id="sdPane-ent" style="display:none">
             <div class="sd-note">تحدد هذه الصفحة الخدمات الظاهرة في المنصة للجهة. الخدمات الأساسية تعمل دائماً، وما سواها يُفعَّل بحسب الاشتراك أو الإضافة. التغيير يسري على جميع المستخدمين فور الحفظ.</div>
             <div class="sd-bar" style="flex-wrap:wrap;gap:6px">
-              <button type="button" class="sd-btn alt" onclick="secEntPreset('essential')">الأساسي</button>
-              <button type="button" class="sd-btn alt" onclick="secEntPreset('professional')">الاحترافي</button>
-              <button type="button" class="sd-btn alt" onclick="secEntPreset('enterprise')">المؤسسي الذكي</button>
+              <button type="button" class="sd-btn alt" onclick="secEntPreset('essential')">الأساسية</button>
+              <button type="button" class="sd-btn alt" onclick="secEntPreset('professional')">برو</button>
+              <button type="button" class="sd-btn alt" onclick="secEntPreset('enterprise')">سمارت</button>
               <button type="button" class="sd-btn" onclick="secEntSave()"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
             </div>
             <div id="sdEntBody"></div>
@@ -2737,13 +2738,13 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
               <h4><i class="fa-solid fa-tags" style="color:#b18a43"></i> باقات الأسعار المقترحة — مرجع تفاوض داخلي</h4>
               <div class="sd-note" style="margin-top:0">مراجعة ديسمبر 2026. الأسعار بالريال السعودي وقبل ضريبة القيمة المضافة، وهي مرجع تفاوض داخلي لا عرض ملزم. المرجع السوقي: برامج الأساطيل البرمجية تُسعَّر غالباً بين 5 و15 دولاراً للمركبة شهرياً، وفي السوق السعودي توجد عروض برمجية تبدأ من 240 ر.س للمركبة سنوياً للتتبع فقط. ودّيها أعلى قيمة من التتبع لأنه يدير دورة الطلب كاملة: الإسناد، والسائق، وإثبات التسليم بالتوقيع، والمناوبات، والوثائق والصيانة، والتقارير الرسمية — لذا التسعير هجين: رسم منصة شهري يشمل عدد مركبات، ثم سعر لكل مركبة إضافية، ثم إضافات ذكية اختيارية.</div>
               <div class="sd-grid2" style="margin-top:10px">
-                <div style="border:1px solid #dbeafe;border-radius:15px;padding:12px;background:linear-gradient(145deg,#eff6ff,#fff)"><div style="font-size:12px;font-weight:1000;color:#1d4ed8">الأساسية — Essential</div><div style="font-size:23px;font-weight:1000;color:#0f172a;margin:5px 0">690 <small style="font-size:10px">ر.س / شهر</small></div><div style="font-size:10.5px;line-height:1.8;color:#475569;font-weight:800">منشأة واحدة • حتى 15 مركبة • حتى 60 مستخدماً • الطلبات والإسناد وتطبيق السائق وإثبات التسليم والتقارير الأساسية. المركبة الإضافية: 35 ر.س/شهر.</div><div style="font-size:10px;color:#64748b;font-weight:900;margin-top:6px">تهيئة وتدريب: 2,500 ر.س • سنوياً مقدماً: 6,900 ر.س (شهران مجاناً)</div><div style="font-size:10px;color:#1d4ed8;font-weight:900;margin-top:4px">هدف الإغلاق: 620 • حد تفاوضي داخلي: 540</div><button type="button" class="sd-btn" style="width:100%;margin-top:8px;background:#1d4ed8" onclick="secContractApplyPackage('essential')">تطبيق الباقة على العقد</button></div>
-                <div style="border:1px solid #a5f3fc;border-radius:15px;padding:12px;background:linear-gradient(145deg,#ecfeff,#fff)"><div style="font-size:12px;font-weight:1000;color:#0e7490">الاحترافية — Professional</div><div style="font-size:23px;font-weight:1000;color:#0f172a;margin:5px 0">1,490 <small style="font-size:10px">ر.س / شهر</small></div><div style="font-size:10.5px;line-height:1.8;color:#475569;font-weight:800">حتى موقعين • حتى 40 مركبة • حتى 200 مستخدم • الأسطول والمناوبات والوثائق والصيانة بمستندات الورشة وتقارير الأعمال وسجل التدقيق. المركبة الإضافية: 25 ر.س/شهر.</div><div style="font-size:10px;color:#64748b;font-weight:900;margin-top:6px">تهيئة وتدريب: 6,000 ر.س • سنوياً مقدماً: 14,900 ر.س</div><div style="font-size:10px;color:#0e7490;font-weight:900;margin-top:4px">هدف الإغلاق: 1,290 • حد تفاوضي داخلي: 1,090</div><button type="button" class="sd-btn" style="width:100%;margin-top:8px;background:#0e7490" onclick="secContractApplyPackage('professional')">تطبيق الباقة على العقد</button></div>
-                <div style="border:1px solid #ddd6fe;border-radius:15px;padding:12px;background:linear-gradient(145deg,#f5f3ff,#fff)"><div style="font-size:12px;font-weight:1000;color:#6d28d9">المؤسسية الذكية — Smart Enterprise</div><div style="font-size:23px;font-weight:1000;color:#0f172a;margin:5px 0">2,990 <small style="font-size:10px">ر.س / شهر</small></div><div style="font-size:10.5px;line-height:1.8;color:#475569;font-weight:800">حتى 3 مواقع • حتى 120 مركبة • مستخدمون بلا حد داخل المنشأة • تشمل حزمة الخدمات الذكية كاملة ودعم أولوية ومدير حساب. المركبة الإضافية: 18 ر.س/شهر.</div><div style="font-size:10px;color:#64748b;font-weight:900;margin-top:6px">تهيئة وتدريب: 12,000 ر.س • سنوياً مقدماً: 29,900 ر.س</div><div style="font-size:10px;color:#6d28d9;font-weight:900;margin-top:4px">هدف الإغلاق: 2,690 • حد تفاوضي داخلي: 2,290</div><button type="button" class="sd-btn" style="width:100%;margin-top:8px;background:#6d28d9" onclick="secContractApplyPackage('enterprise')">تطبيق الباقة على العقد</button></div>
+                <div style="border:1px solid #dbeafe;border-radius:15px;padding:12px;background:linear-gradient(145deg,#eff6ff,#fff)"><div style="font-size:12px;font-weight:1000;color:#1d4ed8">الأساسية</div><div style="font-size:23px;font-weight:1000;color:#0f172a;margin:5px 0">690 <small style="font-size:10px">ر.س / شهر</small></div><div style="font-size:10.5px;line-height:1.8;color:#475569;font-weight:800">منشأة واحدة • حتى 15 مركبة • حتى 60 مستخدماً • الطلبات والإسناد وتطبيق السائق وإثبات التسليم والتقارير الأساسية. المركبة الإضافية: 35 ر.س/شهر.</div><div style="font-size:10px;color:#64748b;font-weight:900;margin-top:6px">تهيئة وتدريب: 2,500 ر.س • سنوياً مقدماً: 6,900 ر.س (شهران مجاناً)</div><div style="font-size:10px;color:#1d4ed8;font-weight:900;margin-top:4px">هدف الإغلاق: 620 • حد تفاوضي داخلي: 540</div><button type="button" class="sd-btn" style="width:100%;margin-top:8px;background:#1d4ed8" onclick="secContractApplyPackage('essential')">تطبيق الباقة على العقد</button></div>
+                <div style="border:1px solid #a5f3fc;border-radius:15px;padding:12px;background:linear-gradient(145deg,#ecfeff,#fff)"><div style="font-size:12px;font-weight:1000;color:#0e7490">برو</div><div style="font-size:23px;font-weight:1000;color:#0f172a;margin:5px 0">1,490 <small style="font-size:10px">ر.س / شهر</small></div><div style="font-size:10.5px;line-height:1.8;color:#475569;font-weight:800">حتى موقعين • حتى 40 مركبة • حتى 200 مستخدم • الأسطول والمناوبات والوثائق والصيانة بمستندات الورشة وتقارير الأعمال وسجل التدقيق. المركبة الإضافية: 25 ر.س/شهر.</div><div style="font-size:10px;color:#64748b;font-weight:900;margin-top:6px">تهيئة وتدريب: 6,000 ر.س • سنوياً مقدماً: 14,900 ر.س</div><div style="font-size:10px;color:#0e7490;font-weight:900;margin-top:4px">هدف الإغلاق: 1,290 • حد تفاوضي داخلي: 1,090</div><button type="button" class="sd-btn" style="width:100%;margin-top:8px;background:#0e7490" onclick="secContractApplyPackage('professional')">تطبيق الباقة على العقد</button></div>
+                <div style="border:1px solid #ddd6fe;border-radius:15px;padding:12px;background:linear-gradient(145deg,#f5f3ff,#fff)"><div style="font-size:12px;font-weight:1000;color:#6d28d9">سمارت</div><div style="font-size:23px;font-weight:1000;color:#0f172a;margin:5px 0">2,990 <small style="font-size:10px">ر.س / شهر</small></div><div style="font-size:10.5px;line-height:1.8;color:#475569;font-weight:800">حتى 3 مواقع • حتى 120 مركبة • مستخدمون بلا حد داخل المنشأة • تشمل حزمة الخدمات الذكية كاملة ودعم أولوية ومدير حساب. المركبة الإضافية: 18 ر.س/شهر.</div><div style="font-size:10px;color:#64748b;font-weight:900;margin-top:6px">تهيئة وتدريب: 12,000 ر.س • سنوياً مقدماً: 29,900 ر.س</div><div style="font-size:10px;color:#6d28d9;font-weight:900;margin-top:4px">هدف الإغلاق: 2,690 • حد تفاوضي داخلي: 2,290</div><button type="button" class="sd-btn" style="width:100%;margin-top:8px;background:#6d28d9" onclick="secContractApplyPackage('enterprise')">تطبيق الباقة على العقد</button></div>
                 <div style="border:1px solid #e7e5e4;border-radius:15px;padding:12px;background:linear-gradient(145deg,#f5f5f4,#fff)"><div style="font-size:12px;font-weight:1000;color:#44403c">تجمع صحي / شبكة — Network</div><div style="font-size:23px;font-weight:1000;color:#0f172a;margin:5px 0">من 60,000 <small style="font-size:10px">ر.س / سنة</small></div><div style="font-size:10.5px;line-height:1.8;color:#475569;font-weight:800">عدة منشآت أو تجمع صحي • مشروع قاعدة بيانات مستقل لكل جهة • لوحة مركزية للتجمع • تكاملات واستضافة خاصة حسب دراسة النطاق.</div><div style="font-size:10px;color:#64748b;font-weight:900;margin-top:6px">تهيئة مبدئية: من 18,000 ر.س</div><div style="font-size:10px;color:#44403c;font-weight:900;margin-top:4px">لا يُعتمد سعر نهائي قبل ورشة تحليل ونطاق عمل.</div><button type="button" class="sd-btn" style="width:100%;margin-top:8px;background:#44403c" onclick="secContractApplyPackage('network')">تطبيق عرض مبدئي</button></div>
               </div>
               <div style="border:1px solid #d6b56d;border-radius:15px;padding:12px;margin-top:10px;background:linear-gradient(145deg,#fffbeb,#fff)">
-                <div style="font-size:12.5px;font-weight:1000;color:#8a6427;margin-bottom:6px"><i class="fa-solid fa-wand-magic-sparkles"></i> الإضافات الذكية — تُضاف لأي باقة (مشمولة في المؤسسية الذكية)</div>
+                <div style="font-size:12.5px;font-weight:1000;color:#8a6427;margin-bottom:6px"><i class="fa-solid fa-wand-magic-sparkles"></i> الإضافات الذكية — تُضاف لأي باقة (مشمولة في باقة سمارت)</div>
                 <table class="sd-t" style="min-width:0"><thead><tr><th>الخدمة</th><th>السعر الشهري</th><th>الحالة</th></tr></thead><tbody>
                   <tr><td>تنبيهات الوثائق والصيانة قبل الانتهاء بشهر مع مستندات الورشة</td><td>190 ر.س</td><td><b style="color:#166534">متاحة</b></td></tr>
                   <tr><td>الخريطة الحية ومتابعة السائقين والتحقق الجغرافي من الوصول</td><td>290 ر.س</td><td><b style="color:#166534">متاحة</b></td></tr>
@@ -5640,8 +5641,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const off = new Set(entState.off);
             const row = f => '<label class="sd-chk" style="display:flex;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid #e2e8f0"><input type="checkbox" id="sdEnt_' + f.k + '"' + (off.has(f.k) ? '' : ' checked') + '> <span>' + f.ar + '</span></label>';
             const grp = (title, list) => '<div style="margin-top:12px"><div style="font-weight:900;font-size:12.5px;margin-bottom:4px">' + title + '</div>' + list.map(row).join('') + '</div>';
-            box.innerHTML = '<div style="margin-top:6px"><div style="font-weight:900;font-size:12.5px;margin-bottom:4px">الخدمات الأساسية (تعمل دائماً)</div>' + BASE_SERVICES_AR.map(x => '<div style="padding:5px 4px;color:#475569;font-size:12px">• ' + x + '</div>').join('') + '</div>' +
-                grp('اشتراك «الاحترافي»', FEATURES.filter(f => f.tier === 'pro')) + grp('«المؤسسي الذكي» وإضافات', FEATURES.filter(f => f.tier === 'ent'));
+            box.innerHTML = '<div style="margin-top:6px"><div style="font-weight:900;font-size:12.5px;margin-bottom:4px">الباقة الأساسية (الخدمات الرسمية، تعمل دائماً)</div>' + BASE_SERVICES_AR.map(x => '<div style="padding:5px 4px;color:#475569;font-size:12px">• ' + x + '</div>').join('') + '</div>' +
+                grp('باقة برو', FEATURES.filter(f => f.tier === 'pro')) + grp('باقة سمارت', FEATURES.filter(f => f.tier === 'ent'));
         }
         function secEntPreset(p) {
             const off = new Set(FEATURE_PLANS[p] || []);
@@ -5704,7 +5705,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const grid = h => `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">${h}</div>`;
             const RN = { '2030': 'مدير النظام التقني', '1020': 'المدير', '5060': 'مشرف السائقين', '6070': 'مشرف الأسطول', '7080': 'الإداري', '4050': 'السائقون', '3040': 'الطوارئ', '9010': 'حسابات الأقسام', '8090': 'الزوار' };
             const act = (ico, lbl, fn, tone) => `<button type="button" class="sd-btn" style="background:${tone || '#0e7490'};display:flex;align-items:center;gap:6px;justify-content:center" onclick="${fn}"><i class="fa-solid ${ico}"></i> ${lbl}</button>`;
-            document.getElementById('sdCtlAt').textContent = 'آخر تحديث: ' + new Date(secCtl.atMs || now).toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('sdCtlAt').textContent = 'آخر تحديث: ' + new Date(secCtl.atMs || now).toLocaleTimeString(currentLang === 'en' ? 'en-GB' : 'ar-SA', { hour: '2-digit', minute: '2-digit' });
             box.innerHTML = `
               <div class="sd-card"><h4><i class="fa-solid fa-gauge-high" style="color:#0e7490"></i> التشغيل الآن</h4>${grid(
                 tile('fa-signal', 'المتصلون الآن', N(online.length), G) +
@@ -5849,8 +5850,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         }
         const SEC_PRICING_PACKAGES = {
             essential: { name: 'الأساسية', monthly: 690, target: 620, floor: 540, setup: 2500, annual: 6900, scope: 'حزمة الأساسية: منشأة واحدة، حتى 15 مركبة (المركبة الإضافية 35 ر.س شهريًا)، حتى 60 مستخدمًا، استقبال الطلبات والإسناد وواجهة السائق وإثبات التسليم والتقارير الأساسية. رسوم التهيئة الأولية مستقلة عن الاشتراك.' },
-            professional: { name: 'الاحترافية', monthly: 1490, target: 1290, floor: 1090, setup: 6000, annual: 14900, scope: 'حزمة الاحترافية: حتى موقعين، حتى 40 مركبة (المركبة الإضافية 25 ر.س شهريًا)، حتى 200 مستخدم، إدارة الأسطول والمناوبات والوثائق والصيانة بمستندات الورشة وتقارير الأعمال وسجل التدقيق. رسوم التهيئة الأولية مستقلة عن الاشتراك.' },
-            enterprise: { name: 'المؤسسية الذكية', monthly: 2990, target: 2690, floor: 2290, setup: 12000, annual: 29900, scope: 'حزمة المؤسسية الذكية: حتى 3 مواقع، حتى 120 مركبة (المركبة الإضافية 18 ر.س شهريًا)، مستخدمون بلا حد داخل المنشأة، حزمة الخدمات الذكية المتاحة، ودعم أولوية ومدير حساب. رسوم التهيئة الأولية مستقلة عن الاشتراك.' },
+            professional: { name: 'برو', monthly: 1490, target: 1290, floor: 1090, setup: 6000, annual: 14900, scope: 'حزمة برو: حتى موقعين، حتى 40 مركبة (المركبة الإضافية 25 ر.س شهريًا)، حتى 200 مستخدم، إدارة الأسطول والمناوبات والوثائق والصيانة بمستندات الورشة وتقارير الأعمال وسجل التدقيق. رسوم التهيئة الأولية مستقلة عن الاشتراك.' },
+            enterprise: { name: 'سمارت', monthly: 2990, target: 2690, floor: 2290, setup: 12000, annual: 29900, scope: 'حزمة سمارت: حتى 3 مواقع، حتى 120 مركبة (المركبة الإضافية 18 ر.س شهريًا)، مستخدمون بلا حد داخل المنشأة، حزمة الخدمات الذكية المتاحة، ودعم أولوية ومدير حساب. رسوم التهيئة الأولية مستقلة عن الاشتراك.' },
             network: { name: 'تجمع صحي / شبكة', monthly: 5000, target: null, floor: null, setup: 18000, annual: 60000, scope: 'عرض تجمع صحي أو شبكة منشآت استرشادي يبدأ من 60,000 ريال سنويًا، وتحدد السعة وعدد المنشآت والمستخدمين والتكاملات والاستضافة والدعم في عرض فني ومالي مستقل بعد تحليل النطاق.' }
         };
         function secContractApplyPackage(key) {
@@ -6594,8 +6595,297 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             [/^صندوق القبول \((\d+)\)$/, (m) => 'Accepted box (' + m[1] + ')'],
             [/^صندوق الرفض بالشرح \((\d+)\)$/, (m) => 'Declined box (with reasons) (' + m[1] + ')'],
             [/^(\d+) ثانية\.?$/, (m) => m[1] + ' seconds.'],
-            [/^الرمز السري غير صحيح! المحاولات المتبقية: (\d+)$/, (m) => 'Wrong PIN! Attempts left: ' + m[1]]
+            [/^الرمز السري غير صحيح! المحاولات المتبقية: (\d+)$/, (m) => 'Wrong PIN! Attempts left: ' + m[1]],
+            // ===== لوحة الرقابة التقنية =====
+            [/^(\d+) سجل محفوظ — لا يطلع عليه إلا حساب مدير النظام التقني\.$/, (m) => m[1] + ' saved records — visible only to the Technical System Administrator account.'],
+
+            [/^منها بانتظار القبول:\s*(.+)$/, (m) => 'Awaiting acceptance: ' + m[1]],
+            [/^المنجزة:\s*(.+)$/, (m) => 'Completed: ' + m[1]],
+            [/^آخر تحديث:\s*(.+)$/, (m) => 'Last update: ' + m[1]],
+            [/^المتأخرة:\s*(.+)$/, (m) => 'Late: ' + m[1]],
+            [/^(\d+) سجل$/, (m) => m[1] + ' records'], [/^(\d+) إجراء$/, (m) => m[1] + ' actions'],
+            [/^عرض المزيد \((\d+)\)$/, (m) => 'Show more (' + m[1] + ')'],
+            [/^تخمين محتمل:\s*(\d+) محاولات فاشلة اليوم على رقم المستخدم$/, (m) => 'Possible guessing: ' + m[1] + ' failed attempts today on user number'],
+            [/^— المحاولة رقم\s*(\d+) من هذا الجهاز اليوم$/, (m) => '— attempt no. ' + m[1] + ' from this device today'],
+            [/^(.+?) — المحاولة رقم\s*(\d+) من هذا الجهاز اليوم$/, (m) => { const r = enTranslate(m[1]); return (r == null ? m[1] : r.trim()) + ' — attempt no. ' + m[2] + ' from this device today'; }],
+            [/^تحرير سجل محفوظ:\s*(.+)$/, (m) => 'Editing saved record: ' + m[1]],
+            [/^تعذّر التحميل — تأكد من نشر قواعد Firestore الجديدة \((.+)\)$/, (m) => 'Could not load — make sure the new Firestore rules are published (' + m[1] + ')'],
+            [/^تعذر الحفظ \((.+)\)\. انشر قواعد Firestore المرفقة ثم أعد المحاولة\.$/, (m) => 'Could not save (' + m[1] + '). Publish the attached Firestore rules, then try again.'],
+
+            [/^(\d[\d,]*) ر\.س$/, (m) => 'SAR ' + m[1]], [/^(\d[\d,]*) ر\.س \/ يوم$/, (m) => 'SAR ' + m[1] + ' / day'],
+            [/^(\d[\d,]*) ر\.س \+ تكلفة الرسائل$/, (m) => 'SAR ' + m[1] + ' + message costs'],
+            [/^من (\d[\d,]*) ر\.س \+ تهيئة من (\d[\d,]*)$/, (m) => 'From SAR ' + m[1] + ' + setup from ' + m[2]],
+            [/^من (\d[\d,]*) ر\.س$/, (m) => 'From SAR ' + m[1]],
         ];
+        // ترجمة لوحة الرقابة التقنية إلى الإنجليزية (لا تستبدل ترجمة موجودة)
+        (function(){ const SD_EN = {"لوحة الرقابة التقنية": "Technical Oversight Panel",
+            "إغلاق": "Close",
+            "الرقابة الشاملة": "Comprehensive Oversight",
+            "سجل الزوار ومحاولات الدخول": "Visitors & Sign-in Attempts",
+            "سجل الإجراءات": "Action Log",
+            "الأجهزة المعروفة": "Known Devices",
+            "عقودي التشغيلية": "My Operating Contracts",
+            "الاشتراكات والإضافات": "Subscriptions & Add-ons",
+            "من": "From",
+            "إلى": "To",
+            "تحديث": "Refresh",
+            "تصدير Excel": "Export Excel",
+            "إخفاء جهازي وإجراءاتي": "Hide my device and actions",
+            "إجمالي زوار اليوم": "Total visitors today",
+            "الزوار الجدد اليوم": "New visitors today",
+            "المحاولات الفاشلة اليوم": "Failed attempts today",
+            "تحدد هذه الصفحة الخدمات الظاهرة في المنصة للجهة. الخدمات الأساسية تعمل دائماً، وما سواها يُفعَّل بحسب الاشتراك أو الإضافة. التغيير يسري على جميع المستخدمين فور الحفظ.": "This page sets which services are visible in the platform for the organization. Core services always run; everything else is enabled by subscription or add-on. Changes apply to all users as soon as they are saved.",
+            "الأساسية": "Essential",
+            "حفظ": "Save",
+            "جارٍ التحميل…": "Loading…",
+            "المدينة": "City",
+            "كل المدن": "All cities",
+            "الحالة": "Status",
+            "الكل": "All",
+            "زائر جديد": "New visitor",
+            "جهاز معروف": "Known device",
+            "زائر عائد": "Returning visitor",
+            "محاولة فاشلة": "Failed attempt",
+            "نشاط قبل الدخول": "Pre-login activity",
+            "بحث": "Search",
+            "الوقت": "Time",
+            "الزائر / الحساب": "Visitor / account",
+            "الموقع التقريبي": "Approx. location",
+            "مزود الخدمة": "Provider",
+            "الجهاز": "Device",
+            "المصدر": "Source",
+            "المستخدم": "User",
+            "كل المستخدمين": "All users",
+            "الإجراء": "Action",
+            "كل الإجراءات": "All actions",
+            "التفاصيل": "Details",
+            "رقم المستخدم": "User number",
+            "أول تسجيل": "First seen",
+            "آخر دخول": "Last sign-in",
+            "معرّف الجهاز": "Device ID",
+            "مساحة خاصة بمدير النظام التقني لحفظ وإدارة التراخيص والاتفاقيات التشغيلية": "A private space for the Technical System Administrator to keep and manage licences and operating agreements",
+            "أنشئ سجلًا لكل تعاقد مع مستشفى أو مختبر أو منشأة أو جهة أخرى، واحتفظ بنسخة نصية من نطاق الترخيص ومدته ومقابله وحالته. لا تُعد المسودات عقدًا نافذًا قبل مراجعتها واعتمادها وتوقيعها من أصحاب الصلاحية.": "Create a record for each engagement with a hospital, laboratory, facility or other party, and keep a text copy of the licence scope, term, consideration and status. Drafts are not binding contracts until reviewed, approved and signed by authorised parties.",
+            "إطار الملكية الفكرية والترخيص": "Intellectual property and licensing framework",
+            "مراجعة ديسمبر 2026.": "December 2026 review.",
+            "ر.س / شهر": "SAR / month",
+            "ر.س / سنة": "SAR / year",
+            "تطبيق الباقة على العقد": "Apply package to contract",
+            "تطبيق عرض مبدئي": "Apply preliminary offer",
+            "لا يُعتمد سعر نهائي قبل ورشة تحليل ونطاق عمل.": "No final price is approved before a scoping workshop and statement of work.",
+            "الخدمة": "Service",
+            "السعر الشهري": "Monthly price",
+            "متاحة": "Available",
+            "متاح": "Available",
+            "قيد التطوير": "In development",
+            "عند الطلب": "On request",
+            "بدراسة نطاق": "After scope study",
+            "كيف تتفاوض عندما لا يكون لديك مفاوض؟": "How to negotiate when you have no negotiator?",
+            "عبارة افتتاح تفاوض مقترحة:": "Suggested negotiation opening:",
+            "قوالب ترخيص واتفاقيات جاهزة": "Ready licence and agreement templates",
+            "ترخيص مجاني — مستشفى الملك عبدالعزيز بجدة": "Free licence — King Abdulaziz Hospital, Jeddah",
+            "ترخيص استخدام مؤسسي محدود دون مقابل مالي": "Limited institutional use licence at no charge",
+            "ترخيص جهة أخرى": "Licence for another organization",
+            "مستشفى أو مختبر أو منشأة وفق شروط مستقلة": "Hospital, laboratory or facility under separate terms",
+            "اتفاق تعاون / خدمات تشغيلية": "Cooperation / operating services agreement",
+            "نطاق الخدمة والمسؤوليات والمقابل ومستوى الخدمة": "Service scope, responsibilities, consideration and service level",
+            "إنشاء سجل تعاقد / تحريره": "Create / edit a contract record",
+            "سجل جديد": "New record",
+            "نوع القالب": "Template type",
+            "ترخيص مجاني لمستشفى الملك عبدالعزيز بجدة": "Free licence for King Abdulaziz Hospital, Jeddah",
+            "ترخيص استخدام لجهة أخرى": "Use licence for another organization",
+            "اسم الجهة المتعاقدة": "Contracting party name",
+            "تصنيف الجهة": "Party category",
+            "مستشفى / منشأة صحية": "Hospital / health facility",
+            "مختبر": "Laboratory",
+            "شركة": "Company",
+            "جهة حكومية": "Government entity",
+            "جهة أخرى": "Other party",
+            "رقم العقد / المرجع (اختياري)": "Contract no. / reference (optional)",
+            "الخدمة أو نطاق الاستخدام": "Service or scope of use",
+            "المقابل المالي": "Consideration",
+            "بداية المدة": "Term start",
+            "نهاية المدة": "Term end",
+            "حالة السجل": "Record status",
+            "مسودة": "Draft",
+            "ساري": "Active",
+            "معلق": "Suspended",
+            "منتهٍ": "Ended",
+            "نص المسودة — قابل للتحرير": "Draft text — editable",
+            "ملاحظات داخلية لمدير النظام التقني فقط": "Internal notes for the Technical System Administrator only",
+            "توليد نص القالب": "Generate template text",
+            "نسخ المسودة": "Copy draft",
+            "طباعة المسودة": "Print draft",
+            "حفظ السجل": "Save record",
+            "سجلات العقود التشغيلية": "Operating contract records",
+            "جارٍ تحميل السجلات…": "Loading records…",
+            "صلاحية تعديل أو إيقاف الميزة": "Right to modify or discontinue the feature",
+            "آخر تحديث": "Last update",
+            "التشغيل الآن": "Operations now",
+            "الحسابات": "Accounts",
+            "الأمن — آخر 24 ساعة": "Security — last 24 hours",
+            "المتصلون الآن": "Online now",
+            "طلبات جارية": "Active requests",
+            "متأخرة أكثر من 30 دقيقة": "Late by more than 30 minutes",
+            "طلبات عليها إفادة/تصعيد": "Requests with a report / escalation",
+            "طلبات اليوم": "Today's requests",
+            "تأمين مركبات بانتظار الاعتماد": "Vehicle bookings awaiting approval",
+            "وثائق منتهية أو قريبة": "Documents expired or near expiry",
+            "المدير": "Director",
+            "مشرف السائقين": "Drivers supervisor",
+            "مشرف الأسطول": "Fleet supervisor",
+            "الإداري": "Administrative",
+            "السائقون": "Drivers",
+            "الطوارئ": "Emergency",
+            "حسابات الأقسام": "Department accounts",
+            "الزوار": "Visitors",
+            "مدير النظام التقني": "Technical System Administrator",
+            "محظورة": "Blocked",
+            "موقوفة مؤقتاً": "Temporarily suspended",
+            "تعذّر تحميل الحسابات — تحقق من الاتصال.": "Could not load accounts — check the connection.",
+            "محاولات دخول فاشلة": "Failed sign-in attempts",
+            "إجراءات مسجلة": "Logged actions",
+            "أجهزة نشطة": "Active devices",
+            "إجراءات حساسة": "Sensitive actions",
+            "لا توجد إجراءات حساسة خلال آخر 24 ساعة.": "No sensitive actions in the last 24 hours.",
+            "إدارة المستخدمين": "User management",
+            "المتصلون وسجل الدخول": "Online users & sign-in log",
+            "الخريطة الحية": "Live map",
+            "تقارير الأعمال": "Business reports",
+            "الأرشيف الدائم": "Permanent archive",
+            "وثائق المركبات": "Vehicle documents",
+            "حذف السجلات": "Delete records",
+            "سجل المحذوفات": "Trash log",
+            "الزوار ومحاولات الدخول": "Visitors & sign-in attempts",
+            "تعذّر التحميل": "Could not load",
+            "غير معروف": "Unknown",
+            "لا توجد زيارات في الفترة المحددة.": "No visits in the selected period.",
+            "لا توجد إجراءات في الفترة المحددة.": "No actions in the selected period.",
+            "لا توجد أجهزة مسجلة بعد.": "No registered devices yet.",
+            "الجهاز المعروف / الحساب": "Known device / account",
+            "الدولة": "Country",
+            "تم اختيار الباقة. اضغط «حفظ» لتطبيقها.": "Package selected. Press “Save” to apply it.",
+            "تم الحفظ وسريانه على جميع المستخدمين.": "Saved and in effect for all users.",
+            "تعذر الحفظ. تأكد من نشر قواعد Firestore المحدّثة ثم أعد المحاولة.": "Could not save. Make sure the updated Firestore rules are published, then try again.",
+            "الخدمات الأساسية (تعمل دائماً)": "Core services (always on)",
+            "الباقة الأساسية (الخدمات الرسمية، تعمل دائماً)": "Essential package (official services, always on)",
+            "باقة برو": "Pro package",
+            "باقة سمارت": "Smart package",
+            "أسطول السيارات (الوثائق والصيانة والفحص)": "Vehicle fleet (documents, maintenance, inspection)",
+            "الخريطة الحية للسائقين وطالبي الخدمة": "Live map of drivers and requesters",
+            "تقارير الأعمال الشهرية والسنوية": "Monthly and annual business reports",
+            "شؤون الموظفين (الإفادات والحضور وملفات الموظفين)": "Staff affairs (statements, attendance, staff files)",
+            "إفادات الطلبات المتأخرة": "Late-request reports",
+            "الأرشيف وسجل المحذوفات": "Archive and trash log",
+            "استوديو النغمات المخصصة": "Custom ringtone studio",
+            "التنبيه بحسب الوردية (المناوبون الثلاثة أولاً ثم البقية)": "Shift-based alerting (the three on-duty staff first, then the rest)",
+            "التنبيه الذكي (شخص واحد بحسب جدول المهمات ثم التالي)": "Smart alerting (one person per the task schedule, then the next)",
+            "المساعد الآلي في «الدعم الفني» (حلول سريعة وتحويل البلاغات)": "Automated assistant in “Technical support” (quick fixes and report routing)",
+            "مساعد التقييم الوظيفي (خاص بالموظف: ميثاق الأداء وخطة الإنجاز)": "Performance coach (employee-private: charter and achievement plan)",
+            "التجديد التلقائي للجداول (بدل التجديد اليدوي بتنبيه)": "Automatic schedule renewal (instead of manual renewal with an alert)",
+            "جدول المهمات (توزيع أيام الميدان على الموظفين)": "Task schedule (distributing field days among staff)",
+            "بوابة الطلبات (تسليم واستلام وتأمين مركبة)": "Requests portal (delivery, pickup, vehicle booking)",
+            "التنبيه الفوري للسائق وإسناد الطلب": "Instant driver alert and order assignment",
+            "مراحل التنفيذ والتسليم الموثّق بالتوقيع": "Execution stages and signature-confirmed delivery",
+            "متابعة الطلب والتقييم": "Order tracking and rating",
+            "الجداول وحسابات المستخدمين والأقسام": "Schedules, user and department accounts",
+            "دليل الجهات": "Organizations directory",
+            "جهة غير محددة": "Unspecified party",
+            "اتفاق تشغيلي": "Operating agreement",
+            "لم يحدد نطاق الاستخدام": "Scope of use not specified",
+            "فتح / تعديل": "Open / edit",
+            "نسخ النص": "Copy text",
+            "حذف": "Delete",
+            "لا توجد سجلات بعد. اختر قالبًا وأنشئ أول سجل تعاقد.": "No records yet. Choose a template and create the first contract record.",
+            "نموذج جديد — اختر القالب وأكمل بيانات الجهة والمدة.": "New form — choose the template and complete the party and term details.",
+            "تم نسخ المسودة.": "Draft copied.",
+            "تم حذف السجل.": "Record deleted.",
+            "أدخل اسم الجهة المتعاقدة.": "Enter the contracting party name.",
+            "حدد الخدمة أو نطاق الاستخدام.": "Specify the service or scope of use.",
+            "أنشئ نص المسودة وراجعه قبل الحفظ.": "Generate the draft text and review it before saving.",
+            "يجب تسجيل الدخول بحساب مدير النظام التقني.": "You must sign in with the Technical System Administrator account.",
+            "تم حفظ السجل بنجاح في قاعدة البيانات الخاصة بمدير النظام التقني.": "Record saved successfully in the Technical System Administrator’s database.",
+            "سجل محفوظ — لا يطلع عليه إلا حساب مدير النظام التقني.": "Saved record — visible only to the Technical System Administrator account.",
+            "مسودة تعاقدية": "Contract draft",
+            "دخول": "Sign-in",
+            "خروج": "Sign-out",
+            "إجراء إداري": "Admin action",
+            "تحميل ملف": "File download",
+            "رفع ملف": "File upload",
+            "طباعة": "Print",
+            "مشاركة": "Share",
+            "مشاركة رابط المنصة": "Platform link share",
+            "نسخ": "Copy",
+            "الفيديو التعريفي": "Intro video",
+            "تثبيت كتطبيق": "Installed as app",
+            "تصوير الشاشة": "Screenshot",
+            "تنقل": "Navigation",
+            "فتح نافذة": "Window opened",
+            "تواصل": "Contact",
+            "زيارة": "Visit",
+            "رمز خاطئ": "Wrong PIN",
+            "جهاز مسجل مسبقاً باسم:": "Device previously registered as:",
+            "رقم المستخدم:": "User number:",
+            "— عبر رابط شاركه:": "— via a link shared by:",
+            "— تطبيق مثبّت": "— installed app",
+            "منصة «ودّيها» مصنف برمجي أصلي أسسه وصممه وطوره المؤلف": "The “Waddiha” platform is an original software work founded, designed and developed by its author",
+            "فهد بن عطالله القرشي": "Fahad bin Atallah Al-Qurashi",
+            ". ويظل حق الملكية الفكرية والشفرة المصدرية والتصميم والبنية والهوية البرمجية للمؤلف، ولا ينتقل أي منها إلى الجهة المستفيدة لمجرد منحها حق الاستخدام. ويكون كل ترخيص محدد الجهة والغرض والنطاق والمدة، ولا يمنح حق البيع أو إعادة النشر أو التنازل أو الترخيص من الباطن أو التعديل إلا بموافقة كتابية مستقلة.": ". The intellectual property, source code, design, architecture and software identity remain the author’s, and none of them transfers to the beneficiary merely by granting a right of use. Each licence is specific to the party, purpose, scope and term, and does not grant any right to sell, republish, assign, sub-license or modify without separate written consent.",
+            "المسودات هنا أدوات تنظيمية أولية وليست استشارة قانونية. راجع بيانات الجهة والمفوض بالتوقيع والالتزامات والأنظمة ذات الصلة قبل اعتماد أي اتفاق.": "Drafts here are preliminary organizational tools, not legal advice. Review the party details, the authorised signatory, the obligations and the relevant regulations before approving any agreement.",
+            "باقات الأسعار المقترحة — مرجع تفاوض داخلي": "Proposed price packages — internal negotiation reference",
+            "مراجعة ديسمبر 2026. الأسعار بالريال السعودي وقبل ضريبة القيمة المضافة، وهي مرجع تفاوض داخلي لا عرض ملزم. المرجع السوقي: برامج الأساطيل البرمجية تُسعَّر غالباً بين 5 و15 دولاراً للمركبة شهرياً، وفي السوق السعودي توجد عروض برمجية تبدأ من 240 ر.س للمركبة سنوياً للتتبع فقط. ودّيها أعلى قيمة من التتبع لأنه يدير دورة الطلب كاملة: الإسناد، والسائق، وإثبات التسليم بالتوقيع، والمناوبات، والوثائق والصيانة، والتقارير الرسمية — لذا التسعير هجين: رسم منصة شهري يشمل عدد مركبات، ثم سعر لكل مركبة إضافية، ثم إضافات ذكية اختيارية.": "December 2026 review. Prices are in Saudi riyals before VAT and are an internal negotiation reference, not a binding offer. Market reference: fleet software is usually priced at 5–15 USD per vehicle per month, and in the Saudi market there are offers starting at SAR 240 per vehicle per year for tracking only. Waddiha is worth more than tracking because it runs the whole order cycle: assignment, driver, signature-confirmed delivery, shifts, documents and maintenance, and official reports — so pricing is hybrid: a monthly platform fee including a number of vehicles, then a price per extra vehicle, then optional smart add-ons.",
+            "الأساسية": "Essential",
+            "برو": "Pro",
+            "سمارت": "Smart",
+            "تجمع صحي / شبكة — Network": "Health cluster / Network",
+            "منشأة واحدة • حتى 15 مركبة • حتى 60 مستخدماً • الطلبات والإسناد وتطبيق السائق وإثبات التسليم والتقارير الأساسية. المركبة الإضافية: 35 ر.س/شهر.": "One facility • up to 15 vehicles • up to 60 users • orders, assignment, driver app, proof of delivery and basic reports. Extra vehicle: SAR 35/month.",
+            "تهيئة وتدريب: 2,500 ر.س • سنوياً مقدماً: 6,900 ر.س (شهران مجاناً)": "Setup and training: SAR 2,500 • Annual prepaid: SAR 6,900 (two months free)",
+            "هدف الإغلاق: 620 • حد تفاوضي داخلي: 540": "Closing target: 620 • Internal negotiation floor: 540",
+            "حتى موقعين • حتى 40 مركبة • حتى 200 مستخدم • الأسطول والمناوبات والوثائق والصيانة بمستندات الورشة وتقارير الأعمال وسجل التدقيق. المركبة الإضافية: 25 ر.س/شهر.": "Up to 2 sites • up to 40 vehicles • up to 200 users • fleet, shifts, documents, workshop-document maintenance, business reports and audit log. Extra vehicle: SAR 25/month.",
+            "تهيئة وتدريب: 6,000 ر.س • سنوياً مقدماً: 14,900 ر.س": "Setup and training: SAR 6,000 • Annual prepaid: SAR 14,900",
+            "هدف الإغلاق: 1,290 • حد تفاوضي داخلي: 1,090": "Closing target: 1,290 • Internal negotiation floor: 1,090",
+            "حتى 3 مواقع • حتى 120 مركبة • مستخدمون بلا حد داخل المنشأة • تشمل حزمة الخدمات الذكية كاملة ودعم أولوية ومدير حساب. المركبة الإضافية: 18 ر.س/شهر.": "Up to 3 sites • up to 120 vehicles • unlimited users within the facility • includes the full smart services bundle, priority support and an account manager. Extra vehicle: SAR 18/month.",
+            "تهيئة وتدريب: 12,000 ر.س • سنوياً مقدماً: 29,900 ر.س": "Setup and training: SAR 12,000 • Annual prepaid: SAR 29,900",
+            "هدف الإغلاق: 2,690 • حد تفاوضي داخلي: 2,290": "Closing target: 2,690 • Internal negotiation floor: 2,290",
+            "من 60,000": "From 60,000",
+            "عدة منشآت أو تجمع صحي • مشروع قاعدة بيانات مستقل لكل جهة • لوحة مركزية للتجمع • تكاملات واستضافة خاصة حسب دراسة النطاق.": "Several facilities or a health cluster • a separate database project per party • a central cluster dashboard • integrations and private hosting per scope study.",
+            "تهيئة مبدئية: من 18,000 ر.س": "Initial setup: from SAR 18,000",
+            "الإضافات الذكية — تُضاف لأي باقة (مشمولة في باقة سمارت)": "Smart add-ons — can be added to any package (included in the Smart package)",
+            "تنبيهات الوثائق والصيانة قبل الانتهاء بشهر مع مستندات الورشة": "Document and maintenance alerts one month before expiry, with workshop documents",
+            "الخريطة الحية ومتابعة السائقين والتحقق الجغرافي من الوصول": "Live map, driver tracking and geofenced arrival verification",
+            "لوحة مراقبة مستوى الخدمة: التأخير والتصعيد وزمن القبول والتسليم": "Service-level monitoring panel: delays, escalation, acceptance and delivery times",
+            "الإسناد الذكي للسائق الأقرب والمتاح تلقائياً": "Smart assignment to the nearest available driver, automatically",
+            "التنبؤ بالتأخير وتوقع ذروة الطلبات من سجل التشغيل": "Delay prediction and peak-demand forecasting from operating history",
+            "مساعد التقارير الذكي: ملخص شهري مكتوب وتوصيات تشغيلية": "Smart reports assistant: written monthly summary and operating recommendations",
+            "إشعارات SMS أو واتساب للأعمال": "SMS or WhatsApp Business notifications",
+            "تكامل مع أنظمة المستشفى (HIS / ERP) عبر واجهة برمجية": "Integration with hospital systems (HIS / ERP) via API",
+            "نسخة بهوية الجهة واستضافة مخصصة": "Branded edition with dedicated hosting",
+            "تدريب إضافي حضوري": "Additional on-site training",
+            "لا تُدرج في العقد خدمة «قيد التطوير» إلا بتاريخ تسليم واضح، أو تُذكر كمرحلة لاحقة دون مقابل حتى تسليمها. مستويات الدعم: أساسي (أيام العمل، رد خلال يوم عمل) مشمول؛ أولوية (رد خلال 4 ساعات) +15% من الاشتراك؛ على مدار الساعة للمؤسسية والتجمعات +25%.": "Do not include an “in development” service in a contract unless it has a clear delivery date, or mention it as a later phase at no charge until delivered. Support levels: basic (working days, reply within one working day) included; priority (reply within 4 hours) +15% of the subscription; 24/7 for enterprise and clusters +25%.",
+            "ابدأ بالسعر المعلن للحزمة، ولا تعرض الحد الأدنى الداخلي على العميل.": "Start from the published package price, and never reveal the internal minimum to the client.",
+            "اسأل أولًا عن عدد المواقع والمركبات والمستخدمين، وعدد الطلبات الشهري، والتكاملات، ومستوى الدعم المطلوب.": "First ask about the number of sites, vehicles and users, the monthly order volume, integrations and the support level required.",
+            "إذا طلب العميل تخفيضًا، اربط التخفيض بمقابل: سداد سنوي مقدم، مدة أطول، نطاق أقل، أو إطلاق مرحلي.": "If the client asks for a discount, tie it to something in return: annual prepayment, a longer term, a smaller scope or a phased launch.",
+            "لا تمنح خصمًا على الاشتراك ورسوم التهيئة والدعم جميعها في آن واحد. افصل كل بند في العرض المالي.": "Do not discount the subscription, setup fees and support all at once. Itemize each in the financial offer.",
+            "اجعل عرضك صالحًا 15 يومًا، ولا تبدأ التهيئة قبل توقيع العقد وتحديد مسؤول الجهة وجدول التنفيذ.": "Make your offer valid for 15 days, and do not start setup before the contract is signed and the party’s lead and delivery schedule are set.",
+            "«قبل تقديم السعر النهائي، نحدد نطاق التشغيل وعدد المواقع والمركبات والمستخدمين واحتياج التكامل والدعم. بعدها نقدم عرضًا واضحًا يفصل رسوم التهيئة عن الاشتراك، ويحدد ما يشمله الترخيص وما لا يشمله».": "“Before giving a final price, we define the operating scope, number of sites, vehicles and users, and the integration and support needs. Then we provide a clear offer that separates setup fees from the subscription and states what the licence includes and excludes.”",
+            "ملاحظة: الحد التفاوضي الداخلي للاستخدام الشخصي ولا يوضع في العرض المرسل للعميل. يمكن منح مستشفى الملك عبدالعزيز بجدة ترخيصًا مجانيًا استثنائيًا بعقد مستقل؛ ولا يُتخذ هذا الاستثناء مرجعًا لتسعير الجهات الأخرى.": "Note: the internal negotiation floor is for personal use and must not appear in the offer sent to the client. King Abdulaziz Hospital in Jeddah may be granted an exceptional free licence under a separate contract; this exception is not a reference for pricing other parties.",
+            "شرط قبل بيع التراخيص لجهات متعددة: يجب أن يكون لكل جهة مشروع Firebase وقاعدة بيانات مستقلة أو يُنفّذ عزل متعدد المستأجرين على مستوى البيانات والصلاحيات ويُختبر أمنيًا. لا تشغّل جهات قانونية مستقلة على قاعدة مشتركة اعتمادًا على إخفاء الواجهة فقط. كذلك تُسعّر أجهزة GPS والشرائح والخرائط المدفوعة والرسائل والتكاملات والاستضافة الخاصة والتطوير المخصص خارج الاشتراك ما لم تُذكر صراحة في العرض.": "Condition before selling licences to multiple parties: each party must have its own Firebase project and database, or multi-tenant isolation must be implemented at the data and permissions level and security-tested. Do not run separate legal entities on a shared database relying only on hiding the interface. GPS devices, SIM cards, paid maps, messaging, integrations, private hosting and custom development are also priced outside the subscription unless expressly stated in the offer.",
+            "مراجع استرشادية منشورة لسوق حلول إدارة الأساطيل في السعودية:": "Published indicative references for the fleet-management solutions market in Saudi Arabia:",
+            "(399 و899 ر.س شهريًا حسب السعة)،": "(SAR 399 and 899 per month depending on capacity),",
+            "(299 و799 ر.س شهريًا وخطة مؤسسية سنوية)، و": "(SAR 299 and 799 per month and an annual enterprise plan), and",
+            "(240 ر.س للمركبة سنويًا للمنصة الأساسية). هذه حلول مقارنة مرجعية وليست منتجات مطابقة لودّيها؛ الأسعار المنشورة قد تتغير ويجب التحقق منها عند إعداد كل عرض. الأسعار المقترحة أعلاه لكل بيئة تشغيل/جهة واحدة، ولا تعني أن النسخة الحالية متعددة المستأجرين أو تعزل تلقائيًا بيانات جهات مستقلة.": "(SAR 240 per vehicle per year for the basic platform). These are reference comparisons, not products identical to Waddiha; published prices may change and must be verified when preparing each offer. The proposed prices above are per operating environment / single party, and do not mean the current version is multi-tenant or automatically isolates the data of separate parties.",
+            "ميزة «عقودي التشغيلية» أداة تنظيمية داخل لوحة الرقابة التقنية، وليست التزامًا بتوفير الميزة أو دعمها إلى أجل غير محدد. يحتفظ مالك المنصة بحق تعديلها أو تعليقها أو إيقاف إتاحتها أو إزالتها كليًا أو جزئيًا بحسب ما يراه مناسبًا. ولا يترتب على ذلك بذاته إلغاء عقد مستقل سبق توقيعه أو إسقاط حق نشأ بموجبه؛ وتخضع آثار أي إنهاء أو تعليق لترخيص أو اتفاق نافذ لشروطه المكتوبة والأنظمة ذات العلاقة.": "The “My Operating Contracts” feature is an organizational tool inside the Technical Oversight Panel, not a commitment to provide or support it indefinitely. The platform owner reserves the right to modify, suspend, discontinue or remove it wholly or partly as deemed appropriate. This alone does not cancel a separate contract already signed or waive a right arising under it; the effects of any termination or suspension are governed by the licence or agreement in force according to its written terms and the relevant regulations.",
+            "اسم المستشفى أو المختبر أو الجهة": "Hospital, laboratory or party name",
+            "رقم العقد أو خطاب الموافقة": "Contract number or approval letter",
+            "مثال: استخدام ودّيها لإدارة الحركة والنقل": "e.g. using Waddiha to manage transport and mobility",
+            "مجاني / 0 ريال / حسب الاتفاق": "Free / 0 SAR / as agreed",
+            "ملاحظات أو متطلبات أو متابعة": "Notes, requirements or follow-up",
+            "IP، رقم مستخدم، جهاز، مزود…": "IP, user number, device, provider…",
+            "اسم، تفاصيل، IP…": "Name, details, IP…",
+            "ر.س": "SAR",
+            "أدوات الرقابة": "Oversight tools",
+            "•  بوابة الطلبات (تسليم واستلام وتأمين مركبة)": "•  Requests portal (delivery, pickup, vehicle booking)",
+            "• بوابة الطلبات (تسليم واستلام وتأمين مركبة)": "• Requests portal (delivery, pickup, vehicle booking)"};
+            Object.keys(SD_EN).forEach(k => { if (!(k in EN_MAP)) EN_MAP[k] = SD_EN[k]; }); })();
         let ENG_NAMES = null;
         function buildEngNames() { ENG_NAMES = {}; try { Object.values(staffAccountsDirectory).forEach(a => { if (a.arName && a.enName) { ENG_NAMES[a.arName] = a.enName; ENG_NAMES[a.arName.replace(/\s*\(.*\)$/, '').trim()] = a.enName.replace(/\s*\(.*\)$/, '').trim(); } }); driversRoster.forEach(d => { if (d.name && d.enName) ENG_NAMES[d.name] = d.enName; }); Object.values(permissionMatrix).forEach(m => { if (m.arName && m.enName) ENG_NAMES[m.arName] = m.enName; }); } catch (e) {} }
         const _origText = new WeakMap(); const _origAttr = new WeakMap();
