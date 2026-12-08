@@ -3047,6 +3047,15 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             appId: "1:377376498954:web:97b2fb1829559797bb86f3",
             measurementId: "G-76KJDC5CS5"
         };
+        // «ودّيها للسائقين»: الرابط ?app=driver يُثبَّت كتطبيق مستقل (اسم وأيقونة وبداية خاصة) ولا يقبل إلا حسابات السائقين
+        const KAH_DRIVER_APP = (function () { try { return new URLSearchParams(window.location.search).get('app') === 'driver'; } catch (e) { return false; } })();
+        if (KAH_DRIVER_APP) {
+            try {
+                document.title = 'ودّيها للسائقين';
+                const mt = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (mt) mt.setAttribute('content', 'ودّيها سائق');
+                const st = document.getElementById('uiLockSubTitle'); if (st) st.textContent = 'تطبيق السائقين — أدخل رقم المستخدم والرمز السري للبدء';
+            } catch (e) {}
+        }
 
         let firebaseApp = null;
         let firestoreDb = null;
@@ -4164,7 +4173,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                 uiLockShieldStatus: 'الدخول الآمن مفعّل',
                 uiLockClusterBadge: 'تجمع جدة الصحي الأول • مستشفى الملك عبدالعزيز بجدة',
                 uiLockMainTitle: 'ودّيها', uiLockBrandSub: 'منصة إدارة الحركة والمواصلات',
-                uiLockSubTitle: 'أدخل رقم المستخدم والرمز السري للبدء',
+                uiLockSubTitle: KAH_DRIVER_APP ? 'تطبيق السائقين — أدخل رقم المستخدم والرمز السري للبدء' : 'أدخل رقم المستخدم والرمز السري للبدء',
                 uiLockBtnClear: 'مسح',
                 uiLockBtnEnter: '✓ دخول',
                 uiLockCopyright: '© 2026 ودّيها™ — جميع الحقوق محفوظة',
@@ -4250,7 +4259,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                 uiLockShieldStatus: 'Secure sign-in enabled',
                 uiLockClusterBadge: 'Jeddah First Health Cluster • King Abdulaziz Hospital',
                 uiLockMainTitle: 'Waddiha', uiLockBrandSub: 'Transportation & Mobility Management Platform',
-                uiLockSubTitle: 'Enter your user number and PIN to start',
+                uiLockSubTitle: KAH_DRIVER_APP ? 'Drivers app — enter your user number and PIN to start' : 'Enter your user number and PIN to start',
                 uiLockBtnClear: 'Clear',
                 uiLockBtnEnter: '✓ Enter',
                 uiLockCopyright: '© 2026 Waddiha™ — All Rights Reserved',
@@ -6307,6 +6316,15 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                     return;
                 }
                 const resolvedRoleKey = prof.roleKey;
+                if (KAH_DRIVER_APP && String(resolvedRoleKey) !== '4050') {
+                    await firebaseAuth.signOut();
+                    enteredPinBuffer = '';
+                    updatePinDotsAndInput();
+                    showGateError(currentLang === 'ar'
+                        ? 'هذا التطبيق مخصص للسائقين. للدخول إلى المنصة الإدارية افتح waddiha.net مباشرة.'
+                        : 'This app is for drivers only. Open waddiha.net for the management platform.');
+                    return;
+                }
                 const dirProfile = staffAccountsDirectory[chosenAccId] || {};
                 kahMyProf = prof || {}; window.__kahLoginAt = Date.now(); setTimeout(() => { try { loadTonePrefs(); } catch (e) {} }, 1200); try { attStaff = null; attRows = []; attPendingSeen = -1; fileStaff = []; fileRows = []; } catch (e) {}
                 activeStaffMember = {
@@ -7298,7 +7316,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                 set('gatePortalBtnSub', ar ? 'اضغط للعودة إلى منصة الإدارة' : 'Tap to return to the management platform');
             } else {
                 set('uiLockMainTitle', ar ? 'ودّيها' : 'Waddiha');
-                set('uiLockSubTitle', ar ? 'أدخل رقم المستخدم والرمز السري للبدء' : 'Enter your user number and PIN to start');
+                set('uiLockSubTitle', KAH_DRIVER_APP ? (ar ? 'تطبيق السائقين — أدخل رقم المستخدم والرمز السري للبدء' : 'Drivers app — enter your user number and PIN to start') : (ar ? 'أدخل رقم المستخدم والرمز السري للبدء' : 'Enter your user number and PIN to start'));
                 set('gatePortalBtnTitle', ar ? 'بوابة إسناد المهمات' : 'Task Assignment Portal');
                 set('gatePortalBtnSub', ar ? 'لتقديم طلبات إسناد مهمة وللسائق المسندة إليه' : 'To submit task assignment requests, and for the assigned driver');
             }
@@ -11210,9 +11228,10 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
         function initPwaManifestAndServiceWorker(iconUrl) {
             try {
                 const manifestObj = {
-                    name: 'ودّيها — منصة إدارة الحركة والمواصلات',
-                    short_name: 'ودّيها',
-                    description: 'منظومة النقل الطبي واللوجستي الذكي — تجمع جدة الصحي الأول',
+                    name: KAH_DRIVER_APP ? 'ودّيها للسائقين' : 'ودّيها — منصة إدارة الحركة والمواصلات',
+                    short_name: KAH_DRIVER_APP ? 'ودّيها سائق' : 'ودّيها',
+                    id: KAH_DRIVER_APP ? window.location.origin + '/?app=driver' : undefined,
+                    description: KAH_DRIVER_APP ? 'تطبيق السائقين: استقبال الطلبات وقبولها وتنفيذها وتسليمها بالتوقيع' : 'منظومة النقل الطبي واللوجستي الذكي — تجمع جدة الصحي الأول',
                     start_url: (() => { try { const u = new URL(window.location.href); u.searchParams.delete('r'); u.hash = ''; return u.href; } catch (e) { return window.location.href; } })(),
                     display: 'standalone',
                     background_color: '#020813',
