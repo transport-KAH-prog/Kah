@@ -3366,11 +3366,26 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const elapsed = Math.max(0, (Number(nowMs) || 0) - (Number(createdAtMs) || 0));
             return elapsed >= rank * (stepMs || DISPATCH_STEP_MS);
         }
+        function featOn(k) { return !(entState && entState.off || []).includes(k); }
+        function shiftDriverIds() {
+            const key = currentShiftKey(), pre = key === 'morning' ? 'الصباح' : key === 'evening' ? 'المساء' : 'الليل';
+            return (driversRoster || []).filter(d => d && d.available !== false && String(d.shift || '').indexOf(pre) === 0).map(d => String(d.id));
+        }
+        // الأساسي: يصل للجميع فوراً | الاحترافي: مناوبو الوردية أولاً ثم البقية بعد مهلة | الذكي: شخص واحد بحسب جدول المهمات ثم التالي
         function dispatchAllowedNow(req) {
             try {
                 if (!req || req.status !== 'pending') return true;
                 const me = String((activeStaffMember && activeStaffMember.driverId) || '');
-                return dispatchAllowed(dispatchOrderIds(), me, req.createdAtMs, Date.now(), DISPATCH_STEP_MS);
+                const created = req.createdAtMs, now = Date.now();
+                if (featOn('dispatchsmart')) {
+                    const o = dispatchOrderIds();
+                    if (o.length) return dispatchAllowed(o, me, created, now, DISPATCH_STEP_MS);
+                }
+                if (featOn('dispatchpro')) {
+                    const sh = shiftDriverIds();
+                    if (sh.length) return sh.includes(me) || (now - (Number(created) || 0)) >= DISPATCH_STEP_MS;
+                }
+                return true;
             } catch (e) { return true; }
         }
         // يفحص كل بضع ثوانٍ: متى حان دور هذا السائق يظهر له الطلب المعلّق بنغمة الاستقبال
@@ -5574,6 +5589,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             { k: 'escalations', tier: 'pro', ar: 'إفادات الطلبات المتأخرة', sel: ['#menuEscLogBtn'] },
             { k: 'audit', tier: 'pro', ar: 'الأرشيف وسجل المحذوفات', sel: ['#menuArchiveBtn', '#menuTrashBtn'] },
             { k: 'tones', tier: 'ent', ar: 'استوديو النغمات المخصصة', sel: ['#headerToneStudioBtn'] },
+            { k: 'dispatchpro', tier: 'pro', ar: 'التنبيه بحسب الوردية (المناوبون الثلاثة أولاً ثم البقية)', sel: [] },
+            { k: 'dispatchsmart', tier: 'ent', ar: 'التنبيه الذكي (شخص واحد بحسب جدول المهمات ثم التالي)', sel: [] },
             { k: 'schedshare', tier: 'ent', ar: 'مشاركة الجداول كصورة (واتساب)', sel: ['#schedShareBtn'] }
         ];
         const BASE_SERVICES_AR = ['بوابة الطلبات (تسليم واستلام وتأمين مركبة)', 'التنبيه الفوري للسائق وإسناد الطلب', 'مراحل التنفيذ والتسليم الموثّق بالتوقيع', 'متابعة الطلب والتقييم', 'الجداول وحسابات المستخدمين والأقسام', 'دليل الجهات'];
@@ -5581,7 +5598,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         let entState = { off: [], plan: '' };
         (function featStyleInit() {
             try {
-                const css = FEATURES.map(f => f.sel.map(x => 'html[data-feat-off~="' + f.k + '"] ' + x).join(',') + '{display:none!important}').join('\n');
+                const css = FEATURES.filter(f => f.sel.length).map(f => f.sel.map(x => 'html[data-feat-off~="' + f.k + '"] ' + x).join(',') + '{display:none!important}').join('\n');
                 const st = document.createElement('style'); st.id = 'featStyle'; st.textContent = css; document.head.appendChild(st);
             } catch (e) {}
         })();
