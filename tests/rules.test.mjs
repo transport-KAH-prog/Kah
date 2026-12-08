@@ -322,6 +322,19 @@ await check('بعد السحب: محجوب من جديد', () => assertFails(fdb
 await check('مدير الإدارة يوقف وضع التسليم', () => assertSucceeds(dirDb.collection('kah_system').doc('handover').set({ active: false, atMs: now(), by: 'المدير', byRole: '1020' })));
 await check('بعد إيقاف التسليم: المدير التقني يقرأ من جديد', () => assertSucceeds(fdb.collection('kah_staff_files').doc('SF1').get()));
 
+// ===== نموذج تشغيل الجهة =====
+const om = (d, db) => db.collection('kah_system').doc(d);
+const rq = (status, byRole) => ({ status, roles: [{ name: 'مشرف', sees: 'الطلبات', approves: '', reportsTo: 'المدير' }], atMs: now(), by: 'x', byRole });
+await check('المدير يختار النموذج الحالي', () => assertSucceeds(om('opmodel', dirDb).set({ mode: 'current', atMs: now(), by: 'المدير', byRole: '1020' })));
+await check('المدير التقني لا يختار النموذج', () => assertFails(om('opmodel', fdb).set({ mode: 'custom', atMs: now(), by: 'x', byRole: '2030' })));
+await check('المشرف لا يرسل طلب نموذج', () => assertFails(om('opmodel_req', as('uSup')).set(rq('new', '5060'))));
+await check('المدير يرسل طلب نموذج عمل', () => assertSucceeds(om('opmodel_req', dirDb).set(rq('new', '1020'))));
+await check('المدير لا يعتمد قبل التنفيذ', () => assertFails(om('opmodel_req', dirDb).set(rq('approved', '1020'))));
+await check('المدير التقني لا يعدّل الأدوار', () => assertFails(om('opmodel_req', fdb).set({ ...rq('working', '2030'), roles: [{ name: 'آخر', sees: '', approves: '', reportsTo: '' }] })));
+await check('المدير التقني يبدأ التنفيذ', () => assertSucceeds(om('opmodel_req', fdb).set(rq('working', '2030'))));
+await check('المدير التقني لا يعتمد', () => assertFails(om('opmodel_req', fdb).set(rq('approved', '2030'))));
+await check('المدير يعتمد بعد التنفيذ', () => assertSucceeds(om('opmodel_req', dirDb).set(rq('approved', '1020'))));
+
 await env.cleanup();
 const failed = results.filter((r) => !r[0]);
 console.log(`\nTOTAL ${results.length - failed.length} / ${results.length}`);

@@ -2187,6 +2187,33 @@ service cloud.firestore {
         request.resource.data.by is string && request.resource.data.by.size() <= 100 &&
         request.resource.data.byRole == role() &&
         (role() == '1020' || (role() == '2030' && request.resource.data.active == true));
+
+      // نموذج تشغيل الجهة: يختاره مدير الإدارة وحده (النموذج الحالي أو طلب نموذج عمل)
+      allow create, update: if hasProfile() && id == 'opmodel' && role() == '1020' &&
+        request.resource.data.keys().hasOnly(['mode','atMs','by','byRole']) &&
+        request.resource.data.mode in ['current','custom'] &&
+        request.resource.data.atMs is int &&
+        request.resource.data.by is string && request.resource.data.by.size() <= 100 &&
+        request.resource.data.byRole == role();
+      // طلب نموذج العمل: المدير يرسله (جديد) ثم يعتمده بعد التنفيذ؛ المدير التقني ينقله إلى قيد التنفيذ فقط
+      allow create: if hasProfile() && id == 'opmodel_req' && role() == '1020' && opReqShape() &&
+        request.resource.data.status == 'new';
+      allow update: if hasProfile() && id == 'opmodel_req' && role() == '1020' && opReqShape() &&
+        ((resource.data.status == 'new' && request.resource.data.status == 'new') ||
+         (resource.data.status == 'working' && request.resource.data.status == 'approved' &&
+          request.resource.data.roles == resource.data.roles));
+      allow update: if hasProfile() && id == 'opmodel_req' && role() == '2030' && opReqShape() &&
+        resource.data.status == 'new' && request.resource.data.status == 'working' &&
+        request.resource.data.roles == resource.data.roles;
+    }
+
+    function opReqShape() {
+      return request.resource.data.keys().hasOnly(['status','roles','atMs','by','byRole']) &&
+        request.resource.data.status in ['new','working','approved'] &&
+        request.resource.data.roles is list && request.resource.data.roles.size() >= 1 && request.resource.data.roles.size() <= 12 &&
+        request.resource.data.atMs is int &&
+        request.resource.data.by is string && request.resource.data.by.size() <= 100 &&
+        request.resource.data.byRole == role();
     }
 
     match /kah_emergency/{id} {

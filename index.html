@@ -2700,7 +2700,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
               <button type="button" class="sd-btn alt" onclick="secEntPreset('enterprise')">سمارت</button>
               <button type="button" class="sd-btn" onclick="secEntSave()"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
             </div>
-            <div id="sdHandoverBox"></div>
+            <div id="sdOpBox"></div><div id="sdHandoverBox"></div>
             <div id="sdEntBody"></div>
             <div id="sdEntMsg" class="sd-mut" style="margin-top:8px"></div>
           </div>
@@ -5651,7 +5651,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             try { const m = document.getElementById('secDashModal'); if (m && m.style.display !== 'none' && secDash.tab === 'ent') secEntRender(); } catch (e) {}
         }
         function secEntRender() {
-            const hb = document.getElementById('sdHandoverBox'); if (hb) hb.innerHTML = handoverBoxHtml();
+            const hb = document.getElementById('sdHandoverBox'); if (hb) hb.innerHTML = handoverBoxHtml(); const ob = document.getElementById('sdOpBox'); if (ob) ob.innerHTML = opModelBoxHtml();
             const box = document.getElementById('sdEntBody'); if (!box) return;
             const off = new Set(entState.off);
             const row = f => '<label class="sd-chk" style="display:flex;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid #e2e8f0"><input type="checkbox" id="sdEnt_' + f.k + '"' + (off.has(f.k) ? '' : ' checked') + '> <span>' + f.ar + '</span></label>';
@@ -8145,7 +8145,8 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             if (document.getElementById('techGrantModal') && document.getElementById('techGrantModal').style.display !== 'none') renderTechGrant();
         }
         function openTechGrant() { if (!(isAuthenticated && String(activePermissionKey) === '1020')) return; setDisplay('techGrantModal', true, 'flex'); renderTechGrant(); }
-        function renderTechGrant() {
+        function renderTechGrant() { renderTechGrantMain(); try { const b = document.getElementById('techGrantBody'); if (b) b.insertAdjacentHTML('afterbegin', opModelBoxHtml()); } catch (e) {} }
+        function renderTechGrantMain() {
             const box = document.getElementById('techGrantBody'); if (!box) return; const ar = currentLang !== 'en', on = !!(techGrant && Number(techGrant.untilMs) > Date.now());
             if (!techHandover) { box.innerHTML = handoverBoxHtml() + '<p class="font-bold text-slate-500">' + (ar ? 'مفتاح الطوارئ يعمل بعد تفعيل وضع التسليم.' : 'The emergency key works once handover mode is active.') + '</p>'; return; }
             if (on) box.innerHTML = '<div class="rounded-xl bg-rose-50 border border-rose-200 p-3 font-bold text-rose-900">' + (ar ? 'المفتاح فعّال حتى ' : 'Active until ') + escHtml(techGrantFmt(techGrant.untilMs)) + '<div class="mt-1 font-semibold">' + escHtml(String(techGrant.reason || '')) + '</div></div><button type="button" onclick="techGrantRevoke(this)" class="hr-btn sec w-full">' + (ar ? 'سحب المفتاح الآن' : 'Revoke now') + '</button>';
@@ -8161,6 +8162,57 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                 await firestoreDb.collection('kah_emergency').doc('grant').set({ uid: us.docs[0].id, untilMs, reason: why.slice(0, 200), by: String((activeStaffMember || {}).arName || '').slice(0, 100), atMs: now });
                 try { logCyberEvent('منح مفتاح الطوارئ للمدير التقني لمدة ' + hrs + ' ساعة. السبب: ' + why.slice(0, 80)); } catch (e) {}
             } catch (e) { btn.disabled = false; reportCloudError('مفتاح الطوارئ', e); }
+        }
+
+        // ===== نموذج تشغيل الجهة: النموذج الحالي أو طلب إنشاء نموذج عمل =====
+        let opModel = null, opReq = null, opDraft = null;
+        function opRefresh() { try { if (document.getElementById('techGrantModal') && document.getElementById('techGrantModal').style.display !== 'none') renderTechGrant(); } catch (e) {} try { if (secDash.tab === 'ent') secEntRender(); } catch (e) {} }
+        function opReadDraft() { const out = []; for (let i = 0; i < 12; i++) { const g = k => { const el = document.getElementById('opF_' + k + '_' + i); return el ? String(el.value || '').trim().slice(0, 120) : null; }; const nm = g('n'); if (nm === null) continue; out.push({ name: nm, sees: g('s') || '', approves: g('a') || '', reportsTo: g('r') || '' }); } return out; }
+        function opModelBoxHtml() {
+            const rk = String(activePermissionKey); if (!['1020', '2030'].includes(rk)) return '';
+            const ar = currentLang !== 'en', T = (a, e) => ar ? a : e, mode = opModel && opModel.mode, dir = rk === '1020';
+            const stl = { 'new': T('جديد', 'New'), working: T('قيد التنفيذ', 'In progress'), approved: T('معتمد', 'Approved') };
+            const btn = (fn, txt, bg) => '<button type="button" class="sd-btn" style="' + (bg ? 'background:' + bg + ';' : '') + 'margin-inline-end:6px;margin-top:6px" onclick="' + fn + '">' + txt + '</button>';
+            let h = '<div style="border:1px solid #bae6fd;background:#f0f9ff;border-radius:12px;padding:10px 12px;margin:0 0 10px"><div style="font-weight:900;font-size:12.5px;margin-bottom:6px">' + T('نموذج تشغيل الجهة', 'Entity operating model') + '</div><div style="font-size:11.5px;line-height:1.9;font-weight:700;color:#334155">';
+            if (!mode) {
+                h += T('لم تختر الجهة نموذج التشغيل بعد.', 'The entity has not chosen an operating model yet.');
+                if (dir) h += '<div>' + btn("opChoose('current',this)", T('اعتماد النموذج الحالي', 'Adopt the current model')) + btn("opChoose('custom',this)", T('طلب إنشاء نموذج عمل', 'Request a custom work model'), '#0369a1') + '</div>';
+            } else if (mode === 'current') {
+                h += T('النموذج المعتمد: النموذج الحالي بأدواره وصلاحياته كما هي.', 'Chosen model: the current one, with its roles and permissions as they are.');
+                if (dir) h += '<div>' + btn("opChoose('custom',this)", T('طلب نموذج عمل بدلاً منه', 'Request a custom model instead'), '#0369a1') + '</div>';
+            } else {
+                const st = opReq && opReq.status, locked = st === 'working' || st === 'approved';
+                h += T('النموذج المختار: نموذج عمل خاص بالجهة.', 'Chosen model: a custom work model for the entity.') + (st ? ' <b>' + T('حالة الطلب: ', 'Request status: ') + stl[st] + '</b>' : '');
+                if (dir && !locked) {
+                    const rows = (opDraft || (opReq && opReq.roles) || [{ name: '', sees: '', approves: '', reportsTo: '' }]);
+                    const inp = (k, i, v, ph) => '<input id="opF_' + k + '_' + i + '" value="' + escHtml(v || '') + '" maxlength="120" placeholder="' + ph + '" style="width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:5px 8px;font-size:11.5px;margin-top:3px">';
+                    h += rows.map((r, i) => '<div style="border:1px dashed #94a3b8;border-radius:10px;padding:6px 8px;margin-top:6px">' + inp('n', i, r.name, T('اسم الدور', 'Role name')) + inp('s', i, r.sees, T('ما يراه', 'What it sees')) + inp('a', i, r.approves, T('ما يعتمده', 'What it approves')) + inp('r', i, r.reportsTo, T('يتبع من', 'Reports to')) + '</div>').join('');
+                    h += '<div>' + (rows.length < 12 ? btn('opAddRow()', T('إضافة دور', 'Add a role')) : '') + btn('opSend(this)', T('إرسال الطلب', 'Send the request'), '#0369a1') + '</div>';
+                } else if (opReq && Array.isArray(opReq.roles)) {
+                    h += opReq.roles.map(r => '<div style="border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:6px 8px;margin-top:6px"><b>' + escHtml(r.name || '') + '</b><div>' + T('يرى: ', 'Sees: ') + escHtml(r.sees || '—') + '</div><div>' + T('يعتمد: ', 'Approves: ') + escHtml(r.approves || '—') + '</div><div>' + T('يتبع: ', 'Reports to: ') + escHtml(r.reportsTo || '—') + '</div></div>').join('');
+                }
+                if (rk === '2030' && st === 'new') h += '<div>' + btn("opStatus('working',this)", T('بدء التنفيذ', 'Start working on it')) + '</div>';
+                if (dir && st === 'working') h += '<div>' + btn("opStatus('approved',this)", T('اعتماد النموذج بعد التنفيذ', 'Approve the finished model'), '#15803d') + '</div>';
+            }
+            return h + '</div></div>';
+        }
+        function opAddRow() { opDraft = opReadDraft(); if (opDraft.length < 12) opDraft.push({ name: '', sees: '', approves: '', reportsTo: '' }); opRefresh(); }
+        async function opChoose(mode, btn) {
+            btn.disabled = true;
+            try { await firestoreDb.collection('kah_system').doc('opmodel').set({ mode, atMs: Date.now(), by: String((activeStaffMember || {}).arName || '').slice(0, 100), byRole: String(activePermissionKey) }); try { logCyberEvent(mode === 'current' ? 'اعتماد النموذج الحالي لتشغيل الجهة.' : 'طلب إنشاء نموذج عمل للجهة.'); } catch (e) {} }
+            catch (e) { btn.disabled = false; reportCloudError('نموذج التشغيل', e); }
+        }
+        async function opSend(btn) {
+            const roles = opReadDraft().filter(r => r.name); const ar = currentLang !== 'en';
+            if (!roles.length) { showToast(ar ? 'أضف دوراً واحداً على الأقل' : 'Add at least one role', '', 'fa-triangle-exclamation', 'amber'); return; }
+            btn.disabled = true;
+            try { await firestoreDb.collection('kah_system').doc('opmodel_req').set({ status: 'new', roles, atMs: Date.now(), by: String((activeStaffMember || {}).arName || '').slice(0, 100), byRole: String(activePermissionKey) }); opDraft = null; try { logCyberEvent('إرسال طلب نموذج عمل للجهة (' + roles.length + ' أدوار).'); } catch (e) {} showToast(ar ? 'أُرسل الطلب' : 'Request sent', '', 'fa-circle-check', 'teal'); }
+            catch (e) { btn.disabled = false; reportCloudError('طلب نموذج العمل', e); }
+        }
+        async function opStatus(status, btn) {
+            if (!opReq) return; btn.disabled = true;
+            try { await firestoreDb.collection('kah_system').doc('opmodel_req').set({ status, roles: opReq.roles, atMs: Date.now(), by: String((activeStaffMember || {}).arName || '').slice(0, 100), byRole: String(activePermissionKey) }); try { logCyberEvent(status === 'working' ? 'بدء تنفيذ نموذج عمل الجهة.' : 'اعتماد نموذج عمل الجهة.'); } catch (e) {} }
+            catch (e) { btn.disabled = false; reportCloudError('طلب نموذج العمل', e); }
         }
         let handoverArmed = false;
         function handoverBoxHtml() {
@@ -9468,6 +9520,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                     if (isAuthenticated) { renderSchedulesView(); if (schedAdminOpen()) renderSchedAdmin(); }
                     try { publishDutyDoc(); } catch (e) {}
                 }, () => {}));
+                if (['1020', '2030'].includes(String(roleKey))) { cloudUnsubs.push(firestoreDb.collection('kah_system').doc('opmodel').onSnapshot(sn => { opModel = sn && sn.exists ? sn.data() : null; opRefresh(); }, () => {})); cloudUnsubs.push(firestoreDb.collection('kah_system').doc('opmodel_req').onSnapshot(sn => { opReq = sn && sn.exists ? sn.data() : null; opRefresh(); }, () => {})); }
                 if (['1020', '2030'].includes(String(roleKey))) cloudUnsubs.push(firestoreDb.collection('kah_system').doc('handover').onSnapshot(snap => { const was = techHrOk(); techHandover = !!(snap && snap.exists && snap.data().active === true); try { localStorage.setItem('kah_handover', techHandover ? '1' : '0'); } catch (e) {} techGrantApply(was); try { if (secDash.tab === 'ent') secEntRender(); } catch (e) {} }, () => {}));
                 if (['1020', '2030'].includes(String(roleKey))) cloudUnsubs.push(firestoreDb.collection('kah_emergency').doc('grant').onSnapshot(snap => { const was = techHrOk(); techGrant = snap && snap.exists ? snap.data() : null; techGrantApply(was); }, () => {}));
                 cloudUnsubs.push(firestoreDb.collection('kah_features').doc('entitlements').onSnapshot(snap => { const d = snap && snap.exists ? snap.data() : null; applyEntitlements(d ? d.off : [], d ? d.plan : ''); }, () => {}));
