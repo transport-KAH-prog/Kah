@@ -352,6 +352,14 @@ await check('الاشتراك: بعد التفعيل تعود النغمات', (
 await env.withSecurityRulesDisabled(async (c) => { await c.firestore().collection('kah_features').doc('entitlements').delete(); });
 await check('الاشتراك: بلا إعداد تعمل كل الميزات', () => assertSucceeds(toneDoc().set({ data: 'UklGRg', mime: 'audio/wav', atMs: now() })));
 
+// ===== بطاقة الاشتراك =====
+const sb = (end) => ({ entity: 'جهة', startMs: now(), endMs: end, atMs: now(), by: 'x' });
+await check('المدير التقني يحفظ بطاقة الاشتراك', () => assertSucceeds(om('subscription', fdb).set(sb(now() + 86400000))));
+await check('بطاقة بنهاية قبل البداية مرفوضة', () => assertFails(om('subscription', fdb).set(sb(now() - 86400000))));
+await check('المدير لا يكتب بطاقة الاشتراك', () => assertFails(om('subscription', dirDb).set(sb(now() + 86400000))));
+await check('المدير يقرأ بطاقة الاشتراك', () => assertSucceeds(om('subscription', dirDb).get()));
+await check('المشرف لا يقرأ بطاقة الاشتراك', () => assertFails(om('subscription', as('uSup')).get()));
+
 await env.cleanup();
 const failed = results.filter((r) => !r[0]);
 console.log(`\nTOTAL ${results.length - failed.length} / ${results.length}`);

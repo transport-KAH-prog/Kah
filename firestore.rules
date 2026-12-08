@@ -2193,6 +2193,15 @@ service cloud.firestore {
         request.resource.data.byRole == role() &&
         (role() == '1020' || (role() == '2030' && request.resource.data.active == true));
 
+      // بطاقة الاشتراك: يحررها المدير التقني ويقرؤها المدير (تعريفية، لا توقف الخدمة تلقائياً)
+      allow create, update: if hasProfile() && id == 'subscription' && role() == '2030' &&
+        request.resource.data.keys().hasOnly(['entity','startMs','endMs','atMs','by']) &&
+        request.resource.data.entity is string && request.resource.data.entity.size() <= 100 &&
+        request.resource.data.startMs is int && request.resource.data.endMs is int &&
+        request.resource.data.endMs >= request.resource.data.startMs &&
+        request.resource.data.atMs is int &&
+        request.resource.data.by is string && request.resource.data.by.size() <= 100;
+
       // نموذج تشغيل الجهة: يختاره مدير الإدارة وحده (النموذج الحالي أو طلب نموذج عمل)
       allow create, update: if hasProfile() && id == 'opmodel' && role() == '1020' &&
         request.resource.data.keys().hasOnly(['mode','atMs','by','byRole']) &&
