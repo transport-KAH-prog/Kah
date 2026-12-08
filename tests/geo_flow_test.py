@@ -86,6 +86,20 @@ async def main():
             got = await pg.evaluate("()=>" + expr)
             ok = got == exp; fails += 0 if ok else 1
             print(('نجح  ' if ok else 'فشل  ') + name + ' ← ' + str(got))
+        # صلاحية الجدول: تنبيه قبل الانتهاء بثلاثة أيام، والتجديد التلقائي يلغي التنبيه
+        for name, args, exp in [('الإضافة مفعّلة: لا تنبيه', [100, 99, True], 'auto'),
+                                ('قبل الانتهاء بأربعة أيام: سارٍ', [104, 100, False], 'ok'),
+                                ('قبل الانتهاء بثلاثة أيام: تنبيه', [103, 100, False], 'warn'),
+                                ('يوم الانتهاء نفسه: تنبيه', [100, 100, False], 'warn'),
+                                ('بعد الانتهاء بيوم: منتهٍ', [99, 100, False], 'expired')]:
+            got = await pg.evaluate("([v,t,a])=>schedRenewInfo(v,t,a).state", args)
+            ok = got == exp; fails += 0 if ok else 1
+            print(('نجح  ' if ok else 'فشل  ') + name + ' ← ' + str(got))
+        for name, args, exp in [('تجديد سارٍ: دورة كاملة', [103, 100, 0, 21], 124),
+                                ('تجديد منتهٍ: نهاية الدورة الحالية', [90, 100, 0, 21], 104)]:
+            got = await pg.evaluate("([v,t,e,L])=>schedRenewTarget(v,t,e,L)", args)
+            ok = got == exp; fails += 0 if ok else 1
+            print(('نجح  ' if ok else 'فشل  ') + name + ' ← ' + str(got))
         await b.close()
     if errs: print('أخطاء صفحة:', errs[:3]); fails += 1
     print('\nالنتيجة:', 'كل الاختبارات نجحت' if fails == 0 else f'{fails} اختبار فاشل')

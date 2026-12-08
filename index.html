@@ -1735,7 +1735,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         <section id="view-schedules" class="hidden space-y-5">
             <div class="premium-card rounded-3xl p-5 space-y-3">
                 <div>
-                    <h2 id="uiSchedMainTitle" class="text-base sm:text-lg font-black">جداول المناوبات المعتمدة — تتجدد تلقائياً</h2>
+                    <h2 id="uiSchedMainTitle" class="text-base sm:text-lg font-black">جداول المناوبات المعتمدة</h2>
                     <p class="text-xs text-slate-500 mt-0.5">جدول الموظفين بالقسم (أيام العمل والراحة) وجدول المهمات (المناوب المكلف بإيصال العينات والمستلزمات)</p>
                 </div>
                 <div class="flex gap-2">
@@ -4186,7 +4186,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 uiErTitle: 'بوابة إنشاء الطلبات',
                 uiErBtnCreate: 'إنشاء طلب نقل جديد الآن',
                 uiErMapHeader: 'الخريطة والملاحة (موقعك الحالي)',
-                uiSchedMainTitle: 'جداول المناوبات المعتمدة — تتجدد تلقائياً',
+                uiSchedMainTitle: 'جداول المناوبات المعتمدة',
                 uiSchedSubTitle: 'إيصال العينات الطبية (مركز السموم والمختبرات المرجعية) ومستلزمات المستشفى — تواصل مباشر اتصال أو واتساب',
                 uiKpiVehiclesLabel: 'المركبات المتاحة للنوبة',
                 uiKpiVehiclesSup: 'مشرف الأسطول: أ. علي القرني',
@@ -4272,7 +4272,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 uiErTitle: 'Orders Portal',
                 uiErBtnCreate: 'Submit New Transport Order Now',
                 uiErMapHeader: 'Map & navigation (your current location)',
-                uiSchedMainTitle: 'Approved duty schedules — auto-renewing',
+                uiSchedMainTitle: 'Approved duty schedules',
                 uiSchedSubTitle: 'Lab Samples (Poison Center) & Hospital Supplies — Direct Call or WhatsApp',
                 uiKpiVehiclesLabel: 'Available Fleet Vehicles',
                 uiKpiVehiclesSup: 'Fleet Sup: Mr. Ali Al-Qarni',
@@ -5616,6 +5616,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             { k: 'dispatchsmart', tier: 'ent', ar: 'التنبيه الذكي (شخص واحد بحسب جدول المهمات ثم التالي)', sel: [] },
             { k: 'helpbot', tier: 'ent', ar: 'المساعد الآلي في «الدعم الفني» (حلول سريعة وتحويل البلاغات)', sel: ['#helpBotPanel'] },
             { k: 'perfcoach', tier: 'ent', ar: 'مساعد التقييم الوظيفي (خاص بالموظف: ميثاق الأداء وخطة الإنجاز)', sel: ['#menuPerfBtn', '#perfModal'] },
+            { k: 'autorenew', tier: 'ent', ar: 'التجديد التلقائي للجداول (بدل التجديد اليدوي بتنبيه)', sel: [] },
             { k: 'taskschedule', tier: 'ent', ar: 'جدول المهمات (توزيع أيام الميدان على الموظفين)', sel: ['#schedViewBtn-assign'] }
         ];
         const BASE_SERVICES_AR = ['بوابة الطلبات (تسليم واستلام وتأمين مركبة)', 'التنبيه الفوري للسائق وإسناد الطلب', 'مراحل التنفيذ والتسليم الموثّق بالتوقيع', 'متابعة الطلب والتقييم', 'الجداول وحسابات المستخدمين والأقسام', 'دليل الجهات'];
@@ -6475,7 +6476,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             "بكب / ثلاجة": "Pickup / refrigerated",
             "مع سائق من الإدارة": "With a department driver",
             "بدون سائق (يستلمها موظف الجهة)": "Without driver (unit employee drives)",
-            'حظر': 'Block', 'الأرشيف': 'Archive', 'حذف سجل الرحلات': 'Delete trip records', 'تصلك الطلبات فوراً': 'Receiving orders', 'اضغط للإيقاف': 'Tap to stop', 'سجل المحذوفات': 'Trash', 'طلبات السنوات السابقة تُنقل إليه تلقائياً': "Previous years' orders move here automatically", 'تُنقل طلبات كل سنة ميلادية إليه تلقائياً بعد نهايتها، وتبدأ التقارير السنة الجديدة من الصفر': 'Each calendar year’s orders move here automatically after it ends; reports start the new year from zero', 'بوابة إسناد المهمات': 'Task Assignment Portal', 'لتقديم طلبات إسناد مهمة وللسائق المسندة إليه': 'To submit task assignment requests, and for the assigned driver', 'طالب خدمة / مدير مناوب (بوابة الطلبات)': 'Requester / duty manager (Requests portal)', 'أدخل رقم المستخدم والرمز السري للبدء': 'Enter your user number and PIN to start', 'السياسة العامة المعتمدة لقسم الحركة والمواصلات، والأدوار، وكيف تطبّقها المنصة.': 'The approved general policy of the Transport & Mobility Section, its roles, and how the platform applies it.', 'عرض السياسات': 'View policy', 'جدول الموظفين بالقسم': 'Section staff roster', 'جدول إسناد المهمات': 'Task assignment schedule', 'جدول المهمات': 'Task schedule', 'تحميل الجدول كصورة / مشاركة في واتساب': 'Download schedule image / share on WhatsApp', 'جدول الموظفين بالقسم (أيام العمل والراحة) وجدول المهمات (المناوب المكلف بإيصال العينات والمستلزمات)': 'Section staff roster (work/off days) and task assignment schedule (on-duty staff for samples & supplies)', 'السياسات والأدوار': 'Department policy & roles', 'السياسة العامة والأدوار لمنصة ودّيها': 'Waddiha platform policy & organization model', 'السياسات العامة والأدوار': 'General policy & roles', 'قسم الحركة والمواصلات — AD/Transportation/001': 'Transport & Mobility Section — AD/Transportation/001', 'سياسة القسم المعتمدة وهيكله': 'Approved section policy & roles', 'الجهة والتقرير الفني': 'Unit & technical report', 'بيانات المركبة': 'Vehicle data', 'مراسلات خارجية رسمية': 'Official external correspondence', 'نقل فنيي عينات الدم': 'Blood-sample technicians transport', 'مواصلات للمطار (ساكنو سكن المستشفى)': 'Airport transport (hospital housing residents)', 'رحلة / برنامج لمنسوبي المستشفى': 'Staff trip / program', 'رقم أمر المهمة (إن وُجد)': 'Mission order number (if any)', 'الحركة والمواصلات': 'Transport & Mobility', 'مركز الفضيلة': 'Al-Fadeela Center', 'الأمن': 'Security', 'نبذة المنصة • السياسات • الأيقونة • المشاركة': 'About • Policy • Icon • Share', 'إدارة الجداول والإجازات': 'Manage schedules & leaves', 'للمدير ومساعده — تظهر التعديلات لجميع المستخدمين': 'Director & Assistant only — changes apply to everyone', 'جداول المناوبات المعتمدة — تتجدد تلقائياً': 'Approved duty schedules — auto-renewing', 'إصدار أرقام ورموز جديدة لجميع الحسابات': 'Issue new numbers & PINs for all accounts', 'نسخ الكل': 'Copy all', 'تنزيل البطاقات للطباعة': 'Download printable cards', 'رقم ورمز جديد': 'New number & PIN', 'نسخ البيانات': 'Copy details', 'رفع الحظر': 'Unblock', 'إيقاف مؤقت': 'Suspend', 'إلغاء الإيقاف': 'End suspension', 'حذف نهائي': 'Delete permanently',
+            'حظر': 'Block', 'الأرشيف': 'Archive', 'حذف سجل الرحلات': 'Delete trip records', 'تصلك الطلبات فوراً': 'Receiving orders', 'اضغط للإيقاف': 'Tap to stop', 'سجل المحذوفات': 'Trash', 'طلبات السنوات السابقة تُنقل إليه تلقائياً': "Previous years' orders move here automatically", 'تُنقل طلبات كل سنة ميلادية إليه تلقائياً بعد نهايتها، وتبدأ التقارير السنة الجديدة من الصفر': 'Each calendar year’s orders move here automatically after it ends; reports start the new year from zero', 'بوابة إسناد المهمات': 'Task Assignment Portal', 'لتقديم طلبات إسناد مهمة وللسائق المسندة إليه': 'To submit task assignment requests, and for the assigned driver', 'طالب خدمة / مدير مناوب (بوابة الطلبات)': 'Requester / duty manager (Requests portal)', 'أدخل رقم المستخدم والرمز السري للبدء': 'Enter your user number and PIN to start', 'السياسة العامة المعتمدة لقسم الحركة والمواصلات، والأدوار، وكيف تطبّقها المنصة.': 'The approved general policy of the Transport & Mobility Section, its roles, and how the platform applies it.', 'عرض السياسات': 'View policy', 'جدول الموظفين بالقسم': 'Section staff roster', 'جدول إسناد المهمات': 'Task assignment schedule', 'جدول المهمات': 'Task schedule', 'تحميل الجدول كصورة / مشاركة في واتساب': 'Download schedule image / share on WhatsApp', 'جدول الموظفين بالقسم (أيام العمل والراحة) وجدول المهمات (المناوب المكلف بإيصال العينات والمستلزمات)': 'Section staff roster (work/off days) and task assignment schedule (on-duty staff for samples & supplies)', 'السياسات والأدوار': 'Department policy & roles', 'السياسة العامة والأدوار لمنصة ودّيها': 'Waddiha platform policy & organization model', 'السياسات العامة والأدوار': 'General policy & roles', 'قسم الحركة والمواصلات — AD/Transportation/001': 'Transport & Mobility Section — AD/Transportation/001', 'سياسة القسم المعتمدة وهيكله': 'Approved section policy & roles', 'الجهة والتقرير الفني': 'Unit & technical report', 'بيانات المركبة': 'Vehicle data', 'مراسلات خارجية رسمية': 'Official external correspondence', 'نقل فنيي عينات الدم': 'Blood-sample technicians transport', 'مواصلات للمطار (ساكنو سكن المستشفى)': 'Airport transport (hospital housing residents)', 'رحلة / برنامج لمنسوبي المستشفى': 'Staff trip / program', 'رقم أمر المهمة (إن وُجد)': 'Mission order number (if any)', 'الحركة والمواصلات': 'Transport & Mobility', 'مركز الفضيلة': 'Al-Fadeela Center', 'الأمن': 'Security', 'نبذة المنصة • السياسات • الأيقونة • المشاركة': 'About • Policy • Icon • Share', 'إدارة الجداول والإجازات': 'Manage schedules & leaves', 'للمدير ومساعده — تظهر التعديلات لجميع المستخدمين': 'Director & Assistant only — changes apply to everyone', 'جداول المناوبات المعتمدة': 'Approved duty schedules', 'إصدار أرقام ورموز جديدة لجميع الحسابات': 'Issue new numbers & PINs for all accounts', 'نسخ الكل': 'Copy all', 'تنزيل البطاقات للطباعة': 'Download printable cards', 'رقم ورمز جديد': 'New number & PIN', 'نسخ البيانات': 'Copy details', 'رفع الحظر': 'Unblock', 'إيقاف مؤقت': 'Suspend', 'إلغاء الإيقاف': 'End suspension', 'حذف نهائي': 'Delete permanently',
             'حساب إدارة — محمي': 'Management account — protected', 'نشط': 'Active', 'محظور': 'Blocked', 'مدة الإيقاف:': 'Suspension period:',
             'يوم': 'Day', '3 أيام': '3 days', 'أسبوع': 'Week', 'إلغاء': 'Cancel',
             'لا يوجد مستخدمون.': 'No users.', 'جارٍ التحميل…': 'Loading…',
@@ -8552,6 +8553,52 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         // دورة التوزيع: 21 يوماً (7/7/7) تبدأ من تاريخ البداية وتتجدد تلقائياً بعد نهاية كل دورة
         function cycleLen() { return 21; }
         function cycleStartFor(n) { const ep = dayNum(scheduleConfig.epoch || '2026-11-08'); const L = cycleLen(); return ep + Math.floor((n - ep) / L) * L; }
+        // ===== صلاحية الجدول: الأساسي يجدّده المدير يدوياً بتنبيه قبل الانتهاء بثلاثة أيام، والإضافة تجدّده تلقائياً =====
+        // التشغيل لا يتوقف أبداً: بعد الانتهاء يستمر الجدول بآخر دورة مع تنبيه ظاهر، حتى لا يتعطل أي طلب.
+        const SCHED_WARN_DAYS = 3;
+        function schedRenewInfo(validNum, todayN, auto) {
+            if (auto) return { state: 'auto', daysLeft: null };
+            const d = validNum - todayN;
+            return { state: d < 0 ? 'expired' : d <= SCHED_WARN_DAYS ? 'warn' : 'ok', daysLeft: d };
+        }
+        function schedRenewTarget(validNum, todayN, epochN, L) {
+            // الصلاحية الممتدة: دورة كاملة بعد الحالية إن كانت سارية، وإلا نهاية الدورة التي يقع فيها اليوم
+            if (validNum >= todayN) return validNum + L;
+            return epochN + Math.floor((todayN - epochN) / L) * L + L - 1;
+        }
+        function schedValidUntilNum() {
+            const L = cycleLen(), ep = dayNum(scheduleConfig.epoch || '2026-11-08'), t = todayNum();
+            if (scheduleConfig.validUntil && /^\d{4}-\d{2}-\d{2}$/.test(scheduleConfig.validUntil)) return dayNum(scheduleConfig.validUntil);
+            return ep + Math.floor((t - ep) / L) * L + L - 1; // قبل أول تجديد: نهاية الدورة الحالية
+        }
+        function schedRenewBannerHtml() {
+            try {
+                if (!isAuthenticated || !['1020', '2030', '5060', '6070'].includes(String(activePermissionKey))) return '';
+                const info = schedRenewInfo(schedValidUntilNum(), todayNum(), featOn('autorenew'));
+                if (info.state === 'auto' || info.state === 'ok') return '';
+                const ar = currentLang === 'ar', exp = info.state === 'expired';
+                const dt = numToDm(schedValidUntilNum());
+                const msg = exp ? (ar ? 'انتهت صلاحية الجدول بتاريخ ' + dt + ' — يعمل مؤقتاً بآخر دورة، ويلزم تجديده' : 'The schedule expired on ' + dt + ' — running on the last cycle, renewal required')
+                    : (ar ? 'ينتهي الجدول بتاريخ ' + dt + (info.daysLeft === 0 ? ' (اليوم)' : ' (بعد ' + info.daysLeft + ' يوم)') + ' — جدّده قبل الانتهاء' : 'The schedule ends on ' + dt + ' — renew before it ends');
+                const btn = isDirectorSession() ? '<button type="button" onclick="renewScheduleValidity()" class="px-3 py-1.5 rounded-xl bg-[#1f1a66] text-amber-200 text-[11.5px] font-black cursor-pointer">' + (ar ? 'تجديد الدورة القادمة' : 'Renew next cycle') + '</button>' : '<span class="text-[11px] font-bold">' + (ar ? 'التجديد من صلاحية المدير' : 'Renewal is a director action') + '</span>';
+                return '<div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2.5 border text-[12px] font-black ' + (exp ? 'bg-rose-50 border-rose-300 text-rose-900' : 'bg-amber-50 border-amber-300 text-amber-950') + '"><span>' + (exp ? '⛔ ' : '⏳ ') + msg + '</span>' + btn + '</div>';
+            } catch (e) { return ''; }
+        }
+        async function renewScheduleValidity() {
+            if (!isDirectorSession() || !firestoreDb) return;
+            const ar = currentLang === 'ar', L = cycleLen(), t = todayNum(), cur = schedValidUntilNum();
+            const info = schedRenewInfo(cur, t, false);
+            if (info.state === 'ok') { showToast(ar ? 'لا حاجة للتجديد الآن' : 'No renewal needed yet', ar ? 'يتاح التجديد قبل الانتهاء بثلاثة أيام' : 'Available 3 days before the end', 'fa-circle-info', 'teal'); return; }
+            const target = schedRenewTarget(cur, t, dayNum(scheduleConfig.epoch || '2026-11-08'), L);
+            if (!confirm(ar ? 'تجديد الجدول حتى ' + numToIso(target) + '؟' : 'Renew the schedule until ' + numToIso(target) + '?')) return;
+            try {
+                await firestoreDb.collection('kah_schedule').doc('config').set({ validUntil: numToIso(target), updatedBy: activeStaffMember ? activeStaffMember.arName : '', updatedAtMs: Date.now() }, { merge: true });
+                scheduleConfig.validUntil = numToIso(target);
+                logCyberEvent('تجديد صلاحية جدول المناوبات حتى ' + numToIso(target));
+                showToast(ar ? 'تم تجديد الجدول ✓' : 'Schedule renewed ✓', numToIso(target), 'fa-calendar-check', 'teal');
+                renderSchedulesView();
+            } catch (e) { showToast(ar ? 'تعذّر التجديد — تأكد من نشر القواعد الجديدة' : 'Renewal failed — publish the new rules', (e && e.code) || '', 'fa-triangle-exclamation', 'rose'); }
+        }
         function assignCell(key, n) { const base = assigneeFor(key, n); const lv = base ? leaveFor(base, n) : null; return { base, lv, shown: lv ? (lv.sub || '') : base }; }
         function renderAssignView(container) {
             const keys = [activeScheduleShift in SHIFT_META ? activeScheduleShift : 'morning'];
@@ -8593,8 +8640,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 </div>`;
             }).join('');
             container.innerHTML = `
-                <div class="rounded-3xl p-4 sm:p-5 space-y-1 text-center text-white bg-gradient-to-l from-[#0d0a33] via-[#1f1a66] to-[#3b2fa6] border-b-4 border-amber-400 shadow-lg"><div class="font-black text-sm sm:text-lg">${ar ? 'جدول المهمات — ' + SHIFT_META[keys[0]].ar : 'Task schedule — ' + SHIFT_META[keys[0]].en}</div><div class="text-[11.5px] sm:text-xs text-indigo-100 font-bold">${ar ? 'المناوب المكلف بإيصال العينات الطبية ومستلزمات المستشفى — يتجدد تلقائياً بنفس دورة التوزيع' : 'On-duty staff for medical samples & hospital supplies — renews automatically'}</div><div class="text-[11px] font-black text-amber-300" dir="ltr">${numToDm(start)} → ${numToDm(start + 20)}</div></div>
-                <div class="flex flex-wrap items-center justify-center gap-2 rounded-2xl px-3 py-2.5 bg-amber-50 border border-amber-300 text-amber-950 text-[11.5px] font-black text-center"><span>🔁 ${ar ? 'دورة مدتها 21 يوماً (7 / 7 / 7) — تتجدد تلقائياً بعد نهاية كل دورة' : '21-day cycle (7 / 7 / 7) — renews automatically after each cycle'}</span><span class="px-2 py-0.5 rounded-full bg-amber-400 text-amber-950">${ar ? 'اليوم ' + cDay + ' من 21' : 'Day ' + cDay + ' of 21'}</span><span class="text-amber-800">${ar ? 'الدورة القادمة تبدأ' : 'Next cycle starts'} <span dir="ltr">${numToDm(start + 21)}</span></span></div>
+                <div class="rounded-3xl p-4 sm:p-5 space-y-1 text-center text-white bg-gradient-to-l from-[#0d0a33] via-[#1f1a66] to-[#3b2fa6] border-b-4 border-amber-400 shadow-lg"><div class="font-black text-sm sm:text-lg">${ar ? 'جدول المهمات — ' + SHIFT_META[keys[0]].ar : 'Task schedule — ' + SHIFT_META[keys[0]].en}</div><div class="text-[11.5px] sm:text-xs text-indigo-100 font-bold">${ar ? 'المناوب المكلف بإيصال العينات الطبية ومستلزمات المستشفى' + (featOn('autorenew') ? ' — يتجدد تلقائياً بنفس دورة التوزيع' : '') : 'On-duty staff for medical samples & hospital supplies' + (featOn('autorenew') ? ' — renews automatically' : '')}</div><div class="text-[11px] font-black text-amber-300" dir="ltr">${numToDm(start)} → ${numToDm(start + 20)}</div></div>
+                <div class="flex flex-wrap items-center justify-center gap-2 rounded-2xl px-3 py-2.5 bg-amber-50 border border-amber-300 text-amber-950 text-[11.5px] font-black text-center"><span>🔁 ${ar ? (featOn('autorenew') ? 'دورة مدتها 21 يوماً (7 / 7 / 7) — تتجدد تلقائياً بعد نهاية كل دورة' : 'دورة مدتها 21 يوماً (7 / 7 / 7) — يجدّدها المدير قبل الانتهاء بتنبيه') : (featOn('autorenew') ? '21-day cycle (7 / 7 / 7) — renews automatically after each cycle' : '21-day cycle (7 / 7 / 7) — renewed by the director with an advance alert')}</span><span class="px-2 py-0.5 rounded-full bg-amber-400 text-amber-950">${ar ? 'اليوم ' + cDay + ' من 21' : 'Day ' + cDay + ' of 21'}</span><span class="text-amber-800">${ar ? 'الدورة القادمة تبدأ' : 'Next cycle starts'} <span dir="ltr">${numToDm(start + 21)}</span></span></div>
                 ${keys[0] !== nowKey ? (() => { const nc = assignCell(nowKey, shiftDutyDay(nowKey)); return `<button type="button" onclick="switchScheduleShift('${nowKey}')" class="w-full flex items-center justify-between gap-2 rounded-2xl px-4 py-3 bg-gradient-to-l from-[#13104a] to-[#3b2fa6] text-white ring-2 ring-amber-400 shadow cursor-pointer text-right"><span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span><span class="text-[11.5px] font-black text-amber-300">${ar ? 'على رأس العمل الآن' : 'On duty now'}</span><span class="text-[12px] font-bold text-indigo-100">${SHIFT_ICON[nowKey]} ${ar ? SHIFT_META[nowKey].ar : SHIFT_META[nowKey].en}</span></span><span class="font-black text-[14px]">${escHtml(nc.shown || (nc.lv ? shared : '—'))} ←</span></button>`; })() : ''}
                 <div class="grid grid-cols-1 gap-3">${hero}</div>
                 ${leavePanelHtml('green')}
@@ -8986,8 +9033,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
         function renderSchedulesView() {
             const container = document.getElementById('scheduleShiftContainer');
             if (!container) return;
-            if (activeSchedView === 'roster') { renderRosterView(container); return; }
-            if (activeSchedView === 'assign') { renderAssignView(container); return; }
+            if (activeSchedView === 'roster') { renderRosterView(container); try { container.insertAdjacentHTML('afterbegin', schedRenewBannerHtml()); } catch (e) {} return; }
+            if (activeSchedView === 'assign') { renderAssignView(container); try { container.insertAdjacentHTML('afterbegin', schedRenewBannerHtml()); } catch (e) {} return; }
             const ar = currentLang === 'ar';
             const key = activeScheduleShift in SHIFT_META ? activeScheduleShift : 'morning';
             const meta = SHIFT_META[key];
@@ -9012,7 +9059,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             });
             container.innerHTML = `<div class="mb-4">${leavePanelHtml()}</div>` + buildFullPdfScheduleHtml(
                 (ar ? meta.ar : meta.en) + ' • ' + meta.time,
-                ar ? 'جدول المناوبين المكلفين بإيصال العينات الطبية ومستلزمات المستشفى — يتجدد تلقائياً بنفس دورة التوزيع' : 'On-duty staff for medical samples & hospital supplies — renews automatically on the same rotation',
+                ar ? 'جدول المناوبين المكلفين بإيصال العينات الطبية ومستلزمات المستشفى' + (featOn('autorenew') ? ' — يتجدد تلقائياً بنفس دورة التوزيع' : '') : 'On-duty staff for medical samples & hospital supplies' + (featOn('autorenew') ? ' — renews automatically on the same rotation' : ''),
                 weeks, staffSummary,
                 ar ? 'الموظف المدوّن في كل تاريخ هو المناوب الرسمي في هذه الوردية. عند وجود إجازة يظهر البديل إن حُدِّد، ويُحدِّث المدير ومساعده الجداول والإجازات من زر «إدارة الجداول والإجازات».' : 'The employee shown on each date is the official on-duty staff for this shift. During a leave the substitute (if set) is shown. The Director and Assistant manage schedules and leaves from “Manage schedules & leaves”.'
             );
@@ -9044,6 +9091,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     const d = snap && snap.exists ? snap.data() : null;
                     if (d && d.shifts && d.shifts.morning && d.shifts.evening && d.shifts.night) scheduleConfig = { epoch: d.epoch || DEFAULT_SCHEDULE.epoch, shifts: d.shifts, roster: d.roster || null };
                     else scheduleConfig = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+                    if (d && typeof d.validUntil === 'string') scheduleConfig.validUntil = d.validUntil;
                     if (isAuthenticated) { renderSchedulesView(); if (schedAdminOpen()) renderSchedAdmin(); }
                     try { publishDutyDoc(); } catch (e) {}
                 }, () => {}));
@@ -9229,8 +9277,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 const R = schedDraft.roster || DEFAULT_ROSTER;
                 const roster = { title: String(R.title || '').slice(0, 120), period: String(R.period || '').slice(0, 80), notes: (R.notes || []).map(x => String(x).slice(0, 200)).slice(0, 6), signedBy: String(R.signedBy || '').slice(0, 80), shifts: {} };
                 ['morning', 'evening', 'night'].forEach(k => { roster.shifts[k] = (R.shifts[k] || []).map(p => ({ n: String(p.n).slice(0, 40), off: (p.off || []).filter(d => d >= 0 && d <= 6) })); });
-                await firestoreDb.collection('kah_schedule').doc('config').set({ epoch: schedDraft.epoch || DEFAULT_SCHEDULE.epoch, shifts: clean, roster, updatedBy: activeStaffMember ? activeStaffMember.arName : '', updatedAtMs: Date.now() });
-                scheduleConfig = { epoch: schedDraft.epoch || DEFAULT_SCHEDULE.epoch, shifts: clean, roster };
+                await firestoreDb.collection('kah_schedule').doc('config').set({ epoch: schedDraft.epoch || DEFAULT_SCHEDULE.epoch, shifts: clean, roster, ...(scheduleConfig.validUntil ? { validUntil: scheduleConfig.validUntil } : {}), updatedBy: activeStaffMember ? activeStaffMember.arName : '', updatedAtMs: Date.now() });
+                scheduleConfig = { epoch: schedDraft.epoch || DEFAULT_SCHEDULE.epoch, shifts: clean, roster, validUntil: scheduleConfig.validUntil };
                 logCyberEvent('تحديث جداول المناوبات');
                 showToast(currentLang === 'ar' ? 'تم حفظ الجداول وتظهر للجميع ✓' : 'Schedules saved for everyone ✓', '', 'fa-calendar-check', 'teal');
                 renderSchedulesView();
