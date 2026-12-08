@@ -1158,13 +1158,13 @@ service cloud.firestore {
 
     // Each user's own alert tone clip (first 23 seconds, small WAV), so it follows the user to any device.
     match /kah_user_tones/{uid} {
-      allow read: if signedIn() && request.auth.uid == uid;
-      allow create, update: if hasProfile() && request.auth.uid == uid &&
+      allow read: if !featOff('tones') && (signedIn() && request.auth.uid == uid);
+      allow create, update: if !featOff('tones') && (hasProfile() && request.auth.uid == uid &&
         request.resource.data.keys().hasOnly(['data','mime','atMs']) &&
         request.resource.data.data is string && request.resource.data.data.size() <= 920000 &&
         request.resource.data.mime is string && request.resource.data.mime.size() <= 40 &&
-        request.resource.data.atMs is int;
-      allow delete: if signedIn() && request.auth.uid == uid;
+        request.resource.data.atMs is int);
+      allow delete: if !featOff('tones') && (signedIn() && request.auth.uid == uid);
     }
 
     match /kah_leaves/{id} {
@@ -1303,13 +1303,13 @@ service cloud.firestore {
     }
 
     match /kah_att_reports/{id} {
-      allow read: if hasProfile() &&
+      allow read: if !featOff('staff') && (hasProfile() &&
         (
           (isDirector() && hrAllowed()) ||
           (role() == '5060' && attSupervisorKind(resource.data.kind)) ||
           resource.data.uid == request.auth.uid
-        );
-      allow create: if hasProfile() &&
+        ));
+      allow create: if !featOff('staff') && (hasProfile() &&
         attKnownKind(request.resource.data.kind) &&
         (
           isDirector() ||
@@ -1327,8 +1327,8 @@ service cloud.firestore {
         request.resource.data.issuedByUid == request.auth.uid &&
         request.resource.data.issuedAtMs is int &&
         isNearNow(request.resource.data.issuedAtMs) &&
-        request.resource.data.status == 'issued';
-      allow update: if hasProfile() &&
+        request.resource.data.status == 'issued');
+      allow update: if !featOff('staff') && (hasProfile() &&
         (
           (
             resource.data.uid == request.auth.uid &&
@@ -1362,8 +1362,8 @@ service cloud.firestore {
             request.resource.data.status == 'sent' &&
             isNearNow(request.resource.data.sentAtMs)
           )
-        );
-      allow delete: if attCanManageKind(resource.data.kind);
+        ));
+      allow delete: if !featOff('staff') && (attCanManageKind(resource.data.kind));
     }
 
     // ------------------------------------------------------------------
@@ -1372,9 +1372,9 @@ service cloud.firestore {
     function filesAdmin() { return isDirector(); }
 
     match /kah_staff_files/{id} {
-      allow read: if hasProfile() &&
-        ((filesAdmin() && hrAllowed()) || resource.data.ownerUid == request.auth.uid);
-      allow create: if hasProfile() &&
+      allow read: if !featOff('staff') && (hasProfile() &&
+        ((filesAdmin() && hrAllowed()) || resource.data.ownerUid == request.auth.uid));
+      allow create: if !featOff('staff') && (hasProfile() &&
         (filesAdmin() || request.resource.data.ownerUid == request.auth.uid) &&
         request.resource.data.keys().hasOnly([
           'id','ownerUid','ownerName','cat','title','fileName','mime',
@@ -1389,16 +1389,16 @@ service cloud.firestore {
         request.resource.data.chunks >= 1 &&
         request.resource.data.chunks <= 8 &&
         request.resource.data.atMs is int &&
-        isNearNow(request.resource.data.atMs);
-      allow update: if false;
-      allow delete: if hasProfile() &&
-        (filesAdmin() || resource.data.ownerUid == request.auth.uid);
+        isNearNow(request.resource.data.atMs));
+      allow update: if !featOff('staff') && (false);
+      allow delete: if !featOff('staff') && (hasProfile() &&
+        (filesAdmin() || resource.data.ownerUid == request.auth.uid));
     }
 
     match /kah_staff_file_chunks/{id} {
-      allow read: if hasProfile() &&
-        ((filesAdmin() && hrAllowed()) || resource.data.ownerUid == request.auth.uid);
-      allow create: if hasProfile() &&
+      allow read: if !featOff('staff') && (hasProfile() &&
+        ((filesAdmin() && hrAllowed()) || resource.data.ownerUid == request.auth.uid));
+      allow create: if !featOff('staff') && (hasProfile() &&
         (filesAdmin() || request.resource.data.ownerUid == request.auth.uid) &&
         request.resource.data.keys().hasOnly(['fileId','i','ownerUid','data']) &&
         request.resource.data.fileId is string &&
@@ -1407,10 +1407,10 @@ service cloud.firestore {
         request.resource.data.i <= 7 &&
         request.resource.data.ownerUid is string &&
         request.resource.data.data is string &&
-        request.resource.data.data.size() <= 950000;
-      allow update: if false;
-      allow delete: if hasProfile() &&
-        (filesAdmin() || resource.data.ownerUid == request.auth.uid);
+        request.resource.data.data.size() <= 950000);
+      allow update: if !featOff('staff') && (false);
+      allow delete: if !featOff('staff') && (hasProfile() &&
+        (filesAdmin() || resource.data.ownerUid == request.auth.uid));
     }
 
     // ------------------------------------------------------------------
@@ -1418,8 +1418,8 @@ service cloud.firestore {
     // Deliberately NOT readable by directors, supervisors or administrators.
     // ------------------------------------------------------------------
     match /kah_perf_plans/{uid} {
-      allow read, delete: if hasProfile() && !isVisitor() && request.auth.uid == uid;
-      allow create, update: if hasProfile() && !isVisitor() && request.auth.uid == uid &&
+      allow read, delete: if !featOff('perfcoach') && (hasProfile() && !isVisitor() && request.auth.uid == uid);
+      allow create, update: if !featOff('perfcoach') && (hasProfile() && !isVisitor() && request.auth.uid == uid &&
         request.resource.data.keys().hasOnly(['uid','year','goals','file','notes','atMs']) &&
         request.resource.data.uid == uid &&
         request.resource.data.year is int &&
@@ -1434,12 +1434,12 @@ service cloud.firestore {
         request.resource.data.notes is string &&
         request.resource.data.notes.size() <= 400 &&
         request.resource.data.atMs is int &&
-        isNearNow(request.resource.data.atMs);
+        isNearNow(request.resource.data.atMs));
     }
 
     match /kah_perf_chunks/{id} {
-      allow read, delete: if hasProfile() && !isVisitor() && resource.data.ownerUid == request.auth.uid;
-      allow create: if hasProfile() && !isVisitor() &&
+      allow read, delete: if !featOff('perfcoach') && (hasProfile() && !isVisitor() && resource.data.ownerUid == request.auth.uid);
+      allow create: if !featOff('perfcoach') && (hasProfile() && !isVisitor() &&
         request.resource.data.keys().hasOnly(['i','ownerUid','data']) &&
         request.resource.data.ownerUid == request.auth.uid &&
         request.resource.data.i is int &&
@@ -1447,8 +1447,8 @@ service cloud.firestore {
         request.resource.data.i <= 7 &&
         id == request.auth.uid + '_' + string(request.resource.data.i) &&
         request.resource.data.data is string &&
-        request.resource.data.data.size() <= 950000;
-      allow update: if false;
+        request.resource.data.data.size() <= 950000);
+      allow update: if !featOff('perfcoach') && (false);
     }
 
     // ------------------------------------------------------------------
@@ -1658,7 +1658,7 @@ service cloud.firestore {
           request.resource.data.reportBy.size() <= 100;
       }
 
-      allow read: if canReadOps();
+      allow read: if !featOff('fleet') && (canReadOps());
       allow create: if
         (
           canEditFleet() &&
@@ -1761,13 +1761,13 @@ service cloud.firestore {
           ]) &&
           validTechnicalReport()
         );
-      allow delete: if isDirector();
+      allow delete: if !featOff('fleet') && (isDirector());
     }
 
     match /kah_fleet_docs/{id} {
-      allow read: if hasProfile() &&
-        role() in ['1020','2030','5060','6070','7080'];
-      allow create, update: if canEditFleet() &&
+      allow read: if !featOff('fleet') && (hasProfile() &&
+        role() in ['1020','2030','5060','6070','7080']);
+      allow create, update: if !featOff('fleet') && (canEditFleet() &&
         request.resource.data.keys().hasOnly([
           'line','regExp','insExp','inspExp','nextMaint','log','byName','atMs'
         ]) &&
@@ -1775,8 +1775,8 @@ service cloud.firestore {
         request.resource.data.log is list &&
         request.resource.data.log.size() <= 40 &&
         request.resource.data.byName is string &&
-        isNearNow(request.resource.data.atMs);
-      allow delete: if isDirector();
+        isNearNow(request.resource.data.atMs));
+      allow delete: if !featOff('fleet') && (isDirector());
     }
 
     // ------------------------------------------------------------------
@@ -1841,14 +1841,14 @@ service cloud.firestore {
         request.resource.data.atMs is int &&
         isNearNow(request.resource.data.atMs);
       }
-      allow read: if canViewFleet() ||
-        (isDriver() && resource.data.driverUid == request.auth.uid);
-      allow create: if isDriver() && validDailyCheck();
-      allow update: if isDriver() &&
+      allow read: if !featOff('fleet') && (canViewFleet() ||
+        (isDriver() && resource.data.driverUid == request.auth.uid));
+      allow create: if !featOff('fleet') && (isDriver() && validDailyCheck());
+      allow update: if !featOff('fleet') && (isDriver() &&
         resource.data.driverUid == request.auth.uid &&
         resource.data.id == id &&
-        validDailyCheck();
-      allow delete: if isDirector();
+        validDailyCheck());
+      allow delete: if !featOff('fleet') && (isDirector());
     }
 
     match /kah_recurring/{id} {
@@ -1884,8 +1884,8 @@ service cloud.firestore {
     }
 
     match /kah_hayak_outages/{id} {
-      allow read: if hyStaff();
-      allow create: if hyStaff() &&
+      allow read: if !featOff('staff') && (hyStaff());
+      allow create: if !featOff('staff') && (hyStaff() &&
         request.resource.data.keys().hasOnly([
           'id','startMs','endMs','day','cause','note','reportedBy','reportedByUid','status','closedBy','closedAtMs',
           'certified','certifiedBy','certifiedRole','certifiedAtMs','evidence'
@@ -1903,8 +1903,8 @@ service cloud.firestore {
         request.resource.data.evidence.size <= 9437184 &&
         request.resource.data.evidence.chunks is int &&
         request.resource.data.evidence.chunks >= 1 &&
-        request.resource.data.evidence.chunks <= 14;
-      allow update: if hasProfile() &&
+        request.resource.data.evidence.chunks <= 14);
+      allow update: if !featOff('staff') && (hasProfile() &&
         (
           (
             hyCanClose() &&
@@ -1925,14 +1925,14 @@ service cloud.firestore {
             request.resource.data.certified == true &&
             isNearNow(request.resource.data.certifiedAtMs)
           )
-        );
-      allow delete: if hyManager();
+        ));
+      allow delete: if !featOff('staff') && (hyManager());
     }
 
     match /kah_hayak_logs/{id} {
-      allow read: if hyManager() ||
-        (hyStaff() && resource.data.uid == request.auth.uid);
-      allow create: if hyStaff() &&
+      allow read: if !featOff('staff') && (hyManager() ||
+        (hyStaff() && resource.data.uid == request.auth.uid));
+      allow create: if !featOff('staff') && (hyStaff() &&
         request.resource.data.keys().hasOnly([
           'id','outageId','uid','name','job','type','atMs','day',
           'status','decidedBy','decidedAtMs','reason'
@@ -1945,8 +1945,8 @@ service cloud.firestore {
         request.resource.data.decidedAtMs == 0 &&
         exists(/databases/$(database)/documents/kah_hayak_outages/$(request.resource.data.outageId)) &&
         get(/databases/$(database)/documents/kah_hayak_outages/$(request.resource.data.outageId)).data.status == 'open' &&
-        isNearNow(request.resource.data.atMs);
-      allow update: if hyManager() &&
+        isNearNow(request.resource.data.atMs));
+      allow update: if !featOff('staff') && (hyManager() &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'status','decidedBy','decidedAtMs','reason'
         ]) &&
@@ -1959,26 +1959,26 @@ service cloud.firestore {
         request.resource.data.outageId == resource.data.outageId &&
         isNearNow(request.resource.data.decidedAtMs) &&
         request.resource.data.reason is string &&
-        request.resource.data.reason.size() <= 120;
-      allow delete: if hyManager();
+        request.resource.data.reason.size() <= 120);
+      allow delete: if !featOff('staff') && (hyManager());
     }
 
     // Maintenance documents approved by the workshop (PDF or image), stored in chunks.
     match /kah_fleet_files/{id} {
-      allow read: if hasProfile() && role() in ['1020','2030','5060','6070','7080'];
-      allow create: if canEditFleet() &&
+      allow read: if !featOff('fleet') && (hasProfile() && role() in ['1020','2030','5060','6070','7080']);
+      allow create: if !featOff('fleet') && (canEditFleet() &&
         request.resource.data.keys().hasOnly(['fileId','i','ownerUid','data']) &&
         request.resource.data.ownerUid == request.auth.uid &&
         request.resource.data.fileId is string && request.resource.data.fileId.size() <= 40 &&
         request.resource.data.i is int && request.resource.data.i >= 0 && request.resource.data.i <= 9 &&
-        request.resource.data.data is string && request.resource.data.data.size() <= 950000;
-      allow update: if false;
-      allow delete: if isDirector() || (canEditFleet() && resource.data.ownerUid == request.auth.uid);
+        request.resource.data.data is string && request.resource.data.data.size() <= 950000);
+      allow update: if !featOff('fleet') && (false);
+      allow delete: if !featOff('fleet') && (isDirector() || (canEditFleet() && resource.data.ownerUid == request.auth.uid));
     }
 
     match /kah_hayak_files/{id} {
-      allow read: if hyStaff();
-      allow create: if hyStaff() &&
+      allow read: if !featOff('staff') && (hyStaff());
+      allow create: if !featOff('staff') && (hyStaff() &&
         request.resource.data.keys().hasOnly(['fileId','i','ownerUid','data']) &&
         request.resource.data.ownerUid == request.auth.uid &&
         request.resource.data.fileId is string &&
@@ -1986,10 +1986,10 @@ service cloud.firestore {
         request.resource.data.i >= 0 &&
         request.resource.data.i <= 13 &&
         request.resource.data.data is string &&
-        request.resource.data.data.size() <= 950000;
-      allow update: if false;
-      allow delete: if hyManager() ||
-        (hyStaff() && resource.data.ownerUid == request.auth.uid);
+        request.resource.data.data.size() <= 950000);
+      allow update: if !featOff('staff') && (false);
+      allow delete: if !featOff('staff') && (hyManager() ||
+        (hyStaff() && resource.data.ownerUid == request.auth.uid));
     }
 
     // ------------------------------------------------------------------
@@ -2229,6 +2229,12 @@ service cloud.firestore {
         request.resource.data.by is string && request.resource.data.by.size() <= 100 &&
         request.resource.data.atMs is int;
       allow delete: if hasProfile() && role() == '1020';
+    }
+
+    // خدمات الباقة المعطّلة في kah_features/entitlements لا تعمل من جهة الخادم أيضاً
+    function featOff(k) {
+      return exists(/databases/$(database)/documents/kah_features/entitlements) &&
+        (k in get(/databases/$(database)/documents/kah_features/entitlements).data.get('off', []));
     }
 
     match /kah_features/{id} {

@@ -267,6 +267,13 @@ await check('المستخدم يحفظ نغمته الخاصة في حسابه',
 await check('المستخدم يقرأ نغمته الخاصة', () => assertSucceeds(as('uDrv').collection('kah_user_tones').doc('uDrv').get()));
 await check('لا يقرأ مستخدم نغمة غيره', () => assertFails(as('uDrv2').collection('kah_user_tones').doc('uDrv').get()));
 await check('نغمة أكبر من الحد مرفوضة', () => assertFails(as('uDrv').collection('kah_user_tones').doc('uDrv').set({ data: 'A'.repeat(950000), mime: 'audio/wav', atMs: now() })));
+await env.withSecurityRulesDisabled(async (c) => { await c.firestore().collection('kah_features').doc('entitlements').set({ off: ['tones'], plan: 'custom', updatedBy: 'x', atMs: now() }); });
+await check('ميزة معطّلة: النغمات لا تُقرأ من الخادم', () => assertFails(as('uDrv').collection('kah_user_tones').doc('uDrv').get()));
+await check('ميزة معطّلة: النغمات لا تُكتب من الخادم', () => assertFails(as('uDrv').collection('kah_user_tones').doc('uDrv').set({ data: 'UklGRg', mime: 'audio/wav', atMs: now() })));
+await env.withSecurityRulesDisabled(async (c) => { await c.firestore().collection('kah_features').doc('entitlements').set({ off: ['fleet'], plan: 'custom', updatedBy: 'x', atMs: now() }); });
+await check('تعطيل ميزة أخرى لا يؤثر على النغمات', () => assertSucceeds(as('uDrv').collection('kah_user_tones').doc('uDrv').get()));
+await env.withSecurityRulesDisabled(async (c) => { await c.firestore().collection('kah_features').doc('entitlements').delete(); });
+await check('بعد إزالة الإعداد تعود النغمات', () => assertSucceeds(as('uDrv').collection('kah_user_tones').doc('uDrv').get()));
 
 // ---------------- fleet maintenance documents + supervisor admin options ----------------
 const fchunk = (uid) => ({ fileId: 'fm3_abc', i: 0, ownerUid: uid, data: 'JVBERi0'.repeat(100) });
