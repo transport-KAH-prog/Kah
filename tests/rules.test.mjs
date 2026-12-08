@@ -198,7 +198,7 @@ await check('المؤسس: استرداد رحلة من المحذوفات كم�
 await check('السائق لا يسترد من المحذوفات', () => assertFails(drv.collection('kah_requests').doc('R9x').set(restored)));
 
 // ---------------- monthly report approval ----------------
-await check('المؤسس لا يعتمد التقرير نيابة عن المدير', () => assertFails(fdb.collection('kah_mr').doc('2026-11').set({ key: '2026-11', notes: '', notesBy: 'المؤسس', notesAtMs: now(), approvedAtMs: now(), approvedBy: 'المؤسس', approvedByUid: 'uFounder', approvedRole: '2030' })));
+await check('المؤسس: اعتماد التقرير الشهري (قبل التسليم)', () => assertSucceeds(fdb.collection('kah_mr').doc('2026-11').set({ key: '2026-11', notes: '', notesBy: 'المؤسس', notesAtMs: now(), approvedAtMs: now(), approvedBy: 'المؤسس', approvedByUid: 'uFounder', approvedRole: '2030' })));
 await check('مدير الإدارة: اعتماد التقرير الشهري', () => assertSucceeds(as('uDir').collection('kah_mr').doc('2026-11').set({ key: '2026-11', notes: '', notesBy: 'المدير', notesAtMs: now(), approvedAtMs: now(), approvedBy: 'المدير', approvedByUid: 'uDir', approvedRole: '1020' })));
 await check('مشرف الأسطول لا يعتمد التقرير', () => assertFails(as('uFleet').collection('kah_mr').doc('2026-10').set({ key: '2026-10', notes: '', notesBy: 'x', notesAtMs: now(), approvedAtMs: now(), approvedBy: 'x', approvedByUid: 'uFleet', approvedRole: '6070' })));
 
@@ -292,6 +292,11 @@ await env.withSecurityRulesDisabled(async (c) => {
   await db.collection('kah_hayak_outages').doc('HO1').set({ id: 'HO1', startMs: now(), status: 'open' });
 });
 const dirDb = as('uDir');
+await check('قبل التسليم: المدير التقني يقرأ ملفات الموظفين', () => assertSucceeds(fdb.collection('kah_staff_files').doc('SF1').get()));
+await check('قبل التسليم: المدير التقني يقرأ تقارير الحضور', () => assertSucceeds(fdb.collection('kah_att_reports').doc('AR1').get()));
+await check('مشرف لا يكتب وضع التسليم', () => assertFails(as('uSup').collection('kah_system').doc('handover').set({ active: true, atMs: now(), by: 'x', byRole: '5060' })));
+await check('المدير التقني يفعّل وضع التسليم', () => assertSucceeds(fdb.collection('kah_system').doc('handover').set({ active: true, atMs: now(), by: 'المؤسس', byRole: '2030' })));
+await check('المدير التقني لا يوقف وضع التسليم بنفسه', () => assertFails(fdb.collection('kah_system').doc('handover').set({ active: false, atMs: now(), by: 'المؤسس', byRole: '2030' })));
 await check('المدير التقني: لا يقرأ ملفات الموظفين', () => assertFails(fdb.collection('kah_staff_files').doc('SF1').get()));
 await check('المدير التقني: لا يقرأ تقارير الحضور', () => assertFails(fdb.collection('kah_att_reports').doc('AR1').get()));
 await check('المدير التقني: لا يقرأ حالة حياك', () => assertFails(fdb.collection('kah_hayak_outages').doc('HO1').get()));
@@ -314,6 +319,8 @@ await check('مفتاح منتهٍ لا يفتح شيئاً', () => assertFails(
 await env.withSecurityRulesDisabled(async (c) => { await c.firestore().collection('kah_emergency').doc('grant').set(gr('uFounder', 3600000)); });
 await check('المدير يسحب المفتاح', () => assertSucceeds(dirDb.collection('kah_emergency').doc('grant').delete()));
 await check('بعد السحب: محجوب من جديد', () => assertFails(fdb.collection('kah_staff_files').doc('SF1').get()));
+await check('مدير الإدارة يوقف وضع التسليم', () => assertSucceeds(dirDb.collection('kah_system').doc('handover').set({ active: false, atMs: now(), by: 'المدير', byRole: '1020' })));
+await check('بعد إيقاف التسليم: المدير التقني يقرأ من جديد', () => assertSucceeds(fdb.collection('kah_staff_files').doc('SF1').get()));
 
 await env.cleanup();
 const failed = results.filter((r) => !r[0]);
