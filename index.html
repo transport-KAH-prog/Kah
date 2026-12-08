@@ -1409,7 +1409,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
 
                     
                     <!-- لوحة الرقابة التقنية (لمدير النظام التقني فقط) -->
-                    <button type="button" id="founderGemBtn" onclick="openSecDash()" aria-label="لوحة الرقابة التقنية" title="لوحة الرقابة التقنية" class="founder-gem" style="display:none"><i class="fa-solid fa-shield-halved"></i></button>
+                    <button type="button" id="founderGemBtn" onclick="openSecDash()" aria-label="لوحتي" title="لوحتي" class="founder-gem" style="display:none"><i class="fa-solid fa-gauge-high"></i></button>
 
                     <!-- استوديو النغمات -->
                     <button type="button" id="headerToneStudioBtn" onclick="openRingtoneStudio()" aria-label="النغمات" title="استوديو النغمات" class="wtd-tone-header"><i class="fa-solid fa-music"></i></button>
@@ -2663,7 +2663,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
     <div id="secDashModal" class="sd-overlay" style="display:none">
       <div class="sd-panel" role="dialog" aria-modal="true" aria-labelledby="sdH1">
         <div class="sd-head">
-          <div class="sd-title"><span class="sd-gem"><i class="fa-solid fa-shield-halved"></i></span><div class="min-w-0"><div id="sdH1" class="sd-h1">لوحة الرقابة التقنية</div></div></div>
+          <div class="sd-title"><span class="sd-gem"><i class="fa-solid fa-gauge-high"></i></span><div class="min-w-0"><div id="sdH1" class="sd-h1">لوحتي</div></div></div>
           <button type="button" class="sd-x" onclick="closeSecDash()" aria-label="إغلاق"><b>✕</b> إغلاق</button>
         </div>
         <div class="sd-tabs">
@@ -6633,7 +6633,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             [/^من (\d[\d,]*) ر\.س$/, (m) => 'From SAR ' + m[1]],
         ];
         // ترجمة لوحة الرقابة التقنية إلى الإنجليزية (لا تستبدل ترجمة موجودة)
-        (function(){ const SD_EN = {"لوحة الرقابة التقنية": "Technical Oversight Panel",
+        (function(){ const SD_EN = {"لوحتي": "My Panel", "لوحة الرقابة التقنية": "Technical Oversight Panel",
             "إغلاق": "Close",
             "الرقابة الشاملة": "Comprehensive Oversight",
             "سجل الزوار ومحاولات الدخول": "Visitors & Sign-in Attempts",
