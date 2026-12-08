@@ -39,6 +39,14 @@ service cloud.firestore {
     function canViewFleet() {
       return hasProfile() && role() in ['1020', '2030', '5060', '6070', '7080'];
     }
+    // مفتاح الطوارئ: يمنحه مدير الإدارة (1020) وحده للمدير التقني (2030) لمدة محدودة؛ بدونه لا يقرأ المدير التقني شؤون الموظفين
+    function emergencyOn() {
+      return hasProfile() &&
+        exists(/databases/$(database)/documents/kah_emergency/grant) &&
+        get(/databases/$(database)/documents/kah_emergency/grant).data.get('uid', '') == request.auth.uid &&
+        get(/databases/$(database)/documents/kah_emergency/grant).data.get('untilMs', 0) > request.time.toMillis();
+    }
+    function hrAllowed() { return role() != '2030' || emergencyOn(); }
     function canSetRole(r) { return r != '1020' || isFounder(); }
     function canTouchRole(r) { return r != '2030' && (isFounder() || r != '1020'); }
 
@@ -1292,7 +1300,7 @@ service cloud.firestore {
     match /kah_att_reports/{id} {
       allow read: if hasProfile() &&
         (
-          isDirector() ||
+          (isDirector() && hrAllowed()) ||
           (role() == '5060' && attSupervisorKind(resource.data.kind)) ||
           resource.data.uid == request.auth.uid
         );
@@ -1360,7 +1368,7 @@ service cloud.firestore {
 
     match /kah_staff_files/{id} {
       allow read: if hasProfile() &&
-        (filesAdmin() || resource.data.ownerUid == request.auth.uid);
+        ((filesAdmin() && hrAllowed()) || resource.data.ownerUid == request.auth.uid);
       allow create: if hasProfile() &&
         (filesAdmin() || request.resource.data.ownerUid == request.auth.uid) &&
         request.resource.data.keys().hasOnly([
@@ -1384,7 +1392,7 @@ service cloud.firestore {
 
     match /kah_staff_file_chunks/{id} {
       allow read: if hasProfile() &&
-        (filesAdmin() || resource.data.ownerUid == request.auth.uid);
+        ((filesAdmin() && hrAllowed()) || resource.data.ownerUid == request.auth.uid);
       allow create: if hasProfile() &&
         (filesAdmin() || request.resource.data.ownerUid == request.auth.uid) &&
         request.resource.data.keys().hasOnly(['fileId','i','ownerUid','data']) &&
@@ -1864,8 +1872,8 @@ service cloud.firestore {
     // ------------------------------------------------------------------
     // Hayak outage proof and substitute attendance
     // ------------------------------------------------------------------
-    function hyStaff() { return isInternal(); }
-    function hyManager() { return isDirector(); }
+    function hyStaff() { return isInternal() && hrAllowed(); }
+    function hyManager() { return isDirector() && hrAllowed(); }
     function hyCanClose() {
       return hyManager() || (hasProfile() && role() == '5060');
     }
@@ -1987,7 +1995,7 @@ service cloud.firestore {
     }
     // Report approval: director, assistant director or founder; the approver's role is recorded.
     function mrNewApproval() {
-      return isDirector() &&
+      return hasProfile() && role() == '1020' &&
         request.resource.data.approvedAtMs is int &&
         isNearNow(request.resource.data.approvedAtMs) &&
         request.resource.data.approvedBy is string &&
@@ -2165,6 +2173,21 @@ service cloud.firestore {
     }
 
     // Service entitlements: any signed-in user with a profile may read; only the technical system administrator may write.
+    match /kah_emergency/{id} {
+      allow read: if isDirector();
+      allow create, update: if hasProfile() && role() == '1020' && id == 'grant' &&
+        request.resource.data.keys().hasOnly(['uid','untilMs','reason','by','atMs']) &&
+        request.resource.data.uid is string && request.resource.data.uid.size() <= 128 &&
+        request.resource.data.untilMs is int &&
+        request.resource.data.untilMs > request.time.toMillis() &&
+        request.resource.data.untilMs <= request.time.toMillis() + 90000000 &&
+        request.resource.data.reason is string &&
+        request.resource.data.reason.size() >= 3 && request.resource.data.reason.size() <= 200 &&
+        request.resource.data.by is string && request.resource.data.by.size() <= 100 &&
+        request.resource.data.atMs is int;
+      allow delete: if hasProfile() && role() == '1020';
+    }
+
     match /kah_features/{id} {
       allow read: if signedIn() && hasProfile();
       allow create, update: if id == 'entitlements' && isFounder() &&
