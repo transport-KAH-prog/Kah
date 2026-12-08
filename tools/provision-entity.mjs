@@ -36,7 +36,7 @@ if (oldId && out.includes(oldId)) die('بقي أثر لمعرّف المشروع
 const dest = path.resolve(args.out);
 fs.mkdirSync(dest, { recursive: true });
 fs.writeFileSync(path.join(dest, 'index.html'), out);
-for (const f of ['firestore.rules', 'firebase.json', 'places.json', 'apple-touch-icon.png', 'waddiha-intro.mp4']) if (fs.existsSync(path.join(root, f))) fs.copyFileSync(path.join(root, f), path.join(dest, f));
+for (const f of ['firestore.rules', 'firebase.json', 'places.json', 'apple-touch-icon.png', 'waddiha-intro.mp4', 'driver-icon-180.png', 'driver-icon-192.png', 'driver-icon-512.png', 'driver-logo.png']) if (fs.existsSync(path.join(root, f))) fs.copyFileSync(path.join(root, f), path.join(dest, f));
 fs.cpSync(path.join(root, 'vendor'), path.join(dest, 'vendor'), { recursive: true });
 if (args.cname) fs.writeFileSync(path.join(dest, 'CNAME'), args.cname.trim() + '\n');
 fs.writeFileSync(path.join(dest, 'ENTITY.txt'), 'الجهة: ' + (args.entity || '—') + '\nمشروع Firebase: ' + cfg.projectId + '\nأُنشئت: ' + new Date().toISOString() + '\n');
