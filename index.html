@@ -3057,6 +3057,8 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                 document.title = 'ودّيها للسائقين';
                 const mt = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (mt) mt.setAttribute('content', 'ودّيها سائق');
                 const st = document.getElementById('uiLockSubTitle'); if (st) st.textContent = 'تطبيق السائقين — أدخل رقم المستخدم والرمز السري للبدء';
+                const tl = document.querySelector('link[rel="apple-touch-icon"]'); if (tl) tl.setAttribute('href', 'driver-icon-180.png');
+                const lg = document.getElementById('lockBrandLogo'); if (lg) { lg.setAttribute('src', 'driver-logo.png'); lg.style.background = '#fff'; lg.style.borderRadius = '14px'; lg.style.padding = '6px'; }
             } catch (e) {}
         }
 
@@ -3643,7 +3645,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             });
             const fav = document.getElementById('dynamicFavicon');
             const appIcon = document.getElementById('dynamicAppleIcon');
-            if (fav) { fav.type = 'image/jpeg'; fav.href = OFFICIAL_APP_ICON_SMALL_URL; }
+            if (fav) { if (KAH_DRIVER_APP) { fav.type = 'image/png'; fav.href = 'driver-icon-192.png'; } else { fav.type = 'image/jpeg'; fav.href = OFFICIAL_APP_ICON_SMALL_URL; } }
             // أيقونة iPhone ملف ثابت (apple-touch-icon.png) لأن Safari يقرؤها عند «إضافة إلى الشاشة الرئيسية» قبل تشغيل السكربت.
             if (appIcon && !appIcon.getAttribute('href')) appIcon.href = OFFICIAL_APP_ICON_SMALL_URL;
         }
@@ -11242,7 +11244,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                     theme_color: '#031b2e',
                     lang: 'ar',
                     dir: 'rtl',
-                    icons: [{ src: OFFICIAL_APP_ICON_SMALL_URL, sizes: '512x512', type: 'image/jpeg', purpose: 'any' }]
+                    icons: KAH_DRIVER_APP ? [{ src: new URL('driver-icon-192.png', window.location.href).href, sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: new URL('driver-icon-512.png', window.location.href).href, sizes: '512x512', type: 'image/png', purpose: 'any' }] : [{ src: OFFICIAL_APP_ICON_SMALL_URL, sizes: '512x512', type: 'image/jpeg', purpose: 'any' }]
                 };
                 const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
                 const manifestUrl = URL.createObjectURL(manifestBlob);
