@@ -1,0 +1,68 @@
+"""اختبار التحقق الجغرافي للوصول (checkArrivalGeofence) في المنصة.
+التشغيل: python3 tests/geo_flow_test.py   (يتطلب playwright وchromium)"""
+import asyncio, os, sys
+from playwright.async_api import async_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LAT, LNG = 21.4385, 39.1950
+M_PER_DEG_LAT = 111_195.0
+
+def north(m): return LAT + m / M_PER_DEG_LAT  # نقطة تبعد m متراً شمالاً
+
+CASES = [
+    # الاسم, الطلب, موقع الجهاز (None = لا يوجد), الدقة, النتيجة المتوقعة
+    ('قريب جداً ودقة جيدة', {'pickupGeo': {'lat': LAT, 'lng': LNG}}, north(40), 20, True),
+    ('بعيد 400 متر', {'pickupGeo': {'lat': LAT, 'lng': LNG}}, north(400), 20, False),
+    ('بعيد 3 كيلومترات (قبول من مكان بعيد)', {'pickupGeo': {'lat': LAT, 'lng': LNG}}, north(3000), 10, False),
+    ('دقة GPS ضعيفة 150 متراً', {'pickupGeo': {'lat': LAT, 'lng': LNG}}, north(30), 150, False),
+    ('لا يوجد موقع للجهاز', {'pickupGeo': {'lat': LAT, 'lng': LNG}}, None, 20, False),
+    ('لم يحدد الطالب نقطة', {}, north(10), 20, False),
+    ('مكان واسع نصف قطره 500 م والسائق على 450 م', {'pickupGeo': {'lat': LAT, 'lng': LNG, 'radiusM': 500}}, north(450), 30, True),
+    ('مكان واسع والسائق على 700 م', {'pickupGeo': {'lat': LAT, 'lng': LNG, 'radiusM': 500}}, north(700), 30, False),
+]
+
+async def main():
+    fails = 0
+    async with async_playwright() as p:
+        b = await p.chromium.launch()
+        pg = await b.new_page()
+        errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        await pg.goto('file://' + os.path.join(ROOT, 'index.html'))
+        await pg.wait_for_timeout(2000)
+        for name, req, pos, acc, expect in CASES:
+            got = await pg.evaluate(
+                "([req,pos,acc])=>{myGpsPos=pos?[pos,%r]:null;waddihaGeoAccuracy=acc;return checkArrivalGeofence(req,'pickup').ok}" % LNG,
+                [req, pos, acc])
+            ok = (got == expect)
+            fails += 0 if ok else 1
+            print(('نجح  ' if ok else 'فشل  ') + name + ' ← ' + str(got))
+        # تسليم: نقطة التسليم تُفحص بمعزل عن نقطة الاستلام
+        got = await pg.evaluate(
+            "()=>{myGpsPos=[%r,%r];waddihaGeoAccuracy=15;return checkArrivalGeofence({pickupGeo:{lat:%r,lng:%r},destinationGeo:{lat:%r,lng:%r}},'destination').ok}"
+            % (north(5000), LNG, LAT, LNG, north(5000), LNG))
+        ok = got is True; fails += 0 if ok else 1
+        print(('نجح  ' if ok else 'فشل  ') + 'التسليم يُفحص على نقطة التسليم لا الاستلام ← ' + str(got))
+        # تحذيرات إنشاء الطلب
+        G = {'lat': LAT, 'lng': LNG}; G2 = {'lat': north(5000), 'lng': LNG}
+        for name, req, n in [('طلب كامل النقاط بلا تحذير', {'pickupGeo': G, 'destinationGeo': G2}, 0),
+                             ('نقطة الاستلام ناقصة', {'pickupGeo': None, 'destinationGeo': G2, 'pickup': 'قسم'}, 1),
+                             ('النقطتان ناقصتان', {'pickup': 'أ', 'destination': 'ب'}, 2),
+                             ('الاستلام والتسليم متطابقان', {'pickupGeo': G, 'destinationGeo': G}, 1)]:
+            got = await pg.evaluate('(r)=>newRequestGeoWarnings(r).length', req)
+            ok = got == n; fails += 0 if ok else 1
+            print(('نجح  ' if ok else 'فشل  ') + name + ' ← ' + str(got))
+        # القفزات غير المنطقية في الموقع
+        for name, prev, cur, expect in [('حركة طبيعية 300 م خلال 30 ث', (LAT, 0), (north(300), 30000), False),
+                                        ('قفزة 5 كم خلال 10 ث', (LAT, 0), (north(5000), 10000), True),
+                                        ('انتقال 5 كم بعد غياب 10 دقائق', (LAT, 0), (north(5000), 600000), False),
+                                        ('أول قراءة بلا سابقة', None, (LAT, 1000), False)]:
+            got = await pg.evaluate("([p,c])=>gpsJumpSuspicious(p?{lat:p[0],lng:%r,ms:p[1]}:null,c[0],%r,c[1])" % (LNG, LNG), [list(prev) if prev else None, list(cur)])
+            ok = got == expect; fails += 0 if ok else 1
+            print(('نجح  ' if ok else 'فشل  ') + name + ' ← ' + str(got))
+        await b.close()
+    if errs: print('أخطاء صفحة:', errs[:3]); fails += 1
+    print('\nالنتيجة:', 'كل الاختبارات نجحت' if fails == 0 else f'{fails} اختبار فاشل')
+    sys.exit(1 if fails else 0)
+
+asyncio.run(main())
