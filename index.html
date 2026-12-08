@@ -1468,6 +1468,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                       <button type="button" id="menuEscLogBtn" style="display:none" onclick="openEscLogModal(); toggleMoreMenu(false)" class="menu-item menu-rose"><span class="mi-ico"><i class="fa-solid fa-clipboard-list"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="إفادات الطلبات" data-en="Order reports">إفادات الطلبات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="عدم قبول الطلب أو عدم وصول السائق" data-en="Not accepted or driver no-show">عدم قبول الطلب أو عدم وصول السائق</span></span></button>
                       <button type="button" id="menuAttBtn" style="display:none" onclick="openAttModal(); toggleMoreMenu(false)" class="menu-item menu-amber"><span class="mi-ico"><i class="fa-solid fa-user-clock"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="الإفادات" data-en="Statements">الإفادات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="الدوام • مهام الإسناد • الانضباط • بلاغات الطلبات" data-en="Attendance • task orders • order reports">الدوام • مهام الإسناد • الانضباط • بلاغات الطلبات</span></span><span id="menuAttCount" class="hr-cnt" style="display:none">0</span></button>
                       <button type="button" id="menuHayakBtn" style="display:none" onclick="openHayak(); toggleMoreMenu(false)" class="menu-item menu-emerald"><span class="mi-ico"><i class="fa-solid fa-fingerprint"></i></span><span class="flex flex-col leading-tight text-right"><span>الحضور البديل لنظام «حيّاك»</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="إثبات الحضور والانصراف عند عدم توفر النظام" data-en="Attendance proof when Hayyak is down">إثبات الحضور والانصراف عند عدم توفر النظام</span></span><span id="menuHayakCount" class="hr-cnt" style="display:none">0</span></button>
+                      <button type="button" id="menuPerfBtn" style="display:none" onclick="openPerfModal(); toggleMoreMenu(false)" class="menu-item menu-blue"><span class="mi-ico"><i class="fa-solid fa-bullseye"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="مساعد التقييم الوظيفي" data-en="Performance coach">مساعد التقييم الوظيفي</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="خاص بك وحدك — خطة لتحقيق أهدافك" data-en="Private to you — a plan to reach your goals">خاص بك وحدك — خطة لتحقيق أهدافك</span></span></button>
                       <button type="button" id="menuFilesBtn" style="display:none" onclick="openFilesModal(); toggleMoreMenu(false)" class="menu-item menu-sky"><span class="mi-ico"><i class="fa-solid fa-folder-open"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="ملفات الموظفين" data-en="Staff files">ملفات الموظفين</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="الشهادات • الدورات • السيرة الذاتية" data-en="Certificates • courses • CV">الشهادات • الدورات • السيرة الذاتية</span></span></button>
                     </div></div>
                     <div class="menu-sec" id="menuSec-settings" data-title-ar="الإعدادات" data-title-en="Settings"><div class="menu-grid">
@@ -2325,6 +2326,21 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 <div id="podErr" class="hidden text-rose-700 font-black bg-rose-50 border border-rose-200 rounded-xl p-2"></div>
                 <button type="button" onclick="podSubmit()" class="w-full py-3.5 rounded-2xl font-black text-sm text-white bg-gradient-to-r from-emerald-600 to-teal-600 shadow-lg cursor-pointer"><i class="fa-solid fa-check-double"></i> <span id="podSubmitTxt">تأكيد التسليم وإغلاق المهمة</span></button>
             </div>
+        </div>
+    </div>
+    <div id="perfModal" style="display:none" class="fixed inset-0 z-[179] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
+        <div class="bg-slate-50 rounded-3xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto text-slate-900">
+            <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 shrink-0 rounded-xl bg-sky-500/25 border border-sky-300/40 flex items-center justify-center text-sky-200"><i class="fa-solid fa-bullseye"></i></div>
+                    <div class="min-w-0">
+                        <h3 class="font-black text-sm sm:text-base kah-desc" data-ar="مساعد التقييم الوظيفي" data-en="Performance coach">مساعد التقييم الوظيفي</h3>
+                        <p class="text-[11px] text-slate-300 kah-desc" data-ar="خاص بك وحدك — لا يطّلع عليه المدير ولا أي مستخدم آخر داخل المنصة" data-en="Private to you — not visible to the Director or any other user in the platform">خاص بك وحدك — لا يطّلع عليه المدير ولا أي مستخدم آخر داخل المنصة</p>
+                    </div>
+                </div>
+                <button type="button" onclick="setDisplay('perfModal', false)" class="text-slate-300 hover:text-white text-lg cursor-pointer" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="perfBody" class="p-4 text-xs max-h-[80vh] overflow-y-auto"></div>
         </div>
     </div>
     <div id="attModal" style="display:none" class="fixed inset-0 z-[179] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
@@ -4721,7 +4737,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             setDisplay('menuLiveMapBtn', supPlus, 'flex');
             if (!supPlus) { try { closeLiveMapModal(); } catch (e) {} }
             setDisplay('menuFilesBtn', hrStaffOk(), 'flex');
-            setDisplay('menuHayakBtn', hrStaffOk(), 'flex'); if (!isAuthenticated) { hyOpen = null; hyPending = []; hyMine = []; hyHist = []; } try { renderHyBanner(); hyBadge(); } catch (e) {}
+            setDisplay('menuHayakBtn', hrStaffOk(), 'flex'); setDisplay('menuPerfBtn', hrStaffOk(), 'flex'); if (!isAuthenticated) { hyOpen = null; hyPending = []; hyMine = []; hyHist = []; } try { renderHyBanner(); hyBadge(); } catch (e) {}
             setDisplay('mmReportsTile', mrAllowed(), 'flex'); setDisplay('admMrBtn', mrAllowed(), 'flex'); mrBadge(); if (!mrAllowed()) { try { setDisplay('mrModal', false); closeMrPrint(); } catch (e) {} }
             try { const sig = isAuthenticated + '_' + activePermissionKey + '_' + opsUid(); if (sig !== window.__opsSig) { window.__opsSig = sig; opsOnLogin(); } } catch (e) {}
             document.body.classList.toggle('er-req', isErReq()); document.body.classList.toggle('drv-role', isAuthenticated && String(activePermissionKey) === '4050'); setDisplay('menuPolicyBtn', !isErReq(), 'flex');
@@ -5599,6 +5615,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             { k: 'dispatchpro', tier: 'pro', ar: 'التنبيه بحسب الوردية (المناوبون الثلاثة أولاً ثم البقية)', sel: [] },
             { k: 'dispatchsmart', tier: 'ent', ar: 'التنبيه الذكي (شخص واحد بحسب جدول المهمات ثم التالي)', sel: [] },
             { k: 'helpbot', tier: 'ent', ar: 'المساعد الآلي في «الدعم الفني» (حلول سريعة وتحويل البلاغات)', sel: ['#helpBotPanel'] },
+            { k: 'perfcoach', tier: 'ent', ar: 'مساعد التقييم الوظيفي (خاص بالموظف: ميثاق الأداء وخطة الإنجاز)', sel: ['#menuPerfBtn', '#perfModal'] },
             { k: 'taskschedule', tier: 'ent', ar: 'جدول المهمات (توزيع أيام الميدان على الموظفين)', sel: ['#schedViewBtn-assign'] }
         ];
         const BASE_SERVICES_AR = ['بوابة الطلبات (تسليم واستلام وتأمين مركبة)', 'التنبيه الفوري للسائق وإسناد الطلب', 'مراحل التنفيذ والتسليم الموثّق بالتوقيع', 'متابعة الطلب والتقييم', 'الجداول وحسابات المستخدمين والأقسام', 'دليل الجهات'];
@@ -10229,6 +10246,201 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             if (msg) { msg.value = '[بلاغ عبر المساعد الآلي] المشكلة: ' + i.ar + tried + ' — الأهمية: ' + i.pri + '.\nتفاصيل إضافية: '; msg.focus(); try { msg.setSelectionRange(msg.value.length, msg.value.length); } catch (e) {} }
             try { (msg || nm).scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
         }
+        // ===== مساعد التقييم الوظيفي (إضافة): خاص بالموظف وحده — يرفق تقييمه ويحوّله إلى أهداف وخطة إنجاز =====
+        // الخصوصية مفروضة في قواعد قاعدة البيانات: لا يقرأ الخطة والملف إلا صاحبهما (لا المدير ولا غيره).
+        const PERF_CATS = {
+            discipline: { ar: 'الحضور والانضباط', en: 'Attendance & discipline', kw: ['حضور', 'انضباط', 'التزام', 'تأخر', 'تأخير', 'غياب', 'دوام', 'انصراف', 'بصمة'],
+                stepsAr: ['راجع إفاداتك المسجلة هذا العام وحدّد أسبابها لتجنّب تكرارها.', 'أثبت الحضور والانصراف يومياً في وقته (حيّاك أو الحضور البديل عند التعطل).', 'ردّ على أي إفادة تصدر لك خلال يوم عمل.', 'أبلغ المشرف مسبقاً بأي ظرف قد يؤثر على دوامك.'],
+                stepsEn: ['Review this year\'s statements issued to you and note their causes.', 'Record check-in/out on time every day.', 'Reply to any statement within one working day.', 'Tell your supervisor in advance about anything that may affect attendance.'] },
+            ops: { ar: 'الأداء التشغيلي', en: 'Operational performance', kw: ['أداء', 'إنجاز', 'مهام', 'مهمة', 'سرعة', 'دقة', 'تسليم', 'استلام', 'جودة', 'رضا', 'طلبات', 'إنتاجية'],
+                stepsAr: ['ابقَ على وضع «متصل» أثناء الدوام واقبل الطلبات الواردة بسرعة.', 'أكّد الوصول والتسليم من الموقع الصحيح مع توقيع المستلم.', 'راجع تقييمات الطلبات المنجزة وعالج أسباب الملاحظات.', 'أنجز الفحص اليومي للمركبة قبل بدء المهام (إن كان عملك قيادة).'],
+                stepsEn: ['Stay "Online" during duty and accept incoming orders quickly.', 'Confirm arrival and delivery at the right location with the receiver\'s signature.', 'Review ratings of completed orders and address any remarks.', 'Complete the daily vehicle check before starting tasks (if you drive).'] },
+            skills: { ar: 'المهارات والتطوير', en: 'Skills & development', kw: ['دورة', 'تدريب', 'مهارة', 'مهارات', 'تطوير', 'شهادة', 'تعلم', 'كفاءة', 'معرفة'],
+                stepsAr: ['اختر دورة واحدة على الأقل ترتبط مباشرةً بنقطة الضعف في تقييمك.', 'أتمّ الدورة وارفع شهادتها في «ملفات الموظفين».', 'طبّق ما تعلمته في مهامك ودوّن مثالاً عملياً.', 'اطلب من مشرفك ملاحظاته بعد شهر من التطبيق.'],
+                stepsEn: ['Pick at least one course tied directly to a weak point in your evaluation.', 'Complete it and upload the certificate in "Staff files".', 'Apply what you learned and note a practical example.', 'Ask your supervisor for feedback after a month.'] },
+            conduct: { ar: 'السلوك المهني والتعاون', en: 'Professional conduct', kw: ['سلوك', 'تعاون', 'تواصل', 'فريق', 'احترام', 'علاقات', 'توجيهات', 'التعامل', 'مبادرة'],
+                stepsAr: ['تواصل بأسلوب مهذب ومهني مع طالبي الخدمة والزملاء.', 'تعاون مع الفريق في تبادل المهام والمناوبات عند الحاجة.', 'التزم بتوجيهات المشرفين وسجّل أي استفسار بشأنها.', 'بادر بتقديم اقتراح تحسين واحد على الأقل خلال الفترة.'],
+                stepsEn: ['Communicate politely and professionally with requesters and colleagues.', 'Cooperate with the team in swapping tasks and shifts when needed.', 'Follow supervisors\' directions and raise questions about them.', 'Offer at least one improvement suggestion during the period.'] },
+            other: { ar: 'هدف آخر', en: 'Other goal', kw: [],
+                stepsAr: ['حوّل الهدف إلى خطوات صغيرة قابلة للقياس.', 'حدّد موعداً أسبوعياً لمراجعة تقدّمك.', 'سجّل ما أنجزته كل أسبوع.', 'اطلب الدعم من مشرفك عند وجود عائق.'],
+                stepsEn: ['Break the goal into small measurable steps.', 'Set a weekly time to review progress.', 'Record what you completed each week.', 'Ask your supervisor for support when blocked.'] }
+        };
+        const PERF_MAX_GOALS = 12;
+        let perfPlan = null, perfBusy = false, perfLines = [], perfInd = { att: null, courses: null };
+        function perfCatGuess(t) { const x = String(t || ''); for (const k of ['discipline', 'skills', 'ops', 'conduct']) { if (PERF_CATS[k].kw.some(w => x.includes(w))) return k; } return 'other'; }
+        function perfGoalPct(g) { let n = 0; for (let i = 0; i < 4; i++) if ((g.m >> i) & 1) n++; return Math.round(n * 25); }
+        // نسبة الإنجاز الكلية مرجّحة بأوزان الأهداف (وزن غير محدد = 1)
+        function perfTotalPct(goals) {
+            const gs = goals || []; if (!gs.length) return 0;
+            const w = gs.map(g => Math.max(1, Number(g.w) || 0)), sum = w.reduce((a, b) => a + b, 0);
+            return Math.round(gs.reduce((a, g, i) => a + perfGoalPct(g) * w[i], 0) / sum);
+        }
+        // يرتّب الأسطر المستخرجة: الأسطر التي تحمل كلمات الأهداف والمؤشرات أولاً، ويستبعد الأسطر القصيرة جداً أو الطويلة جداً
+        function perfSuggest(lines) {
+            const seen = new Set(), out = [];
+            (lines || []).forEach(l => {
+                const t = String(l || '').replace(/\s+/g, ' ').trim(); if (t.length < 8 || t.length > 160 || seen.has(t)) return; seen.add(t);
+                const cat = perfCatGuess(t), hasPct = /\d{1,3}\s*%/.test(t), score = (cat !== 'other' ? 2 : 0) + (hasPct ? 1 : 0) + (/(هدف|مؤشر|نقطة|ضعف|تحسين|يحتاج|مستهدف)/.test(t) ? 2 : 0);
+                if (score > 0) out.push({ t, cat, score });
+            });
+            return out.sort((a, b) => b.score - a.score).slice(0, 25);
+        }
+        async function perfPdfLines(u8) {
+            const lib = await import('./vendor/pdfjs/pdf.min.mjs');
+            lib.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdfjs/pdf.worker.min.mjs', location.href).href;
+            const doc = await lib.getDocument({ data: u8 }).promise, lines = [];
+            const fixCh = t => String(t || '').normalize('NFKC').replace(/\u06CC/g, '\u064A').replace(/\u06BE/g, '\u0647').replace(/\u06A9/g, '\u0643').replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '');
+            for (let p = 1; p <= Math.min(doc.numPages, 15); p++) {
+                const tc = await (await doc.getPage(p)).getTextContent();
+                const its = tc.items.filter(it => it.str && it.transform).map(it => ({ s: fixCh(it.str), x: it.transform[4], y: it.transform[5], w: it.width || 0, h: Math.abs(it.height || it.transform[3] || 10) })).filter(it => it.s.trim() || it.w > 0);
+                its.sort((a, b) => b.y - a.y); const rows = [];
+                its.forEach(it => { const r = rows[rows.length - 1]; if (r && Math.abs(r.y - it.y) <= Math.max(2.5, it.h * 0.45)) r.items.push(it); else rows.push({ y: it.y, items: [it] }); });
+                rows.forEach(r => {
+                    const txt = r.items.map(i => i.s).join(''), ar = (txt.match(/[\u0600-\u06FF]/g) || []).length > (txt.match(/[A-Za-z]/g) || []).length;
+                    r.items.sort((a, b) => ar ? b.x - a.x : a.x - b.x);
+                    let line = '', prev = null;
+                    r.items.forEach(it => {
+                        if (prev) { const gap = ar ? prev.x - (it.x + it.w) : it.x - (prev.x + prev.w); if (gap > Math.max(1.5, it.h * 0.22)) line += ' '; }
+                        line += it.s; prev = it;
+                    });
+                    line = line.replace(/\s+/g, ' ').replace(/\s+([\u064B-\u0652])/g, '$1').trim();
+                    if (ar) line = line.replace(/[()\u00AB\u00BB\[\]]/g, c => ({ '(': ')', ')': '(', '\u00AB': '\u00BB', '\u00BB': '\u00AB', '[': ']', ']': '[' })[c]); // الأقواس تُقرأ معكوسة في الأسطر العربية المرسومة يميناً ليساراً
+                    if (line) lines.push(line);
+                });
+            }
+            return lines;
+        }
+        function perfSelf() { return hrUid(); }
+        async function perfLoad() {
+            if (!firestoreDb || !perfSelf()) { perfPlan = null; renderPerf(); return; }
+            try {
+                const d = await firestoreDb.collection('kah_perf_plans').doc(perfSelf()).get();
+                perfPlan = d.exists ? d.data() : null;
+            } catch (e) { perfPlan = null; hrNoDb(); }
+            try {
+                const me = perfSelf(), yr = new Date().getFullYear(), from = new Date(yr, 0, 1).getTime();
+                const [ar, fl] = await Promise.all([firestoreDb.collection('kah_att_reports').where('uid', '==', me).get(), firestoreDb.collection('kah_staff_files').where('ownerUid', '==', me).get()]);
+                const att = {}; let na = 0; ar.forEach(x => { const r = x.data() || {}; if ((r.issuedAtMs || 0) >= from) { att[r.kind] = (att[r.kind] || 0) + 1; na++; } });
+                let nc = 0; fl.forEach(x => { const r = x.data() || {}; if (r.cat === 'course' && (r.atMs || 0) >= from) nc++; });
+                perfInd = { att: { total: na, by: att }, courses: nc };
+            } catch (e) { perfInd = { att: null, courses: null }; }
+            renderPerf();
+        }
+        function openPerfModal() {
+            if (!hrStaffOk() || !featOn('perfcoach')) return;
+            perfLines = []; setDisplay('perfModal', true, 'flex'); renderPerf(); perfLoad();
+        }
+        function perfEnsure() { if (!perfPlan) perfPlan = { uid: perfSelf(), year: new Date().getFullYear(), goals: [], file: null, notes: '', atMs: Date.now() }; return perfPlan; }
+        async function perfSave() {
+            if (!firestoreDb || !perfSelf()) { hrNoDb(); return false; }
+            const p = perfEnsure();
+            const doc = { uid: perfSelf(), year: Number(p.year) || new Date().getFullYear(), goals: (p.goals || []).slice(0, PERF_MAX_GOALS).map(g => ({ id: String(g.id).slice(0, 20), t: hrClean(g.t, 160), cat: PERF_CATS[g.cat] ? g.cat : 'other', w: hrNum(g.w, 100), m: hrNum(g.m, 15) })), file: p.file || null, notes: hrClean(p.notes, 400), atMs: Date.now() };
+            try { await firestoreDb.collection('kah_perf_plans').doc(perfSelf()).set(doc); perfPlan = doc; return true; } catch (e) { hrNoDb(); return false; }
+        }
+        function perfAddGoal(title, cat, w) {
+            const p = perfEnsure(), ar = currentLang === 'ar';
+            if ((p.goals || []).length >= PERF_MAX_GOALS) { showToast(ar ? 'بلغت الحد الأعلى من الأهداف (12)' : 'Goal limit reached (12)', '', 'fa-bullseye', 'amber'); return; }
+            const t = hrClean(title, 160); if (!t) return;
+            if ((p.goals || []).some(g => g.t === t)) return;
+            p.goals = (p.goals || []).concat([{ id: generateCollisionFreeId('PG'), t, cat: PERF_CATS[cat] ? cat : perfCatGuess(t), w: hrNum(w, 100), m: 0 }]);
+            perfSave().then(() => renderPerf());
+        }
+        function perfAddManual() {
+            const t = document.getElementById('perfNewT'), c = document.getElementById('perfNewC'), w = document.getElementById('perfNewW');
+            if (!t || !t.value.trim()) return; perfAddGoal(t.value, c && c.value, w && w.value); t.value = '';
+        }
+        function perfPickSug(i) { const s = (perfSuggest(perfLines) || [])[i]; if (!s) return; const m = s.t.match(/(\d{1,3})\s*%/); perfAddGoal(s.t, s.cat, m ? m[1] : 0); }
+        function perfToggleStep(gid, bit) {
+            const g = ((perfPlan || {}).goals || []).find(x => x.id === gid); if (!g) return;
+            g.m = (g.m || 0) ^ (1 << bit); perfSave().then(() => renderPerf());
+        }
+        function perfSetCat(gid, cat) { const g = ((perfPlan || {}).goals || []).find(x => x.id === gid); if (!g || !PERF_CATS[cat]) return; g.cat = cat; g.m = 0; perfSave().then(() => renderPerf()); }
+        function perfDelGoal(gid) {
+            if (!confirm(currentLang === 'ar' ? 'حذف هذا الهدف من خطتك؟' : 'Remove this goal from your plan?')) return;
+            perfPlan.goals = (perfPlan.goals || []).filter(x => x.id !== gid); perfSave().then(() => renderPerf());
+        }
+        async function perfPickFile(inp) {
+            const f = inp.files && inp.files[0]; if (!f || perfBusy) return; const ar = currentLang === 'ar';
+            if (f.size > FILE_MAX) { showToast(ar ? 'حجم الملف أكبر من 4 ميغابايت' : 'File larger than 4 MB', '', 'fa-file-circle-xmark', 'amber'); inp.value = ''; return; }
+            if (!firestoreDb || !perfSelf()) { hrNoDb(); return; }
+            perfBusy = true; renderPerf(); const written = [];
+            try {
+                const b64 = await readAsB64(f), n = Math.max(1, Math.ceil(b64.length / FILE_CHUNK)), me = perfSelf();
+                await perfDropFileChunks();
+                for (let i = 0; i < n; i++) { const cid = me + '_' + i; await firestoreDb.collection('kah_perf_chunks').doc(cid).set({ i, ownerUid: me, data: b64.slice(i * FILE_CHUNK, (i + 1) * FILE_CHUNK) }); written.push(cid); }
+                perfEnsure().file = { fn: hrClean(f.name, 120), mime: String(f.type || 'application/octet-stream').slice(0, 100), size: f.size, chunks: n, atMs: Date.now() };
+                await perfSave();
+                if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) { try { perfLines = await perfPdfLines(new Uint8Array(await f.arrayBuffer())); } catch (e) { perfLines = []; } }
+                showToast(ar ? 'تم حفظ الملف بخصوصية تامة ✓' : 'File saved privately ✓', '', 'fa-lock', 'teal');
+            } catch (e) { for (const c of written) { try { await firestoreDb.collection('kah_perf_chunks').doc(c).delete(); } catch (x) {} } hrNoDb(); }
+            perfBusy = false; inp.value = ''; renderPerf();
+        }
+        async function perfDropFileChunks() {
+            const f = (perfPlan || {}).file; if (!f || !firestoreDb) return;
+            for (let i = 0; i < (Number(f.chunks) || 0); i++) { try { await firestoreDb.collection('kah_perf_chunks').doc(perfSelf() + '_' + i).delete(); } catch (e) {} }
+        }
+        async function perfFetchFile() {
+            const f = (perfPlan || {}).file; if (!f) return null; let b64 = '';
+            for (let i = 0; i < (Number(f.chunks) || 1); i++) { const d = await firestoreDb.collection('kah_perf_chunks').doc(perfSelf() + '_' + i).get(); if (!d.exists) throw new Error('missing'); b64 += (d.data() || {}).data || ''; }
+            const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8;
+        }
+        async function perfDownload() {
+            if (perfBusy) return; perfBusy = true; renderPerf();
+            try { const u8 = await perfFetchFile(), f = perfPlan.file; const url = URL.createObjectURL(new Blob([u8], { type: f.mime })); const a = document.createElement('a'); a.href = url; a.download = f.fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); } catch (e) { hrNoDb(); }
+            perfBusy = false; renderPerf();
+        }
+        async function perfReread() {
+            if (perfBusy) return; perfBusy = true; renderPerf();
+            try { perfLines = await perfPdfLines(await perfFetchFile()); } catch (e) { perfLines = []; showToast(currentLang === 'ar' ? 'تعذّرت قراءة نص الملف' : 'Could not read the file text', '', 'fa-file-circle-xmark', 'amber'); }
+            perfBusy = false; renderPerf();
+        }
+        async function perfDeleteFile() {
+            if (perfBusy || !confirm(currentLang === 'ar' ? 'حذف ملف التقييم نهائياً؟ (أهدافك وخطتك تبقى)' : 'Delete the evaluation file? (your goals and plan stay)')) return;
+            perfBusy = true; renderPerf(); await perfDropFileChunks(); perfPlan.file = null; perfLines = []; await perfSave(); perfBusy = false; renderPerf();
+        }
+        function perfIndHtml(g) {
+            const ar = currentLang === 'ar';
+            if (g.cat === 'discipline' && perfInd.att) { const by = perfInd.att.by, parts = Object.keys(by).map(k => (ATT_TYPES[k] ? (ar ? ATT_TYPES[k].ar : ATT_TYPES[k].en) : k) + ' ' + by[k]).join(' • ');
+                return '<div class="mt-1 text-[11px] font-black text-sky-800">📊 ' + (ar ? 'إفاداتك المسجّلة هذا العام: ' : 'Statements this year: ') + perfInd.att.total + (parts ? ' (' + escHtml(parts) + ')' : '') + '</div>'; }
+            if (g.cat === 'skills' && perfInd.courses !== null) return '<div class="mt-1 text-[11px] font-black text-sky-800">📊 ' + (ar ? 'الدورات المرفوعة في ملفك هذا العام: ' : 'Courses uploaded this year: ') + perfInd.courses + '</div>';
+            return '';
+        }
+        function renderPerf() {
+            const box = document.getElementById('perfBody'); if (!box) return; const ar = currentLang === 'ar', p = perfPlan, goals = (p && p.goals) || [];
+            const f = p && p.file, total = perfTotalPct(goals), sug = perfSuggest(perfLines);
+            let h = '<div class="rounded-2xl border border-sky-200 bg-sky-50 p-3 font-bold text-sky-950 mb-3"><i class="fa-solid fa-lock ml-1"></i>' + (ar ? 'ملفك وخطتك محفوظان بخصوصية تامة: لا يراهما المدير ولا المشرفون ولا أي مستخدم آخر داخل المنصة.' : 'Your file and plan are private: not visible to the Director, supervisors, or any other user in the platform.') + '</div>';
+            h += '<div class="hr-up"><div class="font-black text-slate-800"><i class="fa-solid fa-file-arrow-up text-sky-600 ml-1"></i>' + (ar ? '١) أرفق تقييمك الوظيفي أو ميثاق الأداء (من «موارد» أو أي جهة)' : '1) Attach your evaluation / performance charter') + '</div>';
+            h += f ? '<div class="flex flex-wrap items-center gap-2"><span class="font-black">' + escHtml(f.fn) + ' (' + fmtSize(f.size) + ')</span><button type="button" class="hr-btn" onclick="perfDownload()">' + (ar ? 'تنزيل' : 'Download') + '</button>' + (/pdf/i.test(f.mime) ? '<button type="button" class="hr-btn" onclick="perfReread()">' + (ar ? 'قراءة النص واقتراح الأهداف' : 'Read text & suggest goals') + '</button>' : '') + '<button type="button" class="hr-btn" onclick="perfDeleteFile()">' + (ar ? 'حذف الملف' : 'Delete file') + '</button></div>' : '';
+            h += '<label class="hr-pick"><input type="file" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onchange="perfPickFile(this)"><i class="fa-solid fa-paperclip"></i><span>' + (perfBusy ? (ar ? 'جارٍ المعالجة…' : 'Working…') : f ? (ar ? 'استبدال الملف' : 'Replace file') : (ar ? 'اختر الملف (PDF أو صورة، حتى 4 ميغابايت)' : 'Choose a file (PDF or image, up to 4 MB)')) + '</span></label></div>';
+            if (f && !/pdf/i.test(f.mime)) h += '<div class="mt-2 text-[11px] font-bold text-amber-800">' + (ar ? 'هذا الملف صورة أو مستند غير نصي، فلا يمكن قراءة نصه تلقائياً. أضف أهدافك من تقييمك يدوياً في الخطوة التالية.' : 'This file is an image or non-text document, so its text cannot be read automatically. Add your goals manually below.') + '</div>';
+            if (sug.length) { h += '<div class="mt-3 rounded-2xl border border-slate-200 bg-white p-3"><div class="font-black mb-1.5">' + (ar ? 'أسطر من ملفك قد تكون أهدافاً — اضغط (+) لإضافة ما يناسبك:' : 'Lines from your file that may be goals — tap (+) to add:') + '</div><div class="space-y-1.5 max-h-56 overflow-y-auto">' + sug.map((x, i) => '<div class="flex items-start gap-2"><button type="button" class="hr-btn ok" onclick="perfPickSug(' + i + ')">+</button><span class="font-bold">' + escHtml(x.t) + ' <span class="text-[10px] text-slate-500">(' + (ar ? PERF_CATS[x.cat].ar : PERF_CATS[x.cat].en) + ')</span></span></div>').join('') + '</div></div>'; }
+            else if (perfLines.length) h += '<div class="mt-2 text-[11px] font-bold text-amber-800">' + (ar ? 'لم أجد في نص الملف أسطراً واضحة للأهداف، أضفها يدوياً أدناه.' : 'No clear goal lines found; add them manually below.') + '</div>';
+            h += '<div class="hr-up mt-3"><div class="font-black text-slate-800"><i class="fa-solid fa-bullseye text-sky-600 ml-1"></i>' + (ar ? '٢) أهدافك ونقاط التحسين' : '2) Your goals & improvement areas') + '</div>'
+                + '<div class="hr-row2"><input id="perfNewT" class="hr-in" maxlength="160" placeholder="' + (ar ? 'اكتب هدفاً أو نقطة ضعف من تقييمك…' : 'Write a goal or weak point…') + '"><select id="perfNewC" class="hr-in">' + Object.keys(PERF_CATS).map(k => '<option value="' + k + '">' + (ar ? PERF_CATS[k].ar : PERF_CATS[k].en) + '</option>').join('') + '</select></div>'
+                + '<div class="flex gap-2"><input id="perfNewW" type="number" min="0" max="100" class="hr-in" style="max-width:110px" placeholder="' + (ar ? 'الوزن %' : 'Weight %') + '"><button type="button" class="hr-btn ok" onclick="perfAddManual()">' + (ar ? 'إضافة الهدف' : 'Add goal') + '</button></div></div>';
+            if (goals.length) {
+                h += '<div class="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-3"><div class="flex items-center justify-between font-black text-emerald-900"><span>' + (ar ? 'إنجازك الكلي' : 'Overall progress') + '</span><span>' + total + '%</span></div><div class="h-2.5 rounded-full bg-white border border-emerald-200 mt-1.5 overflow-hidden"><div class="h-full bg-emerald-500" style="width:' + total + '%"></div></div></div>';
+                h += goals.map(g => { const c = PERF_CATS[g.cat] || PERF_CATS.other, st = ar ? c.stepsAr : c.stepsEn, pct = perfGoalPct(g);
+                    return '<div class="mt-3 rounded-2xl border border-slate-200 bg-white p-3"><div class="flex items-start justify-between gap-2"><div class="font-black">' + escHtml(g.t) + (g.w ? ' <span class="text-[10px] text-slate-500">(' + (ar ? 'الوزن ' : 'weight ') + g.w + '%)</span>' : '') + '</div><button type="button" class="text-rose-600 font-black cursor-pointer" onclick="perfDelGoal(\'' + g.id + '\')">✕</button></div>'
+                        + '<div class="flex items-center gap-2 mt-1"><select class="hr-in" style="max-width:220px" onchange="perfSetCat(\'' + g.id + '\', this.value)">' + Object.keys(PERF_CATS).map(k => '<option value="' + k + '"' + (k === g.cat ? ' selected' : '') + '>' + (ar ? PERF_CATS[k].ar : PERF_CATS[k].en) + '</option>').join('') + '</select><span class="font-black text-emerald-700">' + pct + '%</span></div>' + perfIndHtml(g)
+                        + '<div class="mt-2 space-y-1.5">' + st.map((s, i) => '<label class="flex items-start gap-2 cursor-pointer"><input type="checkbox" ' + (((g.m >> i) & 1) ? 'checked ' : '') + 'onchange="perfToggleStep(\'' + g.id + '\', ' + i + ')"><span class="font-bold ' + (((g.m >> i) & 1) ? 'line-through text-slate-400' : '') + '">' + escHtml(s) + '</span></label>').join('') + '</div></div>'; }).join('');
+            } else h += '<div class="mt-3 text-center text-slate-500 font-bold">' + (ar ? 'أضف أهدافك لتظهر لك خطة الإنجاز وخطواتها.' : 'Add your goals to see your plan and steps.') + '</div>';
+            box.innerHTML = h;
+        }
+        // تذكير أسبوعي بنسبة الإنجاز عند الدخول (مرة كل 7 أيام على الأكثر)
+        let perfRemindDone = false;
+        async function perfRemind() {
+            try {
+                if (perfRemindDone || !isAuthenticated || !hrStaffOk() || !featOn('perfcoach') || !firestoreDb || !perfSelf()) return; perfRemindDone = true;
+                const k = 'kah_perf_remind_' + perfSelf(); const last = Number(localStorage.getItem(k) || 0); if (Date.now() - last < 7 * 864e5) return;
+                const d = await firestoreDb.collection('kah_perf_plans').doc(perfSelf()).get(); if (!d.exists) return;
+                const gs = (d.data() || {}).goals || []; if (!gs.length) return;
+                const left = gs.reduce((a, g) => a + (4 - [0, 1, 2, 3].filter(i => (g.m >> i) & 1).length), 0);
+                localStorage.setItem(k, String(Date.now()));
+                showToast(currentLang === 'ar' ? 'خطتك الوظيفية: أنجزت ' + perfTotalPct(gs) + '%' : 'Your career plan: ' + perfTotalPct(gs) + '% done', currentLang === 'ar' ? 'متبقٍ ' + left + ' خطوة — افتح «مساعد التقييم الوظيفي» لمتابعتها' : left + ' steps left', 'fa-bullseye', 'teal');
+            } catch (e) {}
+        }
+        setInterval(() => { try { perfRemind(); } catch (e) {} }, 20000);
         function openSupportModal() { try { helpBotRender(); const a = document.getElementById('helpBotAnswer'); if (a) a.classList.add('hidden'); } catch (e) {} document.getElementById('supportModal').classList.remove('hidden'); document.getElementById('supportModal').classList.add('flex'); }
         function closeSupportModal() { document.getElementById('supportModal').classList.add('hidden'); document.getElementById('supportModal').classList.remove('flex'); }
 

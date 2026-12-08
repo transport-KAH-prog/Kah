@@ -76,6 +76,16 @@ async def main():
         got = await pg.evaluate("()=>dispatchAllowed([],'d2',1000,1000,45000)")
         ok = got is True; fails += 0 if ok else 1
         print(('نجح  ' if ok else 'فشل  ') + 'لا مكلّف معروف: يصل للجميع فوراً ← ' + str(got))
+        # مساعد التقييم الوظيفي: الأوزان ونسب الإنجاز واقتراح الأهداف
+        for name, expr, exp in [('نسبة الهدف: خطوتان من أربع', "perfGoalPct({m:3})", 50),
+                                ('الإنجاز الكلي مرجّح بالأوزان', "perfTotalPct([{w:75,m:15},{w:25,m:0}])", 75),
+                                ('بلا أهداف: صفر', "perfTotalPct([])", 0),
+                                ('تصنيف سطر الدورات', "perfCatGuess('إتمام دورة تدريبية')", 'skills'),
+                                ('تصنيف سطر الحضور', "perfCatGuess('خفض نسبة التأخير والغياب')", 'discipline'),
+                                ('اقتراح الأهداف يستبعد الأسطر العامة', "perfSuggest(['صفحة 1 من 2','هدف: رفع الالتزام بالحضور إلى 95%']).length", 1)]:
+            got = await pg.evaluate("()=>" + expr)
+            ok = got == exp; fails += 0 if ok else 1
+            print(('نجح  ' if ok else 'فشل  ') + name + ' ← ' + str(got))
         await b.close()
     if errs: print('أخطاء صفحة:', errs[:3]); fails += 1
     print('\nالنتيجة:', 'كل الاختبارات نجحت' if fails == 0 else f'{fails} اختبار فاشل')
