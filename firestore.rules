@@ -1424,44 +1424,6 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------------
-    // Performance coach (employee-private): only the owner can read or write.
-    // Deliberately NOT readable by directors, supervisors or administrators.
-    // ------------------------------------------------------------------
-    match /kah_perf_plans/{uid} {
-      allow read, delete: if hasProfile() && !isVisitor() && request.auth.uid == uid;
-      allow create, update: if featOn('perfcoach') && hasProfile() && !isVisitor() && request.auth.uid == uid &&
-        request.resource.data.keys().hasOnly(['uid','year','goals','file','notes','atMs']) &&
-        request.resource.data.uid == uid &&
-        request.resource.data.year is int &&
-        request.resource.data.goals is list &&
-        request.resource.data.goals.size() <= 12 &&
-        (request.resource.data.file == null ||
-          (request.resource.data.file is map &&
-           request.resource.data.file.size <= 4194304 &&
-           request.resource.data.file.chunks is int &&
-           request.resource.data.file.chunks >= 1 &&
-           request.resource.data.file.chunks <= 8)) &&
-        request.resource.data.notes is string &&
-        request.resource.data.notes.size() <= 400 &&
-        request.resource.data.atMs is int &&
-        isNearNow(request.resource.data.atMs);
-    }
-
-    match /kah_perf_chunks/{id} {
-      allow read, delete: if hasProfile() && !isVisitor() && resource.data.ownerUid == request.auth.uid;
-      allow create: if featOn('perfcoach') && hasProfile() && !isVisitor() &&
-        request.resource.data.keys().hasOnly(['i','ownerUid','data']) &&
-        request.resource.data.ownerUid == request.auth.uid &&
-        request.resource.data.i is int &&
-        request.resource.data.i >= 0 &&
-        request.resource.data.i <= 7 &&
-        id == request.auth.uid + '_' + string(request.resource.data.i) &&
-        request.resource.data.data is string &&
-        request.resource.data.data.size() <= 950000;
-      allow update: if featOn('perfcoach') && false;
-    }
-
-    // ------------------------------------------------------------------
     // Live positions
     // ------------------------------------------------------------------
     match /kah_locations/{uid} {
