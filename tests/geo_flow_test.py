@@ -101,12 +101,13 @@ async def main():
             ok = got == exp; fails += 0 if ok else 1
             print(('نجح  ' if ok else 'فشل  ') + name + ' ← ' + str(got))
         # مدير النظام التقني: لا اطلاع على شؤون الموظفين إلا بمفتاح طوارئ ساري
-        T = "(()=>{isAuthenticated=true;hrUid=()=>'u1';"
+        T = "(()=>{isAuthenticated=true;hrUid=()=>'u1';techHandover=true;"
         for name, js, exp in [
-            ('المدير التقني بلا مفتاح: محجوب', T + "activePermissionKey='2030';techGrant=null;return [hrStaffOk(),hrStaffOkBase(),techHrOk()].join()})()", 'false,true,false'),
+            ('المدير التقني بلا مفتاح: محجوب', T + "techHandover=true;activePermissionKey='2030';techGrant=null;return [hrStaffOk(),hrStaffOkBase(),techHrOk()].join()})()", 'false,true,false'),
             ('مفتاح ساري باسمه: متاح', T + "activePermissionKey='2030';techGrant={uid:'u1',untilMs:Date.now()+60000};return hrStaffOk()})()", True),
             ('مفتاح منتهٍ: محجوب', T + "activePermissionKey='2030';techGrant={uid:'u1',untilMs:Date.now()-1};return hrStaffOk()})()", False),
             ('مفتاح لمستخدم آخر: محجوب', T + "activePermissionKey='2030';techGrant={uid:'u2',untilMs:Date.now()+60000};return hrStaffOk()})()", False),
+            ('قبل التسليم: المدير التقني كامل الصلاحيات', T + "techHandover=false;activePermissionKey='2030';techGrant=null;return [hrStaffOk(),mrIsDir()].join()})()", 'true,true'),
             ('المدير غير متأثر', T + "activePermissionKey='1020';techGrant=null;return hrStaffOk()})()", True),
             ('اعتماد التقارير للمدير وحده', T + "activePermissionKey='2030';const a=mrIsDir();activePermissionKey='1020';return [a,mrIsDir()].join()})()", 'false,true')]:
             got = await pg.evaluate(js); ok = got == exp
