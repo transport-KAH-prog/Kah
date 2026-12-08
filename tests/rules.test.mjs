@@ -360,6 +360,17 @@ await check('المدير لا يكتب بطاقة الاشتراك', () => asse
 await check('المدير يقرأ بطاقة الاشتراك', () => assertSucceeds(om('subscription', dirDb).get()));
 await check('المشرف لا يقرأ بطاقة الاشتراك', () => assertFails(om('subscription', as('uSup')).get()));
 
+// ===== انتهاء الاشتراك: مهلة سماح 30 يوماً ثم قفل الكتابة على الخدمات الإضافية =====
+const subAt = (endMs) => env.withSecurityRulesDisabled(async (c) => { await c.firestore().collection('kah_system').doc('subscription').set({ entity: 'ج', startMs: endMs - 86400000 * 365, endMs, atMs: now(), by: 'x' }); });
+await subAt(now() - 10 * 86400000);
+await check('اشتراك منتهٍ ضمن مهلة السماح: الكتابة تعمل', () => assertSucceeds(toneDoc().set({ data: 'UklGRg', mime: 'audio/wav', atMs: now() })));
+await subAt(now() - 40 * 86400000);
+await check('اشتراك منتهٍ بعد مهلة السماح: الكتابة على الإضافية مرفوضة', () => assertFails(toneDoc().set({ data: 'UklGRg', mime: 'audio/wav', atMs: now() })));
+await check('بعد انتهاء المهلة: القراءة تبقى', () => assertSucceeds(toneDoc().get()));
+await subAt(now() + 30 * 86400000);
+await check('اشتراك ساريّ: الكتابة تعمل', () => assertSucceeds(toneDoc().set({ data: 'UklGRg', mime: 'audio/wav', atMs: now() })));
+await env.withSecurityRulesDisabled(async (c) => { await c.firestore().collection('kah_system').doc('subscription').delete(); });
+
 await env.cleanup();
 const failed = results.filter((r) => !r[0]);
 console.log(`\nTOTAL ${results.length - failed.length} / ${results.length}`);
