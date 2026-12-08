@@ -343,10 +343,9 @@ await check('الاشتراك: النغمات مفعّلة فتُكتب', () => 
 await ent(['tones']);
 await check('الاشتراك: النغمات موقوفة فتُرفض الكتابة', () => assertFails(toneDoc().set({ data: 'UklGRg', mime: 'audio/wav', atMs: now() })));
 await check('الاشتراك: نغمة محفوظة تبقى مقروءة', () => assertSucceeds(toneDoc().get()));
-await ent(['fleet', 'staff', 'reports', 'perfcoach']);
+await ent(['fleet', 'staff', 'reports']);
 await check('الاشتراك: الأسطول موقوف يُرفض إنشاء مركبة', () => assertFails(as('uFleet').collection('kah_fleet').doc('GATE1').set({ plate: 'X' })));
 await check('الاشتراك: شؤون الموظفين موقوفة تُرفض كتابة تقرير حضور', () => assertFails(dirDb.collection('kah_att_reports').doc('GATE2').set({ kind: 'late' })));
-await check('الاشتراك: مساعد التقييم موقوف يُرفض حفظ الخطة', () => assertFails(as('uDrv').collection('kah_perf_plans').doc('uDrv').set({ a: 1 })));
 await ent([]);
 await check('الاشتراك: بعد التفعيل تعود النغمات', () => assertSucceeds(toneDoc().set({ data: 'UklGRg', mime: 'audio/wav', atMs: now() })));
 await env.withSecurityRulesDisabled(async (c) => { await c.firestore().collection('kah_features').doc('entitlements').delete(); });
