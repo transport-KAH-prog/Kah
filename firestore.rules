@@ -1085,8 +1085,11 @@ service cloud.firestore {
           docId == 'config' &&
           isDirector() &&
           request.resource.data.keys().hasOnly([
-            'epoch','shifts','roster','updatedBy','updatedAtMs'
-          ])
+            'epoch','shifts','roster','validUntil','updatedBy','updatedAtMs'
+          ]) &&
+          // Optional renewal date (YYYY-MM-DD) set by the director when renewing the schedule.
+          (!('validUntil' in request.resource.data) ||
+            (request.resource.data.validUntil is string && request.resource.data.validUntil.size() == 10))
         ) ||
         (
           docId == 'duty' &&
