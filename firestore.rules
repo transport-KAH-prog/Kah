@@ -52,9 +52,14 @@ service cloud.firestore {
         get(/databases/$(database)/documents/kah_system/handover).data.get('active', false) == true;
     }
     // الاشتراكات: الميزة الموقوفة في kah_features/entitlements تُمنع الكتابة عليها من الخادم أيضاً (تبقى البيانات محفوظة وقابلة للقراءة)
+    // انتهاء الاشتراك: بعد مهلة سماح 30 يوماً من نهاية المدة في بطاقة الاشتراك تُمنع الكتابة على الخدمات الإضافية (تبقى الأساسية والقراءة)
+    function subLive() {
+      return !exists(/databases/$(database)/documents/kah_system/subscription) ||
+        get(/databases/$(database)/documents/kah_system/subscription).data.get('endMs', 0) + 2592000000 > request.time.toMillis();
+    }
     function featOn(k) {
-      return !exists(/databases/$(database)/documents/kah_features/entitlements) ||
-        !(k in get(/databases/$(database)/documents/kah_features/entitlements).data.get('off', []));
+      return subLive() && (!exists(/databases/$(database)/documents/kah_features/entitlements) ||
+        !(k in get(/databases/$(database)/documents/kah_features/entitlements).data.get('off', [])));
     }
     function hrAllowed() { return role() != '2030' || !handoverOn() || emergencyOn(); }
     function canSetRole(r) { return r != '1020' || isFounder(); }
