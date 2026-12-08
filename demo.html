@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ودّيها | عرض تجريبي</title>
+<meta name="robots" content="noindex">
+</head>
+<body style="margin:0;background:#020813;color:#94a3b8;font-family:Tahoma,sans-serif;display:flex;align-items:center;justify-content:center;height:100vh">جارٍ تحميل العرض التجريبي…
+<script>
+/* نسخة العرض التجريبي: تحمّل index.html نفسه وتستبدل كل ما يخص مستشفى معيناً بأسماء محايدة قبل التشغيل،
+   فلا يتكرر الملف ويبقى العرض متزامناً مع المنصة. الرابط: /demo.html */
+(function () {
+  var R = [
+    ['تجمع جدة الصحي الأول • مستشفى الملك عبدالعزيز بجدة', 'التجمع الصحي التجريبي • مستشفى الواحة التجريبي'],
+    ['مستشفى الملك عبدالعزيز بجدة (تجمع جدة الصحي الأول)', 'مستشفى الواحة التجريبي (التجمع الصحي التجريبي)'],
+    ['قسم الطوارئ - مستشفى الملك عبدالعزيز', 'قسم الطوارئ - مستشفى الواحة التجريبي'],
+    ['مستشفى الملك عبدالعزيز بجدة', 'مستشفى الواحة التجريبي'],
+    ['مستشفى الملك عبدالعزيز', 'مستشفى الواحة التجريبي'],
+    ['تجمع جدة الصحي الأول', 'التجمع الصحي التجريبي'],
+    ['Jeddah First Health Cluster', 'Demo Health Cluster'],
+    ['King Abdulaziz Hospital, Jeddah', 'Al-Waha Demo Hospital'],
+    ['King Abdulaziz Hospital in Jeddah', 'Al-Waha Demo Hospital'],
+    ['King Abdulaziz Hospital', 'Al-Waha Demo Hospital'],
+    ["'المحجر', 'الشرفية', 'الفضيلة'", "'الشمال', 'الوسط', 'الجنوب'"],
+    /* أسماء وبريد حقيقيان في دليل الحسابات الثابت والجداول وقوالب الطباعة */
+    ["يوسف محمد خيري", "سلطان بن ناصر الحربي"],
+    ["يوسف خيري", "سلطان الحربي"],
+    ["عائض عوض القرني", "خالد بن عمر الشهري"],
+    ["عائض القرني", "خالد الشهري"],
+    ["عايض القرني", "خالد الشهري"],
+    ["علي صالح القرني", "ماجد بن فيصل العتيبي"],
+    ["علي القرني", "ماجد العتيبي"],
+    ["خالد المولد", "سعود الدوسري"],
+    ["أحمد السلمي", "ناصر الزهراني"],
+    ["حسن حداد", "راشد الغامدي"],
+    ["خالد الزهراني", "تركي السبيعي"],
+    ["عبدالله البقمي", "عبدالله القحطاني"],
+    ["د. علي الغامدي", "د. عمر المطيري"],
+    ["سعد الغامدي", "فواز العنزي"],
+    ["عبد العزيز العامري", "بدر الشمري"],
+    ["عبدالعزيز العامري", "بدر الشمري"],
+    ["عبد العزيز المالكي", "وليد الحارثي"],
+    ["عبدالعزيز المالكي", "وليد الحارثي"],
+    ["علي القرشي", "أنس الجهني"],
+    ["فهد بن عطاالله القرشي", "زياد العمري"],
+    ["فهد عطاالله القرشي", "زياد العمري"],
+    ["فهد القرشي", "زياد العمري"],
+    ["محمد المشعلي", "مشاري الرشيدي"],
+    ["ياسين البارقي", "نواف البقمي"],
+    ["Yousef Khairi", "Sultan Al-Harbi"],
+    ["Ayedh Al-Qarni", "Khaled Al-Shehri"],
+    ["Ali Al-Qarni", "Majed Al-Otaibi"],
+    ["Khaled Al-Mawlid", "Saud Al-Dosari"],
+    ["Ahmed Al-Sulami", "Nasser Al-Zahrani"],
+    ["Hassan Haddad", "Rashed Al-Ghamdi"],
+    ["Khaled Al-Zahrani", "Turki Al-Subaie"],
+    ["Abdullah Al-Baqami", "Abdullah Al-Qahtani"],
+    ["Ali Al-Ghamdi", "Omar Al-Mutairi"],
+    ["Saad Al-Ghamdi", "Fawaz Al-Anazi"],
+    ["Abdulaziz Al-Amri", "Badr Al-Shammari"],
+    ["Abdulaziz Al-Malki", "Waleed Al-Harthi"],
+    ["Ali Al-Qurashi", "Anas Al-Juhani"],
+    ["Fahad Al-Qurashi", "Ziyad Al-Omari"],
+    ["Mohammed Al-Mashali", "Mishari Al-Rashidi"],
+    ["Yassin Al-Bariqi", "Nawaf Al-Buqami"],
+    ["JED-KAH-Attendance@moh.gov.sa", "attendance@demo.example"],
+    ["JED-KAH-Tr@moh.gov.sa", "transport@demo.example"],
+    ["'مركز الفضيلة': 'Al-Fadeela Center'", "'مركز الجنوب': 'South Center'"],
+    ["Yousef Mohammed Khairi", "Sultan Nasser Al-Harbi"],
+    ["Ali Saleh Al-Qarni", "Majed Faisal Al-Otaibi"],
+    ["Ayedh Awad Al-Qarni", "Khaled Omar Al-Shehri"],
+    ["data-en=\"Fahad bin Atallah Al-Qurashi\">زياد العمري", "data-en=\"Ziyad Al-Omari\">زياد العمري"],
+    ["KAH-Transport-Report", "Transport-Report"],
+    ["dept: 'مركز الفضيلة'", "dept: 'مركز الجنوب'"],
+    ["'الأزرق الملكي (تجمع جدة الصحي)'", "'الأزرق الملكي'"]
+  ];
+  fetch('index.html', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
+    R.forEach(function (p) { t = t.split(p[0]).join(p[1]); });
+    t = t.replace('<head>', '<head><script>window.KAH_DEMO=true;<\/script><style>.lock-video-link{display:none!important}</style>');
+    document.open(); document.write(t); document.close();
+  }).catch(function () { document.body.textContent = 'تعذر تحميل العرض التجريبي. أعد المحاولة.'; });
+})();
+</script>
+</body>
+</html>
