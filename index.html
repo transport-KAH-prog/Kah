@@ -10615,11 +10615,37 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
         }
         // يرتّب الأسطر المستخرجة: الأسطر التي تحمل كلمات الأهداف والمؤشرات أولاً، ويستبعد الأسطر القصيرة جداً أو الطويلة جداً
         function perfSuggest(lines) {
+            const L = (lines || []).map(l => String(l || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+            const NOISE = /(تقييم الأداء|نموذج|دورة الأداء|رقم الموظف|حالة التقييم|خطة الأداء|اسم الموظف|اسم المدير|فئة التوظيف|تاريخ (البداية|النهاية|الإنجاز)|نتيجة التقييم|درجة التقييم|مستوي? التقييم|اسم الهدف|مجموعة الهدف|الوزن النسبي|نمط القياس|نوع القياس|معيار القياس|طريقة القياس|اسم الجدارة|مستو[يى] (الاتقان|الإتقان)|الوصف|صفحة\s*\d|^#|نقاط القوة|الإنجازات الإضافية|المستندات الداعمة|اسم الملف|التصنيف|الاحتياج|الجدارات|الأهداف النقاط|المتوقع|المستهدفة|المحققة)/;
+            const LVL = { 'الأول': 'الأول', 'الثاني': 'الثاني', 'الثالث': 'الثالث', 'الرابع': 'الرابع', 'الخامس': 'الخامس' };
             const seen = new Set(), out = [];
-            (lines || []).forEach(l => {
-                const t = String(l || '').replace(/\s+/g, ' ').trim(); if (t.length < 8 || t.length > 160 || seen.has(t)) return; seen.add(t);
+            const push = (t, cat, score, w) => { if (!t || seen.has(t)) return; seen.add(t); out.push({ t, cat: cat || perfCatGuess(t), score, w: w || 0 }); };
+            let sec = '';
+            L.forEach((t, i) => {
+                if (/^الأهداف(\s|$)/.test(t)) sec = 'goals'; else if (/^الجدارات(\s|$)/.test(t)) sec = 'comp';
+                else if (/^(نقاط القوة|نقاط التحسين|الإنجازات الإضافية|خطة التطوير|المستندات الداعمة)/.test(t)) sec = 'other';
+                if (sec === 'other') return;
+                // نموذج «موارد»: صف هدف كمّي/نوعي يسبقه سطر اسم الهدف
+                if (sec === 'goals' && /(Quantitative|Qualitative)/i.test(t)) {
+                    const prev = L[i - 1] || '', name = (prev.length >= 6 && !NOISE.test(prev) && /[؀-ۿ]/.test(prev)) ? prev : '';
+                    const wm = t.match(/%\s*(\d{1,3})\b/) || t.match(/\b(\d{1,3})\s*%/), tg = t.match(/\b(\d+(?:\.\d+)?)\s+(?:Minimum|Maximum|Number|Min|Max)/i);
+                    if (name) push(name + (/\s(في|من|على|إلى|عن|مع|و)$/.test(name) ? ' …' : '') + (tg ? ' (المستهدف: ' + tg[1] + ')' : ''), /دور(ة|ات)|تدريب/.test(name) ? 'skills' : perfCatGuess(name), 9, wm ? Number(wm[1]) : 0);
+                    return;
+                }
+                if (sec === 'goals') return;
+                // الجدارات: «اسم المستوى الثالث» ⇒ هدف الارتقاء بالجدارة
+                if (sec === 'comp') {
+                    const m = t.match(/^([؀-ۿ ]{3,40}?)\s+المستوى\s+(الأول|الثاني|الثالث|الرابع|الخامس)$/);
+                    if (m && LVL[m[2]]) {
+                        const nm = m[1].trim() === 'المسؤولية' ? 'المسؤولية الشخصية' : m[1].trim();
+                        push('الارتقاء بجدارة «' + nm + '» من المستوى ' + LVL[m[2]] + ' إلى المستوى الأعلى', 'conduct', 6, 0);
+                    }
+                    return;
+                }
+                if (NOISE.test(t) || /^[\d\s.\-%A-Za-z()]+$/.test(t) || /\b\d{6,}\b/.test(t)) return;
+                if (t.length < 8 || t.length > 160) return;
                 const cat = perfCatGuess(t), hasPct = /\d{1,3}\s*%/.test(t), score = (cat !== 'other' ? 2 : 0) + (hasPct ? 1 : 0) + (/(هدف|مؤشر|نقطة|ضعف|تحسين|يحتاج|مستهدف)/.test(t) ? 2 : 0);
-                if (score > 0) out.push({ t, cat, score });
+                if (score > 0) push(t, cat, score, 0);
             });
             return out.sort((a, b) => b.score - a.score).slice(0, 25);
         }
@@ -10687,7 +10713,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             const t = document.getElementById('perfNewT'), c = document.getElementById('perfNewC'), w = document.getElementById('perfNewW');
             if (!t || !t.value.trim()) return; perfAddGoal(t.value, c && c.value, w && w.value); t.value = '';
         }
-        function perfPickSug(i) { const s = (perfSuggest(perfLines) || [])[i]; if (!s) return; const m = s.t.match(/(\d{1,3})\s*%/); perfAddGoal(s.t, s.cat, m ? m[1] : 0); }
+        function perfPickSug(i) { const s = (perfSuggest(perfLines) || [])[i]; if (!s) return; const m = s.t.match(/(\d{1,3})\s*%/); perfAddGoal(s.t, s.cat, s.w || (m ? m[1] : 0)); }
         function perfToggleStep(gid, bit) {
             const g = ((perfPlan || {}).goals || []).find(x => x.id === gid); if (!g) return;
             g.m = (g.m || 0) ^ (1 << bit); perfSave().then(() => renderPerf());
