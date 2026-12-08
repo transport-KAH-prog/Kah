@@ -335,6 +335,24 @@ await check('المدير التقني يبدأ التنفيذ', () => assertSuc
 await check('المدير التقني لا يعتمد', () => assertFails(om('opmodel_req', fdb).set(rq('approved', '2030'))));
 await check('المدير يعتمد بعد التنفيذ', () => assertSucceeds(om('opmodel_req', dirDb).set(rq('approved', '1020'))));
 
+// ===== فرض الاشتراكات من الخادم (الكتابة فقط؛ البيانات تبقى محفوظة) =====
+const ent = (off) => env.withSecurityRulesDisabled(async (c) => { await c.firestore().collection('kah_features').doc('entitlements').set({ off, plan: 'custom', updatedBy: 'x', atMs: now() }); });
+const toneDoc = () => as('uDrv').collection('kah_user_tones').doc('uDrv');
+await ent([]);
+await check('الاشتراك: النغمات مفعّلة فتُكتب', () => assertSucceeds(toneDoc().set({ data: 'UklGRg', mime: 'audio/wav', atMs: now() })));
+await ent(['tones']);
+await check('الاشتراك: النغمات موقوفة فتُرفض الكتابة', () => assertFails(toneDoc().set({ data: 'UklGRg', mime: 'audio/wav', atMs: now() })));
+await check('الاشتراك: نغمة محفوظة تبقى مقروءة', () => assertSucceeds(toneDoc().get()));
+await check('الاشتراك: الطلبات الأساسية تعمل دائماً', () => assertSucceeds(as('uDrv').collection('kah_requests').limit(1).get()));
+await ent(['fleet', 'staff', 'reports', 'perfcoach']);
+await check('الاشتراك: الأسطول موقوف يُرفض إنشاء مركبة', () => assertFails(as('uFleet').collection('kah_fleet').doc('GATE1').set({ plate: 'X' })));
+await check('الاشتراك: شؤون الموظفين موقوفة تُرفض كتابة تقرير حضور', () => assertFails(dirDb.collection('kah_att_reports').doc('GATE2').set({ kind: 'late' })));
+await check('الاشتراك: مساعد التقييم موقوف يُرفض حفظ الخطة', () => assertFails(as('uDrv').collection('kah_perf_plans').doc('uDrv').set({ a: 1 })));
+await ent([]);
+await check('الاشتراك: بعد التفعيل تعود النغمات', () => assertSucceeds(toneDoc().set({ data: 'UklGRg', mime: 'audio/wav', atMs: now() })));
+await env.withSecurityRulesDisabled(async (c) => { await c.firestore().collection('kah_features').doc('entitlements').delete(); });
+await check('الاشتراك: بلا إعداد تعمل كل الميزات', () => assertSucceeds(toneDoc().set({ data: 'UklGRg', mime: 'audio/wav', atMs: now() })));
+
 await env.cleanup();
 const failed = results.filter((r) => !r[0]);
 console.log(`\nTOTAL ${results.length - failed.length} / ${results.length}`);
