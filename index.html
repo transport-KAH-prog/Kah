@@ -5535,7 +5535,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             { k: 'escalations', tier: 'pro', ar: 'إفادات الطلبات المتأخرة', sel: ['#menuEscLogBtn'] },
             { k: 'audit', tier: 'pro', ar: 'الأرشيف وسجل المحذوفات', sel: ['#menuArchiveBtn', '#menuTrashBtn'] },
             { k: 'tones', tier: 'ent', ar: 'استوديو النغمات المخصصة', sel: ['#headerToneStudioBtn'] },
-            { k: 'schedshare', tier: 'ent', ar: 'مشاركة الجداول كصورة (واتساب)', sel: ['#schedShareBtn'] }
+            { k: 'taskschedule', tier: 'ent', ar: 'جدول المهمات (توزيع أيام الميدان على الموظفين)', sel: ['#schedViewBtn-assign'] }
         ];
         const BASE_SERVICES_AR = ['بوابة الطلبات (تسليم واستلام وتأمين مركبة)', 'التنبيه الفوري للسائق وإسناد الطلب', 'مراحل التنفيذ والتسليم الموثّق بالتوقيع', 'متابعة الطلب والتقييم', 'الجداول وحسابات المستخدمين والأقسام', 'دليل الجهات'];
         const FEATURE_PLANS = { essential: FEATURES.map(f => f.k), professional: FEATURES.filter(f => f.tier === 'ent').map(f => f.k), enterprise: [] };
@@ -5550,6 +5550,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             const valid = new Set(FEATURES.map(f => f.k));
             entState = { off: (Array.isArray(off) ? off : []).filter(k => valid.has(k)), plan: String(plan || '') };
             try { document.documentElement.setAttribute('data-feat-off', entState.off.join(' ')); } catch (e) {}
+            try { if (entState.off.includes('taskschedule') && typeof activeSchedView !== 'undefined' && activeSchedView === 'assign') switchSchedView('roster'); } catch (e) {}
             try { const m = document.getElementById('secDashModal'); if (m && m.style.display !== 'none' && secDash.tab === 'ent') secEntRender(); } catch (e) {}
         }
         function secEntRender() {
