@@ -24,7 +24,7 @@ function png() { // توقيع مختلق: خط منحنٍ بسيط
   return 'data:image/png;base64,' + Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ih), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]).toString('base64');
 }
 const SIG = png();
-async function cols() { return (await db.listCollections()).map((c) => c.id).filter((id) => !KEEP.has(id) && !id.startsWith(BK)); }
+async function cols() { return (await db.listCollections()).map((c) => c.id).filter((id) => !KEEP.has(id) && !id.startsWith(BK) && !id.startsWith('wk_')); }
 async function docsOf(id) { return (await db.collection(id).get()).docs; }
 async function commit(ops) { for (let i = 0; i < ops.length; i += 400) { const b = db.batch(); ops.slice(i, i + 400).forEach((f) => f(b)); await b.commit(); } }
 function build(usersDocs, privDocs, schedDocs) {
