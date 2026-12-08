@@ -2642,6 +2642,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
           <button type="button" id="sdTab-act" class="sd-tab" onclick="secDashTab('act')"><i class="fa-solid fa-list-check"></i> سجل الإجراءات</button>
           <button type="button" id="sdTab-dev" class="sd-tab" onclick="secDashTab('dev')"><i class="fa-solid fa-mobile-screen"></i> الأجهزة المعروفة</button>
           <button type="button" id="sdTab-contracts" class="sd-tab" onclick="secDashTab('contracts')"><i class="fa-solid fa-file-signature"></i> عقودي التشغيلية</button>
+          <button type="button" id="sdTab-ent" class="sd-tab" onclick="secDashTab('ent')"><i class="fa-solid fa-layer-group"></i> الاشتراكات والإضافات</button>
         </div>
         <div class="sd-body">
           <div id="sdTop">
@@ -2660,6 +2661,17 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
               <div class="sd-stat fail"><b id="sdStFail">0</b><span>المحاولات الفاشلة اليوم</span></div>
             </div>
             <div id="sdAlerts"></div>
+          </div>
+          <div id="sdPane-ent" style="display:none">
+            <div class="sd-note">تحدد هذه الصفحة الخدمات الظاهرة في المنصة للجهة. الخدمات الأساسية تعمل دائماً، وما سواها يُفعَّل بحسب الاشتراك أو الإضافة. التغيير يسري على جميع المستخدمين فور الحفظ.</div>
+            <div class="sd-bar" style="flex-wrap:wrap;gap:6px">
+              <button type="button" class="sd-btn alt" onclick="secEntPreset('essential')">الأساسي</button>
+              <button type="button" class="sd-btn alt" onclick="secEntPreset('professional')">الاحترافي</button>
+              <button type="button" class="sd-btn alt" onclick="secEntPreset('enterprise')">المؤسسي الذكي</button>
+              <button type="button" class="sd-btn" onclick="secEntSave()"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
+            </div>
+            <div id="sdEntBody"></div>
+            <div id="sdEntMsg" class="sd-mut" style="margin-top:8px"></div>
           </div>
           <div id="sdPane-ctl" style="display:none">
             <div class="sd-bar"><span class="sd-mut" id="sdCtlAt"></span><button type="button" class="sd-btn" onclick="secCtlRender(true)"><i class="fa-solid fa-rotate"></i> تحديث</button></div>
@@ -5510,11 +5522,67 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             secDashTab(secDash.tab); secDashLoad();
         }
         function closeSecDash() { setDisplay('secDashModal', false); }
+
+        // =================================================================
+        // الاشتراكات والإضافات — الخدمات الأساسية تعمل دائماً، وغيرها يُفعَّل بحسب اشتراك الجهة
+        // الافتراضي: كل الخدمات مفعّلة إلى أن يحفظ مدير النظام التقني إعداداً (kah_features/entitlements)
+        // =================================================================
+        const FEATURES = [
+            { k: 'fleet', tier: 'pro', ar: 'أسطول السيارات (الوثائق والصيانة والفحص)', sel: ['#fleetManagementSection'] },
+            { k: 'livemap', tier: 'pro', ar: 'الخريطة الحية للسائقين وطالبي الخدمة', sel: ['#menuLiveMapBtn', '#liveMapModal'] },
+            { k: 'reports', tier: 'pro', ar: 'تقارير الأعمال الشهرية والسنوية', sel: ['#mmReportsTile'] },
+            { k: 'staff', tier: 'pro', ar: 'شؤون الموظفين (الإفادات والحضور وملفات الموظفين)', sel: ['#menuAttBtn', '#menuHayakBtn', '#menuFilesBtn'] },
+            { k: 'escalations', tier: 'pro', ar: 'إفادات الطلبات المتأخرة', sel: ['#menuEscLogBtn'] },
+            { k: 'audit', tier: 'pro', ar: 'الأرشيف وسجل المحذوفات', sel: ['#menuArchiveBtn', '#menuTrashBtn'] },
+            { k: 'tones', tier: 'ent', ar: 'استوديو النغمات المخصصة', sel: ['#headerToneStudioBtn'] }
+        ];
+        const BASE_SERVICES_AR = ['بوابة الطلبات (تسليم واستلام وتأمين مركبة)', 'التنبيه الفوري للسائق وإسناد الطلب', 'مراحل التنفيذ والتسليم الموثّق بالتوقيع', 'متابعة الطلب والتقييم', 'الجداول وحسابات المستخدمين والأقسام', 'دليل الجهات'];
+        const FEATURE_PLANS = { essential: FEATURES.map(f => f.k), professional: FEATURES.filter(f => f.tier === 'ent').map(f => f.k), enterprise: [] };
+        let entState = { off: [], plan: '' };
+        (function featStyleInit() {
+            try {
+                const css = FEATURES.map(f => f.sel.map(x => 'html[data-feat-off~="' + f.k + '"] ' + x).join(',') + '{display:none!important}').join('\n');
+                const st = document.createElement('style'); st.id = 'featStyle'; st.textContent = css; document.head.appendChild(st);
+            } catch (e) {}
+        })();
+        function applyEntitlements(off, plan) {
+            const valid = new Set(FEATURES.map(f => f.k));
+            entState = { off: (Array.isArray(off) ? off : []).filter(k => valid.has(k)), plan: String(plan || '') };
+            try { document.documentElement.setAttribute('data-feat-off', entState.off.join(' ')); } catch (e) {}
+            try { const m = document.getElementById('secDashModal'); if (m && m.style.display !== 'none' && secDash.tab === 'ent') secEntRender(); } catch (e) {}
+        }
+        function secEntRender() {
+            const box = document.getElementById('sdEntBody'); if (!box) return;
+            const off = new Set(entState.off);
+            const row = f => '<label class="sd-chk" style="display:flex;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid #e2e8f0"><input type="checkbox" id="sdEnt_' + f.k + '"' + (off.has(f.k) ? '' : ' checked') + '> <span>' + f.ar + '</span></label>';
+            const grp = (title, list) => '<div style="margin-top:12px"><div style="font-weight:900;font-size:12.5px;margin-bottom:4px">' + title + '</div>' + list.map(row).join('') + '</div>';
+            box.innerHTML = '<div style="margin-top:6px"><div style="font-weight:900;font-size:12.5px;margin-bottom:4px">الخدمات الأساسية (تعمل دائماً)</div>' + BASE_SERVICES_AR.map(x => '<div style="padding:5px 4px;color:#475569;font-size:12px">• ' + x + '</div>').join('') + '</div>' +
+                grp('اشتراك «الاحترافي»', FEATURES.filter(f => f.tier === 'pro')) + grp('«المؤسسي الذكي» وإضافات', FEATURES.filter(f => f.tier === 'ent'));
+        }
+        function secEntPreset(p) {
+            const off = new Set(FEATURE_PLANS[p] || []);
+            FEATURES.forEach(f => { const c = document.getElementById('sdEnt_' + f.k); if (c) c.checked = !off.has(f.k); });
+            entState.plan = p;
+            const m = document.getElementById('sdEntMsg'); if (m) m.textContent = 'تم اختيار الباقة. اضغط «حفظ» لتطبيقها.';
+        }
+        async function secEntSave() {
+            if (!isFounderSession() || !firestoreDb) return;
+            const m = document.getElementById('sdEntMsg');
+            const off = FEATURES.filter(f => { const c = document.getElementById('sdEnt_' + f.k); return c && !c.checked; }).map(f => f.k);
+            let plan = 'custom';
+            Object.keys(FEATURE_PLANS).forEach(k => { const a = FEATURE_PLANS[k].slice().sort().join(','), b = off.slice().sort().join(','); if (a === b) plan = k; });
+            try {
+                await firestoreDb.collection('kah_features').doc('entitlements').set({ off, plan, updatedBy: cleanPersonName((activeStaffMember || {}).arName || 'مدير النظام التقني').slice(0, 80), atMs: Date.now() });
+                applyEntitlements(off, plan);
+                if (m) m.textContent = 'تم الحفظ وسريانه على جميع المستخدمين.';
+            } catch (e) { if (m) m.textContent = 'تعذر الحفظ. تأكد من نشر قواعد Firestore المحدّثة ثم أعد المحاولة.'; }
+        }
         function secDashTab(t) {
             secDash.tab = t; secDash.lim = 300;
-            ['ctl', 'vis', 'act', 'dev', 'contracts'].forEach(k => { const p = document.getElementById('sdPane-' + k); if (p) p.style.display = k === t ? 'block' : 'none'; const b = document.getElementById('sdTab-' + k); if (b) b.classList.toggle('sd-on', k === t); });
-            const top = document.getElementById('sdTop'); if (top) top.style.display = (t === 'contracts' || t === 'ctl') ? 'none' : 'block';
+            ['ctl', 'vis', 'act', 'dev', 'contracts', 'ent'].forEach(k => { const p = document.getElementById('sdPane-' + k); if (p) p.style.display = k === t ? 'block' : 'none'; const b = document.getElementById('sdTab-' + k); if (b) b.classList.toggle('sd-on', k === t); });
+            const top = document.getElementById('sdTop'); if (top) top.style.display = (t === 'contracts' || t === 'ctl' || t === 'ent') ? 'none' : 'block';
             if (t === 'contracts') secContractsLoad();
+            if (t === 'ent') { secEntRender(); return; }
             if (t === 'ctl') { secCtlRender(true); return; }
             secDashRender();
         }
@@ -8885,6 +8953,7 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                     if (isAuthenticated) { renderSchedulesView(); if (schedAdminOpen()) renderSchedAdmin(); }
                     try { publishDutyDoc(); } catch (e) {}
                 }, () => {}));
+                cloudUnsubs.push(firestoreDb.collection('kah_features').doc('entitlements').onSnapshot(snap => { const d = snap && snap.exists ? snap.data() : null; applyEntitlements(d ? d.off : [], d ? d.plan : ''); }, () => {}));
                 cloudUnsubs.push(firestoreDb.collection('kah_leaves').onSnapshot(snap => {
                     const arr = []; snap.forEach(x => arr.push(x.data())); scheduleLeaves = arr.filter(l => l && l.name && l.from && l.to);
                     if (isAuthenticated) { renderSchedulesView(); if (schedAdminOpen()) renderSchedAdmin(); }

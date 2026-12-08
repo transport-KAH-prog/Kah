@@ -2123,6 +2123,18 @@ service cloud.firestore {
       allow read, delete: if isFounder();
     }
 
+    // Service entitlements: any signed-in user with a profile may read; only the technical system administrator may write.
+    match /kah_features/{id} {
+      allow read: if signedIn() && hasProfile();
+      allow create, update: if id == 'entitlements' && isFounder() &&
+        request.resource.data.keys().hasOnly(['off', 'plan', 'updatedBy', 'atMs']) &&
+        request.resource.data.off is list && request.resource.data.off.size() <= 20 &&
+        request.resource.data.plan is string && request.resource.data.plan.size() <= 20 &&
+        isShortString(request.resource.data.updatedBy, 80) &&
+        request.resource.data.atMs is int;
+      allow delete: if false;
+    }
+
     // Deny every collection not explicitly listed above.
   }
 }
