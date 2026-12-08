@@ -5641,7 +5641,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             const off = new Set(entState.off);
             const row = f => '<label class="sd-chk" style="display:flex;gap:8px;align-items:center;padding:7px 4px;border-bottom:1px solid #e2e8f0"><input type="checkbox" id="sdEnt_' + f.k + '"' + (off.has(f.k) ? '' : ' checked') + '> <span>' + f.ar + '</span></label>';
             const grp = (title, list) => '<div style="margin-top:12px"><div style="font-weight:900;font-size:12.5px;margin-bottom:4px">' + title + '</div>' + list.map(row).join('') + '</div>';
-            box.innerHTML = '<div style="margin-top:6px"><div style="font-weight:900;font-size:12.5px;margin-bottom:4px">الخدمات الأساسية (تعمل دائماً)</div>' + BASE_SERVICES_AR.map(x => '<div style="padding:5px 4px;color:#475569;font-size:12px">• ' + x + '</div>').join('') + '</div>' +
+            box.innerHTML = '<div style="margin-top:6px"><div style="font-weight:900;font-size:12.5px;margin-bottom:4px">الباقة الأساسية (الخدمات الرسمية، تعمل دائماً)</div>' + BASE_SERVICES_AR.map(x => '<div style="padding:5px 4px;color:#475569;font-size:12px">• ' + x + '</div>').join('') + '</div>' +
                 grp('باقة Pro', FEATURES.filter(f => f.tier === 'pro')) + grp('باقة Smart', FEATURES.filter(f => f.tier === 'ent'));
         }
         function secEntPreset(p) {
@@ -6767,6 +6767,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             "تم الحفظ وسريانه على جميع المستخدمين.": "Saved and in effect for all users.",
             "تعذر الحفظ. تأكد من نشر قواعد Firestore المحدّثة ثم أعد المحاولة.": "Could not save. Make sure the updated Firestore rules are published, then try again.",
             "الخدمات الأساسية (تعمل دائماً)": "Core services (always on)",
+            "الباقة الأساسية (الخدمات الرسمية، تعمل دائماً)": "Essential package (official services, always on)",
             "باقة Pro": "Pro package",
             "باقة Smart": "Smart package",
             "أسطول السيارات (الوثائق والصيانة والفحص)": "Vehicle fleet (documents, maintenance, inspection)",
