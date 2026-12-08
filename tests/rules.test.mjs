@@ -335,6 +335,19 @@ await check('المدير التقني يبدأ التنفيذ', () => assertSuc
 await check('المدير التقني لا يعتمد', () => assertFails(om('opmodel_req', fdb).set(rq('approved', '2030'))));
 await check('المدير يعتمد بعد التنفيذ', () => assertSucceeds(om('opmodel_req', dirDb).set(rq('approved', '1020'))));
 
+// ===== فرض مفاتيح الخدمات من الخادم =====
+await check('قبل التعطيل: المدير يقرأ ملف موظف', () => assertSucceeds(dirDb.collection('kah_staff_files').doc('SF1').get()));
+await check('قبل التعطيل: مشرف الأسطول يقرأ إعداد التقارير', () => assertSucceeds(as('uFleet').collection('kah_mr').doc('config').get()));
+await env.withSecurityRulesDisabled(async (c) => { await c.firestore().collection('kah_features').doc('entitlements').set({ off: ['staff', 'reports', 'tones'], plan: 'custom', updatedBy: 'x', atMs: now() }); });
+await check('شؤون الموظفين معطّلة: يُرفض القراءة', () => assertFails(dirDb.collection('kah_staff_files').doc('SF1').get()));
+await check('شؤون الموظفين معطّلة: تقارير الحضور مرفوضة', () => assertFails(dirDb.collection('kah_att_reports').doc('AR1').get()));
+await check('التقارير معطّلة: مرفوضة', () => assertFails(as('uFleet').collection('kah_mr').doc('config').get()));
+await check('النغمات معطّلة: المستخدم لا يقرأ نغمته', () => assertFails(as('uDrv').collection('kah_user_tones').doc('uDrv').get()));
+await check('الأسطول غير معطّل: يبقى مقروءاً', () => assertSucceeds(as('uFleet').collection('kah_fleet').doc('X1').get()));
+await check('الطلبات (الأساسية) تعمل دائماً', () => assertSucceeds(as('uDrv').collection('kah_requests').limit(1).get()));
+await env.withSecurityRulesDisabled(async (c) => { await c.firestore().collection('kah_features').doc('entitlements').set({ off: [], plan: 'enterprise', updatedBy: 'x', atMs: now() }); });
+await check('بعد التفعيل: شؤون الموظفين تعود', () => assertSucceeds(dirDb.collection('kah_staff_files').doc('SF1').get()));
+
 await env.cleanup();
 const failed = results.filter((r) => !r[0]);
 console.log(`\nTOTAL ${results.length - failed.length} / ${results.length}`);
