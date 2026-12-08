@@ -1447,6 +1447,9 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                       <button type="button" id="menuUsersBtn" style="display:none" onclick="openUsersModal(); toggleMoreMenu(false)" class="menu-item menu-indigo">
                         <span class="mi-ico"><i class="fa-solid fa-users-gear"></i></span><span class="flex flex-col leading-tight text-right"><span>إدارة المستخدمين</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="إنشاء وحظر وحذف الحسابات" data-en="Create, block or delete accounts">إنشاء وحظر وحذف الحسابات</span></span>
                     </button>
+                      <button type="button" id="menuTechGrantBtn" style="display:none" onclick="openTechGrant(); toggleMoreMenu(false)" class="menu-item menu-rose">
+                        <span class="mi-ico"><i class="fa-solid fa-key"></i></span><span class="flex flex-col leading-tight text-right"><span>مفتاح الطوارئ للمدير التقني</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="إذن مؤقت ومسجّل للاطلاع على شؤون الموظفين" data-en="Temporary, logged access to staff affairs">إذن مؤقت ومسجّل للاطلاع على شؤون الموظفين</span></span>
+                    </button>
                       <button type="button" id="menuPresenceBtn" style="display:none" onclick="openPresenceModal(); toggleMoreMenu(false)" class="menu-item menu-emerald">
                         <span class="mi-ico"><i class="fa-solid fa-user-clock"></i></span><span class="flex flex-col leading-tight text-right"><span>المتصلون والإحصائيات</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="من يستخدم النظام الآن وإحصائيات الدخول" data-en="Who is online + login stats">من يستخدم النظام الآن وإحصائيات الدخول</span></span>
                         <span id="menuPresenceCount" class="bg-white text-emerald-700 text-[10px] font-black px-1.5 rounded-full">0</span>
@@ -2327,6 +2330,16 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                 <div id="podErr" class="hidden text-rose-700 font-black bg-rose-50 border border-rose-200 rounded-xl p-2"></div>
                 <button type="button" onclick="podSubmit()" class="w-full py-3.5 rounded-2xl font-black text-sm text-white bg-gradient-to-r from-emerald-600 to-teal-600 shadow-lg cursor-pointer"><i class="fa-solid fa-check-double"></i> <span id="podSubmitTxt">تأكيد التسليم وإغلاق المهمة</span></button>
             </div>
+        </div>
+    </div>
+    <div id="techGrantBar" style="display:none" class="fixed top-0 inset-x-0 z-[400] bg-red-700 text-white text-[11px] font-black text-center py-1 px-2 no-print"></div>
+    <div id="techGrantModal" style="display:none" class="fixed inset-0 z-[180] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 no-print">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 text-slate-900 overflow-hidden">
+            <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between gap-3">
+                <h3 class="font-black text-sm">مفتاح الطوارئ للمدير التقني</h3>
+                <button type="button" onclick="setDisplay('techGrantModal', false)" class="text-slate-300 hover:text-white text-lg cursor-pointer" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="techGrantBody" class="p-4 text-xs space-y-3"></div>
         </div>
     </div>
     <div id="perfModal" style="display:none" class="fixed inset-0 z-[179] bg-slate-950/80 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
@@ -4738,7 +4751,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             setDisplay('menuLiveMapBtn', supPlus, 'flex');
             if (!supPlus) { try { closeLiveMapModal(); } catch (e) {} }
             setDisplay('menuFilesBtn', hrStaffOk(), 'flex');
-            setDisplay('menuHayakBtn', hrStaffOk(), 'flex'); setDisplay('menuPerfBtn', hrStaffOk(), 'flex'); if (!isAuthenticated) { hyOpen = null; hyPending = []; hyMine = []; hyHist = []; } try { renderHyBanner(); hyBadge(); } catch (e) {}
+            setDisplay('menuHayakBtn', hrStaffOk(), 'flex'); setDisplay('menuPerfBtn', hrStaffOkBase(), 'flex'); setDisplay('menuTechGrantBtn', isAuthenticated && String(activePermissionKey) === '1020', 'flex'); if (!isAuthenticated) { hyOpen = null; hyPending = []; hyMine = []; hyHist = []; } try { renderHyBanner(); hyBadge(); } catch (e) {}
             setDisplay('mmReportsTile', mrAllowed(), 'flex'); setDisplay('admMrBtn', mrAllowed(), 'flex'); mrBadge(); if (!mrAllowed()) { try { setDisplay('mrModal', false); closeMrPrint(); } catch (e) {} }
             try { const sig = isAuthenticated + '_' + activePermissionKey + '_' + opsUid(); if (sig !== window.__opsSig) { window.__opsSig = sig; opsOnLogin(); } } catch (e) {}
             document.body.classList.toggle('er-req', isErReq()); document.body.classList.toggle('drv-role', isAuthenticated && String(activePermissionKey) === '4050'); setDisplay('menuPolicyBtn', !isErReq(), 'flex');
@@ -6767,6 +6780,16 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             "تم الحفظ وسريانه على جميع المستخدمين.": "Saved and in effect for all users.",
             "تعذر الحفظ. تأكد من نشر قواعد Firestore المحدّثة ثم أعد المحاولة.": "Could not save. Make sure the updated Firestore rules are published, then try again.",
             "الخدمات الأساسية (تعمل دائماً)": "Core services (always on)",
+            "مفتاح الطوارئ للمدير التقني": "Emergency key for the technical admin",
+            "إذن مؤقت ومسجّل للاطلاع على شؤون الموظفين": "Temporary, logged access to staff affairs",
+            "منح المفتاح": "Grant key",
+            "سحب المفتاح الآن": "Revoke now",
+            "المدة": "Duration",
+            "ساعة واحدة": "1 hour",
+            "4 ساعات": "4 hours",
+            "24 ساعة": "24 hours",
+            "السبب (إلزامي)": "Reason (required)",
+            "اكتب السبب": "Reason required",
             "الباقة الأساسية (الخدمات الرسمية، تعمل دائماً)": "Essential package (official services, always on)",
             "باقة برو": "Pro package",
             "باقة سمارت": "Smart package",
@@ -7819,7 +7842,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
         function escCanSee(e) { const rk = String(activePermissionKey); return escMine(e) || ESC_TIER2_ROLES.includes(rk) || rk === '5060'; }
         function escAlertFor(e) { const rk = String(activePermissionKey); return escMine(e) || (ESC_TIER2_ROLES.includes(rk) && escIsUp(e)); }
         // يطابق قاعدة Firestore: يغلق الإفادة الإدارة ومشرف السائقين ومرسلها فقط (المناوب المستلم يتابعها ويتصل دون زر إغلاق)
-        function escCanResolve(e) { return ['1020', '2030', '5060'].includes(String(activePermissionKey)) || (!!e && !!e.byUid && e.byUid === hrUid()); }
+        function escCanResolve(e) { return (['1020', '2030', '5060'].includes(String(activePermissionKey)) && techHrOk()) || (!!e && !!e.byUid && e.byUid === hrUid()); }
         function escNames(list) { return (list || []).map(escPlainName).join('، '); }
         function escNoShowAfterMin(req) { const eta = req.etaUrgent ? 30 : (Number(req.etaMinutes) || 30); return Math.min(60, Math.max(30, eta)); }
         function escState(req) {
@@ -7999,7 +8022,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                 + (quiet.length ? `<details class="esc-quiet ${hot.length ? 'mt-3' : ''}"><summary><span><i class="fa-regular fa-eye ml-1"></i>${ar ? 'إفادات لدى المناوب (للاطلاع — دون تنبيه)' : 'Reports with the shift duty (for info)'}</span><span class="cnt">${quiet.length}</span></summary>${quiet.map(row).join('')}</details>` : '');
         }
         // ===== سجل الإفادات (للمدير والمساعد ومشرف وحدة السائقين) =====
-        function escLogAllowed() { return isAuthenticated && !isVisitorReadOnly() && ['1020', '2030', '5060'].includes(String(activePermissionKey)); }
+        function escLogAllowed() { return isAuthenticated && !isVisitorReadOnly() && techHrOk() && ['1020', '2030', '5060'].includes(String(activePermissionKey)); }
         function openEscLogModal() { if (!escLogAllowed()) return; try { toggleMoreMenu(false); } catch (e) {} openAttModal('esc'); }
         function renderEscLog(target) {
             const box = target || document.getElementById('escLogBody'); if (!box) return; const ar = currentLang === 'ar';
@@ -8101,12 +8124,47 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
         };
         let attRows = [], attTab = '', attKind = 'absence', attOpen = '', attBusy = false, attPendingN = 0, attPendingSeen = -1, attStaff = null, attPrefill = null;
         function hrUid() { try { return (firebaseAuth && firebaseAuth.currentUser && firebaseAuth.currentUser.uid) || ''; } catch (e) { return ''; } }
-        function hrStaffOk() { return isAuthenticated && !isVisitorReadOnly() && !['8090', '3040', '9010'].includes(String(activePermissionKey)); } // المدير المناوب (الطوارئ) ليس من منسوبي الإدارة
+        // مدير النظام التقني (2030): دور تقني لا يطّلع على شؤون الموظفين إلا بمفتاح طوارئ مؤقت يمنحه مدير الإدارة (kah_emergency/grant)
+        let techGrant = null;
+        function techHrOk() { return String(activePermissionKey) !== '2030' || !!(techGrant && Number(techGrant.untilMs) > Date.now() && techGrant.uid === hrUid()); }
+        function hrStaffOkBase() { return isAuthenticated && !isVisitorReadOnly() && !['8090', '3040', '9010'].includes(String(activePermissionKey)); }
+        function hrStaffOk() { return hrStaffOkBase() && techHrOk(); }
+        let techGrantTimer = null;
+        function techGrantFmt(ms) { try { return new Date(ms).toLocaleString(currentLang === 'en' ? 'en-GB' : 'ar-SA', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }); } catch (e) { return ''; } }
+        function techGrantApply(wasOk) {
+            const rk = String(activePermissionKey), on = !!(techGrant && Number(techGrant.untilMs) > Date.now()), bar = document.getElementById('techGrantBar');
+            if (bar) { if (on && (rk === '1020' || rk === '2030')) { bar.textContent = (currentLang === 'en' ? 'Emergency key active until ' : 'مفتاح الطوارئ فعّال حتى ') + techGrantFmt(techGrant.untilMs) + ' — ' + String(techGrant.reason || '').slice(0, 80); bar.style.display = 'block'; } else bar.style.display = 'none'; }
+            clearTimeout(techGrantTimer); if (on) techGrantTimer = setTimeout(() => techGrantApply(true), Math.min(2147483000, Number(techGrant.untilMs) - Date.now() + 1000));
+            if (rk === '2030' && typeof wasOk === 'boolean' && wasOk !== techHrOk()) { showToast(currentLang === 'en' ? 'Access changed' : 'تغيّرت صلاحية الاطلاع', currentLang === 'en' ? 'Reloading…' : 'تُحدَّث الصفحة الآن…', 'fa-key', 'amber'); setTimeout(() => { try { location.reload(); } catch (e) {} }, 1800); }
+            try { refreshMenuByRole(); } catch (e) {}
+            if (document.getElementById('techGrantModal') && document.getElementById('techGrantModal').style.display !== 'none') renderTechGrant();
+        }
+        function openTechGrant() { if (!(isAuthenticated && String(activePermissionKey) === '1020')) return; setDisplay('techGrantModal', true, 'flex'); renderTechGrant(); }
+        function renderTechGrant() {
+            const box = document.getElementById('techGrantBody'); if (!box) return; const ar = currentLang !== 'en', on = !!(techGrant && Number(techGrant.untilMs) > Date.now());
+            if (on) box.innerHTML = '<div class="rounded-xl bg-rose-50 border border-rose-200 p-3 font-bold text-rose-900">' + (ar ? 'المفتاح فعّال حتى ' : 'Active until ') + escHtml(techGrantFmt(techGrant.untilMs)) + '<div class="mt-1 font-semibold">' + escHtml(String(techGrant.reason || '')) + '</div></div><button type="button" onclick="techGrantRevoke(this)" class="hr-btn sec w-full">' + (ar ? 'سحب المفتاح الآن' : 'Revoke now') + '</button>';
+            else box.innerHTML = '<p class="font-bold text-slate-600 leading-relaxed">' + (ar ? 'يتيح للمدير التقني الاطلاع مؤقتاً على شؤون الموظفين لمعالجة عطل. لا يشمل التقييم الوظيفي ولا الاعتماد نيابة عنك.' : 'Lets the technical admin temporarily view staff affairs to fix an issue. Excludes performance coaching and approvals on your behalf.') + '</p><label class="block font-black">' + (ar ? 'المدة' : 'Duration') + '<select id="techGrantHrs" class="w-full mt-1 border border-slate-300 rounded-lg p-2 font-bold"><option value="1">' + (ar ? 'ساعة واحدة' : '1 hour') + '</option><option value="4">' + (ar ? '4 ساعات' : '4 hours') + '</option><option value="24">' + (ar ? '24 ساعة' : '24 hours') + '</option></select></label><label class="block font-black">' + (ar ? 'السبب (إلزامي)' : 'Reason (required)') + '<textarea id="techGrantWhy" rows="2" maxlength="200" class="w-full mt-1 border border-slate-300 rounded-lg p-2 font-bold"></textarea></label><button type="button" onclick="techGrantCreate(this)" class="hr-btn w-full">' + (ar ? 'منح المفتاح' : 'Grant key') + '</button>';
+        }
+        async function techGrantCreate(btn) {
+            const why = String((document.getElementById('techGrantWhy') || {}).value || '').trim(), hrs = Number((document.getElementById('techGrantHrs') || {}).value) || 1;
+            if (why.length < 3) { showToast(currentLang === 'en' ? 'Reason required' : 'اكتب السبب', '', 'fa-triangle-exclamation', 'amber'); return; }
+            btn.disabled = true;
+            try {
+                const us = await firestoreDb.collection('users').where('roleKey', '==', '2030').limit(1).get(); if (us.empty) throw new Error('no tech admin');
+                const now = Date.now(), untilMs = now + hrs * 3600000;
+                await firestoreDb.collection('kah_emergency').doc('grant').set({ uid: us.docs[0].id, untilMs, reason: why.slice(0, 200), by: String((activeStaffMember || {}).arName || '').slice(0, 100), atMs: now });
+                try { logCyberEvent('منح مفتاح الطوارئ للمدير التقني لمدة ' + hrs + ' ساعة. السبب: ' + why.slice(0, 80)); } catch (e) {}
+            } catch (e) { btn.disabled = false; reportCloudError('مفتاح الطوارئ', e); }
+        }
+        async function techGrantRevoke(btn) {
+            btn.disabled = true;
+            try { await firestoreDb.collection('kah_emergency').doc('grant').delete(); try { logCyberEvent('سحب مفتاح الطوارئ من المدير التقني.'); } catch (e) {} } catch (e) { btn.disabled = false; reportCloudError('مفتاح الطوارئ', e); }
+        } // المدير المناوب (الطوارئ) ليس من منسوبي الإدارة
         function isErReq() { return isAuthenticated && ['3040', '9010'].includes(String(activePermissionKey)); } // طالبو الخدمة من خارج الإدارة (الطوارئ وحسابات الأقسام): يرون طلباتهم فقط
         function isErDuty() { return isAuthenticated && String(activePermissionKey) === '3040'; }
         function isDeptAcc() { return isAuthenticated && String(activePermissionKey) === '9010'; }
         function myExtGrp() { const rk = String(activePermissionKey || ''); if (rk === '3040') return 'ER'; if (rk === '9010') { try { const u = firebaseAuth && firebaseAuth.currentUser; return u ? u.uid : 'X'; } catch (e) { return 'X'; } } return 'INT'; }
-        function attIsDir() { return isAuthenticated && !isVisitorReadOnly() && ATT_DIR_ROLES.includes(String(activePermissionKey)); }
+        function attIsDir() { return isAuthenticated && !isVisitorReadOnly() && ATT_DIR_ROLES.includes(String(activePermissionKey)) && techHrOk(); }
         function attIsSup() { return isAuthenticated && !isVisitorReadOnly() && String(activePermissionKey) === ATT_SUP_ROLE; }
         function hrReviewer() { return attIsDir() || attIsSup(); }
         function attKindsICanIssue() { return attIsDir() ? ATT_DUTY_KINDS.concat(ATT_TASK_KINDS, ATT_CONDUCT_KINDS, ['other']) : attIsSup() ? attSupKinds() : []; }
@@ -9385,6 +9443,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                     if (isAuthenticated) { renderSchedulesView(); if (schedAdminOpen()) renderSchedAdmin(); }
                     try { publishDutyDoc(); } catch (e) {}
                 }, () => {}));
+                if (['1020', '2030'].includes(String(roleKey))) cloudUnsubs.push(firestoreDb.collection('kah_emergency').doc('grant').onSnapshot(snap => { const was = techHrOk(); techGrant = snap && snap.exists ? snap.data() : null; techGrantApply(was); }, () => {}));
                 cloudUnsubs.push(firestoreDb.collection('kah_features').doc('entitlements').onSnapshot(snap => { const d = snap && snap.exists ? snap.data() : null; applyEntitlements(d ? d.off : [], d ? d.plan : ''); }, () => {}));
                 cloudUnsubs.push(firestoreDb.collection('kah_leaves').onSnapshot(snap => {
                     const arr = []; snap.forEach(x => arr.push(x.data())); scheduleLeaves = arr.filter(l => l && l.name && l.from && l.to);
@@ -11264,7 +11323,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
         // الإعدادات والاعتماد والملاحظات تُحفظ في قاعدة البيانات (kah_mr) لتكون مشتركة بين الأجهزة
         const PLATFORM_TRIAL = true; // عند الاعتماد الرسمي للمنصة تُجعل false فتختفي عبارة «نسخة تجريبية» من التقارير
         let mrStartMs = 0; let mrDocs = {}; let mrNotesTimer = null; let mrApvArmed = false;
-        function mrIsDir() { return isAuthenticated && !isVisitorReadOnly() && ['1020', '2030'].includes(String(activePermissionKey)); }
+        function mrIsDir() { return isAuthenticated && !isVisitorReadOnly() && String(activePermissionKey) === '1020'; } // الاعتماد والتوقيع لمدير الإدارة وحده
         const MR_APV_ROLE_AR = { '1020': 'مدير الإدارة', '2030': 'مدير النظام التقني' };
         // التوقيع المرسوم يخص مدير الإدارة وحده؛ اعتماد المؤسس أو المساعد يظهر اعتماداً إلكترونياً باسمه دون توقيع المدير.
         function mrApvRole(d) { return String((d && d.approvedRole) || '1020'); }
@@ -11370,7 +11429,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                 } catch (e) { reportCloudError('التقرير', e); }
                 for (const y of yrs) { try { const s = await firestoreDb.collection('kah_archive').where('archivedYear', '==', y).limit(5000).get(); s.forEach(d => add(Object.assign({ id: d.id }, d.data()))); } catch (e) {} }
                 try { const s = await firestoreDb.collection('kah_vehicle_requests').where('createdAtMs', '>=', fromMs).where('createdAtMs', '<', toMs).limit(3000).get(); s.forEach(d => vreq.push(d.data())); } catch (e) { vreq = null; }
-                if (['1020', '2030'].includes(String(activePermissionKey))) {
+                if (['1020', '2030'].includes(String(activePermissionKey)) && techHrOk()) {
                     try { const s = await firestoreDb.collection('kah_att_reports').where('issuedAtMs', '>=', fromMs).where('issuedAtMs', '<', toMs).limit(3000).get(); att = []; s.forEach(d => att.push(d.data())); } catch (e) { att = null; }
                 }
             }
@@ -11970,7 +12029,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
         // =================================================================
         let hyOpen = null; let hyPending = []; let hyMine = []; let hyHist = []; let hyTab = 'now'; let hyBusy = false;
         function hyStaff() { return hrStaffOk(); }
-        function hyMgr() { return isAuthenticated && !isVisitorReadOnly() && ['1020', '2030'].includes(String(activePermissionKey)); }
+        function hyMgr() { return isAuthenticated && !isVisitorReadOnly() && ['1020', '2030'].includes(String(activePermissionKey)) && techHrOk(); }
         function hyCanClose() { return hyMgr() || (isAuthenticated && String(activePermissionKey) === '5060'); }
         function hyCloud() { return !!(isFirebaseCloudActive && firestoreDb); }
         function hyT(ms) { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
@@ -11982,10 +12041,10 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
         function startHayakListeners(roleKey) {
             if (!hyCloud() || ['3040', '9010', '8090'].includes(String(roleKey))) return;
             try {
-                cloudUnsubs.push(firestoreDb.collection('kah_hayak_outages').where('status', '==', 'open').onSnapshot(snap => {
+                if (techHrOk()) cloudUnsubs.push(firestoreDb.collection('kah_hayak_outages').where('status', '==', 'open').onSnapshot(snap => {
                     let o = null; snap.forEach(d => { const x = d.data(); if (!o || x.startMs > o.startMs) o = x; }); hyOpen = o; renderHyBanner(); hyRefreshOpen();
                 }, err => reportCloudError('حالة نظام حيّاك', err)));
-                if (['1020', '2030'].includes(String(roleKey))) cloudUnsubs.push(firestoreDb.collection('kah_hayak_logs').where('status', '==', 'pending').onSnapshot(snap => {
+                if (['1020', '2030'].includes(String(roleKey)) && techHrOk()) cloudUnsubs.push(firestoreDb.collection('kah_hayak_logs').where('status', '==', 'pending').onSnapshot(snap => {
                     const a = []; snap.forEach(d => a.push(d.data())); hyPending = a.sort((x, y) => x.atMs - y.atMs); renderHyBanner(); hyBadge(); hyRefreshOpen();
                 }, err => reportCloudError('تسجيلات حيّاك', err)));
             } catch (e) {}
