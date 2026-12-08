@@ -5534,7 +5534,8 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             { k: 'staff', tier: 'pro', ar: 'شؤون الموظفين (الإفادات والحضور وملفات الموظفين)', sel: ['#menuAttBtn', '#menuHayakBtn', '#menuFilesBtn'] },
             { k: 'escalations', tier: 'pro', ar: 'إفادات الطلبات المتأخرة', sel: ['#menuEscLogBtn'] },
             { k: 'audit', tier: 'pro', ar: 'الأرشيف وسجل المحذوفات', sel: ['#menuArchiveBtn', '#menuTrashBtn'] },
-            { k: 'tones', tier: 'ent', ar: 'استوديو النغمات المخصصة', sel: ['#headerToneStudioBtn'] }
+            { k: 'tones', tier: 'ent', ar: 'استوديو النغمات المخصصة', sel: ['#headerToneStudioBtn'] },
+            { k: 'schedshare', tier: 'ent', ar: 'مشاركة الجداول كصورة (واتساب)', sel: ['#schedShareBtn'] }
         ];
         const BASE_SERVICES_AR = ['بوابة الطلبات (تسليم واستلام وتأمين مركبة)', 'التنبيه الفوري للسائق وإسناد الطلب', 'مراحل التنفيذ والتسليم الموثّق بالتوقيع', 'متابعة الطلب والتقييم', 'الجداول وحسابات المستخدمين والأقسام', 'دليل الجهات'];
         const FEATURE_PLANS = { essential: FEATURES.map(f => f.k), professional: FEATURES.filter(f => f.tier === 'ent').map(f => f.k), enterprise: [] };
@@ -7217,6 +7218,14 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             document.getElementById('newRequestModal').classList.remove('flex');
         }
 
+        function newRequestGeoWarnings(r) {
+    var w = [], pg = r && r.pickupGeo, dg = r && r.destinationGeo;
+    var ok = function (g) { return g && Number.isFinite(Number(g.lat)) && Number.isFinite(Number(g.lng)); };
+    if (!ok(pg)) w.push('⚠ لم يُحدَّد موقع الاستلام (' + String((r && r.pickup) || '').slice(0, 60) + ') على الخريطة؛ سيحتاج وصول السائق إلى اعتماد المشرف.');
+    if (!ok(dg)) w.push('⚠ لم يُحدَّد موقع التسليم (' + String((r && r.destination) || '').slice(0, 60) + ') على الخريطة؛ سيحتاج وصول السائق إلى اعتماد المشرف.');
+    if (ok(pg) && ok(dg) && locDist(Number(pg.lat), Number(pg.lng), Number(dg.lat), Number(dg.lng)) < 30) w.push('⚠ نقطتا الاستلام والتسليم متطابقتان تقريباً؛ تأكد من اختيار الجهتين.');
+    return w;
+        }
         function submitNewRequest(e) {
             e.preventDefault();
             if (String(activePermissionKey) === '4050') {
@@ -7324,6 +7333,9 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
                 destination = newReq.destination; senderFinal = newReq.pickup;
             }
 
+            // تأكيد الموقع قبل الإرسال: نقطة ناقصة تعني أن التحقق الجغرافي عند الوصول سيحتاج اعتماد المشرف
+            { const warns = newRequestGeoWarnings(newReq);
+              if (warns.length && !confirm(warns.join('\n') + '\n\nهل تريد إرسال الطلب كما هو؟ (اضغط «إلغاء» للرجوع وتعديل الطلب)')) return; }
             requests.unshift(newReq);
             selectedRequestId = newId;
             document.getElementById('formOptionalNote').value = '';
@@ -9884,8 +9896,19 @@ body.er-req #roleNavBar, body.er-req #tab-driver, body.er-req #view-driver, body
             try { if (geoWatchId !== null) navigator.geolocation.clearWatch(geoWatchId); } catch (e) {}
             try { geoWatchId = navigator.geolocation.watchPosition(onDriverGps, onDriverGpsErr, { enableHighAccuracy: true, maximumAge: 10000, timeout: 25000 }); } catch (e) {}
         }
+        // قفزة موقع غير منطقية (أكثر من 500 م بسرعة تتجاوز 70 م/ث ≈ 250 كم/س) لا تُقبل من أول مرة؛ تُقبل إن تكررت
+        let lastGpsFix = null, gpsJumpStrikes = 0;
+        function gpsJumpSuspicious(prev, lat, lng, ms) {
+            if (!prev) return false;
+            let dt = (ms - prev.ms) / 1000; if (!(dt > 0)) dt = 1;
+            const d = locDist(prev.lat, prev.lng, lat, lng);
+            return d > 500 && d / dt > 70;
+        }
         function onDriverGps(pos) {
             if (!pos || !pos.coords) return;
+            { const ms = Number(pos.timestamp) || Date.now(), la = pos.coords.latitude, ln = pos.coords.longitude;
+              if (gpsJumpSuspicious(lastGpsFix, la, ln, ms) && gpsJumpStrikes < 1) { gpsJumpStrikes++; try { logCyberEvent('قفزة موقع غير منطقية تم تجاهلها مرة واحدة'); } catch (e) {} return; }
+              gpsJumpStrikes = 0; lastGpsFix = { lat: la, lng: ln, ms }; }
             myGpsPos = [pos.coords.latitude, pos.coords.longitude];
             try { pushMyLocation(myGpsPos[0], myGpsPos[1], pos.coords.accuracy); } catch (e) {}
             try { initRealMaps(); } catch (e) {}
