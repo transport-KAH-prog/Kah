@@ -1,5 +1,5 @@
 // إنشاء نسخة مستقلة من منصة ودّيها لجهة متعاقدة: موقع ثابت يشير إلى مشروع Firebase الخاص بالجهة وحده.
-// الاستخدام: node tools/provision-entity.mjs --config <firebase-web-config.json> --out <مجلد> [--cname <نطاق>] [--entity "اسم الجهة"]
+// الاستخدام: node tools/provision-entity.mjs --config <firebase-web-config.json> --out <مجلد> [--cname <نطاق>] [--entity "اسم الجهة"] [--map <map-config.json>]
 // ملف الإعداد: JSON فيه apiKey وauthDomain وprojectId وstorageBucket وmessagingSenderId وappId (من إعدادات تطبيق الويب في Firebase).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,6 +24,13 @@ const q = (s) => JSON.stringify(String(s));
 const block = 'const FIREBASE_CONFIG = {\n' + ['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId']
   .filter((k) => cfg[k]).map((k) => '            ' + k + ': ' + q(cfg[k])).join(',\n') + '\n        };';
 let out = src.replace(m[0], () => block);
+if (args.map) {
+  let mc; try { mc = JSON.parse(fs.readFileSync(args.map, 'utf8')); } catch (e) { die('تعذرت قراءة إعداد الخرائط: ' + e.message); }
+  const cur = out.match(/const KAH_MAP_CONFIG = (\{.*\});/); if (!cur) die('لم يُعثر على KAH_MAP_CONFIG');
+  const merged = Object.assign(JSON.parse(cur[1]), mc);
+  if (typeof merged.search !== 'string' || !/^https:\/\//.test(merged.search)) die('عنوان البحث يجب أن يبدأ بـ https://');
+  out = out.replace(cur[0], () => 'const KAH_MAP_CONFIG = ' + JSON.stringify(merged) + ';');
+}
 if (oldId && out.includes(oldId)) die('بقي أثر لمعرّف المشروع الأم في الصفحة: ' + oldId);
 
 const dest = path.resolve(args.out);

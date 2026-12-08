@@ -3047,6 +3047,9 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             appId: "1:377376498954:web:97b2fb1829559797bb86f3",
             measurementId: "G-76KJDC5CS5"
         };
+        // مزوّد الخرائط والبحث في مكان واحد: القيم الافتراضية خدمات مجانية عامة (OpenStreetMap وEsri وPhoton) لا تناسب الاستخدام التجاري المستمر.
+        // للتعاقد: ضع مزوّداً تجارياً أو خادماً خاصاً هنا، مثال: "street":{"url":"https://…/{z}/{x}/{y}.png","maxZoom":19,"attribution":"…"}، و"search":"https://…/api/" (واجهة متوافقة مع Photon).
+        const KAH_MAP_CONFIG = {"search":"https://photon.komoot.io/api/","street":null,"satellite":null,"topo":null,"satelliteOverlays":true};
         // «ودّيها للسائقين»: الرابط ?app=driver يُثبَّت كتطبيق مستقل (اسم وأيقونة وبداية خاصة) ولا يقبل إلا حسابات السائقين
         const KAH_DRIVER_APP = (function () { try { return new URLSearchParams(window.location.search).get('app') === 'driver'; } catch (e) { return false; } })();
         if (KAH_DRIVER_APP) {
@@ -10414,7 +10417,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
         let activeMapStyle = 'street';
 
         // Basemap sources and visible attribution. Keep provider credits visible.
-        const LICENSED_MAP_TILES = {
+        const LICENSED_MAP_TILES_DEFAULT = {
             street: {
                 url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
                 maxZoom: 19,
@@ -10431,6 +10434,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                 attribution: 'Sources: <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, DeLorme, HERE, TomTom, Intermap, increment P Corp., GEBCO, USGS, FAO, NPS, NRCAN, GeoBase, IGN, Kadaster NL, Ordnance Survey, Esri Japan, METI, swisstopo, MapmyIndia, and the GIS User Community'
             }
         };
+        const LICENSED_MAP_TILES = Object.assign({}, LICENSED_MAP_TILES_DEFAULT, Object.fromEntries(['street', 'satellite', 'topo'].filter(k => KAH_MAP_CONFIG[k]).map(k => [k, Object.assign({}, LICENSED_MAP_TILES_DEFAULT[k], KAH_MAP_CONFIG[k])])));
 
         // Cycle order is chosen so the first tap from the default street map opens satellite imagery.
         const WADDIHA_MAP_STYLE_ORDER = ['street', 'satellite', 'topo'];
@@ -10449,7 +10453,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                 keepBuffer: 3,
                 className: 'waddiha-map-tiles'
             });
-            if (styleKey !== 'satellite') return base;
+            if (styleKey !== 'satellite' || KAH_MAP_CONFIG.satelliteOverlays === false) return base;
             // صور القمر الصناعي مع أسماء الأحياء والطرق فوقها
             const labels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, updateWhenIdle: true, keepBuffer: 3, pane: 'overlayPane' });
             const roads = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, updateWhenIdle: true, keepBuffer: 3, pane: 'overlayPane' });
@@ -13434,7 +13438,7 @@ function ppSearchGoogle(q){
 }
 function ppSearchOsm(q){
   var c=ppCenter();
-  var req=ppFetchJson('https://photon.komoot.io/api/?limit=8&q='+encodeURIComponent(q)+'&lat='+c[0]+'&lon='+c[1]+'&bbox='+PP_BBOX,{},6000);
+  var req=ppFetchJson(KAH_MAP_CONFIG.search+'?limit=8&q='+encodeURIComponent(q)+'&lat='+c[0]+'&lon='+c[1]+'&bbox='+PP_BBOX,{},6000);
   return {ctl:req.ctl,p:req.p.then(function(j){return (j&&j.features||[]).map(function(f){var p=f.properties||{},g=(f.geometry||{}).coordinates||[];
     var addr=[p.street,p.district||p.locality,p.city].filter(Boolean).join('، ');
     return {name:String(p.name||addr||'').slice(0,120),addr:addr,lat:Number(g[1]),lng:Number(g[0]),src:'osm'};}).filter(function(r){return r.name&&Number.isFinite(r.lat)&&Number.isFinite(r.lng);});})};
@@ -13531,7 +13535,7 @@ function openMapsToReq(req,stage){
 function gpSearch(){
   var q=(document.getElementById('gpQ').value||'').trim(); if(q.length<2||!waddihaGeoPickMap)return;
   var c=waddihaGeoPickMap.getCenter();
-  fetch('https://photon.komoot.io/api/?limit=1&q='+encodeURIComponent(q)+'&lat='+c.lat+'&lon='+c.lng+'&bbox='+PP_BBOX).then(function(r){return r.json();}).then(function(j){
+  fetch(KAH_MAP_CONFIG.search+'?limit=1&q='+encodeURIComponent(q)+'&lat='+c.lat+'&lon='+c.lng+'&bbox='+PP_BBOX).then(function(r){return r.json();}).then(function(j){
     var f=j&&j.features&&j.features[0]; if(!f){showToast('لم يُعثر على المكان','جرّب اسماً آخر أو اضغط على الخريطة مباشرة.','fa-magnifying-glass','amber');return;}
     var g=f.geometry.coordinates; gpSetPoint(Number(g[1]),Number(g[0]),17);
   }).catch(function(){showToast('تعذّر البحث الآن','اضغط على الخريطة لتحديد النقطة.','fa-wifi','amber');});
