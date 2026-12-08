@@ -2700,6 +2700,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
               <button type="button" class="sd-btn alt" onclick="secEntPreset('enterprise')">سمارت</button>
               <button type="button" class="sd-btn" onclick="secEntSave()"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
             </div>
+            <div id="sdHandoverBox" class="rounded-xl border border-slate-200 bg-white p-3 mb-3 text-xs"></div>
             <div id="sdEntBody"></div>
             <div id="sdEntMsg" class="sd-mut" style="margin-top:8px"></div>
           </div>
@@ -6780,6 +6781,10 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             "تم الحفظ وسريانه على جميع المستخدمين.": "Saved and in effect for all users.",
             "تعذر الحفظ. تأكد من نشر قواعد Firestore المحدّثة ثم أعد المحاولة.": "Could not save. Make sure the updated Firestore rules are published, then try again.",
             "الخدمات الأساسية (تعمل دائماً)": "Core services (always on)",
+            "وضع التسليم مفعّل": "Handover mode is on",
+            "إعادة الصلاحيات للمدير التقني": "Restore access to the technical admin",
+            "تفعيل وضع التسليم": "Turn on handover mode",
+            "اسم الجهة المتعاقدة": "Contracting entity",
             "مفتاح الطوارئ للمدير التقني": "Emergency key for the technical admin",
             "إذن مؤقت ومسجّل للاطلاع على شؤون الموظفين": "Temporary, logged access to staff affairs",
             "منح المفتاح": "Grant key",
@@ -8125,8 +8130,35 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
         let attRows = [], attTab = '', attKind = 'absence', attOpen = '', attBusy = false, attPendingN = 0, attPendingSeen = -1, attStaff = null, attPrefill = null;
         function hrUid() { try { return (firebaseAuth && firebaseAuth.currentUser && firebaseAuth.currentUser.uid) || ''; } catch (e) { return ''; } }
         // مدير النظام التقني (2030): دور تقني لا يطّلع على شؤون الموظفين إلا بمفتاح طوارئ مؤقت يمنحه مدير الإدارة (kah_emergency/grant)
-        let techGrant = null;
-        function techHrOk() { return String(activePermissionKey) !== '2030' || !!(techGrant && Number(techGrant.untilMs) > Date.now() && techGrant.uid === hrUid()); }
+        let techGrant = null, techHandoverDoc = null;
+        let techHandover = (() => { try { return localStorage.getItem('kah_handover') === '1'; } catch (e) { return false; } })(); // آخر حالة معروفة، يصحّحها الاشتراك السحابي
+        function techHrOk() { return String(activePermissionKey) !== '2030' || !techHandover || !!(techGrant && Number(techGrant.untilMs) > Date.now() && techGrant.uid === hrUid()); }
+        function techHandoverApply(snap) {
+            const d = snap && snap.exists ? snap.data() : null, h = !!(d && d.active === true); techHandoverDoc = d;
+            if (h !== techHandover) {
+                techHandover = h; try { localStorage.setItem('kah_handover', h ? '1' : '0'); } catch (e) {}
+                if (String(activePermissionKey) === '2030') { showToast(currentLang === 'en' ? 'Access changed' : 'تغيّرت صلاحية الاطلاع', currentLang === 'en' ? 'Reloading…' : 'تُحدَّث الصفحة الآن…', 'fa-key', 'amber'); setTimeout(() => { try { location.reload(); } catch (e) {} }, 1800); }
+            }
+            try { refreshMenuByRole(); } catch (e) {}
+            try { renderHandoverBox(); } catch (e) {}
+            if (document.getElementById('techGrantModal') && document.getElementById('techGrantModal').style.display !== 'none') renderTechGrant();
+        }
+        function renderHandoverBox() {
+            const box = document.getElementById('sdHandoverBox'); if (!box) return; const ar = currentLang !== 'en', on = techHandover, d = techHandoverDoc || {};
+            box.innerHTML = on
+                ? '<div class="font-black text-emerald-800">' + (ar ? 'وضع التسليم مفعّل' : 'Handover mode is on') + (d.entity ? ' — ' + escHtml(d.entity) : '') + '</div><div class="text-[11px] font-bold text-slate-600 mt-1">' + (ar ? 'شؤون الموظفين محجوبة عنك. لا يعيدها إلا مدير الإدارة، أو مفتاح طوارئ مؤقت منه.' : 'Staff affairs are hidden from you. Only the Director can restore them, or grant a temporary emergency key.') + '</div>'
+                : '<div class="font-black text-slate-800">' + (ar ? 'التسليم للإدارة (عند التعاقد مع جهة)' : 'Handover to management (on signing with an entity)') + '</div><div class="text-[11px] font-bold text-slate-600 mt-1 leading-relaxed">' + (ar ? 'تفعيله يحجب عنك ملفات الموظفين والحضور والإفادات وسجل حياك، ويجعل الاعتماد لمدير الإدارة. لا تستطيع التراجع عنه بنفسك: يعيده مدير الإدارة وحده.' : 'Turning it on hides staff files, attendance, escalations and the Hayak log from you. You cannot undo it yourself: only the Director can.') + '</div><input id="sdHandoverEntity" maxlength="100" class="w-full mt-2 border border-slate-300 rounded-lg p-2 text-xs font-bold" placeholder="' + (ar ? 'اسم الجهة المتعاقدة' : 'Contracting entity') + '"><button type="button" onclick="techHandoverSet(true, this)" class="sd-btn mt-2">' + (ar ? 'تفعيل وضع التسليم' : 'Turn on handover mode') + '</button>';
+        }
+        async function techHandoverSet(on, btn) {
+            const ar = currentLang !== 'en', ent = String((document.getElementById('sdHandoverEntity') || {}).value || (techHandoverDoc && techHandoverDoc.entity) || '').trim().slice(0, 100);
+            if (on && ent.length < 2) { showToast(ar ? 'اكتب اسم الجهة' : 'Enter the entity', '', 'fa-triangle-exclamation', 'amber'); return; }
+            if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = ar ? 'اضغط مرة أخرى للتأكيد' : 'Press again to confirm'; setTimeout(() => { try { delete btn.dataset.armed; renderHandoverBox(); if (document.getElementById('techGrantModal').style.display !== 'none') renderTechGrant(); } catch (e) {} }, 5000); return; }
+            btn.disabled = true;
+            try {
+                await firestoreDb.collection('kah_features').doc('handover').set({ active: !!on, atMs: Date.now(), by: String((activeStaffMember || {}).arName || '').slice(0, 80), entity: ent });
+                try { logCyberEvent((on ? 'تفعيل وضع التسليم للجهة: ' : 'إلغاء وضع التسليم: ') + ent); } catch (e) {}
+            } catch (e) { btn.disabled = false; reportCloudError('وضع التسليم', e); }
+        }
         function hrStaffOkBase() { return isAuthenticated && !isVisitorReadOnly() && !['8090', '3040', '9010'].includes(String(activePermissionKey)); }
         function hrStaffOk() { return hrStaffOkBase() && techHrOk(); }
         let techGrantTimer = null;
@@ -8142,8 +8174,10 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
         function openTechGrant() { if (!(isAuthenticated && String(activePermissionKey) === '1020')) return; setDisplay('techGrantModal', true, 'flex'); renderTechGrant(); }
         function renderTechGrant() {
             const box = document.getElementById('techGrantBody'); if (!box) return; const ar = currentLang !== 'en', on = !!(techGrant && Number(techGrant.untilMs) > Date.now());
-            if (on) box.innerHTML = '<div class="rounded-xl bg-rose-50 border border-rose-200 p-3 font-bold text-rose-900">' + (ar ? 'المفتاح فعّال حتى ' : 'Active until ') + escHtml(techGrantFmt(techGrant.untilMs)) + '<div class="mt-1 font-semibold">' + escHtml(String(techGrant.reason || '')) + '</div></div><button type="button" onclick="techGrantRevoke(this)" class="hr-btn sec w-full">' + (ar ? 'سحب المفتاح الآن' : 'Revoke now') + '</button>';
-            else box.innerHTML = '<p class="font-bold text-slate-600 leading-relaxed">' + (ar ? 'يتيح للمدير التقني الاطلاع مؤقتاً على شؤون الموظفين لمعالجة عطل. لا يشمل التقييم الوظيفي ولا الاعتماد نيابة عنك.' : 'Lets the technical admin temporarily view staff affairs to fix an issue. Excludes performance coaching and approvals on your behalf.') + '</p><label class="block font-black">' + (ar ? 'المدة' : 'Duration') + '<select id="techGrantHrs" class="w-full mt-1 border border-slate-300 rounded-lg p-2 font-bold"><option value="1">' + (ar ? 'ساعة واحدة' : '1 hour') + '</option><option value="4">' + (ar ? '4 ساعات' : '4 hours') + '</option><option value="24">' + (ar ? '24 ساعة' : '24 hours') + '</option></select></label><label class="block font-black">' + (ar ? 'السبب (إلزامي)' : 'Reason (required)') + '<textarea id="techGrantWhy" rows="2" maxlength="200" class="w-full mt-1 border border-slate-300 rounded-lg p-2 font-bold"></textarea></label><button type="button" onclick="techGrantCreate(this)" class="hr-btn w-full">' + (ar ? 'منح المفتاح' : 'Grant key') + '</button>';
+            if (!techHandover) { box.innerHTML = '<p class="font-bold text-slate-600 leading-relaxed">' + (ar ? 'وضع التسليم غير مفعّل: المدير التقني يرى كل شيء الآن. عند التعاقد مع جهة يفعّله هو أو أنت، فتُحجب عنه شؤون الموظفين ويصبح المفتاح هنا هو سبيله الوحيد إليها.' : 'Handover mode is off: the technical admin sees everything. Once it is on, staff affairs are hidden from him and this key is his only way in.') + '</p>'; return; }
+            const hv = '<div class="rounded-xl bg-slate-50 border border-slate-200 p-3 font-bold"><div>' + (ar ? 'وضع التسليم مفعّل' : 'Handover mode is on') + (techHandoverDoc && techHandoverDoc.entity ? ' — ' + escHtml(techHandoverDoc.entity) : '') + '</div><button type="button" onclick="techHandoverSet(false, this)" class="hr-btn sec w-full mt-2">' + (ar ? 'إعادة الصلاحيات للمدير التقني' : 'Restore access to the technical admin') + '</button></div>';
+            if (on) box.innerHTML = '<div class="rounded-xl bg-rose-50 border border-rose-200 p-3 font-bold text-rose-900">' + (ar ? 'المفتاح فعّال حتى ' : 'Active until ') + escHtml(techGrantFmt(techGrant.untilMs)) + '<div class="mt-1 font-semibold">' + escHtml(String(techGrant.reason || '')) + '</div></div><button type="button" onclick="techGrantRevoke(this)" class="hr-btn sec w-full">' + (ar ? 'سحب المفتاح الآن' : 'Revoke now') + '</button>' + hv;
+            else box.innerHTML = '<p class="font-bold text-slate-600 leading-relaxed">' + (ar ? 'يتيح للمدير التقني الاطلاع مؤقتاً على شؤون الموظفين لمعالجة عطل. لا يشمل التقييم الوظيفي ولا الاعتماد نيابة عنك.' : 'Lets the technical admin temporarily view staff affairs to fix an issue. Excludes performance coaching and approvals on your behalf.') + '</p><label class="block font-black">' + (ar ? 'المدة' : 'Duration') + '<select id="techGrantHrs" class="w-full mt-1 border border-slate-300 rounded-lg p-2 font-bold"><option value="1">' + (ar ? 'ساعة واحدة' : '1 hour') + '</option><option value="4">' + (ar ? '4 ساعات' : '4 hours') + '</option><option value="24">' + (ar ? '24 ساعة' : '24 hours') + '</option></select></label><label class="block font-black">' + (ar ? 'السبب (إلزامي)' : 'Reason (required)') + '<textarea id="techGrantWhy" rows="2" maxlength="200" class="w-full mt-1 border border-slate-300 rounded-lg p-2 font-bold"></textarea></label><button type="button" onclick="techGrantCreate(this)" class="hr-btn w-full">' + (ar ? 'منح المفتاح' : 'Grant key') + '</button>' + hv;
         }
         async function techGrantCreate(btn) {
             const why = String((document.getElementById('techGrantWhy') || {}).value || '').trim(), hrs = Number((document.getElementById('techGrantHrs') || {}).value) || 1;
@@ -9444,6 +9478,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                     try { publishDutyDoc(); } catch (e) {}
                 }, () => {}));
                 if (['1020', '2030'].includes(String(roleKey))) cloudUnsubs.push(firestoreDb.collection('kah_emergency').doc('grant').onSnapshot(snap => { const was = techHrOk(); techGrant = snap && snap.exists ? snap.data() : null; techGrantApply(was); }, () => {}));
+                if (['1020', '2030'].includes(String(roleKey))) cloudUnsubs.push(firestoreDb.collection('kah_features').doc('handover').onSnapshot(snap => techHandoverApply(snap), () => {}));
                 cloudUnsubs.push(firestoreDb.collection('kah_features').doc('entitlements').onSnapshot(snap => { const d = snap && snap.exists ? snap.data() : null; applyEntitlements(d ? d.off : [], d ? d.plan : ''); }, () => {}));
                 cloudUnsubs.push(firestoreDb.collection('kah_leaves').onSnapshot(snap => {
                     const arr = []; snap.forEach(x => arr.push(x.data())); scheduleLeaves = arr.filter(l => l && l.name && l.from && l.to);
@@ -11323,7 +11358,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
         // الإعدادات والاعتماد والملاحظات تُحفظ في قاعدة البيانات (kah_mr) لتكون مشتركة بين الأجهزة
         const PLATFORM_TRIAL = true; // عند الاعتماد الرسمي للمنصة تُجعل false فتختفي عبارة «نسخة تجريبية» من التقارير
         let mrStartMs = 0; let mrDocs = {}; let mrNotesTimer = null; let mrApvArmed = false;
-        function mrIsDir() { return isAuthenticated && !isVisitorReadOnly() && String(activePermissionKey) === '1020'; } // الاعتماد والتوقيع لمدير الإدارة وحده
+        function mrIsDir() { return isAuthenticated && !isVisitorReadOnly() && (String(activePermissionKey) === '1020' || (String(activePermissionKey) === '2030' && !techHandover)); } // بعد التسليم: الاعتماد لمدير الإدارة وحده
         const MR_APV_ROLE_AR = { '1020': 'مدير الإدارة', '2030': 'مدير النظام التقني' };
         // التوقيع المرسوم يخص مدير الإدارة وحده؛ اعتماد المؤسس أو المساعد يظهر اعتماداً إلكترونياً باسمه دون توقيع المدير.
         function mrApvRole(d) { return String((d && d.approvedRole) || '1020'); }
