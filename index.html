@@ -2757,6 +2757,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                 <div style="border:1px solid #ddd6fe;border-radius:15px;padding:12px;background:linear-gradient(145deg,#f5f3ff,#fff)"><div style="font-size:12px;font-weight:1000;color:#6d28d9">سمارت</div><div style="font-size:23px;font-weight:1000;color:#0f172a;margin:5px 0">2,990 <small style="font-size:10px">ر.س / شهر</small></div><div style="font-size:10.5px;line-height:1.8;color:#475569;font-weight:800">حتى 3 مواقع • حتى 120 مركبة • مستخدمون بلا حد داخل المنشأة • تشمل حزمة الخدمات الذكية كاملة ودعم أولوية ومدير حساب. المركبة الإضافية: 18 ر.س/شهر.</div><div style="font-size:10px;color:#64748b;font-weight:900;margin-top:6px">تهيئة وتدريب: 12,000 ر.س • سنوياً مقدماً: 29,900 ر.س</div><div style="font-size:10px;color:#6d28d9;font-weight:900;margin-top:4px">هدف الإغلاق: 2,690 • حد تفاوضي داخلي: 2,290</div><button type="button" class="sd-btn" style="width:100%;margin-top:8px;background:#6d28d9" onclick="secContractApplyPackage('enterprise')">تطبيق الباقة على العقد</button></div>
                 <div style="border:1px solid #e7e5e4;border-radius:15px;padding:12px;background:linear-gradient(145deg,#f5f5f4,#fff)"><div style="font-size:12px;font-weight:1000;color:#44403c">تجمع صحي / شبكة — Network</div><div style="font-size:23px;font-weight:1000;color:#0f172a;margin:5px 0">من 60,000 <small style="font-size:10px">ر.س / سنة</small></div><div style="font-size:10.5px;line-height:1.8;color:#475569;font-weight:800">عدة منشآت أو تجمع صحي • مشروع قاعدة بيانات مستقل لكل جهة • لوحة مركزية للتجمع • تكاملات واستضافة خاصة حسب دراسة النطاق.</div><div style="font-size:10px;color:#64748b;font-weight:900;margin-top:6px">تهيئة مبدئية: من 18,000 ر.س</div><div style="font-size:10px;color:#44403c;font-weight:900;margin-top:4px">لا يُعتمد سعر نهائي قبل ورشة تحليل ونطاق عمل.</div><button type="button" class="sd-btn" style="width:100%;margin-top:8px;background:#44403c" onclick="secContractApplyPackage('network')">تطبيق عرض مبدئي</button></div>
               </div>
+              <div id="sdCustomPkg" style="border:1px solid #fcd34d;border-radius:15px;padding:12px;margin-top:10px;background:linear-gradient(145deg,#fffbeb,#fff)"></div>
               <div style="border:1px solid #d6b56d;border-radius:15px;padding:12px;margin-top:10px;background:linear-gradient(145deg,#fffbeb,#fff)">
                 <div style="font-size:12.5px;font-weight:1000;color:#8a6427;margin-bottom:6px"><i class="fa-solid fa-wand-magic-sparkles"></i> الإضافات الذكية — تُضاف لأي باقة (مشمولة في باقة سمارت)</div>
                 <table class="sd-t" style="min-width:0"><thead><tr><th>الخدمة</th><th>السعر الشهري</th><th>الحالة</th></tr></thead><tbody>
@@ -5682,7 +5683,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             secDash.tab = t; secDash.lim = 300;
             ['ctl', 'vis', 'act', 'dev', 'contracts', 'ent'].forEach(k => { const p = document.getElementById('sdPane-' + k); if (p) p.style.display = k === t ? 'block' : 'none'; const b = document.getElementById('sdTab-' + k); if (b) b.classList.toggle('sd-on', k === t); });
             const top = document.getElementById('sdTop'); if (top) top.style.display = (t === 'contracts' || t === 'ctl' || t === 'ent') ? 'none' : 'block';
-            if (t === 'contracts') secContractsLoad();
+            if (t === 'contracts') { secContractsLoad(); secCustomRender(); }
             if (t === 'ent') { secEntRender(); return; }
             if (t === 'ctl') { secCtlRender(true); return; }
             secDashRender();
@@ -5870,6 +5871,59 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             enterprise: { name: 'سمارت', monthly: 2990, target: 2690, floor: 2290, setup: 12000, annual: 29900, scope: 'حزمة سمارت: حتى 3 مواقع، حتى 120 مركبة (المركبة الإضافية 18 ر.س شهريًا)، مستخدمون بلا حد داخل المنشأة، حزمة الخدمات الذكية المتاحة، ودعم أولوية ومدير حساب. رسوم التهيئة الأولية مستقلة عن الاشتراك.' },
             network: { name: 'تجمع صحي / شبكة', monthly: 5000, target: null, floor: null, setup: 18000, annual: 60000, scope: 'عرض تجمع صحي أو شبكة منشآت استرشادي يبدأ من 60,000 ريال سنويًا، وتحدد السعة وعدد المنشآت والمستخدمين والتكاملات والاستضافة والدعم في عرض فني ومالي مستقل بعد تحليل النطاق.' }
         };
+
+        // ===== الباقة المخصصة: تسعير كل خدمة على حدة فوق الأساسية =====
+        // مرجع التسعير: مجموع أسعار الخدمات منفردة أعلى من فرق الباقة الجاهزة (برو +800، سمارت +1500) بنحو 30%، فتبقى الباقات الجاهزة الأوفر عند اختيار كل خدماتها.
+        const CUSTOM_PRICES = {
+            fleet: { m: 250, s: 300 }, livemap: { m: 290, s: 300 }, reports: { m: 150, s: 300 }, staff: { m: 250, s: 300 }, escalations: { m: 90, s: 300 }, audit: { m: 90, s: 300 }, dispatchpro: { m: 150, s: 300 },
+            tones: { m: 150, s: 600 }, dispatchsmart: { m: 450, s: 600 }, helpbot: { m: 390, s: 600 }, perfcoach: { m: 350, s: 600 }, autorenew: { m: 250, s: 600 }, taskschedule: { m: 350, s: 600 }
+        };
+        const CUSTOM_BASE = { m: 690, s: 2500 };
+        let secCustomSel = new Set();
+        function secCustomCalc() {
+            let m = CUSTOM_BASE.m, st = CUSTOM_BASE.s;
+            secCustomSel.forEach(k => { const c = CUSTOM_PRICES[k]; if (c) { m += c.m; st += c.s; } });
+            return { m, st, annual: (m - 0) * 10, target: Math.round(m * 0.9 / 10) * 10, floor: Math.round(m * 0.78 / 10) * 10 };
+        }
+        function secCustomNear(onSet) {
+            const sets = { essential: new Set(), professional: new Set(FEATURES.filter(f => f.tier === 'pro').map(f => f.k)), enterprise: new Set(FEATURES.map(f => f.k)) };
+            const nm = { essential: 'الأساسية', professional: 'برو', enterprise: 'سمارت' };
+            let best = null;
+            Object.keys(sets).forEach(k => { const add = [...onSet].filter(x => !sets[k].has(x)).length, miss = [...sets[k]].filter(x => !onSet.has(x)).length; if (!best || add + miss < best.d) best = { k, name: nm[k], add, miss, d: add + miss }; });
+            return best;
+        }
+        function secCustomToggle(k, on) { if (on) secCustomSel.add(k); else secCustomSel.delete(k); secCustomRender(); }
+        function secCustomRender() {
+            const box = document.getElementById('sdCustomPkg'); if (!box) return;
+            const c = secCustomCalc(), fmt = n => Number(n).toLocaleString('en-US');
+            const row = f => { const pr = CUSTOM_PRICES[f.k]; return '<tr><td><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" ' + (secCustomSel.has(f.k) ? 'checked ' : '') + 'onchange="secCustomToggle(\'' + f.k + '\',this.checked)"> ' + escHtml(f.ar) + '</label></td><td style="white-space:nowrap">' + fmt(pr.m) + ' ر.س</td><td style="white-space:nowrap">' + fmt(pr.s) + ' ر.س</td></tr>'; };
+            const near = secCustomNear(secCustomSel), full = { professional: 1490, enterprise: 2990 };
+            let hint = '';
+            if (secCustomSel.size) {
+                hint = 'أقرب باقة جاهزة: <b>' + near.name + '</b>' + (near.d ? ' (' + (near.add ? 'إضافة ' + near.add + ' خدمة عليها' : '') + (near.add && near.miss ? '، ' : '') + (near.miss ? 'دون ' + near.miss + ' من خدماتها' : '') + ')' : ' — مطابقة تماماً');
+                const k = ['professional', 'enterprise'].find(x => { const st = secCustomNear.call(null, secCustomSel); return true; });
+                const cover = ['professional', 'enterprise'].find(x => [...secCustomSel].every(y => (x === 'enterprise') || FEATURES.find(f => f.k === y).tier === 'pro'));
+                if (cover && c.m >= full[cover]) hint += '<div style="color:#b91c1c;margin-top:3px">مجموع الخدمات (' + fmt(c.m) + ') يبلغ سعر باقة ' + (cover === 'enterprise' ? 'سمارت' : 'برو') + ' (' + fmt(full[cover]) + ') أو يزيد عليه؛ الباقة الجاهزة أوفر للجهة وأوضح في العقد.</div>';
+            }
+            box.innerHTML = '<div style="font-size:12.5px;font-weight:1000;color:#92400e;margin-bottom:6px"><i class="fa-solid fa-sliders"></i> الباقة المخصصة — تسعير كل خدمة على حدة</div>' +
+                '<div style="font-size:10.5px;line-height:1.9;color:#475569;font-weight:800;margin-bottom:6px">الأساس: الباقة الأساسية (' + fmt(CUSTOM_BASE.m) + ' ر.س/شهر، تهيئة ' + fmt(CUSTOM_BASE.s) + ' ر.س) ثم تُضاف الخدمات المختارة بأسعارها أدناه. الأسعار قبل ضريبة القيمة المضافة ومرجع تفاوض داخلي.</div>' +
+                '<table class="sd-t" style="min-width:0"><thead><tr><th>الخدمة</th><th>شهرياً</th><th>تهيئة (مرة واحدة)</th></tr></thead><tbody>' +
+                '<tr><td colspan="3" style="font-weight:900;background:#f8fafc">خدمات باقة برو</td></tr>' + FEATURES.filter(f => f.tier === 'pro' && CUSTOM_PRICES[f.k]).map(row).join('') +
+                '<tr><td colspan="3" style="font-weight:900;background:#f8fafc">خدمات باقة سمارت</td></tr>' + FEATURES.filter(f => f.tier === 'ent' && CUSTOM_PRICES[f.k]).map(row).join('') + '</tbody></table>' +
+                '<div style="border:1px solid #fcd34d;background:#fff;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:11px;line-height:2;font-weight:800;color:#334155">الاشتراك الشهري: <b>' + fmt(c.m) + '</b> ر.س • سعر مستهدف: ' + fmt(c.target) + ' • الحد الأدنى: ' + fmt(c.floor) + '<br>سنوياً مقدماً (شهران مجاناً): <b>' + fmt(c.annual) + '</b> ر.س • التهيئة والتدريب: <b>' + fmt(c.st) + '</b> ر.س' + (hint ? '<div style="margin-top:4px;color:#92400e">' + hint + '</div>' : '') + '</div>' +
+                '<button type="button" class="sd-btn" style="margin-top:8px" onclick="secCustomApply()"><i class="fa-solid fa-file-signature"></i> تطبيق الباقة المخصصة على مسودة العقد</button>';
+        }
+        function secCustomApply() {
+            if (!isFounderSession()) return;
+            const c = secCustomCalc(), fmt = n => Number(n).toLocaleString('en-US');
+            const list = FEATURES.filter(f => secCustomSel.has(f.k)).map(f => f.ar.split('(')[0].trim());
+            if (secContractVal('sdContractTemplate') === 'kah_free') { secContractSet('sdContractTemplate', 'entity_license'); secContractSet('sdContractPartyType', 'hospital'); }
+            secContractSet('sdContractFee', fmt(c.m) + ' ر.س/شهر + تهيئة ' + fmt(c.st) + ' ر.س');
+            secContractSet('sdContractPurpose', 'الباقة المخصصة: الخدمات الأساسية (منشأة واحدة، حتى 15 مركبة، حتى 60 مستخدمًا، استقبال الطلبات والإسناد وواجهة السائق وإثبات التسليم والتقارير الأساسية)' + (list.length ? ' مع الخدمات الإضافية التالية: ' + list.join('، ') : '') + '. رسوم التهيئة الأولية مستقلة عن الاشتراك.');
+            secContractGenerateText();
+            const msg = secContractEl('sdContractMsg'); if (msg) msg.textContent = 'تم تطبيق الباقة المخصصة على مسودة العقد. راجع اسم الجهة والنطاق والمدة والمقابل قبل الحفظ.';
+            try { secContractEl('sdContractFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+        }
         function secContractApplyPackage(key) {
             if (!isFounderSession()) return;
             const p = SEC_PRICING_PACKAGES[key]; if (!p) return;
@@ -8223,7 +8277,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
         function subCardHtml() {
             const rk = String(activePermissionKey); if (!['1020', '2030'].includes(rk)) return '';
             const ar = currentLang !== 'en', T = (a, e) => ar ? a : e, edit = rk === '2030';
-            const names = { essential: T('الأساسية', 'Essential'), professional: T('برو', 'Pro'), enterprise: T('سمارت', 'Smart'), custom: T('مخصصة', 'Custom'), '': T('كل الخدمات (لم يُحفظ اشتراك)', 'All services (no plan saved)') };
+            const names = { essential: T('الأساسية', 'Essential'), professional: T('برو', 'Pro'), enterprise: T('سمارت', 'Smart'), custom: T('الباقة المخصصة', 'Custom package'), '': T('كل الخدمات (لم يُحفظ اشتراك)', 'All services (no plan saved)') };
             const off = new Set(entState.off), offList = FEATURES.filter(f => off.has(f.k));
             const now = Date.now(), end = subInfo && Number(subInfo.endMs), left = end ? Math.ceil((end + 86399999 - now) / 86400000) : null;
             let stTxt = T('لم تُحدَّد مدة الاشتراك', 'Subscription period not set'), stCol = '#64748b';
@@ -8233,12 +8287,24 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             let h = '<div style="border:1px solid #c7d2fe;background:#eef2ff;border-radius:12px;padding:10px 12px;margin:0 0 10px"><div style="font-weight:900;font-size:12.5px;margin-bottom:6px">' + T('بطاقة الاشتراك', 'Subscription card') + '</div><div style="font-size:11.5px;line-height:1.9;font-weight:700;color:#334155">';
             h += '<div>' + T('الجهة: ', 'Entity: ') + '<b>' + escHtml((subInfo && subInfo.entity) || '—') + '</b></div>';
             h += '<div>' + T('الباقة: ', 'Plan: ') + '<b>' + escHtml(names[entState.plan] || names.custom) + '</b></div>';
+            if (entState.plan === 'custom') { const onSet = new Set(FEATURES.filter(f => !off.has(f.k)).map(f => f.k)), nr = secCustomNear(onSet), nn = { essential: 'Essential', professional: 'Pro', enterprise: 'Smart' }[nr.k]; h += '<div style="color:#64748b;font-size:10.5px">' + T('أقرب باقة جاهزة: ', 'Closest preset: ') + (ar ? nr.name : nn) + (nr.d ? ' (' + (nr.add ? (ar ? '+' : '+') + nr.add : '') + (nr.add && nr.miss ? ' / ' : '') + (nr.miss ? '−' + nr.miss : '') + ')' : '') + '</div>'; }
             h += '<div>' + T('الخدمات: ', 'Services: ') + '<b>' + (FEATURES.length - offList.length) + '</b> ' + T('مفعّلة', 'on') + ' / <b>' + offList.length + '</b> ' + T('موقوفة', 'off') + '</div>';
             if (offList.length) h += '<div style="color:#64748b;font-size:10.5px">' + T('الموقوفة: ', 'Off: ') + offList.map(f => escHtml(f.ar.split('(')[0].trim())).join('، ') + '</div>';
+            if (edit && entState.plan === 'custom') {
+                const onSet = new Set(FEATURES.filter(f => !off.has(f.k)).map(f => f.k)); let m = CUSTOM_BASE.m, st = CUSTOM_BASE.s;
+                onSet.forEach(k => { const c = CUSTOM_PRICES[k]; if (c) { m += c.m; st += c.s; } });
+                const fm = n => Number(n).toLocaleString('en-US');
+                h += '<div>' + T('تسعير الباقة المخصصة: ', 'Custom pricing: ') + '<b>' + fm(m) + '</b> ' + T('ر.س/شهر + تهيئة ', 'SAR/month + setup ') + '<b>' + fm(st) + '</b> ' + T('ر.س (قبل الضريبة، مرجع تفاوض داخلي)', 'SAR (before VAT, internal reference)') + '</div>';
+                h += '<button type="button" class="sd-btn alt" style="margin-top:4px" onclick="subOpenPricing()">' + T('تفصيل التسعير في العقود', 'Pricing details in contracts') + '</button>';
+            }
             h += '<div>' + T('المدة: ', 'Period: ') + (subInfo && subInfo.startMs ? subDayStr(subInfo.startMs) + ' → ' + subDayStr(subInfo.endMs) : '—') + '</div>';
             h += '<div style="color:' + stCol + '">' + stTxt + '</div>';
             if (edit) h += '<div style="margin-top:6px">' + inp('subEntity', subInfo && subInfo.entity, T('اسم الجهة', 'Entity name')) + '<div style="display:flex;gap:8px;margin-top:4px"><label style="flex:1">' + T('البداية', 'Start') + dt('subStart', subInfo && subInfo.startMs) + '</label><label style="flex:1">' + T('النهاية', 'End') + dt('subEnd', subInfo && subInfo.endMs) + '</label></div><button type="button" class="sd-btn" style="margin-top:6px" onclick="subSave(this)">' + T('حفظ بطاقة الاشتراك', 'Save the card') + '</button><div style="font-size:10.5px;color:#64748b;margin-top:4px">' + T('البطاقة تعريفية: انتهاء المدة لا يوقف الخدمات تلقائياً، وإيقافها يتم من قائمة الخدمات أدناه.', 'Informational: expiry does not switch services off; do that from the services list below.') + '</div></div>';
             return h + '</div></div>';
+        }
+        function subOpenPricing() {
+            secCustomSel = new Set(FEATURES.filter(f => !entState.off.includes(f.k)).map(f => f.k));
+            try { openSecDash(); secDashTab('contracts'); } catch (e) {}
         }
         async function subSave(btn) {
             const ar = currentLang !== 'en', v = id => String((document.getElementById(id) || {}).value || '').trim();
