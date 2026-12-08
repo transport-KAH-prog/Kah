@@ -22,6 +22,7 @@ jobs:
       - run: npm install --no-audit --no-fund
         working-directory: tests
       - run: firebase emulators:exec --only firestore --project demo-waddiha "node tests/rules.test.mjs"
+      - run: firebase emulators:exec --only firestore --project demo-waddiha "node tests/demo-data.test.cjs"
 
   deploy:
     name: Publish rules to Firebase
