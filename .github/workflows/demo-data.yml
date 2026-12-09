@@ -3,7 +3,7 @@ name: Demo data (plan / backup / seed / restore)
 on:
   workflow_dispatch:
     inputs:
-      mode: { description: 'plan | backup | seed | restore', required: true, default: 'plan' }
+      mode: { description: 'plan | backup | seed | restore | names-scan | names-fix', required: true, default: 'plan' }
 
 jobs:
   demo:

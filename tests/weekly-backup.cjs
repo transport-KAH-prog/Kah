@@ -9,7 +9,7 @@ const KEEP_N = 4;
 (async () => {
   const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
   const all = (await db.listCollections()).map((c) => c.id);
-  const src = all.filter((id) => !KEEP.has(id) && !id.startsWith('bk_') && !id.startsWith('wk_'));
+  const src = all.filter((id) => !KEEP.has(id) && !id.startsWith('bk_') && !id.startsWith('wk_') && !id.startsWith('pre_'));
   let total = 0;
   for (const id of src) {
     const docs = (await db.collection(id).get()).docs; const dst = 'wk_' + stamp + '_' + id;
