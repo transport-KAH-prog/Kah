@@ -2,7 +2,7 @@
 <!--
   ودّيها™ (Waddiha) — منصة إدارة الحركة والمواصلات
   © 2026 فهد بن عطاالله القرشي — جميع الحقوق محفوظة. المؤسس والمطوّر الوحيد للمنصة.
-  الاستخدام مرخّص مجاناً لمستشفى الواحة التجريبي فقط، دون حق النقل أو البيع أو إعادة النشر أو التعديل إلا بإذن كتابي من المؤسس.
+  الاستخدام بموجب ترخيص كتابي من المؤسس، دون حق النقل أو البيع أو إعادة النشر أو التعديل إلا بإذن كتابي من المؤسس.
   أي إزالة لهذا الإشعار أو لإشارة المؤسس داخل المنصة مخالفة لشروط الترخيص.
 -->
 <html id="htmlRoot" lang="ar" dir="rtl">
@@ -1364,7 +1364,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             <button type="button" onclick="openIntroVideo()" class="lock-video-link"><i class="fa-solid fa-circle-play"></i><span class="i18n" data-ar="شاهد الفيديو التعريفي" data-en="Watch the intro video">شاهد الفيديو التعريفي</span></button>
                         <!-- Lock Gate Footer (Exact match to user request: إدارة الحركة والمواصلات) -->
             <div class="pt-2.5 border-t border-slate-800/90 text-[10px] text-slate-400 font-bold flex items-center justify-between">
-                <span id="uiLockCopyright">© 2026 ودّيها™ — جميع الحقوق محفوظة</span>
+                <span id="uiLockCopyright">© 2026 ودّيها™ — جميع الحقوق محفوظة · <a href="#" onclick="openPrivacyPolicy();return false" class="underline text-cyan-300">الخصوصية</a></span>
                 <span id="uiLockDeptFooter" class="text-amber-400 font-extrabold">إدارة الحركة والمواصلات</span>
             </div>
         </div>
@@ -1540,14 +1540,14 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                       
                       
                     </div><div class="mm-extra"><div class="mm-sec-note"><i class="fa-solid fa-shield-halved"></i><span class="i18n" data-ar="المنصة محمية: اتصال مشفّر، دخول برقم المستخدم والرمز السري، وقفل تلقائي بعد 3 محاولات خاطئة." data-en="Protected: encrypted connection, user number + PIN login, and auto-lock after 3 wrong attempts.">المنصة محمية: اتصال مشفّر، دخول برقم المستخدم والرمز السري، وقفل تلقائي بعد 3 محاولات خاطئة.</span></div></div></div>
-                    <div class="menu-sec" id="menuSec-about" data-title-ar="عن ودّيها" data-title-en="About Waddiha"><div class="kah-tribute about-credit no-photo" role="note"><div class="kt-title kah-desc" data-ar="فكرة المنصة وتطويرها" data-en="Concept &amp; development">فكرة المنصة وتطويرها</div><div class="kt-name kah-desc" data-ar="فهد بن عطاالله القرشي" data-en="Fahad bin Atallah Al-Qurashi">فهد بن عطاالله القرشي</div><p class="kt-text kah-desc" data-ar="مدير النظام التقني — منصة ودّيها™" data-en="Technical System Administrator — Waddiha™">مدير النظام التقني — منصة ودّيها™</p></div><div class="about-tagline"><i class="fa-solid fa-hospital"></i><span class="i18n" data-ar="منصة ودّيها مخصصة لإدارة الحركة والمواصلات بالمستشفيات والمراكز الصحية" data-en="Waddiha is dedicated to transport &amp; mobility management in hospitals and health centers">منصة ودّيها مخصصة لإدارة الحركة والمواصلات بالمستشفيات والمراكز الصحية</span></div><div class="menu-grid">
+                    <div class="menu-sec" id="menuSec-about" data-title-ar="عن ودّيها" data-title-en="About Waddiha"><div class="about-tagline"><i class="fa-solid fa-hospital"></i><span class="i18n" data-ar="منصة ودّيها مخصصة لإدارة الحركة والمواصلات بالمستشفيات والمراكز الصحية" data-en="Waddiha is dedicated to transport &amp; mobility management in hospitals and health centers">منصة ودّيها مخصصة لإدارة الحركة والمواصلات بالمستشفيات والمراكز الصحية</span></div><div class="menu-grid">
                       <button type="button" id="menuVideoBtn" onclick="openIntroVideo(); toggleMoreMenu(false)" class="menu-item menu-rose mm-video"><span class="mi-ico"><i class="fa-solid fa-circle-play"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="الفيديو التعريفي" data-en="Intro video">الفيديو التعريفي</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="جولة في المنصة خلال 4 دقائق" data-en="A 4-minute platform tour">جولة في المنصة خلال 4 دقائق</span></span></button>
                       <button type="button" id="menuPresBtn" onclick="try{secAct('open','فتح العرض التعريفي للمنصة')}catch(e){} window.open('waddiha-presentation.html', '_blank', 'noopener'); toggleMoreMenu(false)" class="menu-item menu-cyan"><span class="mi-ico"><i class="fa-solid fa-person-chalkboard"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="العرض التعريفي للمنصة" data-en="Platform presentation">العرض التعريفي للمنصة</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="مراجعة شاملة للخدمات في 14 شريحة" data-en="A full service review in 14 slides">مراجعة شاملة للخدمات في 14 شريحة</span></span></button>
                       <button type="button" id="menuIntroBtn" onclick="openIntroModal(); toggleMoreMenu(false)" class="menu-item menu-amber"><span class="mi-ico"><i class="fa-solid fa-landmark"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="نبذة المنصة وكلمة المدير" data-en="About & director word">نبذة المنصة وكلمة المدير</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="مقدمة ودّيها وكلمة المدير" data-en="Waddiha intro & director word">مقدمة ودّيها وكلمة المدير</span></span></button>
                       <button type="button" id="menuPolicyBtn" onclick="openPolicyModal(); toggleMoreMenu(false)" class="menu-item menu-blue">
-                        <span class="mi-ico"><i class="fa-solid fa-scale-balanced"></i></span><span class="flex flex-col leading-tight text-right"><span>السياسات والأدوار</span><span class="kah-desc text-[9.5px] font-bold opacity-80" data-ar="سياسة القسم المعتمدة وهيكله" data-en="Approved section policy & roles">سياسة القسم المعتمدة وهيكله</span></span>
+                        <span class="mi-ico"><i class="fa-solid fa-scale-balanced"></i></span><span class="flex flex-col leading-tight text-right"><span>السياسات والأدوار</span><span class="kah-desc text-[9.5px] font-bold opacity-80" data-ar="سياسة القسم • حوكمة المنصة • الصلاحيات" data-en="Section policy • Platform governance • Permissions">سياسة القسم • حوكمة المنصة • الصلاحيات</span></span>
                     </button>
-                      <button type="button" id="menuPlatformPolicyBtn" onclick="openPlatformGovernanceModal(); toggleMoreMenu(false)" class="menu-item menu-amber"><span class="mi-ico"><i class="fa-solid fa-sitemap"></i></span><span class="flex flex-col leading-tight text-right"><span>السياسة العامة والأدوار لمنصة ودّيها</span><span class="kah-desc text-[9px] opacity-75 font-semibold">نموذج العمل • الحوكمة • الصلاحيات • سير التشغيل</span></span></button>
+                      <button type="button" id="menuPrivacyBtn" onclick="openPrivacyPolicy(); toggleMoreMenu(false)" class="menu-item menu-emerald"><span class="mi-ico"><i class="fa-solid fa-user-shield"></i></span><span class="flex flex-col leading-tight text-right"><span>الخصوصية وشروط الاستخدام</span><span class="kah-desc text-[9.5px] font-bold opacity-80">كيف تُعالج البيانات وتُحمى</span></span></button>
                       <button type="button" id="menuIconBtn" onclick="openAppIconPreviewModal(); toggleMoreMenu(false)" class="menu-item menu-cyan"><span class="mi-ico"><i class="fa-solid fa-mobile-screen-button"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="أيقونة التطبيق" data-en="App icon">أيقونة التطبيق</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="معاينة الأيقونة والشعار وتحميلها" data-en="Preview & download the icon">معاينة الأيقونة والشعار وتحميلها</span></span></button>
                       <button type="button" id="menuShareBtn" onclick="shareSystemLink(); toggleMoreMenu(false)" class="menu-item menu-sky"><span class="mi-ico"><i class="fa-solid fa-share-nodes"></i></span><span class="flex flex-col leading-tight text-right"><span class="i18n" data-ar="مشاركة المنصة" data-en="Share Waddiha">مشاركة المنصة</span><span class="kah-desc text-[9px] opacity-75 font-semibold" data-ar="نسخ ومشاركة رابط المنصة" data-en="Copy & share the link">نسخ ومشاركة رابط المنصة</span></span></button>
                     </div></div>
@@ -2172,7 +2172,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                 <div class="flex items-center gap-2.5">
                     <div class="w-10 h-10 rounded-xl bg-sky-500/25 border border-sky-300/40 flex items-center justify-center text-sky-200"><i class="fa-solid fa-scale-balanced"></i></div>
                     <div>
-                        <h3 class="font-black text-sm sm:text-base">السياسات العامة والأدوار</h3>
+                        <h3 class="font-black text-sm sm:text-base">السياسات والأدوار</h3>
                         <p class="text-[11px] text-slate-300">قسم الحركة والمواصلات — AD/Transportation/001</p>
                     </div>
                 </div>
@@ -2180,6 +2180,18 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             </div>
             <div id="policyBody" class="p-4 text-xs max-h-[78vh] overflow-y-auto"></div>
         </div>
+    </div>
+
+    <div id="privacyModal" style="display:none" class="fixed inset-0 z-[320] bg-slate-950/85 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
+      <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-auto text-slate-900">
+        <div class="luxury-Command-card text-white px-5 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-2.5"><div class="w-10 h-10 rounded-xl bg-emerald-500/25 border border-emerald-300/40 flex items-center justify-center text-emerald-200"><i class="fa-solid fa-user-shield"></i></div><div><h3 class="font-black text-sm sm:text-base">سياسة الخصوصية وشروط الاستخدام</h3><p class="text-[11px] text-slate-300">منصة ودّيها™ — آخر تحديث: ديسمبر 2026</p></div></div>
+          <button type="button" onclick="setDisplay('privacyModal', false)" class="text-slate-300 hover:text-white text-lg cursor-pointer" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="p-4 max-h-[78vh] overflow-y-auto space-y-2" dir="rtl">
+          <section class="wad-policy-section"><h4>1. من المسؤول عن المنصة</h4><div class="wad-policy-body"><p>منصة «ودّيها» لإدارة الحركة والمواصلات في المستشفيات والمراكز الصحية، يملكها ويطوّرها مؤسسها. تعالج المنصة البيانات لحساب الجهة المشتركة (المستشفى أو المركز) بصفتها صاحبة التشغيل، وفق العقد المبرم معها.</p></div></section><section class="wad-policy-section"><h4>2. البيانات التي تُعالج</h4><div class="wad-policy-body"><ul><li><b>بيانات الحساب:</b> الاسم، ورقم الدخول، والدور الوظيفي، والصورة الشخصية إن رُفعت اختيارياً.</li><li><b>بيانات التشغيل:</b> الطلبات (المهمة والمكان وأوقاتها)، والجداول والإجازات، وحالة المركبات.</li><li><b>الموقع الجغرافي:</b> موقع السائق وطالب الخدمة أثناء تنفيذ الطلب فقط، وبموافقة الجهاز.</li><li><b>سجل الأمان:</b> عمليات الدخول والإجراءات الحساسة، ونوع الجهاز والشبكة لأغراض الحماية.</li></ul></div></section><section class="wad-policy-section"><h4>3. ما لا تعالجه المنصة</h4><div class="wad-policy-body"><p>لا تتضمن الطلبات أي بيانات مرضى، ولا يجوز إدخالها في أي حقل. تُرسَل المهمة والمكان فقط. لا تُباع البيانات ولا تُستخدم في الإعلانات ولا في التتبع التسويقي.</p></div></section><section class="wad-policy-section"><h4>4. أغراض الاستخدام</h4><div class="wad-policy-body"><p>تشغيل الخدمة وإسناد الطلبات وتنبيه السائقين، وإصدار التقارير للجهة، وحماية المنصة من إساءة الاستخدام، وتحسين الأداء والتحقق من الحوادث. لا تُستخدم البيانات لغير هذه الأغراض.</p></div></section><section class="wad-policy-section"><h4>5. المشاركة والمعالجون</h4><div class="wad-policy-body"><p>تُعرض البيانات داخل الجهة بحسب صلاحية كل دور فقط. وتُعالج على خدمات بنية تقنية موثوقة (استضافة وقاعدة بيانات وإشعارات) بصفتها معالجاً تابعاً. لا تُشارك مع أي طرف آخر إلا بموجب نظام أو أمر قضائي.</p></div></section><section class="wad-policy-section"><h4>6. حماية البيانات</h4><div class="wad-policy-body"><p>تشفير الاتصال، وتحقق الدخول عبر الخادم، وقواعد وصول مفروضة على قاعدة البيانات لا يمكن تجاوزها من الواجهة، وسجل تدقيق للعمليات، ونسخ احتياطية دورية. يلتزم المؤسس بإبلاغ الجهة دون تأخير عند اكتشاف أي اختراق يمس بياناتها.</p></div></section><section class="wad-policy-section"><h4>7. الاحتفاظ والحذف</h4><div class="wad-policy-body"><p>تُحفظ البيانات طوال مدة التعاقد. وعند انتهائه تُسلَّم نسخة للجهة ثم تُحذف من المنصة خلال المدة التي يحددها العقد. يمكن للمستخدم طلب الاطلاع على بياناته أو تصحيحها أو حذفها عبر مدير جهته، وللجهة رفع الطلب إلى المؤسس.</p></div></section><section class="wad-policy-section"><h4>8. شروط الاستخدام</h4><div class="wad-policy-body"><ul><li>الاستخدام للأغراض التشغيلية المصرّح بها فقط، وبحساب شخصي لا يُشارَك.</li><li>يُمنع نسخ المنصة أو بيعها أو إعادة نشرها أو تعديلها أو فك رموزها دون إذن كتابي من المؤسس.</li><li>صلاحية كل مستخدم تحددها الجهة، وهي مسؤولة عن إسناد الأدوار ومراجعتها.</li><li>تُقدَّم الخدمة وفق الباقة المتعاقد عليها، وتُعلن فترات الصيانة المجدولة مسبقاً قدر الإمكان.</li></ul></div></section><section class="wad-policy-section"><h4>9. التواصل</h4><div class="wad-policy-body"><p>لأي استفسار أو طلب يخص الخصوصية، استخدم «الدعم الفني» داخل المنصة، وتصل الرسالة إلى المؤسس مباشرة.</p></div></section>
+        </div>
+      </div>
     </div>
 
     <div id="platformGovernanceModal" style="display:none" class="fixed inset-0 z-[180] bg-slate-950/85 backdrop-blur-sm items-center justify-center p-3 overflow-y-auto no-print">
@@ -5637,7 +5649,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
         // الافتراضي: كل الخدمات مفعّلة إلى أن يحفظ مدير النظام التقني إعداداً (kah_features/entitlements)
         // =================================================================
         const FEATURES = [
-            { k: 'fleet', tier: 'pro', ar: 'أسطول السيارات (الوثائق والصيانة والفحص)', sel: ['#fleetManagementSection'] },
+            { k: 'fleet', tier: 'pro', ar: 'أسطول السيارات (الوثائق والصيانة والفحص)', sel: ['#fleetManagementSection', '#opsTiles [data-feat="fleet"]', '#drvCheckCard', '#vehicleInfoModal'] },
             { k: 'livemap', tier: 'pro', ar: 'الخريطة الحية للسائقين وطالبي الخدمة', sel: ['#menuLiveMapBtn', '#liveMapModal'] },
             { k: 'reports', tier: 'pro', ar: 'تقارير الأعمال الشهرية والسنوية', sel: ['#mmReportsTile'] },
             { k: 'staff', tier: 'pro', ar: 'شؤون الموظفين (الإفادات والحضور وملفات الموظفين)', sel: ['#menuAttBtn', '#menuHayakBtn', '#menuFilesBtn'] },
@@ -5656,7 +5668,9 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
         (function featStyleInit() {
             try {
                 const css = FEATURES.filter(f => f.sel.length).map(f => f.sel.map(x => 'html[data-feat-off~="' + f.k + '"] ' + x).join(',') + '{display:none!important}').join('\n');
-                const st = document.createElement('style'); st.id = 'featStyle'; st.textContent = css; document.head.appendChild(st);
+                // أيقونة «شؤون الموظفين» لا تظهر إلا إذا بقيت فيها خدمة واحدة على الأقل
+                const extra = '\nhtml[data-feat-off~="staff"][data-feat-off~="escalations"] .mm-tile[data-sec="staff"],html[data-feat-off~="staff"][data-feat-off~="escalations"] #menuSec-staff{display:none!important}';
+                const st = document.createElement('style'); st.id = 'featStyle'; st.textContent = css + extra; document.head.appendChild(st);
             } catch (e) {}
         })();
         function applyEntitlements(off, plan) {
@@ -9569,21 +9583,27 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
                 `<div class="grid grid-cols-3 gap-2">${shiftBox('morning')}${shiftBox('evening')}${shiftBox('night')}</div>
                 <div class="mt-3 text-[11px] font-bold text-slate-600 text-center">${ar ? 'جهات التنسيق: إدارة الجودة وسلامة المرضى • الإدارة الهندسية (ورشة الصيانة) • دائرة الخدمات • الموارد البشرية • قسم التوعية الدينية' : 'Coordination: Quality & Patient Safety • Engineering (workshop) • Services • HR • Religious Awareness'}</div>`;
             document.getElementById('policyBody').innerHTML = `
-                <div class="flex gap-2 mb-3"><button type="button" onclick="policyTab('doc')" id="polTab-doc" class="flex-1 px-3 py-2 rounded-xl text-xs font-black bg-sky-700 text-white cursor-pointer">${ar ? '📘 السياسات العامة' : '📘 General policy'}</button><button type="button" onclick="policyTab('org')" id="polTab-org" class="flex-1 px-3 py-2 rounded-xl text-xs font-black bg-slate-100 text-slate-700 cursor-pointer">${ar ? '🏛️ الأدوار والمسؤوليات' : '🏛️ Roles'}</button><button type="button" onclick="policyTab('app')" id="polTab-app" class="flex-1 px-3 py-2 rounded-xl text-xs font-black bg-slate-100 text-slate-700 cursor-pointer">${ar ? '⚙️ التطبيق في المنصة' : '⚙️ In the platform'}</button></div>
+                <div class="flex gap-2 mb-3"><button type="button" onclick="policyTab('doc')" id="polTab-doc" class="flex-1 px-3 py-2 rounded-xl text-xs font-black bg-sky-700 text-white cursor-pointer">${ar ? '📘 السياسات العامة' : '📘 General policy'}</button><button type="button" onclick="policyTab('org')" id="polTab-org" class="flex-1 px-3 py-2 rounded-xl text-xs font-black bg-slate-100 text-slate-700 cursor-pointer">${ar ? '🏛️ الأدوار والمسؤوليات' : '🏛️ Roles'}</button><button type="button" onclick="policyTab('app')" id="polTab-app" class="flex-1 px-3 py-2 rounded-xl text-xs font-black bg-slate-100 text-slate-700 cursor-pointer">${ar ? '⚙️ التطبيق في المنصة' : '⚙️ In the platform'}</button><button type="button" onclick="policyTab('gov')" id="polTab-gov" class="flex-1 px-3 py-2 rounded-xl text-xs font-black bg-slate-100 text-slate-700 cursor-pointer">${ar ? '🧭 حوكمة المنصة' : '🧭 Platform governance'}</button></div>
                 <div id="polPane-doc" class="space-y-2"><div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">${meta}</div>${secs.map(sec).join('')}
                     <div class="rounded-2xl border border-slate-200 overflow-hidden"><div class="px-3.5 py-2.5 font-black text-sm text-sky-900 bg-sky-50/60">10.0 ${ar ? 'الاعتماد والتصديق' : 'Approval sign-off'}</div><div class="p-2 space-y-1.5">${POLICY_DOC.signoff.map(s => `<div class="flex justify-between gap-2 rounded-xl bg-slate-50 px-3 py-2 text-[12px]"><span class="font-black">${escHtml(s[1])}<div class="text-[10.5px] text-slate-500 font-bold">${escHtml(ar ? s[2] : s[4])}</div></span><span class="px-2 py-0.5 h-fit rounded-lg bg-sky-100 text-sky-900 font-black text-[10.5px]">${ar ? s[0] : s[3]}</span></div>`).join('')}</div></div>
                     <div class="text-[10.5px] text-slate-500 font-bold text-center">${ar ? 'المصدر: وثيقة السياسات العامة لقسم الحركة والمواصلات (AD/Transportation/001) — للاطلاع. النسخة الموقّعة هي المرجع الرسمي.' : 'Source: Transport & Mobility General Policy (AD/Transportation/001) — for reference; the signed copy is the official document.'}</div></div>
                 <div id="polPane-org" class="hidden">${orgHtml}</div>
                 <div id="polPane-app" class="hidden space-y-2">${POLICY_DOC.platform.map(p => `<div class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3"><div class="font-black text-emerald-900 text-[12px]">${escHtml(p[0])}</div><div class="text-[12px] font-semibold text-slate-700 leading-6">${escHtml(ar ? p[1] : p[2])}</div></div>`).join('')}</div>`;
+            try { // حوكمة المنصة وأدوارها داخل نفس النافذة (بدل نافذة منفصلة)
+                const src = document.querySelector('#platformGovernanceModal .overflow-y-auto');
+                const host = document.getElementById('policyBody');
+                if (src && host) { const pane = document.createElement('div'); pane.id = 'polPane-gov'; pane.className = 'hidden'; pane.setAttribute('dir', 'rtl'); pane.innerHTML = src.innerHTML; host.appendChild(pane); }
+            } catch (e) {}
             setDisplay('policyModal', true, 'flex');
         }
         function policyTab(t) {
-            ['doc', 'org', 'app'].forEach(k => { const p = document.getElementById('polPane-' + k); const b = document.getElementById('polTab-' + k); if (p) p.classList.toggle('hidden', k !== t); if (b) b.className = 'flex-1 px-3 py-2 rounded-xl text-xs font-black cursor-pointer ' + (k === t ? 'bg-sky-700 text-white' : 'bg-slate-100 text-slate-700'); });
+            ['doc', 'org', 'app', 'gov'].forEach(k => { const p = document.getElementById('polPane-' + k); const b = document.getElementById('polTab-' + k); if (p) p.classList.toggle('hidden', k !== t); if (b) b.className = 'flex-1 px-3 py-2 rounded-xl text-xs font-black cursor-pointer ' + (k === t ? 'bg-sky-700 text-white' : 'bg-slate-100 text-slate-700'); });
         }
+        function openPrivacyPolicy() { try { secAct('open', 'فتح سياسة الخصوصية'); } catch (e) {} setDisplay('privacyModal', true, 'flex'); }
         function openPlatformGovernanceModal() {
             if (isErReq()) return;
             try { secAct('open', 'فتح السياسة العامة والأدوار المقترح لمنصة ودّيها'); } catch (e) {}
-            setDisplay('platformGovernanceModal', true, 'flex');
+            openPolicyModal(); policyTab('gov');
         }
 
         // ===== جداول المناوبات الديناميكية + الإجازات (تتجدد تلقائياً) =====
@@ -12059,8 +12079,8 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             const rk = opsRk(); const show = isAuthenticated && OPS_FLEET_VIEW.includes(rk);
             el.style.display = show ? '' : 'none'; if (!show) return;
             const al = fleetDocAlerts(); const ckIss = checksToday.filter(x => x.issues).length; const act = recTrips.filter(x => x.active).length;
-            el.innerHTML = `<button type="button" class="ops-tile" onclick="openFleetDocs()"><span class="ic"><i class="fa-solid fa-file-shield"></i></span><span><b>وثائق المركبات والصيانة</b><small>الاستمارة • التأمين • الفحص الدوري • سجل الصيانة</small></span>${al ? `<span class="cnt">${al} تنبيه</span>` : ''}</button>
-                <button type="button" class="ops-tile" onclick="openChecksBoard()"><span class="ic"><i class="fa-solid fa-clipboard-check"></i></span><span><b>الفحص اليومي للمركبات</b><small>نتائج فحص السائقين قبل الوردية</small></span>${checksLoadedDay === opsToday() ? `<span class="cnt ${ckIss ? '' : 'ok'}">${ckIss ? ckIss + ' بملاحظات' : checksToday.length + ' فحص'}</span>` : ''}</button>
+            el.innerHTML = `<button type="button" class="ops-tile" data-feat="fleet" onclick="openFleetDocs()"><span class="ic"><i class="fa-solid fa-file-shield"></i></span><span><b>وثائق المركبات والصيانة</b><small>الاستمارة • التأمين • الفحص الدوري • سجل الصيانة</small></span>${al ? `<span class="cnt">${al} تنبيه</span>` : ''}</button>
+                <button type="button" class="ops-tile" data-feat="fleet" onclick="openChecksBoard()"><span class="ic"><i class="fa-solid fa-clipboard-check"></i></span><span><b>الفحص اليومي للمركبات</b><small>نتائج فحص السائقين قبل الوردية</small></span>${checksLoadedDay === opsToday() ? `<span class="cnt ${ckIss ? '' : 'ok'}">${ckIss ? ckIss + ' بملاحظات' : checksToday.length + ' فحص'}</span>` : ''}</button>
                 <button type="button" class="ops-tile" onclick="openRecurring()"><span class="ic"><i class="fa-solid fa-repeat"></i></span><span><b>الرحلات المجدولة</b><small>نقل الموظفين والموظفات بمواعيد ثابتة</small></span>${act ? `<span class="cnt ok">${act} مفعّلة</span>` : ''}</button>`;
         }
         let opsAlertShown = '';
@@ -12072,7 +12092,7 @@ html[dir=ltr] .sd-panel{direction:ltr;text-align:left}html[dir=ltr] .sd-t th,htm
             if (OPS_FLEET_VIEW.includes(opsRk())) {
                 try { await loadFleetDocs(true); await refreshChecksToday(); await loadRecTrips(true); } catch (e) {}
                 const key = opsRk() + '_' + opsToday();
-                if (['1020', '2030', '6070'].includes(opsRk()) && opsAlertShown !== key) {
+                if (featOn('fleet') && ['1020', '2030', '6070'].includes(opsRk()) && opsAlertShown !== key) {
                     opsAlertShown = key; const al = fleetDocAlerts(); const ck = checksToday.filter(x => x.issues).length;
                     if (al || ck) showToast('🚗 تنبيهات الأسطول', [al ? al + ' وثيقة منتهية أو قريبة الانتهاء' : '', ck ? ck + ' مركبة بملاحظات في فحص اليوم' : ''].filter(Boolean).join(' • '), 'fa-triangle-exclamation', 'amber');
                 }
